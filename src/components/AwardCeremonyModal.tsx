@@ -1,0 +1,193 @@
+import React, { useEffect } from 'react';
+import { Award, Crown, Sparkles, Star, Trophy, X } from 'lucide-react';
+import { pushBackHandler } from '../utils/nativeDisplay';
+import type { AwardCeremonyPayload } from '../types/game';
+import { formatChineseDate } from '../engine/utils';
+
+interface AwardCeremonyModalProps {
+  ceremony: AwardCeremonyPayload;
+  onCongratulate: (ceremonyId: string, style: 'humble' | 'proud' | 'ambitious') => void;
+  onClose: () => void;
+}
+
+export const AwardCeremonyModal: React.FC<AwardCeremonyModalProps> = ({
+  ceremony,
+  onCongratulate,
+  onClose
+}) => {
+  useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
+
+  const winner = ceremony.topList[0];
+  const scopeLabel =
+    ceremony.scope === 'global'
+      ? '全球足坛年度最高盛典'
+      : ceremony.scope === 'season'
+        ? '赛季荣誉表彰典礼'
+        : ceremony.scope === 'month'
+          ? '月度最佳颁奖台'
+          : '本周高光聚焦';
+
+  return (
+    <div className="fixed inset-0 z-[70] bg-[#070b14] flex flex-col overflow-hidden">
+      {/* Golden Spotlight Stage Banner */}
+      <div className="fm-preserve-dark relative h-56 shrink-0 overflow-hidden bg-slate-950 border-b border-amber-500/30">
+        <img
+          src="/assets/trophy-cabinet.jpg"
+          alt={ceremony.awardName}
+          className="w-full h-full object-cover opacity-45 scale-105 animate-pulse"
+          style={{ animationDuration: '5s' }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070b14] via-amber-950/40 to-black/60" />
+        <button
+          onClick={onClose}
+          className="absolute safe-floating-close right-3 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-950/90 text-slate-100 border border-white/15 shadow-lg backdrop-blur"
+          aria-label="关闭颁奖典礼"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-black mb-2 animate-bounce">
+            <Sparkles className="w-3.5 h-3.5" /> {scopeLabel} · {formatChineseDate(ceremony.date)}
+          </div>
+          <h2 className="text-xl sm:text-2xl font-black text-white drop-shadow">
+            {ceremony.awardName}
+          </h2>
+          {winner && (
+            <div className="mt-2 flex items-center gap-2 text-amber-300 font-black text-sm sm:text-base">
+              <Trophy className="w-5 h-5 text-amber-400" />
+              <span>
+                第 1 名得主：{winner.name}（{winner.clubName} · {winner.score} 分）
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Main Scrollable Gala Content */}
+      <div className="flex-1 overflow-y-auto p-4 max-w-2xl w-full mx-auto space-y-4">
+        <div className="bg-gradient-to-r from-amber-500/15 via-slate-900 to-amber-500/10 border border-amber-500/35 rounded-2xl p-4 space-y-1.5">
+          <div className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+            <Crown className="w-4 h-4" /> 评奖官方规则与评分模型
+          </div>
+          <div className="text-xs text-slate-200 leading-relaxed">{ceremony.formulaDescription}</div>
+        </div>
+
+        {/* Full Ranked Podium & Shortlist */}
+        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
+          <div className="px-4 py-2.5 bg-slate-950/70 border-b border-slate-800 text-xs font-bold text-white flex items-center justify-between">
+            <span className="flex items-center gap-1.5">
+              <Award className="w-4 h-4 text-amber-400" /> 正式得票评分榜单（前 {ceremony.topList.length} 名）
+            </span>
+            <span className="text-[11px] text-slate-400">按真实赛场加权得分排名</span>
+          </div>
+          <div className="divide-y divide-slate-800/70">
+            {ceremony.topList.map((n) => (
+              <div
+                key={`${n.rank}_${n.targetId}`}
+                className={`px-4 py-3 flex items-center justify-between gap-3 ${
+                  n.rank === 1
+                    ? 'bg-amber-500/10'
+                    : n.rank <= 3
+                      ? 'bg-emerald-500/5'
+                      : ''
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+                      n.rank === 1
+                        ? 'bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/40'
+                        : n.rank === 2
+                          ? 'bg-slate-300 text-slate-950'
+                          : n.rank === 3
+                            ? 'bg-amber-700 text-white'
+                            : 'bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {n.rank}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-sm font-black text-white truncate">
+                      {n.name}
+                      <span className="ml-2 text-[11px] font-semibold text-emerald-400">
+                        {n.clubName}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5">
+                      {n.positionLabel} · {n.statSummary}
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-sm font-black text-amber-300">{n.score} 分</div>
+                  <div className="text-[10px] text-slate-500">
+                    {n.rank === 1 ? '🏆 冠军奖杯' : n.rank <= 3 ? '🥇 领奖台席位' : `第 ${n.rank} 位`}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Team of the Period (TOTW / TOTS) */}
+        {ceremony.teamOfPeriod && ceremony.teamOfPeriod.length > 0 && (
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+              <Star className="w-4 h-4" /> 官方最佳 11 人入选阵容
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {ceremony.teamOfPeriod.map((m) => (
+                <div
+                  key={m.targetId}
+                  className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/70 flex items-center justify-between text-xs"
+                >
+                  <div>
+                    <span className="text-emerald-400 font-bold mr-1.5">{m.positionLabel}</span>
+                    <span className="font-bold text-white">{m.name}</span>
+                  </div>
+                  <span className="text-[11px] text-slate-300">{m.clubName}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Coach Ceremony Reaction */}
+        <div className="bg-slate-900/95 border border-emerald-500/35 rounded-2xl p-4 space-y-2.5">
+          <div className="text-xs font-bold text-white">
+            {ceremony.userClubContenderRank
+              ? `🎉 我队成员（${ceremony.userClubWinnerName ?? '本队球员'}）高居榜单第 ${ceremony.userClubContenderRank} 名！主教练发表获奖感言与祝贺：`
+              : '🎙️ 现场记者邀请您对本次足坛盛典发表主帅致辞：'}
+          </div>
+          <div className="grid grid-cols-1 gap-2">
+            <button
+              onClick={() => onCongratulate(ceremony.id, 'humble')}
+              className="w-full text-left p-3 rounded-xl bg-slate-800 hover:bg-emerald-600/25 border border-slate-700 hover:border-emerald-500 text-xs text-slate-100 font-semibold transition"
+            >
+              “祝贺所有实至名归的获奖者！个人荣誉永远离不开团队一整季的无私奉献。”（全队士气 +6 · 声望 +1）
+            </button>
+            <button
+              onClick={() => onCongratulate(ceremony.id, 'proud')}
+              className="w-full text-left p-3 rounded-xl bg-slate-800 hover:bg-emerald-600/25 border border-slate-700 hover:border-emerald-500 text-xs text-slate-100 font-semibold transition"
+            >
+              “这个奖项只是我们征服欧洲与顶级联赛征程中的一个完美注脚！”（商业影响力 +2 · 士气 +4 · 声望 +1）
+            </button>
+            <button
+              onClick={() => onCongratulate(ceremony.id, 'ambitious')}
+              className="w-full text-left p-3 rounded-xl bg-slate-800 hover:bg-amber-600/25 border border-slate-700 hover:border-amber-500 text-xs text-slate-100 font-semibold transition"
+            >
+              “下个赛季，我们会有更多弟子站上金球奖与年度最佳的最高领奖台！”（声望 +2 · 商业影响力 +2 · 士气 +4）
+            </button>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-full py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700"
+          >
+            已阅览榜单，关闭典礼提示
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

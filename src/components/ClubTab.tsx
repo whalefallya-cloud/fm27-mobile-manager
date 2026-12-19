@@ -1,0 +1,1011 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowUpCircle,
+  Award,
+  Briefcase,
+  Building2,
+  Clock,
+  Crown,
+  Plus,
+  RotateCcw,
+  Save,
+  Sparkles,
+  Trash2,
+  TrendingUp,
+  Trophy,
+  UserCheck
+} from 'lucide-react';
+import type { ClubFacilities, GameState, ManagerAttributes } from '../types/game';
+import { getFacilityUpgradeCost } from '../engine/seasonEngine';
+import {
+  ALL_SAVE_SLOT_IDS,
+  deleteSaveSlot,
+  formatSaveTimestamp,
+  listSaveSlots
+} from '../engine/saveStorage';
+import {
+  checkManagerEligibilityForClub,
+  LICENSE_ORDER,
+  MANAGER_MILESTONES,
+  MANAGER_PERKS
+} from '../engine/managerEngine';
+import { daysBetween, formatMoney, formatWage } from '../engine/utils';
+import { ClubBadge } from './ClubBadge';
+import { Stadium3D } from './Stadium3D';
+
+interface ClubTabProps {
+  state: GameState;
+  deepLinkRoute?: { subTab?: string; nonce: number } | null;
+  onUpgradeFacility: (key: keyof ClubFacilities) => void;
+  onUpgradeLicense: () => void;
+  onBuyPerk: (perkId: string) => void;
+  onInvestSkillPoint: (attrKey: keyof ManagerAttributes) => void;
+  onRequestPayRaise: () => void;
+  onAcceptJobOffer: (offerId: string) => void;
+  onRejectJobOffer?: (offerId: string) => void;
+  onOpenInterview: (clubId: string, offerId?: string) => void;
+  onSelectClub: (clubId: string) => void;
+  onSaveToSlot: (slotId: string) => Promise<void> | void;
+  onLoadFromSlot: (slotId: string) => Promise<void> | void;
+  onExitToMenu: () => void;
+}
+
+export const ClubTab: React.FC<ClubTabProps> = ({
+  state,
+  deepLinkRoute,
+  onUpgradeFacility,
+  onUpgradeLicense,
+  onBuyPerk,
+  onInvestSkillPoint,
+  onRequestPayRaise,
+  onRejectJobOffer,
+  onOpenInterview,
+  onSelectClub,
+  onSaveToSlot,
+  onLoadFromSlot,
+  onExitToMenu
+}) => {
+  const [subTab, setSubTab] = useState<'dossier' | 'stadium' | 'manager' | 'jobs'>('dossier');
+
+  useEffect(() => {
+    if (!deepLinkRoute?.subTab) return;
+    const t = deepLinkRoute.subTab;
+    if (t === 'career' || t === 'jobs') setSubTab('jobs');
+    else if (t === 'manager' || t === 'stadium' || t === 'dossier') setSubTab(t);
+  }, [deepLinkRoute]);
+  const [dossierClubId, setDossierClubId] = useState<string>(state.userClubId);
+  const [dossierSection, setDossierSection] = useState<'info' | 'trophies' | 'transfers'>('info');
+  const [perkCat, setPerkCat] = useState<
+    '全部' | '学习进修' | '幕僚人脉' | '豪宅名车' | '慈善与商业'
+  >('全部');
+  const [transferFilter, setTransferFilter] = useState<'in' | 'out'>('in');
+  const [transferYearFilter, setTransferYearFilter] = useState<'ALL' | number>('ALL');
+  const [transferWindowFilter, setTransferWindowFilter] = useState<'ALL' | '夏窗' | '冬窗'>('ALL');
+  const [, setRefreshKey] = useState(0);
+
+  const userClub = state.clubs[state.userClubId];
+  const inspectClub = state.clubs[dossierClubId] ?? userClub;
+  const m = state.manager;
+
+  // By default ONLY show user's own club + explicitly followed clubs!
+  const showcaseClubIds = Array.from(
+    new Set([userClub.id, ...(state.followedClubIds ?? [])])
+  ).filter((id) => Boolean(state.clubs[id]));
+
+  const pendingJobs = state.jobOffers.filter((j) => j.status === 'pending');
+  const jobMarketClubs = Object.values(state.clubs)
+    .filter((c) => c.id !== state.userClubId && Boolean(state.leagues[c.leagueId]))
+    .sort((a, b) => {
+      const av = a.aiManager?.isVacant ? 1 : 0;
+      const bv = b.aiManager?.isVacant ? 1 : 0;
+      if (av !== bv) return bv - av;
+      return b.reputation - a.reputation;
+    })
+    .slice(0, 48);
+
+  const nextLicenseIdx = LICENSE_ORDER.findIndex((l) => l.level === m.licenseLevel) + 1;
+  const nextLicense =
+    nextLicenseIdx > 0 && nextLicenseIdx < LICENSE_ORDER.length
+      ? LICENSE_ORDER[nextLicenseIdx]
+      : null;
+
+  const facilitiesMeta: {
+    key: keyof ClubFacilities;
+    name: string;
+    desc: string;
+  }[] = [
+    { key: 'stadiumLevel', name: '主场球场', desc: '扩建 3D 看台与顶棚，按容量提升门票收入' },
+    { key: 'trainingLevel', name: '训练基地', desc: '加快球员 CA 成长速度并降低伤病率' },
+    { key: 'youthLevel', name: '青训学院', desc: '提高 U18 试训与地区招聘苗子的初始和潜力上限' },
+    { key: 'scoutingLevel', name: '球探网络', desc: '增加海外考察名额；达到满级后全面掌握球员潜力评估' }
+  ];
+
+  const savedSlots = listSaveSlots();
+
+  // Historical league rank polyline points (Screenshot 14 style)
+  const rankHistory = inspectClub.pastRankHistory ?? [];
+  const rankPolyPoints = rankHistory
+    .map((pt, idx) => {
+      const x = rankHistory.length <= 1 ? 160 : 18 + (idx / (rankHistory.length - 1)) * 284;
+      const y = 14 + ((Math.min(20, Math.max(1, pt.rank)) - 1) / 19) * 68;
+      return { x, y, ...pt };
+    });
+  const rankPolylineStr = rankPolyPoints.map((p) => `${p.x},${p.y}`).join(' ');
+
+  const clubTransfers = inspectClub.transferLog ?? [];
+  const availableTransferYears = Array.from(
+    new Set(clubTransfers.map((t) => t.season))
+  ).sort((a, b) => b - a);
+  const filteredTransfers = clubTransfers.filter((t) => {
+    const dirMatch = transferFilter === 'in' ? t.kind === 'in' || t.kind === 'loan_in' : t.kind === 'out';
+    if (!dirMatch) return false;
+    if (transferYearFilter !== 'ALL' && t.season !== transferYearFilter) return false;
+    if (transferWindowFilter !== 'ALL' && !t.windowLabel.includes(transferWindowFilter)) return false;
+    return true;
+  });
+
+  const filteredPerks =
+    perkCat === '全部' ? MANAGER_PERKS : MANAGER_PERKS.filter((p) => p.category === perkCat);
+
+  const unlockedSet = new Set(m.milestonesUnlocked ?? []);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        {(
+          [
+            ['dossier', '资料荣誉'],
+            ['stadium', '3D球场'],
+            ['manager', `名帅${(m.skillPoints ?? 0) > 0 ? '★' : ''}`],
+            ['jobs', `跳槽存档${pendingJobs.length > 0 ? '●' : ''}`]
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => setSubTab(key)}
+            className={`py-2 rounded-lg text-[11px] font-bold transition ${
+              subTab === key
+                ? 'bg-emerald-600 text-white'
+                : key === 'jobs' && pendingJobs.length > 0
+                  ? 'text-amber-300 bg-amber-500/15'
+                  : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* 1. 懂球帝 Club Dossier (Trophies + Info + Rank Trend + Past Managers + Transfers!) */}
+      {subTab === 'dossier' && (
+        <div className="space-y-4">
+          {/* Top Club Switcher (User club + followed clubs ONLY by default) */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {showcaseClubIds.map((cid) => {
+              const c = state.clubs[cid];
+              const active = c.id === inspectClub.id;
+              return (
+                <button
+                  key={cid}
+                  onClick={() => setDossierClubId(cid)}
+                  className={`px-3 py-2 rounded-xl border flex items-center gap-1.5 text-xs font-bold shrink-0 transition ${
+                    active
+                      ? 'bg-slate-800 border-emerald-400 text-white shadow'
+                      : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <ClubBadge club={c} size="xs" />
+                  <span>{c.name}</span>
+                </button>
+              );
+            })}
+            {showcaseClubIds.length === 1 && (
+              <span className="text-[11px] text-slate-500 whitespace-nowrap px-2">
+                提示：可在赛事/新闻/转会中点击任意球队并「关注」以同步切换
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
+            {(
+              [
+                ['info', '基本资料与战绩'],
+                ['trophies', '荣誉殿堂'],
+                ['transfers', '转会记录']
+              ] as const
+            ).map(([k, lbl]) => (
+              <button
+                key={k}
+                onClick={() => setDossierSection(k)}
+                className={`py-1.5 rounded-lg font-bold ${
+                  dossierSection === k ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+
+          {dossierSection === 'info' && (
+            <div className="space-y-4">
+              {/* Basic Club Info Card (Screenshot 14) */}
+              <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <ClubBadge club={inspectClub} size="md" />
+                    <div>
+                      <div className="text-base font-black text-white">{inspectClub.name}</div>
+                      <div className="text-xs text-emerald-400 font-semibold">
+                        {state.leagues[inspectClub.leagueId]?.name ?? `${inspectClub.country}俱乐部`}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex gap-1.5">
+                    <button
+                      onClick={() => onSelectClub(inspectClub.id)}
+                      className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold"
+                    >
+                      完整赛程与数据 ›
+                    </button>
+                    <button
+                      onClick={() => setSubTab('stadium')}
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold"
+                    >
+                      参观 3D 球场
+                    </button>
+                  </div>
+                </div>
+
+                <div className="divide-y divide-slate-800/70 text-xs">
+                  <div className="py-2 flex justify-between">
+                    <span className="text-slate-400">成立时间</span>
+                    <span className="font-semibold text-white">{inspectClub.foundedYear}年</span>
+                  </div>
+                  <div className="py-2 flex justify-between">
+                    <span className="text-slate-400">所在地区</span>
+                    <span className="font-semibold text-white">{inspectClub.country} · {inspectClub.city}</span>
+                  </div>
+                  <div className="py-2 flex justify-between gap-4">
+                    <span className="text-slate-400 shrink-0">球队主场</span>
+                    <span className="font-semibold text-white text-right">
+                      {inspectClub.stadiumName} · 可容纳{inspectClub.stadiumCapacity.toLocaleString('zh-CN')}人
+                    </span>
+                  </div>
+                  <div className="py-2 flex justify-between">
+                    <span className="text-slate-400">俱乐部绰号</span>
+                    <span className="font-semibold text-amber-300">{inspectClub.nickname ?? inspectClub.shortName}</span>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-400 leading-relaxed bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/70">
+                  {inspectClub.historySummary}
+                </p>
+              </div>
+
+              {/* Recent League Rank Curve (Screenshot 14) */}
+              {rankPolyPoints.length > 0 && (
+                <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-2">
+                  <div className="text-sm font-bold text-white flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-emerald-400" /> 近年联赛排名走势
+                  </div>
+                  <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+                    <svg viewBox="0 0 320 110" className="w-full h-32">
+                      {[1, 5, 10, 15, 20].map((r) => {
+                        const gy = 14 + ((r - 1) / 19) * 68;
+                        return (
+                          <line
+                            key={r}
+                            x1="14"
+                            y1={gy}
+                            x2="306"
+                            y2={gy}
+                            stroke="rgba(148,163,184,0.12)"
+                            strokeWidth="0.7"
+                          />
+                        );
+                      })}
+                      <polyline
+                        fill="none"
+                        stroke="#f97316"
+                        strokeWidth="2.2"
+                        points={rankPolylineStr}
+                      />
+                      {rankPolyPoints.map((pt, i) => (
+                        <g key={i}>
+                          <circle cx={pt.x} cy={pt.y} r="3.4" fill="#f97316" stroke="#fff" strokeWidth="1" />
+                          <text
+                            x={pt.x}
+                            y={pt.y - 6}
+                            textAnchor="middle"
+                            fontSize="7.5"
+                            fontWeight="bold"
+                            fill="currentColor"
+                            className="text-slate-100"
+                          >
+                            {pt.rank}
+                          </text>
+                          <text
+                            x={pt.x}
+                            y="102"
+                            textAnchor="middle"
+                            fontSize="6.5"
+                            fill="currentColor"
+                            className="text-slate-400"
+                          >
+                            {pt.seasonLabel}
+                          </text>
+                        </g>
+                      ))}
+                    </svg>
+                  </div>
+                </div>
+              )}
+
+              {/* Past Managers Win-Rate List (Screenshot 14) */}
+              <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-sm font-bold text-white">历任主教练</span>
+                  <span className="text-slate-400">胜率(胜/平/负) · 在任时长</span>
+                </div>
+                <div className="divide-y divide-slate-800/70">
+                  {inspectClub.id === userClub.id ? (
+                    <div className="py-2.5 flex items-center justify-between text-xs bg-emerald-500/10 px-2 rounded-lg">
+                      <div>
+                        <div className="font-black text-emerald-300">{m.name}（现任）</div>
+                        <div className="text-[11px] text-slate-300">
+                          胜率 {m.matchesManaged > 0 ? ((m.wins / m.matchesManaged) * 100).toFixed(1) : '0.0'}% (
+                          <span className="text-rose-400">{m.wins}</span>/
+                          <span className="text-emerald-400">{m.draws}</span>/
+                          <span className="text-sky-400">{m.losses}</span>)
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold text-white">现役任期</div>
+                        <div className="text-[10px] text-slate-400">{state.season}.07~</div>
+                      </div>
+                    </div>
+                  ) : (
+                    inspectClub.aiManager && (
+                      <div className="py-2.5 flex items-center justify-between text-xs bg-sky-500/10 px-2 rounded-lg">
+                        <div>
+                          <div className="font-black text-sky-300">
+                            {inspectClub.aiManager.isVacant
+                              ? '【帅位空缺】临时主帅代理'
+                              : `${inspectClub.aiManager.name}（现任主帅）`}
+                          </div>
+                          <div className="text-[11px] text-slate-300">
+                            {inspectClub.aiManager.nationality} · 帅位稳固度 {inspectClub.aiManager.jobSecurity}%
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-bold text-white">上任 {inspectClub.aiManager.hiredDate}</div>
+                          <div className="text-[10px] text-slate-400">董事会执教考评中</div>
+                        </div>
+                      </div>
+                    )
+                  )}
+                  {(inspectClub.pastManagers ?? []).map((pm, idx) => (
+                    <div key={idx} className="py-2.5 flex items-center justify-between text-xs px-1">
+                      <div>
+                        <div className="font-bold text-white">{pm.name}</div>
+                        <div className="text-[11px] text-slate-400">
+                          胜率 {pm.winRate}% (<span className="text-rose-400">{pm.won}</span>/
+                          <span className="text-emerald-400">{pm.drawn}</span>/
+                          <span className="text-sky-400">{pm.lost}</span>)
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold text-slate-200">{pm.durationLabel}</div>
+                        <div className="text-[10px] text-slate-500">{pm.periodLabel}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Trophy Showcase Hall (Screenshot 12 style + Nano Banana trophy-cabinet.jpg) */}
+          {dossierSection === 'trophies' && (
+            <div className="space-y-4">
+              <div className="fm-preserve-dark relative h-28 rounded-2xl overflow-hidden border border-amber-500/40 bg-slate-950">
+                <img
+                  src="/assets/trophy-cabinet.jpg"
+                  alt="Trophy Cabinet"
+                  className="w-full h-full object-cover opacity-50"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex items-end p-3.5">
+                  <div className="flex items-center gap-2">
+                    <ClubBadge club={inspectClub} size="sm" />
+                    <div>
+                      <div className="text-sm font-black text-white">{inspectClub.name} 荣誉陈列室</div>
+                      <div className="text-[11px] text-amber-300">重大历史荣誉奖杯殿堂</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {(inspectClub.trophiesList ?? []).length === 0 ? (
+                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
+                  暂无历史顶级桂冠记录，等待你率队捧起首座重大冠军奖杯！
+                </div>
+              ) : (
+                (inspectClub.trophiesList ?? []).map((grp, idx) => (
+                  <div
+                    key={idx}
+                    className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3"
+                  >
+                    <div className="text-sm font-black text-white flex items-center justify-between">
+                      <span>{grp.competitionName}</span>
+                      <span className="text-amber-400">{grp.totalCount ?? grp.years.length} 个</span>
+                    </div>
+                    <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
+                      {grp.years.slice(0, 15).map((yr, i) => (
+                        <div
+                          key={i}
+                          className="flex flex-col items-center p-2 rounded-xl bg-slate-950/60 border border-amber-500/20"
+                        >
+                          <Trophy className="w-7 h-7 text-amber-400 drop-shadow" />
+                          <span className="text-[10px] font-bold text-slate-300 mt-1">{yr}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* Transfer Records with Multi-Year & Winter/Summer Window Filter */}
+          {dossierSection === 'transfers' && (
+            <div className="bg-slate-900/85 border border-slate-800 rounded-2xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-800 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-sm font-bold text-white">{inspectClub.name} · 历届转会窗流水</span>
+                  <div className="flex gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 text-[11px]">
+                    <button
+                      onClick={() => setTransferFilter('in')}
+                      className={`px-2.5 py-1 rounded font-bold ${
+                        transferFilter === 'in' ? 'bg-emerald-600 text-white' : 'text-slate-400'
+                      }`}
+                    >
+                      转入
+                    </button>
+                    <button
+                      onClick={() => setTransferFilter('out')}
+                      className={`px-2.5 py-1 rounded font-bold ${
+                        transferFilter === 'out' ? 'bg-sky-600 text-white' : 'text-slate-400'
+                      }`}
+                    >
+                      转出
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 flex-wrap text-[11px]">
+                  <div className="flex gap-1 overflow-x-auto">
+                    <button
+                      onClick={() => setTransferYearFilter('ALL')}
+                      className={`px-2 py-1 rounded-md font-semibold ${
+                        transferYearFilter === 'ALL' ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'
+                      }`}
+                    >
+                      全部年份
+                    </button>
+                    {availableTransferYears.map((yr) => (
+                      <button
+                        key={yr}
+                        onClick={() => setTransferYearFilter(yr)}
+                        className={`px-2 py-1 rounded-md font-semibold shrink-0 ${
+                          transferYearFilter === yr ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {yr}赛季
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+                    {(['ALL', '夏窗', '冬窗'] as const).map((w) => (
+                      <button
+                        key={w}
+                        onClick={() => setTransferWindowFilter(w)}
+                        className={`px-2 py-0.5 rounded font-bold ${
+                          transferWindowFilter === w ? 'bg-indigo-600 text-white' : 'text-slate-400'
+                        }`}
+                      >
+                        {w === 'ALL' ? '全窗' : w}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              {filteredTransfers.length === 0 ? (
+                <div className="p-6 text-center text-xs text-slate-500">
+                  该年份/转会窗暂无匹配的转入或转出记录。
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-800/70">
+                  {filteredTransfers.map((tr) => (
+                    <div key={tr.id} className="px-4 py-3 flex items-center justify-between text-xs">
+                      <div>
+                        <div className="font-bold text-white">{tr.playerName}</div>
+                        <div className="text-[10px] text-slate-400 mt-0.5">
+                          {tr.age}岁 / {tr.posLabel} / {tr.nationality} · {tr.windowLabel}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-[11px] text-emerald-300 font-semibold">{tr.otherClubName}</div>
+                        <div className="font-black text-amber-300">{tr.feeText}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 2. 3D Stadium & Facilities */}
+      {subTab === 'stadium' && (
+        <div className="space-y-4">
+          <Stadium3D club={userClub} />
+          <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between text-xs">
+            <span className="text-slate-400">俱乐部现金余额</span>
+            <span className="text-base font-black text-emerald-400">{formatMoney(userClub.balance)}</span>
+          </div>
+
+          {facilitiesMeta.map((fac) => {
+            const level = userClub.facilities[fac.key];
+            const cost = getFacilityUpgradeCost(level);
+            const isMax = level >= 5;
+            return (
+              <div key={fac.key} className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-sky-400" />
+                    <span className="font-bold text-sm text-white">{fac.name}</span>
+                  </div>
+                  <span className="text-xs font-bold text-amber-400">Lv.{level} / 5</span>
+                </div>
+                <p className="text-xs text-slate-400">{fac.desc}</p>
+                <div className="flex gap-1.5">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <div
+                      key={n}
+                      className={`h-2 flex-1 rounded-full ${n <= level ? 'bg-emerald-500' : 'bg-slate-800'}`}
+                    />
+                  ))}
+                </div>
+                <button
+                  disabled={isMax || userClub.balance < cost}
+                  onClick={() => onUpgradeFacility(fac.key)}
+                  className={`w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 ${
+                    isMax
+                      ? 'bg-slate-800 text-slate-500'
+                      : userClub.balance < cost
+                        ? 'bg-slate-800 text-slate-400'
+                        : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                  }`}
+                >
+                  <ArrowUpCircle className="w-4 h-4" />
+                  {isMax ? '已达最高等级' : `扩建升级至 Lv.${level + 1}（费用 ${formatMoney(cost)}）`}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 3. Expanded Manager RPG & Wealth Spending (Point 8!) */}
+      {subTab === 'manager' && (
+        <div className="space-y-4">
+          <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold">
+                    Lv.{m.level}
+                  </span>
+                  <span className="text-base font-black text-white">{m.name}</span>
+                  <span className="text-xs text-emerald-400 font-semibold">{m.licenseLevel}</span>
+                </div>
+                <div className="text-xs text-slate-400 mt-1">
+                  声望 {m.reputation} · {m.matchesManaged}场 ({m.wins}胜 {m.draws}平 {m.losses}负) · 奖杯 {m.trophies}座
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-xs text-slate-400">个人净资产</div>
+                <div className="text-base font-black text-amber-400">{formatMoney(m.personalWealth)}</div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 text-[11px]">
+              <div className="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+                <span className="text-slate-400 block">执教周薪</span>
+                <span className="font-bold text-white">{formatWage(m.weeklySalary)}</span>
+              </div>
+              <div className="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+                <span className="text-slate-400 block">商业代言收入</span>
+                <span className="font-bold text-emerald-400">+{formatWage(m.passiveIncome ?? 0)}</span>
+              </div>
+              <div className="bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+                <span className="text-slate-400 block">每周资产维护</span>
+                <span className="font-bold text-rose-400">-{formatWage(m.weeklyExpenses ?? 0)}</span>
+              </div>
+            </div>
+
+            <div className="bg-slate-950/70 rounded-xl p-2 border border-slate-800 space-y-1">
+              <div className="flex justify-between text-[11px] text-slate-400">
+                <span>主帅执教等级经验 (Lv.{m.level}/99 · 每5级+1天赋点)</span>
+                <span className="text-emerald-300 font-bold">{m.level >= 99 ? '已满级 Lv.99' : `${m.xp} / ${m.xpToNext} XP`}</span>
+              </div>
+              <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-500 to-amber-400"
+                  style={{ width: `${m.level >= 99 ? 100 : Math.min(100, Math.round((m.xp / Math.max(1, m.xpToNext)) * 100))}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between text-xs pt-1">
+              <span className="font-bold text-slate-300">七维名帅执教属性 (上限 20)</span>
+              <span className="text-amber-300 font-bold">
+                可用天赋点：{m.skillPoints ?? 0}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center">
+              {(
+                [
+                  ['tactical', '战术', m.attributes.tactical],
+                  ['manManagement', '管理', m.attributes.manManagement],
+                  ['negotiation', '谈判', m.attributes.negotiation],
+                  ['youthAssessment', '青训', m.attributes.youthAssessment],
+                  ['fitnessCoaching', '体能', m.attributes.fitnessCoaching],
+                  ['mediaHandling', '公关', m.attributes.mediaHandling ?? 10],
+                  ['financialAcumen', '财务', m.attributes.financialAcumen ?? 10]
+                ] as [keyof ManagerAttributes, string, number][]
+              ).map(([k, label, val]) => (
+                <div key={k} className="bg-slate-950/70 rounded-xl py-2 px-1 border border-slate-800 flex flex-col items-center gap-1">
+                  <div className="text-[10px] text-slate-400">{label}</div>
+                  <div className="text-sm font-black text-emerald-400">{val}</div>
+                  {(m.skillPoints ?? 0) > 0 && val < 20 && (
+                    <button
+                      onClick={() => onInvestSkillPoint(k)}
+                      className="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-black flex items-center gap-0.5"
+                    >
+                      <Plus className="w-2.5 h-2.5" />1
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {(m.awardsWon ?? []).length > 0 && (
+              <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 space-y-1.5">
+                <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1">
+                  <Trophy className="w-3.5 h-3.5" /> 个人执教荣誉奖项 ({m.awardsWon!.length})
+                </div>
+                <div className="space-y-1">
+                  {m.awardsWon!.map((aw, idx) => (
+                    <div key={idx} className="text-[11px] flex items-center justify-between text-slate-200">
+                      <span className="font-semibold">🏅 {aw.awardName}（第 {aw.rank} 名）</span>
+                      <span className="text-[10px] text-slate-400">{aw.date}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <button
+                disabled={!nextLicense}
+                onClick={onUpgradeLicense}
+                className="py-2 px-3 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-indigo-200 text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"
+              >
+                <Award className="w-3.5 h-3.5" />
+                {nextLicense
+                  ? `考取${nextLicense.level} (${formatMoney(nextLicense.cost)})`
+                  : '已达欧足联Pro最高执照'}
+              </button>
+              <button
+                onClick={onRequestPayRaise}
+                className="py-2 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <UserCheck className="w-3.5 h-3.5" /> 向董事会要求涨薪续约
+              </button>
+            </div>
+          </div>
+
+          {/* 18-Item Categorized Personal Wealth Store */}
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <div className="text-sm font-bold text-white flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-amber-400" /> 个人资产投资与名帅品位养成 ({m.ownedPerks.length}/{MANAGER_PERKS.length})
+              </span>
+            </div>
+
+            <div className="flex gap-1.5 overflow-x-auto pb-1 text-[11px]">
+              {(['全部', '学习进修', '幕僚人脉', '豪宅名车', '慈善与商业'] as const).map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setPerkCat(cat)}
+                  className={`px-2.5 py-1 rounded-lg font-bold shrink-0 border ${
+                    perkCat === cat
+                      ? 'bg-amber-500 text-slate-950 border-amber-300'
+                      : 'bg-slate-950 border-slate-800 text-slate-400'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {filteredPerks.map((perk) => {
+                const owned = m.ownedPerks.includes(perk.id);
+                return (
+                  <div
+                    key={perk.id}
+                    className={`p-3 rounded-xl border text-xs space-y-1.5 ${
+                      owned ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slate-800/50 border-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-white">{perk.name}</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 shrink-0">
+                        {perk.category}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-400">{perk.description}</p>
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-emerald-400 font-semibold text-[11px]">{perk.effectText}</span>
+                      <button
+                        disabled={owned || m.personalWealth < perk.cost}
+                        onClick={() => onBuyPerk(perk.id)}
+                        className={`px-2.5 py-1 rounded-lg font-bold shrink-0 ${
+                          owned
+                            ? 'bg-emerald-500/20 text-emerald-300'
+                            : m.personalWealth < perk.cost
+                              ? 'bg-slate-800 text-slate-500'
+                              : 'bg-amber-500 text-slate-950'
+                        }`}
+                      >
+                        {owned ? '已拥有' : formatMoney(perk.cost)}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Career Milestones Hall */}
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div className="text-sm font-bold text-white flex items-center gap-2">
+              <Crown className="w-4 h-4 text-amber-400" /> 名帅终身成就殿堂 ({unlockedSet.size}/{MANAGER_MILESTONES.length})
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {MANAGER_MILESTONES.map((ms) => {
+                const done = unlockedSet.has(ms.id);
+                const tierCls =
+                  ms.tier === '传奇'
+                    ? 'bg-purple-500/20 text-purple-300 border-purple-400/50'
+                    : ms.tier === '金徽'
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+                      : ms.tier === '银徽'
+                        ? 'bg-sky-500/20 text-sky-300 border-sky-400/40'
+                        : 'bg-orange-500/15 text-orange-300 border-orange-500/30';
+                return (
+                  <div
+                    key={ms.id}
+                    className={`p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+                      done ? 'bg-amber-500/15 border-amber-400/50' : 'bg-slate-950/60 border-slate-800 opacity-75'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className={`font-bold flex items-center gap-1.5 flex-wrap ${done ? 'text-amber-300' : 'text-slate-300'}`}>
+                        <span className={`text-[9px] px-1.5 py-0.2 rounded border ${tierCls}`}>{ms.tier}</span>
+                        <span>{done ? '🏆 ' : ''}{ms.title}</span>
+                      </div>
+                      <div className="text-[10px] text-slate-400 mt-0.5">{ms.desc}</div>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-400 shrink-0">{ms.rewardText}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4. Job Market & IndexedDB Save Slots */}
+      {subTab === 'jobs' && (
+        <div className="space-y-4">
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+            <div className="text-sm font-bold text-white flex items-center gap-2">
+              <Briefcase className="w-4 h-4 text-sky-400" /> 跳槽与名帅招聘市场
+            </div>
+
+            {pendingJobs.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-xs font-bold text-amber-300">向您发出的限期面试邀请（30日有效）</div>
+                {pendingJobs.map((job) => {
+                  const daysLeft = Math.max(0, daysBetween(state.currentDate, job.expiresOnDate));
+                  return (
+                    <div key={job.id} className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs space-y-2">
+                      <div className="flex items-center justify-between font-bold text-white">
+                        <button onClick={() => onSelectClub(job.clubId)} className="text-sky-300 hover:underline text-left">
+                          {job.clubName}（{job.leagueName}）
+                        </button>
+                        <span className="text-amber-300">{formatWage(job.offeredSalary)}</span>
+                      </div>
+                      <p className="text-slate-300">{job.reason}</p>
+                      <div className="text-[11px] text-amber-200 flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5" /> 截止日期 {job.expiresOnDate}（剩余 {daysLeft} 天回复）
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <button
+                          onClick={() => onOpenInterview(job.clubId, job.id)}
+                          className="col-span-2 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black"
+                        >
+                          参加董事会终面并决定入职 {job.clubName}
+                        </button>
+                        <button
+                          onClick={() => onRejectJobOffer?.(job.id)}
+                          className="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-bold"
+                        >
+                          拒绝邀约
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="space-y-1.5 max-h-72 overflow-y-auto">
+              {jobMarketClubs.map((c) => {
+                const isVacant = Boolean(c.aiManager?.isVacant);
+                const eligCheck = checkManagerEligibilityForClub(m, c);
+                const eligible = eligCheck.eligible;
+                const failDate = state.lastFailedJobDates?.[c.id];
+                const coolingDays = failDate ? Math.max(0, 60 - daysBetween(failDate, state.currentDate)) : 0;
+                const reqLabel =
+                  c.reputation >= 85
+                    ? `需Pro级照 · 声望≥${c.reputation}`
+                    : c.reputation >= 76
+                      ? `需A级照+ · 声望≥${isVacant ? c.reputation - 2 : c.reputation}`
+                      : `需声望≥${Math.max(50, c.reputation - 5)}`;
+                return (
+                  <div
+                    key={c.id}
+                    className={`px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs ${
+                      isVacant ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-800/60 border-slate-800'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSelectClub(c.id)}
+                      className="flex items-center gap-2 min-w-0 flex-1 text-left"
+                    >
+                      <ClubBadge club={c} size="xs" />
+                      <div className="min-w-0">
+                        <div className="font-bold text-white truncate flex items-center gap-1.5">
+                          <span className="hover:underline">{c.name}</span>
+                          {isVacant && (
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-500/40 shrink-0">
+                              帅位空缺
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[10px] text-slate-400 truncate">
+                          {state.leagues[c.leagueId]?.name} · {reqLabel} ·{' '}
+                          {isVacant
+                            ? '前任下课，急聘新帅'
+                            : c.aiManager
+                              ? `现任: ${c.aiManager.name} (稳固${c.aiManager.jobSecurity}%)`
+                              : ''}
+                        </div>
+                      </div>
+                    </button>
+                    <button
+                      disabled={!eligible || coolingDays > 0}
+                      onClick={() => onOpenInterview(c.id)}
+                      className={`px-3 py-1.5 rounded-lg font-bold shrink-0 ${
+                        coolingDays > 0
+                          ? 'bg-rose-950/60 text-rose-300 border border-rose-500/30'
+                          : eligible
+                            ? isVacant
+                              ? 'bg-amber-500 text-slate-950'
+                              : 'bg-sky-600 hover:bg-sky-500 text-white'
+                            : 'bg-slate-800 text-slate-500'
+                      }`}
+                    >
+                      {coolingDays > 0
+                        ? `冷却${coolingDays}天`
+                        : eligible
+                          ? isVacant
+                            ? '急聘面试'
+                            : '申请面试'
+                          : c.reputation >= 85 && m.licenseLevel !== '欧足联Pro级'
+                            ? '需Pro执照'
+                            : '条件未达标'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="text-sm font-bold text-white flex items-center gap-2">
+                <Save className="w-4 h-4 text-emerald-400" /> 多赛季大容量存档（共 {ALL_SAVE_SLOT_IDS.length} 个槽位）
+              </div>
+              <span className="text-[10px] text-slate-400">精确至秒时间戳</span>
+            </div>
+            <div className="space-y-2 max-h-96 overflow-y-auto pr-0.5">
+              {ALL_SAVE_SLOT_IDS.map((slotId, idx) => {
+                const info = savedSlots.find((s) => s.slotId === slotId);
+                return (
+                  <div key={slotId} className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-white truncate">
+                        存档槽位 {idx + 1}：{info ? `${info.clubName} (${info.season}赛季)` : '空槽位'}
+                      </div>
+                      {info && (
+                        <div className="text-[11px] text-slate-400 mt-0.5">
+                          {info.managerName} · 游戏 {info.currentDate} · 保存于{' '}
+                          <span className="text-emerald-300 font-semibold">{formatSaveTimestamp(info.savedAt)}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={async () => {
+                          await onSaveToSlot(slotId);
+                          setRefreshKey((k) => k + 1);
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                      >
+                        保存
+                      </button>
+                      {info && (
+                        <>
+                          <button
+                            onClick={() => onLoadFromSlot(slotId)}
+                            className="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold"
+                          >
+                            读取
+                          </button>
+                          <button
+                            onClick={async () => {
+                              await deleteSaveSlot(slotId);
+                              setRefreshKey((k) => k + 1);
+                            }}
+                            className="p-1.5 rounded-lg bg-rose-500/20 text-rose-300"
+                            aria-label="删除存档"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            onClick={onExitToMenu}
+            className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center gap-2"
+          >
+            <RotateCcw className="w-4 h-4" /> 返回主菜单（重新选队/开新档）
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};

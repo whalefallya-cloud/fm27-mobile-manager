@@ -1,0 +1,371 @@
+import React, { useEffect } from 'react';
+import { ArrowRight, Briefcase, MessageSquare, Quote, ShieldAlert, User, X } from 'lucide-react';
+import { pushBackHandler } from '../utils/nativeDisplay';
+import type { GameState, NewsItem, Player } from '../types/game';
+import { formatCALabel, formatChineseDate, getCADisplay, shouldHideCA } from '../engine/utils';
+import { ClubBadge } from './ClubBadge';
+import { MatchReportVisual } from './MatchReportVisual';
+import { PlayerAvatar } from './PlayerAvatar';
+
+interface NewsReaderModalProps {
+  item: NewsItem;
+  state: GameState;
+  onClose: () => void;
+  onAnswerPress: (newsId: string, choiceIdx: number) => void;
+  onResolveStaffAction?: (newsId: string, choiceIdx: number) => void;
+  onSelectPlayer: (player: Player) => void;
+  onSelectClub: (clubId: string) => void;
+  onNavigateTab: (tab: 'tactics' | 'competitions' | 'transfers' | 'club', subTab?: string) => void;
+}
+
+export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
+  item,
+  state,
+  onClose,
+  onAnswerPress,
+  onResolveStaffAction,
+  onSelectPlayer,
+  onSelectClub,
+  onNavigateTab
+}) => {
+  useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
+
+  const bannerImg =
+    item.category === 'press'
+      ? '/assets/press-room.jpg'
+      : item.category === 'award'
+        ? '/assets/trophy-cabinet.jpg'
+        : '/assets/stadium-hero.jpg';
+
+  const relatedFixture = item.relatedFixtureId
+    ? state.fixtures.find((f) => f.id === item.relatedFixtureId)
+    : undefined;
+  const activeReport = item.matchReport ?? relatedFixture?.statsSummary;
+  const reportHome = activeReport ? state.clubs[activeReport.homeClubId] : null;
+  const reportAway = activeReport ? state.clubs[activeReport.awayClubId] : null;
+  const relatedClubs = (item.relatedClubIds ?? [])
+    .map((id) => state.clubs[id])
+    .filter(Boolean);
+  const relatedPlayers = (item.relatedPlayerIds ?? [])
+    .map((id) => state.players[id])
+    .filter(Boolean);
+
+  return (
+    <div className="fixed inset-0 z-50 bg-[#0b111e] flex flex-col overflow-hidden">
+      {/* Full-screen Atmospheric Banner */}
+      <div className="fm-preserve-dark relative h-48 sm:h-52 w-full shrink-0 overflow-hidden bg-slate-950 border-b border-slate-800">
+        <img src={bannerImg} alt={item.title} className="w-full h-full object-cover opacity-55" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b111e] via-slate-950/60 to-transparent" />
+        <button
+          onClick={onClose}
+          className="absolute safe-floating-close right-3 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-950/90 text-slate-100 hover:bg-slate-800 border border-white/15 shadow-lg backdrop-blur"
+          aria-label="关闭新闻"
+        >
+          <X className="w-5 h-5" />
+        </button>
+        <div className="absolute bottom-3 left-4 right-4 max-w-3xl mx-auto">
+          <div className="text-[11px] font-bold text-emerald-400">
+            {formatChineseDate(item.date)} · {item.subtitle ?? item.senderRole}
+          </div>
+          <h3 className="text-lg sm:text-xl font-black text-white leading-snug mt-0.5">
+            {item.title}
+          </h3>
+        </div>
+      </div>
+
+      {/* Full-screen Scrollable Article Body */}
+      <div className="flex-1 overflow-y-auto p-4 max-w-3xl w-full mx-auto space-y-4">
+        <div className="flex items-center justify-between text-xs border-b border-slate-800 pb-3">
+          <div className="flex items-center gap-2.5 text-slate-300">
+            <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center">
+              <User className="w-4 h-4 text-emerald-400" />
+            </div>
+            <div>
+              <div className="font-bold text-white">{item.senderName}</div>
+              <div className="text-[11px] text-slate-400">{item.senderRole}</div>
+            </div>
+          </div>
+          {item.importance === 'breaking' && (
+            <span className="px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[11px] font-bold">
+              重磅头条
+            </span>
+          )}
+        </div>
+
+        <div className="space-y-3 text-sm text-slate-200 leading-relaxed">
+          <p className="font-semibold text-white">{item.body}</p>
+          {item.paragraphs?.map((para, i) => (
+            <p key={i} className="text-slate-300">
+              {para}
+            </p>
+          ))}
+        </div>
+
+        {/* Rich Structured FM Data Snapshot */}
+        {item.richFacts && item.richFacts.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {item.richFacts.map((fact, idx) => {
+              const toneClass =
+                fact.tone === 'emerald'
+                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+                  : fact.tone === 'amber'
+                    ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
+                    : fact.tone === 'rose'
+                      ? 'border-rose-500/35 bg-rose-500/10 text-rose-300'
+                      : 'border-sky-500/35 bg-sky-500/10 text-sky-300';
+              return (
+                <div key={idx} className={`rounded-xl border px-3 py-2 ${toneClass}`}>
+                  <div className="text-[10px] opacity-80">{fact.label}</div>
+                  <div className="text-xs sm:text-sm font-black mt-0.5 truncate">{fact.value}</div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Visual Data Analytics Report & Timeline */}
+        {activeReport && reportHome && reportAway && (
+          <MatchReportVisual
+            homeClub={reportHome}
+            awayClub={reportAway}
+            homeScore={relatedFixture?.homeGoals ?? 0}
+            awayScore={relatedFixture?.awayGoals ?? 0}
+            report={activeReport}
+          />
+        )}
+
+        {/* Complete 11-Man Best XI Visual Grid */}
+        {item.teamOfPeriod && item.teamOfPeriod.length > 0 && (
+          <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-bold text-amber-300">
+              <span>🏅 官方最佳 {item.teamOfPeriod.length} 人大名单</span>
+              <span className="text-[10px] text-slate-400 font-normal">点击球员可查看完整档案</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              {item.teamOfPeriod.map((m, idx) => {
+                const pl = state.players[m.targetId];
+                const club = m.clubId ? state.clubs[m.clubId] : undefined;
+                return (
+                  <button
+                    key={`${m.targetId}_${idx}`}
+                    onClick={() => {
+                      if (pl) onSelectPlayer(pl);
+                    }}
+                    className="flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-amber-400/50 text-left text-xs transition"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-5 h-5 rounded-md bg-amber-500/15 text-amber-300 font-black text-[10px] flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      {pl && (
+                        <PlayerAvatar
+                          avatar={pl.avatar}
+                          primaryColor={club?.primaryColor}
+                          secondaryColor={club?.secondaryColor}
+                          size="sm"
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="font-bold text-white truncate">{m.name}</div>
+                        <div className="text-[10px] text-slate-400 truncate">
+                          {m.positionLabel} · {m.clubName}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0 ml-2">
+                      <div className="font-black text-emerald-400 text-[11px]">{m.score}分</div>
+                      <div className="text-[10px] text-slate-400">{m.statSummary}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {item.quote && (
+          <blockquote className="p-3.5 rounded-xl bg-emerald-500/10 border-l-4 border-emerald-400 text-xs sm:text-sm text-emerald-200 italic flex items-start gap-2">
+            <Quote className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+            <span>{item.quote}</span>
+          </blockquote>
+        )}
+
+        {/* Clickable Related Clubs & Players */}
+        {(relatedClubs.length > 0 || relatedPlayers.length > 0) && (
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+            <div className="text-xs font-bold text-slate-400">
+              新闻提及俱乐部与球员（点击任意俱乐部可查主队/球探 · 点击球员查档案）
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {relatedClubs.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => onSelectClub(c.id)}
+                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600/20 border border-slate-700 hover:border-emerald-400 flex items-center gap-1.5 text-xs text-slate-100 font-bold transition"
+                >
+                  <ClubBadge club={c} size="xs" />
+                  <span>{c.name}</span>
+                  <span className="text-[10px] text-emerald-400">查看主队 ›</span>
+                </button>
+              ))}
+              {relatedPlayers.map((p) => {
+                const c = p.clubId ? state.clubs[p.clubId] : null;
+                return (
+                  <button
+                    key={p.id}
+                    onClick={() => onSelectPlayer(p)}
+                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-600/20 border border-slate-700 hover:border-sky-400 flex items-center gap-1.5 text-xs text-white font-bold transition"
+                  >
+                    <PlayerAvatar
+                      avatar={p.avatar}
+                      primaryColor={c?.primaryColor}
+                      secondaryColor={c?.secondaryColor}
+                      size="sm"
+                    />
+                    <span>{p.name}</span>
+                    <span className="text-[10px] text-amber-300">
+                      {(() => {
+                        const cd = getCADisplay(p, p.clubId === state.userClubId);
+                        if (shouldHideCA()) return cd.unlockedExact ? formatCALabel(p.ca, { compact: true }) : cd.shortLabel;
+                        return cd.shortLabel;
+                      })()}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Interactive Staff Delegation Workflow (DoF / Chief Scout / Head Physio / Chief Analyst) */}
+        {item.staffAction && (
+          <div className="bg-slate-900/85 border border-emerald-500/35 rounded-2xl p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs font-black text-emerald-300 flex items-center gap-1.5">
+                <Briefcase className="w-4 h-4" /> 高层职员事务委派与亲理决策
+              </div>
+              {item.staffAction.needsManagerFollowUp && (
+                <span className="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold flex items-center gap-1">
+                  <ShieldAlert className="w-3 h-3" /> 委派遇阻 · 需主帅亲自出面
+                </span>
+              )}
+            </div>
+            <div className="space-y-2">
+              {item.staffAction.options.map((opt, idx) => {
+                const resolved = item.staffAction!.resolvedIndex !== undefined;
+                const picked = item.staffAction!.resolvedIndex === idx;
+                return (
+                  <button
+                    key={opt.id}
+                    disabled={resolved || !onResolveStaffAction}
+                    onClick={() => onResolveStaffAction?.(item.id, idx)}
+                    className={`w-full text-left p-3 rounded-xl border text-xs transition ${
+                      picked
+                        ? 'bg-emerald-600/25 border-emerald-500 text-emerald-200'
+                        : resolved
+                          ? 'bg-slate-950/60 border-slate-800 text-slate-500'
+                          : 'bg-slate-800/85 hover:bg-slate-800 border-slate-700 text-white'
+                    }`}
+                  >
+                    <div className="font-bold flex items-center justify-between gap-2">
+                      <span>{opt.label}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
+                          opt.kind === 'delegate'
+                            ? 'bg-sky-500/20 text-sky-300'
+                            : 'bg-amber-500/20 text-amber-300'
+                        }`}
+                      >
+                        {opt.kind === 'delegate' ? '委派高层' : '主教练亲理'}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-1">{opt.summaryHint}</div>
+                  </button>
+                );
+              })}
+            </div>
+            {item.staffAction.outcomeNote && (
+              <div
+                className={`p-3 rounded-xl border text-xs leading-relaxed ${
+                  item.staffAction.needsManagerFollowUp
+                    ? 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+                    : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200'
+                }`}
+              >
+                {item.staffAction.outcomeNote}
+                {item.staffAction.needsManagerFollowUp &&
+                  item.staffAction.targetPlayerId &&
+                  state.players[item.staffAction.targetPlayerId] && (
+                    <button
+                      onClick={() => {
+                        const targetP = state.players[item.staffAction!.targetPlayerId!];
+                        onClose();
+                        if (targetP) onSelectPlayer(targetP);
+                      }}
+                      className="mt-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] block"
+                    >
+                      主教练立即亲自接手谈判 / 处置 →
+                    </button>
+                  )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Interactive Press Conference Choices inside news item */}
+        {item.pressChoices && (
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <MessageSquare className="w-4 h-4" /> 主教练公开回应发言
+            </div>
+            {item.pressChoices.map((ch, idx) => {
+              const answered = item.pressAnsweredIndex !== undefined;
+              const picked = item.pressAnsweredIndex === idx;
+              return (
+                <button
+                  key={idx}
+                  disabled={answered}
+                  onClick={() => onAnswerPress(item.id, idx)}
+                  className={`w-full text-left p-3 rounded-xl border text-xs transition ${
+                    picked
+                      ? 'bg-emerald-600/25 border-emerald-500 text-emerald-200'
+                      : answered
+                        ? 'bg-slate-950/60 border-slate-800 text-slate-500'
+                        : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-200'
+                  }`}
+                >
+                  <div className="font-semibold">{ch.label}</div>
+                  <div className="text-[10px] text-emerald-400 mt-1">{ch.effectText}</div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Footer Actions */}
+      <div className="px-4 py-3 bg-slate-950 border-t border-slate-800 shrink-0">
+        <div className="max-w-3xl mx-auto flex gap-2">
+          {item.actionTab && (
+            <button
+              onClick={() => {
+                onClose();
+                onNavigateTab(item.actionTab!, item.actionSubTab);
+              }}
+              className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+            >
+              <span>{item.actionLabel ?? '前往对应板块处理'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
+          <button
+            onClick={onClose}
+            className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+          >
+            关闭返回
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

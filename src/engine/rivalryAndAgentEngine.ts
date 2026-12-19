@@ -1,0 +1,149 @@
+import type { AgentPitchOffer, Club, GameState, Player } from '../types/game';
+import { clamp, formatMoney, positionLabel, randInt, uid } from './utils';
+
+/**
+ * Historical, city, and fierce sporting arch-rivals across all 7 European nations.
+ * Direct transfers or loans between these clubs are strictly blocked in realistic mode.
+ */
+export const ARCH_RIVAL_GROUPS: readonly (readonly string[])[] = [
+  // England
+  ['arsenal', 'tottenham', 'chelsea'],
+  ['liverpool', 'man_utd', 'everton'],
+  ['man_city', 'man_utd'],
+  ['newcastle', 'sunderland'],
+  // Spain
+  ['real_madrid', 'barcelona', 'atletico'],
+  // Italy
+  ['inter', 'ac_milan', 'juventus'],
+  ['roma', 'lazio'],
+  // Germany
+  ['bayern', 'dortmund'],
+  // France
+  ['psg', 'marseille'],
+  ['lyon', 'marseille'],
+  // Netherlands
+  ['ajax', 'feyenoord', 'psv'],
+  // Portugal
+  ['benfica', 'porto', 'sporting_cp']
+];
+
+export function areArchRivals(
+  clubs: Record<string, Club>,
+  clubAId?: string | null,
+  clubBId?: string | null
+): boolean {
+  if (!clubAId || !clubBId || clubAId === clubBId) return false;
+  for (const group of ARCH_RIVAL_GROUPS) {
+    if (group.includes(clubAId) && group.includes(clubBId)) {
+      return true;
+    }
+  }
+  const cA = clubs[clubAId];
+  const cB = clubs[clubBId];
+  if (cA && cB && cA.city === cB.city && cA.leagueId === cB.leagueId) {
+    return true;
+  }
+  return false;
+}
+
+const SUPER_AGENTS = [
+  { name: 'Jorge Mendes · Gestifute 经纪行', defaultPct: 10 },
+  { name: 'Rafaela Pimenta · 国际超级经纪团', defaultPct: 11 },
+  { name: 'Pini Zahavi · Gol 体育经纪', defaultPct: 12 },
+  { name: 'Volker Struth · Sports360', defaultPct: 8 },
+  { name: 'Jonathan Barnett · ICM 球星代理', defaultPct: 9 }
+] as const;
+
+export function getRecommendedAgentPct(player: Player): number {
+  if (player.clubId === null) return 12;
+  if (player.ca >= 170) return 11;
+  if (player.age <= 21 && player.pa >= 165) return 10;
+  return 8;
+}
+
+export function computeAgentCommissionFee(
+  transferFeeTotal: number,
+  weeklyWage: number,
+  years: number,
+  agentPct: number
+): number {
+  const safePct = clamp(agentPct, 3, 20);
+  const transferCut = Math.round(transferFeeTotal * (safePct / 100));
+  const contractCut = Math.round(weeklyWage * 52 * Math.max(1, years) * (safePct / 250));
+  return Math.max(25_000, Math.round((transferCut + contractCut) / 5_000) * 5_000);
+}
+
+/**
+ * Generates actionable super-agent transfer pitches offering realistic discounts
+ * with transparent brokerage commission cut.
+ */
+export function refreshAgentPitches(state: GameState): void {
+  const userClub = state.clubs[state.userClubId];
+  if (!userClub) return;
+
+  state.agentPitches = (state.agentPitches ?? []).filter(
+    (p) => p.expiresOnDate >= state.currentDate && state.players[p.playerId]?.clubId !== userClub.id
+  );
+  if (state.agentPitches.length >= 4) return;
+
+  const existingPlayerIds = new Set(state.agentPitches.map((p) => p.playerId));
+  const candidates = Object.values(state.players).filter((p) => {
+    if (!p.clubId || p.clubId === userClub.id || p.isYouth) return false;
+    if (existingPlayerIds.has(p.id)) return false;
+    if (areArchRivals(state.clubs, userClub.id, p.clubId)) return false;
+    if (p.ca < Math.max(115, userClub.reputation + 40)) return false;
+    if (p.marketValue > Math.max(45_000_000, userClub.transferBudget * 1.4)) return false;
+    return p.contractEndSeason <= state.season + 1 || p.transferListed || Boolean(p.unhappiness) || p.age <= 24;
+  });
+
+  if (candidates.length === 0) return;
+  const pick = candidates[randInt(0, candidates.length - 1)];
+  const seller = state.clubs[pick.clubId!];
+  const agent = SUPER_AGENTS[randInt(0, SUPER_AGENTS.length - 1)];
+  const discountRatio = pick.transferListed ? 0.84 : pick.contractEndSeason <= state.season + 1 ? 0.88 : 0.94;
+  const askingFee = Math.max(200_000, Math.round((pick.marketValue * discountRatio) / 50_000) * 50_000);
+  const commissionPct = clamp(agent.defaultPct + (pick.ca >= 165 ? 2 : 0), 6, 15);
+  const reason = pick.transferListed
+    ? `${seller?.shortName ?? '母队'} 已将其放入可出售名单，经纪人主动寻求下家`
+    : pick.contractEndSeason <= state.season + 1
+      ? '合同进入最后一年，经纪人争取低价转会窗口套现佣金'
+      : '客户希望转投更具竞争力的欧战平台';
+
+  const expiresDate = (() => {
+    const d = new Date(`${state.currentDate}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 14);
+    return d.toISOString().slice(0, 10);
+  })();
+
+  const pitch: AgentPitchOffer = {
+    id: uid('pitch'),
+    playerId: pick.id,
+    fromClubId: pick.clubId,
+    agentName: agent.name,
+    askingFee,
+    commissionPct,
+    reason,
+    createdDate: state.currentDate,
+    expiresOnDate: expiresDate
+  };
+  state.agentPitches.unshift(pitch);
+
+  state.news.unshift({
+    id: uid('news'),
+    date: state.currentDate,
+    season: state.season,
+    title: `💼 超级经纪人推销：${pick.name}（代理报价 ${formatMoney(askingFee)} · 抽成 ${commissionPct}%）`,
+    subtitle: `${agent.name} · ${seller?.shortName ?? '海外联赛'} ${positionLabel(pick.position)}`,
+    senderName: agent.name,
+    senderRole: '超级经纪人直推',
+    body: `${agent.name} 正式致函 ${userClub.name} 体育总监：${reason}。若我方以 ${formatMoney(askingFee)} 报价并支付 ${commissionPct}% 中介抽成佣金，球员方面愿意立刻跳过繁琐试探进入实质签约。`,
+    relatedClubIds: seller ? [seller.id, userClub.id] : [userClub.id],
+    relatedPlayerIds: [pick.id],
+    category: 'transfer',
+    importance: pick.ca >= 158 ? 'breaking' : 'normal',
+    read: false,
+    actionTab: 'transfers',
+    actionSubTab: 'agent',
+    actionLabel: '前往经纪推销大厅查看'
+  });
+}

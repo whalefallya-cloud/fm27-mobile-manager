@@ -1,0 +1,721 @@
+import React, { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  Award,
+  Bell,
+  Briefcase,
+  Calendar,
+  ChevronRight,
+  FastForward,
+  Play,
+  Sparkles,
+  StepForward,
+  TrendingUp,
+  Trophy,
+  Wallet
+} from 'lucide-react';
+import type { Fixture, GameState, NewsItem, Player, TrainingFocus, TrainingIntensity } from '../types/game';
+import { sortStandings } from '../engine/scheduler';
+import { daysBetween, formatChineseDate, formatMoney, getWeekdayLabel } from '../engine/utils';
+import { ClubBadge, LeagueBadge } from './ClubBadge';
+import { NewsReaderModal } from './NewsReaderModal';
+
+interface DashboardTabProps {
+  state: GameState;
+  todayUserFixture: Fixture | null;
+  upcomingUserFixture: Fixture | null;
+  onPlayMatch: (fixture: Fixture) => void;
+  onQuickSimulateMatch: (fixture: Fixture) => void;
+  onAdvanceOneDay: () => void;
+  onContinueToNextEvent: () => void;
+  onRunDailyTraining: (focus: TrainingFocus, intensity: TrainingIntensity) => void;
+  onStartNextSeason: () => void;
+  onMarkAllNewsRead: () => void;
+  onMarkNewsRead: (newsId: string) => void;
+  onAnswerPress: (newsId: string, choiceIdx: number) => void;
+  onResolveStaffAction?: (newsId: string, choiceIdx: number) => void;
+  onSelectPlayer: (player: Player) => void;
+  onSelectClub: (clubId: string) => void;
+  onOpenPressSession?: (sessionId: string) => void;
+  onDelegatePressSession?: (sessionId: string) => void;
+  onOpenCeremony?: (ceremonyId: string) => void;
+  onDismissCeremony?: (ceremonyId: string) => void;
+  onOpenDrawModal?: (compId: 'ucl' | 'uel' | 'uecl') => void;
+  onOpenCupDraw?: (cupId: string) => void;
+  onOpenBoardMeeting?: () => void;
+  onDecideDeadlineDay?: (participate: boolean) => void;
+  onAdvanceDeadlineHour?: () => void;
+  onOpenLoanDecision?: () => void;
+  externalOpenNews?: { id: string; nonce: number } | null;
+  onGoToTab: (tab: 'tactics' | 'competitions' | 'transfers' | 'club', subTab?: string) => void;
+}
+
+export const DashboardTab: React.FC<DashboardTabProps> = ({
+  state,
+  todayUserFixture,
+  upcomingUserFixture,
+  onPlayMatch,
+  onQuickSimulateMatch,
+  onAdvanceOneDay,
+  onContinueToNextEvent,
+  onStartNextSeason,
+  onMarkAllNewsRead,
+  onMarkNewsRead,
+  onAnswerPress,
+  onResolveStaffAction,
+  onSelectPlayer,
+  onSelectClub,
+  onOpenPressSession,
+  onDelegatePressSession,
+  onOpenCeremony,
+  onDismissCeremony,
+  onOpenDrawModal,
+  onOpenCupDraw,
+  onOpenBoardMeeting,
+  onDecideDeadlineDay,
+  onAdvanceDeadlineHour,
+  onOpenLoanDecision,
+  externalOpenNews,
+  onGoToTab
+}) => {
+  const [newsFilter, setNewsFilter] = useState<
+    | 'all'
+    | 'unread'
+    | 'match'
+    | 'transfer'
+    | 'scouting'
+    | 'staff'
+    | 'analytics'
+    | 'finance'
+    | 'award'
+    | 'europe_draw'
+    | 'press'
+    | 'manager'
+  >('all');
+  const [readingItemId, setReadingItemId] = useState<string | null>(null);
+  const unreadCount = state.news.filter((n) => !n.read).length;
+
+  useEffect(() => {
+    if (externalOpenNews?.id) {
+      setReadingItemId(externalOpenNews.id);
+      onMarkNewsRead(externalOpenNews.id);
+    }
+  }, [externalOpenNews?.nonce]);
+
+  const club = state.clubs[state.userClubId];
+  const league = state.leagues[club.leagueId];
+  const sortedTable = league
+    ? sortStandings(Object.values(state.standings[league.id] ?? {}))
+    : [];
+  const rank = sortedTable.findIndex((r) => r.clubId === club.id) + 1;
+  const userRow = sortedTable[rank - 1];
+
+  const pendingIncomingOffers = state.transferOffers.filter(
+    (o) => o.isIncomingToUser && (o.status === 'pending' || o.status === 'countered')
+  );
+  const pendingJobOffers = state.jobOffers.filter((j) => j.status === 'pending');
+  const pendingDraws = (['ucl', 'uel', 'uecl'] as const).filter(
+    (id) => Boolean(state.european[id]?.pendingDrawPairs)
+  );
+  const pendingCupDraws = Object.values(state.domesticCupDraws ?? {}).filter((d) => !d.completed);
+  const pendingCeremonies = (state.pendingCeremonies ?? []).filter((c) => !c.congratulated);
+  const pendingPressSessions = (state.pendingPressConferences ?? []).filter((s) => !s.completed);
+
+  const displayFixture = todayUserFixture ?? upcomingUserFixture;
+  const oppClub = displayFixture
+    ? state.clubs[
+        displayFixture.homeClubId === club.id
+          ? displayFixture.awayClubId
+          : displayFixture.homeClubId
+      ]
+    : null;
+  const isHome = displayFixture?.homeClubId === club.id;
+  const daysUntilNext = displayFixture ? daysBetween(state.currentDate, displayFixture.date) : null;
+
+  const filteredNews = state.news.filter((n) => {
+    if (newsFilter === 'all') return true;
+    if (newsFilter === 'unread') return !n.read;
+    if (newsFilter === 'staff') {
+      return n.category === 'staff' || n.category === 'injury' || Boolean(n.staffAction);
+    }
+    if (newsFilter === 'manager')
+      return (
+        n.category === 'manager' ||
+        n.category === 'staff' ||
+        n.category === 'board' ||
+        n.category === 'youth' ||
+        n.category === 'injury' ||
+        n.category === 'contract'
+      );
+    if (newsFilter === 'transfer')
+      return (
+        n.category === 'transfer' ||
+        n.category === 'loan' ||
+        n.category === 'rumour' ||
+        n.category === 'deadline'
+      );
+    if (newsFilter === 'scouting')
+      return (
+        n.category === 'scouting' ||
+        n.category === 'training' ||
+        n.category === 'record'
+      );
+    return n.category === newsFilter;
+  });
+
+  const readingItem = readingItemId ? state.news.find((n) => n.id === readingItemId) ?? null : null;
+
+  const newsTag = (cat: NewsItem['category']) => {
+    const map: Record<NewsItem['category'], { label: string; cls: string }> = {
+      match: { label: '战报', cls: 'bg-emerald-500/20 text-emerald-300' },
+      europe_draw: { label: '欧战抽签', cls: 'bg-indigo-500/20 text-indigo-300' },
+      transfer: { label: '转会', cls: 'bg-sky-500/20 text-sky-300' },
+      loan: { label: '租借', cls: 'bg-cyan-500/20 text-cyan-300' },
+      rumour: { label: '转会流言', cls: 'bg-violet-500/20 text-violet-300' },
+      deadline: { label: '截止日', cls: 'bg-rose-500/25 text-rose-300' },
+      contract: { label: '合约条款', cls: 'bg-amber-500/20 text-amber-300' },
+      scouting: { label: '球探情报', cls: 'bg-lime-500/20 text-lime-300' },
+      training: { label: '训练动态', cls: 'bg-teal-500/20 text-teal-300' },
+      record: { label: '纪录里程碑', cls: 'bg-yellow-500/20 text-yellow-300' },
+      injury: { label: '伤病', cls: 'bg-rose-500/20 text-rose-300' },
+      youth: { label: '青训', cls: 'bg-purple-500/20 text-purple-300' },
+      staff: { label: '职员', cls: 'bg-teal-500/20 text-teal-300' },
+      manager: { label: '主帅', cls: 'bg-amber-500/20 text-amber-300' },
+      board: { label: '董事会', cls: 'bg-slate-700 text-slate-200' },
+      award: { label: '荣誉', cls: 'bg-yellow-500/20 text-yellow-300' },
+      press: { label: '发布会', cls: 'bg-purple-500/20 text-purple-300' },
+      analytics: { label: '分析报告', cls: 'bg-indigo-500/20 text-indigo-300' },
+      finance: { label: '财务商务', cls: 'bg-lime-500/20 text-lime-300' }
+    };
+    const m = map[cat] ?? { label: '动态', cls: 'bg-slate-700 text-slate-200' };
+    return <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${m.cls}`}>{m.label}</span>;
+  };
+
+  const pendingBoardMeeting =
+    state.pendingBoardMeeting && !state.pendingBoardMeeting.attended ? state.pendingBoardMeeting : null;
+
+  return (
+    <div className="space-y-4">
+      {pendingBoardMeeting && (
+        <button
+          onClick={() => onOpenBoardMeeting?.()}
+          className="w-full bg-rose-500/20 border border-rose-400/70 rounded-xl p-3.5 flex items-center justify-between text-left animate-pulse"
+        >
+          <div className="text-xs text-rose-100 font-black flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-300 shrink-0" />
+            <span>必席董事会：{pendingBoardMeeting.title}（未完成出席前无法推进日程）</span>
+          </div>
+          <span className="text-xs font-black text-rose-200 shrink-0">立即参会 →</span>
+        </button>
+      )}
+      {/* Real Daily Calendar & Matchday / Non-Matchday Card */}
+      {state.seasonEnded ? (
+        <div className="bg-gradient-to-br from-amber-600/20 via-slate-900 to-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-3">
+          <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
+            <Trophy className="w-5 h-5" /> {state.season}/{String(state.season + 1).slice(-2)} 赛季圆满收官！
+          </div>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            本赛季所有国内与欧战赛事已结束，球队最终位列{' '}
+            <span className="font-bold text-white">
+              {league?.name ?? '联赛'} 第 {rank || '-'} 名
+            </span>
+            （{userRow?.points ?? 0} 分）。立即开启新赛季，体验跨赛季升降级、青训成长与历史归档！
+          </p>
+          <button
+            onClick={onStartNextSeason}
+            className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
+          >
+            <Sparkles className="w-4 h-4" /> 开启 {state.season + 1}/{String(state.season + 2).slice(-2)} 新赛季
+          </button>
+        </div>
+      ) : (
+        <div className="bg-gradient-to-br from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/35 rounded-2xl p-4 space-y-3.5 shadow-lg">
+          {/* Date Strip */}
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-emerald-400 font-bold flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5" />
+              {formatChineseDate(state.currentDate)} · {getWeekdayLabel(state.currentDate)}
+            </span>
+            <span
+              className={`px-2 py-0.5 rounded-full font-bold ${
+                todayUserFixture
+                  ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50'
+                  : 'bg-slate-800 text-slate-300'
+              }`}
+            >
+              {todayUserFixture
+                ? '今天是比赛日！'
+                : daysUntilNext !== null
+                  ? `距下场还有 ${daysUntilNext} 天`
+                  : '休赛期训练日'}
+            </span>
+          </div>
+
+          {displayFixture && oppClub && (
+            <div className="flex items-center justify-between gap-2 py-2 bg-slate-950/45 rounded-xl px-3 border border-white/5">
+              <button
+                type="button"
+                onClick={() => onSelectClub((isHome ? club : oppClub).id)}
+                className="flex items-center gap-2 flex-1 min-w-0 text-left hover:opacity-85 transition"
+              >
+                <ClubBadge club={isHome ? club : oppClub} size="md" />
+                <div className="min-w-0">
+                  <div className="font-bold text-xs sm:text-sm text-white leading-tight break-words">
+                    {isHome ? club.name : oppClub.name}
+                  </div>
+                </div>
+              </button>
+
+              <div className="text-center shrink-0 px-1.5 flex flex-col items-center gap-0.5">
+                <div className="text-[10px] text-amber-400 font-bold flex items-center justify-center gap-1">
+                  {displayFixture.competitionType !== 'friendly' && (
+                    <LeagueBadge
+                      leagueId={displayFixture.competitionId}
+                      name={displayFixture.competitionName}
+                      size="xs"
+                    />
+                  )}
+                  <span>
+                    {displayFixture.competitionName}
+                    {displayFixture.round > 0 && displayFixture.competitionType !== 'friendly'
+                      ? ` · 第${displayFixture.round}轮`
+                      : ''}
+                  </span>
+                </div>
+                <div className="text-sm font-black text-slate-300">VS</div>
+                <div className="text-[10px] text-slate-400">{displayFixture.date}</div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onSelectClub((isHome ? oppClub : club).id)}
+                className="flex items-center justify-end gap-2 flex-1 min-w-0 text-right hover:opacity-85 transition"
+              >
+                <div className="min-w-0 text-right">
+                  <div className="font-bold text-xs sm:text-sm text-white leading-tight break-words">
+                    {isHome ? oppClub.name : club.name}
+                  </div>
+                </div>
+                <ClubBadge club={isHome ? oppClub : club} size="md" />
+              </button>
+            </div>
+          )}
+
+          {todayUserFixture ? (
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                onClick={() => onPlayMatch(todayUserFixture)}
+                className="col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20"
+              >
+                <Play className="w-4 h-4 fill-white" /> 进入 3D 比赛日
+              </button>
+              <button
+                onClick={() => onQuickSimulateMatch(todayUserFixture)}
+                className="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1 border border-slate-700"
+              >
+                <FastForward className="w-3.5 h-3.5" /> 速算本场
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-[11px] px-1 text-slate-400">
+                <span className="truncate">
+                  {state.dailyTraining.autoTraining !== false ? '✅ 自动训练托管中' : '训练日手动配置'} · 熟练度 {Math.round(club.tacticalFamiliarity)}%
+                </span>
+                <button
+                  onClick={() => onGoToTab('tactics', 'training')}
+                  className="text-emerald-400 hover:underline font-bold shrink-0 ml-2"
+                >
+                  配置训练 →
+                </button>
+              </div>
+
+              {/* Transfer Deadline Day Interactive Hourly Mode OR Normal Continue */}
+              {state.deadlineDay?.promptPending ? (
+                <div className="bg-gradient-to-r from-rose-600/25 via-amber-600/20 to-slate-900 border border-amber-400/60 rounded-xl p-3 space-y-2.5">
+                  <div className="text-xs font-black text-amber-300 flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4" />
+                    今日为 {state.deadlineDay.windowLabel}！是否参与压哨按小时推进谈判？
+                  </div>
+                  <div className="text-[11px] text-slate-300 leading-relaxed">
+                    加入截止日大厅后，时间将从 09:00 按小时实时流转至 23:00 关窗，所有报价 1 小时内获批，并推送实时转会流与压哨求购传真。
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => onDecideDeadlineDay?.(true)}
+                      className="py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs"
+                    >
+                      加入截止日大厅 (按小时)
+                    </button>
+                    <button
+                      onClick={() => onDecideDeadlineDay?.(false)}
+                      className="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700"
+                    >
+                      跳过截止日 (委托总监)
+                    </button>
+                  </div>
+                </div>
+              ) : state.deadlineDay?.participating && !state.deadlineDay.completed ? (
+                <div className="bg-gradient-to-r from-rose-950/60 via-slate-900 to-amber-950/40 border border-rose-500/50 rounded-xl p-3 space-y-2.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-black text-rose-300">
+                      ⏰ {state.deadlineDay.windowLabel} · 当前 {String(state.deadlineDay.currentHour).padStart(2, '0')}:00
+                    </span>
+                    <span className="text-[11px] font-bold text-amber-300">
+                      距关窗剩余 {Math.max(0, 23 - state.deadlineDay.currentHour)} 小时
+                    </span>
+                  </div>
+                  <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all"
+                      style={{
+                        width: `${Math.min(100, Math.round(((state.deadlineDay.currentHour - 9) / 14) * 100))}%`
+                      }}
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      onClick={() => onAdvanceDeadlineHour?.()}
+                      className="col-span-2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow-lg"
+                    >
+                      ⚡ 推进 1 小时（至 {String(Math.min(23, state.deadlineDay.currentHour + 1)).padStart(2, '0')}:00）
+                    </button>
+                    <button
+                      onClick={() => onGoToTab('transfers')}
+                      className="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-amber-500/40"
+                    >
+                      压哨谈判室 →
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    onClick={onContinueToNextEvent}
+                    className="col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg"
+                  >
+                    <FastForward className="w-4 h-4" /> 继续（推进至下一比赛/事件）
+                  </button>
+                  <button
+                    onClick={onAdvanceOneDay}
+                    className="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1 border border-slate-700"
+                  >
+                    <StepForward className="w-3.5 h-3.5" /> 推进1天
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Alerts */}
+      {state.manager.sacked && (
+        <button
+          onClick={() => onGoToTab('club')}
+          className="w-full bg-rose-600/20 border border-rose-500/60 rounded-xl p-3 flex items-center justify-between text-left"
+        >
+          <div className="text-xs text-rose-200 font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            您已被董事会解除主教练职务！请立即前往「俱乐部 → 执教跳槽」应聘空缺帅位！
+          </div>
+          <span className="text-xs font-bold text-rose-300 shrink-0">求职 →</span>
+        </button>
+      )}
+
+      {!state.manager.sacked && (club.boardWarningLevel ?? 0) > 0 && (
+        <button
+          onClick={() => onGoToTab('tactics')}
+          className={`w-full rounded-xl p-3 flex items-center justify-between text-left border ${
+            (club.boardWarningLevel ?? 0) >= 2
+              ? 'bg-rose-500/20 border-rose-500/60'
+              : 'bg-amber-500/15 border-amber-500/50'
+          }`}
+        >
+          <div className="text-xs text-amber-100 font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+            {(club.boardWarningLevel ?? 0) >= 2
+              ? '【董事会最后通牒】若近期战绩持续低迷将触发解雇，请立刻调整战术抢分！'
+              : `【执教信心预警】董事会信心滑落至 ${club.boardConfidence}%，请尽快回升战绩。`}
+          </div>
+          <span className="text-xs font-bold text-amber-300 shrink-0">查看 →</span>
+        </button>
+      )}
+
+      {pendingCeremonies.length > 0 && (
+        <div className="w-full bg-gradient-to-r from-amber-500/25 via-yellow-500/15 to-amber-500/25 border border-amber-400/60 rounded-xl p-3 flex items-center justify-between gap-2 shadow-lg">
+          <button
+            onClick={() => onOpenCeremony?.(pendingCeremonies[0].id)}
+            className="text-xs text-amber-200 font-bold flex items-center gap-2 text-left flex-1 min-w-0"
+          >
+            <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+            <span className="truncate">年度足坛荣誉颁奖盛典：{pendingCeremonies[0].awardName}！点击领奖</span>
+          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              onClick={() => onOpenCeremony?.(pendingCeremonies[0].id)}
+              className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-black"
+            >
+              领奖
+            </button>
+            <button
+              onClick={() => onDismissCeremony?.(pendingCeremonies[0].id)}
+              className="px-2 py-1 rounded-lg bg-slate-800/80 text-slate-300 text-xs font-bold border border-slate-700"
+            >
+              关闭
+            </button>
+          </div>
+        </div>
+      )}
+
+      {pendingPressSessions.length > 0 && (
+        <div className="bg-purple-500/15 border border-purple-400/50 rounded-xl p-3 space-y-2">
+          <div className="text-xs text-purple-200 font-bold flex items-center gap-2">
+            <Award className="w-4 h-4 text-purple-300 shrink-0" />
+            <span>
+              {pendingPressSessions[0].phase === 'pre_match' ? '赛前新闻发布会' : '赛后新闻发布会'}：
+              {pendingPressSessions[0].title}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => onOpenPressSession?.(pendingPressSessions[0].id)}
+              className="py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-black"
+            >
+              亲自出席 (5题)
+            </button>
+            <button
+              onClick={() => onDelegatePressSession?.(pendingPressSessions[0].id)}
+              className="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold"
+            >
+              委托助教出席
+            </button>
+          </div>
+        </div>
+      )}
+
+      {pendingDraws.length > 0 && (
+        <button
+          onClick={() =>
+            onOpenDrawModal ? onOpenDrawModal(pendingDraws[0]) : onGoToTab('competitions')
+          }
+          className="w-full bg-indigo-500/15 border border-indigo-400/50 rounded-xl p-3 flex items-center justify-between text-left"
+        >
+          <div className="text-xs text-indigo-200 font-bold flex items-center gap-2">
+            <Award className="w-4 h-4 text-indigo-400 shrink-0" />
+            欧战淘汰赛抽签仪式已就绪！点击直接主持现场抽签与上下半区落位
+          </div>
+          <span className="text-xs font-bold text-indigo-300 shrink-0">主持抽签 →</span>
+        </button>
+      )}
+
+      {pendingCupDraws.length > 0 && (
+        <button
+          onClick={() =>
+            onOpenCupDraw ? onOpenCupDraw(pendingCupDraws[0].cupId) : onGoToTab('competitions', 'cup')
+          }
+          className="w-full bg-amber-500/15 border border-amber-400/50 rounded-xl p-3 flex items-center justify-between text-left"
+        >
+          <div className="text-xs text-amber-200 font-bold flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+            {pendingCupDraws[0].cupName} {pendingCupDraws[0].roundName} 现场抽签已开启！决定上下半区淘汰对阵
+          </div>
+          <span className="text-xs font-bold text-amber-300 shrink-0">主持杯赛抽签 →</span>
+        </button>
+      )}
+
+      {(state.pendingLoanDecisions?.length ?? 0) > 0 && (
+        <button
+          onClick={() => onOpenLoanDecision?.()}
+          className="w-full bg-amber-500/18 border border-amber-400/60 rounded-xl p-3 flex items-center justify-between text-left"
+        >
+          <div className="text-xs text-amber-200 font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+            租借期满买断条款待裁决（共 {state.pendingLoanDecisions?.length} 名球员）：激活买断或退回原队
+          </div>
+          <span className="text-xs font-bold text-amber-300 shrink-0">立即裁决 →</span>
+        </button>
+      )}
+
+      {(() => {
+        const unhappy = Object.values(state.players).filter(
+          (p) => p.clubId === club.id && Boolean(p.unhappiness)
+        );
+        if (unhappy.length === 0) return null;
+        return (
+          <button
+            onClick={() => onSelectPlayer(unhappy[0])}
+            className="w-full bg-rose-500/15 border border-rose-400/50 rounded-xl p-3 flex items-center justify-between text-left"
+          >
+            <div className="text-xs text-rose-200 font-bold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              更衣室情绪警告：{unhappy.map((u) => u.name).slice(0, 2).join('、')} 对上场时间不满
+            </div>
+            <span className="text-xs font-bold text-rose-300 shrink-0">沟通处理 →</span>
+          </button>
+        );
+      })()}
+
+      {pendingJobOffers.length > 0 && (
+        <button
+          onClick={() => onGoToTab('club')}
+          className="w-full bg-amber-500/15 border border-amber-400/50 rounded-xl p-3 flex items-center justify-between text-left"
+        >
+          <div className="text-xs text-amber-200 font-bold flex items-center gap-2">
+            <Briefcase className="w-4 h-4 text-amber-400" />
+            收到 {pendingJobOffers.length} 份俱乐部高薪执教邀请！点击查看跳槽机会
+          </div>
+          <span className="text-xs font-bold text-amber-300 shrink-0">查看 →</span>
+        </button>
+      )}
+
+      {pendingIncomingOffers.length > 0 && (
+        <button
+          onClick={() => onGoToTab('transfers')}
+          className="w-full bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-3 flex items-center justify-between text-left"
+        >
+          <div className="text-xs text-emerald-200 font-semibold">
+            您有 {pendingIncomingOffers.length} 份待处理的转会/租借报价！
+          </div>
+          <span className="text-xs font-bold text-emerald-400">处理 →</span>
+        </button>
+      )}
+
+      {/* Compact 2-Column Core KPI Strip (Req #5) */}
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          onClick={() => onGoToTab('competitions')}
+          className="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-left hover:border-slate-700 transition flex items-center justify-between gap-2"
+        >
+          <div className="min-w-0">
+            <div className="text-[10px] text-slate-400 flex items-center gap-1 truncate">
+              <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" /> {league?.name ?? '联赛排名'}
+            </div>
+            <div className="text-sm font-black text-white mt-0.5">
+              第 {rank || '-'} 名{' '}
+              <span className="text-[11px] font-semibold text-slate-400">({userRow?.points ?? 0}分)</span>
+            </div>
+          </div>
+          <span className="text-[10px] text-slate-400 shrink-0">
+            {userRow?.won ?? 0}胜{userRow?.drawn ?? 0}平{userRow?.lost ?? 0}负
+          </span>
+        </button>
+
+        <button
+          onClick={() => onGoToTab('tactics', 'finance')}
+          className="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-left hover:border-slate-700 transition flex items-center justify-between gap-2"
+        >
+          <div className="min-w-0">
+            <div className="text-[10px] text-slate-400 flex items-center gap-1">
+              <Wallet className="w-3 h-3 text-sky-400 shrink-0" /> 资金与预算
+            </div>
+            <div className="text-sm font-black text-white mt-0.5">{formatMoney(club.balance)}</div>
+          </div>
+          <span className="text-[10px] text-emerald-400 font-bold shrink-0">
+            预算 {formatMoney(club.transferBudget)}
+          </span>
+        </button>
+      </div>
+
+      {/* Clickable News & Media Inbox */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
+        <div className="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div className="text-sm font-bold text-white flex items-center gap-1.5 min-w-0">
+            <Bell className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="truncate">新闻与媒体中心</span>
+          </div>
+          <button
+            onClick={onMarkAllNewsRead}
+            className="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-xs font-bold text-emerald-300"
+          >
+            一键全部已读{unreadCount > 0 ? ` (${unreadCount})` : ''}
+          </button>
+        </div>
+
+        <div className="px-3 py-2 border-b border-slate-800/70 grid grid-cols-4 sm:grid-cols-6 gap-1.5 bg-slate-950/40">
+          {(
+            [
+              ['all', '全部'],
+              ['unread', `未读(${unreadCount})`],
+              ['match', '战报'],
+              ['transfer', '转会流言'],
+              ['staff', '职员医疗'],
+              ['scouting', '球探训练'],
+              ['analytics', '数据分析'],
+              ['finance', '财务商务'],
+              ['award', '荣誉奖项'],
+              ['europe_draw', '欧战抽签'],
+              ['press', '发布会'],
+              ['manager', '合约管理']
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => setNewsFilter(k)}
+              className={`px-1.5 py-1.5 rounded-lg text-[11px] font-bold text-center truncate ${
+                newsFilter === k
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-800/70 text-slate-400 hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="divide-y divide-slate-800/80 max-h-[400px] overflow-y-auto">
+          {filteredNews.length === 0 ? (
+            <div className="p-6 text-center text-xs text-slate-500">该分类暂无新闻动态</div>
+          ) : (
+            filteredNews.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => {
+                  onMarkNewsRead(item.id);
+                  setReadingItemId(item.id);
+                }}
+                className={`w-full text-left p-3.5 flex items-center justify-between gap-3 hover:bg-slate-800/50 transition ${
+                  item.importance === 'breaking' && !item.read
+                    ? 'bg-amber-500/10'
+                    : item.read
+                      ? 'opacity-80'
+                      : 'bg-emerald-500/5'
+                }`}
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {!item.read && (
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
+                    )}
+                    {newsTag(item.category)}
+                    <span className="font-bold text-xs text-white truncate">{item.title}</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 truncate">
+                    {item.senderName} · {item.body}
+                  </p>
+                </div>
+                <div className="text-right shrink-0 flex items-center gap-1.5">
+                  <span className="text-[10px] text-slate-500">{item.date.slice(5)}</span>
+                  <ChevronRight className="w-4 h-4 text-slate-500" />
+                </div>
+              </button>
+            ))
+          )}
+        </div>
+      </div>
+
+      {readingItem && (
+        <NewsReaderModal
+          item={readingItem}
+          state={state}
+          onClose={() => setReadingItemId(null)}
+          onAnswerPress={onAnswerPress}
+          onResolveStaffAction={onResolveStaffAction}
+          onSelectPlayer={onSelectPlayer}
+          onSelectClub={onSelectClub}
+          onNavigateTab={onGoToTab}
+        />
+      )}
+    </div>
+  );
+};
