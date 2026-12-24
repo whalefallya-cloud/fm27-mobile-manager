@@ -53,7 +53,7 @@ export async function applyDisplaySettings(settings: DisplaySettings): Promise<v
   const root = document.documentElement;
   root.classList.toggle('fm-fullscreen', settings.fullscreen);
 
-  if (Capacitor.isNativePlatform()) {
+  if (Capacitor.getPlatform() === 'android') {
     try {
       const res = await AppDisplay.setFullscreen({ fullscreen: settings.fullscreen });
       const top = typeof res?.safeTopPx === 'number' ? res.safeTopPx : settings.fullscreen ? 0 : 32;
@@ -66,13 +66,14 @@ export async function applyDisplaySettings(settings: DisplaySettings): Promise<v
     return;
   }
 
-  // Web / Desktop browser preview fallback: optionally sync Fullscreen API cleanly when toggled explicitly
+  // iOS WKWebView & Web browsers supply exact env(safe-area-inset-*) natively
   root.style.setProperty('--native-safe-top', '0px');
+  root.style.setProperty('--native-safe-bottom', '0px');
 }
 
 export async function syncNativeInsetsOnce(settings: DisplaySettings): Promise<void> {
   const root = document.documentElement;
-  if (Capacitor.isNativePlatform()) {
+  if (Capacitor.getPlatform() === 'android') {
     try {
       const res = await AppDisplay.setFullscreen({ fullscreen: settings.fullscreen });
       const top = typeof res?.safeTopPx === 'number' ? res.safeTopPx : settings.fullscreen ? 0 : 32;
@@ -82,7 +83,10 @@ export async function syncNativeInsetsOnce(settings: DisplaySettings): Promise<v
     } catch {
       root.style.setProperty('--native-safe-top', settings.fullscreen ? '0px' : '32px');
     }
+    return;
   }
+  root.style.setProperty('--native-safe-top', '0px');
+  root.style.setProperty('--native-safe-bottom', '0px');
 }
 
 declare global {

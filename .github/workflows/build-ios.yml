@@ -1,0 +1,83 @@
+name: Build iOS Unsigned IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: '可选：填写已有 Release Tag（如 v2.2）自动附加 IPA 附件'
+        required: false
+        default: ''
+  push:
+    tags:
+      - 'ios-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor iOS (includes pod install)
+        run: npx cap sync ios
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="ios/build/Build/Products/Release-iphoneos/App.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Error: App.app not found at $APP_PATH"
+            exit 1
+          fi
+          rm -rf Payload FM27_V2.2_unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          VERSION=$(node -p "require('./package.json').version")
+          IPA_NAME="FM27_V${VERSION}_unsigned.ipa"
+          zip -qry "$IPA_NAME" Payload
+          rm -rf Payload
+          echo "IPA_NAME=$IPA_NAME" >> "$GITHUB_ENV"
+          ls -lh "$IPA_NAME"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FM27-iOS-Unsigned-IPA
+          path: ${{ env.IPA_NAME }}
+          retention-days: 30
+
+      - name: Attach IPA to GitHub Release (optional)
+        if: ${{ github.event.inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.inputs.release_tag }}" "${{ env.IPA_NAME }}" --clobber

@@ -8,8 +8,14 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
     backgroundColor: '#0b111e'
   },
+  ios: {
+    backgroundColor: '#0b111e',
+    contentInset: 'never',
+    limitsNavigationsToAppBoundDomains: false
+  },
   server: {
-    androidScheme: 'https'
+    androidScheme: 'https',
+    iosScheme: 'capacitor'
   }
 };
 

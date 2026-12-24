@@ -31,3 +31,15 @@ cd android
 ```
 
 打包完成后，APK 输出路径为 `android/app/build/outputs/apk/debug/app-debug.apk`。
+
+## iOS 工程与云端打包（未签名 `.ipa`）
+
+- **在 GitHub Actions 云端打包**：打开仓库 → `Actions` → `Build iOS Unsigned IPA` → 点击 `Run workflow`（可选填 `release_tag: v2.2` 自动挂载到 Release），完成后下载 `FM27_V2.2_unsigned.ipa`。
+- **侧载安装到 iPhone/iPad**：使用 [Sideloadly](https://sideloadly.io/) / AltStore / 爱思助手，搭配个人 Apple ID 签名侧载（免费账号每 7 天需续签一次）。
+- **在 Mac 本地构建**：
+  ```bash
+  npm install
+  npm run cap:sync:ios
+  npx cap open ios
+  ```
+
