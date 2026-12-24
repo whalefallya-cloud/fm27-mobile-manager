@@ -1298,6 +1298,7 @@ export interface GameState {
   notifiedExpiringContractKeys?: Record<string, boolean>;
   takeoverEvents?: ClubTakeoverRecord[];
   attrsCalibratedV21?: boolean;
+  realCareerBackfilledV23?: boolean;
   sandbox?: SandboxConfig;
   dailyTraining: DailyTrainingPlan;
   news: NewsItem[];

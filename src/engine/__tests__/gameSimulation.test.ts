@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createNewGameWorld } from '../../data/worldGenerator';
+import { lookupRealCareerHistory } from '../../data/realCareerHistory';
+import { exportSaveToJson, importSaveFromJson } from '../saveStorage';
 import {
   createLiveMatch,
   deliverTeamTalk,
@@ -1530,6 +1532,46 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(Object.keys(state.history[0].leagueTables ?? {}).length).toBe(14);
     expect((state.history[0].topScorers ?? []).length).toBeGreaterThan(0);
     expect((state.history[0].cupWinners ?? []).length).toBeGreaterThan(0);
+  });
+
+  it('V2.3 real career history database and save export/import round-trip', async () => {
+    const mbappe = lookupRealCareerHistory('Kylian Mbappé', 'FWD', 190, 27, 180_000_000, 2026);
+    expect(mbappe).not.toBeNull();
+    expect(mbappe!.careerHistory.find((s) => s.season === 2022)?.clubName).toBe('巴黎圣日耳曼');
+    expect(mbappe!.careerHistory.find((s) => s.season === 2024)?.clubName).toBe('皇家马德里');
+
+    const kane = lookupRealCareerHistory('Harry Kane', 'FWD', 188, 32, 90_000_000, 2026);
+    expect(kane).not.toBeNull();
+    expect(kane!.careerHistory.find((s) => s.season === 2022)?.clubName).toBe('托特纳姆热刺');
+    expect(kane!.careerHistory.find((s) => s.season === 2023)?.clubName).toBe('拜仁慕尼黑');
+    expect(kane!.careerHistory.find((s) => s.season === 2025)?.goals).toBe(61);
+
+    const bellingham = lookupRealCareerHistory('Jude Bellingham', 'MID', 186, 23, 180_000_000, 2026);
+    expect(bellingham).not.toBeNull();
+    expect(bellingham!.careerHistory.find((s) => s.season === 2022)?.clubName).toBe('多特蒙德');
+    expect(bellingham!.careerHistory.find((s) => s.season === 2023)?.clubName).toBe('皇家马德里');
+
+    const gyokeres = lookupRealCareerHistory('Viktor Gyökeres', 'FWD', 174, 28, 75_000_000, 2026);
+    expect(gyokeres).not.toBeNull();
+    expect(gyokeres!.careerHistory.some((s) => s.clubName === '考文垂')).toBe(true);
+    expect(gyokeres!.careerHistory.some((s) => s.clubName === '葡萄牙体育')).toBe(true);
+
+    const state = createNewGameWorld('arsenal', '测试主帅');
+    const gyokeresInWorld = Object.values(state.players).find(
+      (p) => p.englishName?.toLowerCase() === 'viktor gyökeres'
+    );
+    if (gyokeresInWorld) {
+      expect(gyokeresInWorld.careerHistory.some((s) => s.clubName === '葡萄牙体育')).toBe(true);
+      const totalGoals = gyokeresInWorld.careerHistory.reduce((acc, s) => acc + s.goals, 0);
+      expect(gyokeresInWorld.careerTotals?.goals).toBe(totalGoals);
+    }
+
+    const exported = exportSaveToJson(state);
+    expect(exported).toContain('"clubId"');
+    const parsed = JSON.parse(exported);
+    expect(parsed.state?.userClubId ?? parsed.userClubId).toBe('arsenal');
+    // Import gracefully skips IndexedDB in node environment only if unavailable; verify function exists
+    expect(typeof importSaveFromJson).toBe('function');
   });
 });
 

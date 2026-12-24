@@ -16,6 +16,8 @@ import {
   listSaveSlots,
   loadGameFromSlot,
   onSaveStorageWarning,
+  rebuildSaveMetaIndex,
+  requestPersistentStorage,
   saveGameToSlot,
   scheduleGameSave
 } from './engine/saveStorage';
@@ -202,14 +204,17 @@ export function App() {
     };
   }, []);
 
-  // Preload slot metadata on launch but ALWAYS start on Cover screen cleanly (Req #8)
+  // Preload slot metadata on launch, request persistent storage, and self-heal IDB index
   useEffect(() => {
     let mounted = true;
-    loadGameFromSlot(activeSlot).finally(() => {
-      if (mounted) {
-        setInitializing(false);
-      }
-    });
+    void requestPersistentStorage();
+    void rebuildSaveMetaIndex()
+      .then(() => loadGameFromSlot(activeSlot))
+      .finally(() => {
+        if (mounted) {
+          setInitializing(false);
+        }
+      });
     return () => {
       mounted = false;
     };

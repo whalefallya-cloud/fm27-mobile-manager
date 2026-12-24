@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   Check,
   Coins,
+  Download,
   Eye,
   Hand,
   Monitor,
@@ -11,10 +12,12 @@ import {
   Smartphone,
   Sparkles,
   Sun,
+  Upload,
   Wrench,
   X
 } from 'lucide-react';
 import type { GameState } from '../types/game';
+import { exportSaveToJson, getActiveSlotId, importSaveFromJson } from '../engine/saveStorage';
 import { pushBackHandler, type DisplaySettings } from '../utils/nativeDisplay';
 import { InGameEditorModal } from './InGameEditorModal';
 import {
@@ -471,6 +474,60 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
           </div>
         </div>
 
+        {/* Save Backup Export & Import (Overwrite-Safe & Cross-Device) */}
+        {gameState && (
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-white">
+              <Download className="w-4 h-4 text-emerald-400" />
+              <span>存档备份与恢复（防丢档 / 跨设备迁移）</span>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              同签名覆盖安装会自动保留本地存档；如更换设备、重签证书或清理缓存，可通过导出/导入 `.json` 备份文件无损恢复。
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const json = exportSaveToJson(gameState);
+                  const blob = new Blob([json], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  const cName = gameState.clubs[gameState.userClubId]?.shortName ?? 'FM27';
+                  a.href = url;
+                  a.download = `FM27_${cName}_${gameState.currentDate}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" /> 导出备份文件
+              </button>
+              <label className="py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                <Upload className="w-3.5 h-3.5" /> 导入恢复存档
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const text = await file.text();
+                    const res = await importSaveFromJson(text, getActiveSlotId());
+                    if (res.ok && res.state && onCommitState) {
+                      onCommitState((draft) => {
+                        Object.assign(draft, res.state);
+                        return { ok: true, message: res.message };
+                      }, res.message);
+                      onClose();
+                    }
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+        )}
+
         {/* Version Info & Return to Cover */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
@@ -478,7 +535,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
             <span>版本信息</span>
           </div>
           <div className="text-xs text-slate-400 leading-relaxed">
-            绿茵传奇足球经理 2027 · V2.2 典藏版（董事会周期会议 · 全欧洲杯赛抽签与完整荣誉盛典 · 多赛季全联赛档案回溯）
+            绿茵传奇足球经理 2027 · V2.3 真实生涯典藏版（核心球星真实历史生涯数据 · 覆盖安装无损保档与JSON导出导入）
           </div>
           {onOpenGuide && (
             <button

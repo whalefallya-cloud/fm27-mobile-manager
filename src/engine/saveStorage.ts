@@ -1,5 +1,6 @@
 import type { GameState } from '../types/game';
 import { createStaffMember } from './staffEngine';
+import { lookupRealCareerHistory } from '../data/realCareerHistory';
 import {
   createEmptyPeriodStats,
   defaultPersonalityFromSeed,
@@ -100,6 +101,7 @@ function hydrateSavedState(raw: GameState | null): GameState | null {
     notifiedExpiringContractKeys: raw.notifiedExpiringContractKeys ?? {},
     takeoverEvents: raw.takeoverEvents ?? [],
     attrsCalibratedV21: raw.attrsCalibratedV21 ?? false,
+    realCareerBackfilledV23: raw.realCareerBackfilledV23 ?? false,
     youthLeaguesTier2: raw.youthLeaguesTier2 ?? {},
     sandbox: raw.sandbox ?? {},
   };
@@ -155,6 +157,38 @@ function hydrateSavedState(raw: GameState | null): GameState | null {
       s.staff[hp.id] = hp;
     }
   }
+  if (!s.realCareerBackfilledV23) {
+    for (const p of Object.values(s.players ?? {})) {
+      if (!p.englishName) continue;
+      const real = lookupRealCareerHistory(
+        p.englishName,
+        p.position,
+        p.ca,
+        p.age,
+        p.marketValue,
+        s.season
+      );
+      if (!real) continue;
+      const inGameSeasons = (p.careerHistory ?? []).filter((c) => c.season >= 2026);
+      p.careerHistory = [...real.careerHistory, ...inGameSeasons];
+      const inGameValues = (p.valueHistory ?? []).filter((v) => !v.label.startsWith('22/') && !v.label.startsWith('23/') && !v.label.startsWith('24/') && !v.label.startsWith('25/'));
+      p.valueHistory = [
+        ...real.valueHistory.slice(0, -1),
+        ...(inGameValues.length > 0 ? inGameValues : real.valueHistory.slice(-1))
+      ];
+      p.careerTotals = {
+        appearances: p.careerHistory.reduce((acc, c) => acc + c.appearances, 0),
+        goals: p.careerHistory.reduce((acc, c) => acc + c.goals, 0),
+        assists: p.careerHistory.reduce((acc, c) => acc + c.assists, 0),
+        cleanSheets: p.careerTotals?.cleanSheets ?? 0,
+        motmCount: p.careerTotals?.motmCount ?? 0,
+        totwCount: p.careerTotals?.totwCount ?? 0,
+        potmCount: p.careerTotals?.potmCount ?? 0,
+        trophies: p.careerTotals?.trophies ?? 0
+      };
+    }
+    s.realCareerBackfilledV23 = true;
+  }
   s.attrsCalibratedV21 = true;
   return s;
 }
@@ -194,7 +228,95 @@ export async function flushPendingGameSave(): Promise<number | null> {
   return saveGameToSlot(args.slotId, args.state);
 }
 
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
+      return await navigator.storage.persist();
+    }
+  } catch {
+    // ignore unsupported environments
+  }
+  return false;
+}
+
+export async function rebuildSaveMetaIndex(): Promise<SaveSlotSummary[]> {
+  try {
+    const db = await openDB();
+    const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAllKeys();
+      req.onsuccess = () => resolve(req.result ?? []);
+      req.onerror = () => reject(req.error);
+    });
+    const meta = readMetaMap();
+    let changed = false;
+    for (const k of keys) {
+      const slotId = String(k);
+      if (!ALL_SAVE_SLOT_IDS.includes(slotId) || meta[slotId]) continue;
+      const state = await new Promise<GameState | null>((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(slotId);
+        req.onsuccess = () => resolve((req.result as GameState) ?? null);
+        req.onerror = () => resolve(null);
+      });
+      if (state?.clubs && state?.manager) {
+        meta[slotId] = {
+          slotId,
+          clubName: state.clubs[state.userClubId]?.name ?? '未知俱乐部',
+          managerName: state.manager.name,
+          season: state.season,
+          currentDate: state.currentDate,
+          savedAt: state.lastSavedAt ?? Date.now()
+        };
+        changed = true;
+      }
+    }
+    if (changed) writeMetaMap(meta);
+    return ALL_SAVE_SLOT_IDS.map((id) => meta[id])
+      .filter((s): s is SaveSlotSummary => Boolean(s))
+      .sort((a, b) => b.savedAt - a.savedAt);
+  } catch {
+    return listSaveSlots();
+  }
+}
+
+export function exportSaveToJson(state: GameState): string {
+  return JSON.stringify({
+    format: 'fm27_save_backup_v1',
+    exportedAt: Date.now(),
+    state: { ...state, version: 8 }
+  });
+}
+
+export async function importSaveFromJson(
+  jsonText: string,
+  targetSlotId?: string
+): Promise<{ ok: boolean; slotId?: string; message: string; state?: GameState }> {
+  try {
+    const parsed = JSON.parse(jsonText) as { format?: string; state?: GameState } | GameState;
+    const rawState =
+      parsed && typeof parsed === 'object' && 'state' in parsed && parsed.state
+        ? parsed.state
+        : (parsed as GameState);
+    const hydrated = hydrateSavedState(rawState);
+    if (!hydrated) {
+      return { ok: false, message: '备份文件格式无效或不是有效的 FM27 存档。' };
+    }
+    const slotId = targetSlotId && ALL_SAVE_SLOT_IDS.includes(targetSlotId) ? targetSlotId : getActiveSlotId();
+    await saveGameToSlot(slotId, hydrated);
+    return {
+      ok: true,
+      slotId,
+      state: hydrated,
+      message: `已成功恢复存档至 ${slotId.replace('slot', '槽位 ')}（${hydrated.clubs[hydrated.userClubId]?.name ?? ''} · ${hydrated.currentDate}）！`
+    };
+  } catch {
+    return { ok: false, message: '解析备份文件失败，请确认选择的是正确的 .json 存档文件。' };
+  }
+}
+
 export async function saveGameToSlot(slotId: string, state: GameState): Promise<number> {
+  void requestPersistentStorage();
   const savedAt = Date.now();
   const payload: GameState = {
     ...state,
@@ -233,6 +355,7 @@ export async function saveGameToSlot(slotId: string, state: GameState): Promise<
 }
 
 export async function loadGameFromSlot(slotId: string): Promise<GameState | null> {
+  void requestPersistentStorage();
   try {
     const db = await openDB();
     const res = await new Promise<GameState | null>((resolve, reject) => {

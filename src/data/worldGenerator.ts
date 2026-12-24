@@ -71,6 +71,7 @@ import { refreshAgentPitches } from '../engine/rivalryAndAgentEngine';
 import { seedInitialScoutBriefings } from '../engine/scoutingEngine';
 import { seedInitialStaffBriefings } from '../engine/staffBriefingsEngine';
 import { createDomesticCupDraw, triggerBoardMeeting } from '../engine/boardAndCupDrawEngine';
+import { lookupRealCareerHistory } from './realCareerHistory';
 
 const EURO_FIRST = [
   'Lucas', 'Oliver', 'Mateo', 'Hugo', 'Liam', 'Noah', 'Leo', 'Ethan',
@@ -525,22 +526,33 @@ export function createPlayer(opts: {
   const resolvedTier = opts.squadTier ?? (opts.isYouth ? (age >= 19 ? 'u21' : 'u18') : 'first');
   const isYouthFlag = opts.isYouth ?? resolvedTier !== 'first';
 
-  const { careerHistory, valueHistory } = isYouthFlag
-    ? {
-        careerHistory: [],
-        valueHistory: [
-          { label: `${String(opts.season).slice(-2)}/${String(opts.season + 1).slice(-2)}`, value: marketValue }
-        ]
-      }
-    : seedPastCareer(
-        opts.pos,
-        ca,
-        age,
-        marketValue,
-        opts.clubName ?? '自由身',
-        opts.compName ?? '欧洲联赛',
-        opts.season
-      );
+  const realCareer = lookupRealCareerHistory(
+    genEng,
+    opts.pos,
+    ca,
+    age,
+    marketValue,
+    opts.season
+  );
+
+  const { careerHistory, valueHistory } = realCareer
+    ? realCareer
+    : isYouthFlag
+      ? {
+          careerHistory: [],
+          valueHistory: [
+            { label: `${String(opts.season).slice(-2)}/${String(opts.season + 1).slice(-2)}`, value: marketValue }
+          ]
+        }
+      : seedPastCareer(
+          opts.pos,
+          ca,
+          age,
+          marketValue,
+          opts.clubName ?? '自由身',
+          opts.compName ?? '欧洲联赛',
+          opts.season
+        );
 
   const basePlayer: Player = {
     id,
