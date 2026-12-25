@@ -11,7 +11,7 @@ interface Pitch2DProps {
 export const Pitch2D: React.FC<Pitch2DProps> = ({ match, homeClub, awayClub, speed = 1 }) => {
   const activeHome = match.homePlayers.filter((p) => !p.redCard && !p.subbedOut);
   const activeAway = match.awayPlayers.filter((p) => !p.redCard && !p.subbedOut);
-  const transitionMs = speed <= 0.5 ? 420 : speed === 1 ? 240 : speed === 2 ? 120 : 50;
+  const transitionMs = speed <= 0.5 ? 820 : speed === 1 ? 560 : speed === 2 ? 280 : 110;
 
   const carrier =
     activeHome.find((p) => p.playerId === match.ballCarrierId) ??
@@ -101,12 +101,13 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({ match, homeClub, awayClub, spe
           return (
             <g
               key={mp.playerId}
-              filter="url(#playerShadow2D)"
               style={{
                 transform: `translate(${4 + mp.x}px, ${4 + mp.y}px)`,
-                transition: `transform ${transitionMs}ms linear`
+                transition: `transform ${transitionMs}ms linear`,
+                willChange: 'transform'
               }}
             >
+              <ellipse cx="0" cy="1.85" rx="1.9" ry="0.7" fill="rgba(0,0,0,0.34)" />
               {hasBall && (
                 <>
                   <circle r="3.6" fill="rgba(253,224,71,0.16)" stroke="#fde047" strokeWidth="0.45" />
@@ -144,12 +145,13 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({ match, homeClub, awayClub, spe
           return (
             <g
               key={mp.playerId}
-              filter="url(#playerShadow2D)"
               style={{
                 transform: `translate(${4 + mp.x}px, ${4 + mp.y}px)`,
-                transition: `transform ${transitionMs}ms linear`
+                transition: `transform ${transitionMs}ms linear`,
+                willChange: 'transform'
               }}
             >
+              <ellipse cx="0" cy="1.85" rx="1.9" ry="0.7" fill="rgba(0,0,0,0.34)" />
               {hasBall && (
                 <>
                   <circle r="3.6" fill="rgba(253,224,71,0.16)" stroke="#fde047" strokeWidth="0.45" />

@@ -1229,6 +1229,43 @@ export function createNewGameWorld(
     fixtures.push(...generateDomesticCupRound1Fixtures(cupId, cupInfo.name, cupInfo.clubIds, season));
   }
 
+  // Secondary Domestic Cups with realistic staggered entry (European-qualified clubs receive Round 1 bye!)
+  const secondaryCups: { id: string; name: string; leagueIds: string[]; dates: [string, string, string, string] }[] = [
+    {
+      id: 'cup_eng_lg',
+      name: '英格兰联赛杯 (卡拉宝杯)',
+      leagueIds: ['premier_league', 'championship'],
+      dates: [`${season}-08-26`, `${season}-09-23`, `${season}-10-28`, `${season}-12-16`]
+    },
+    {
+      id: 'cup_por_lg',
+      name: '葡萄牙联赛杯 (Taça da Liga)',
+      leagueIds: ['primeira_liga', 'liga_portugal_2'],
+      dates: [`${season}-09-23`, `${season}-10-28`, `${season}-12-16`, `${season + 1}-01-13`]
+    }
+  ];
+  const euroClubSet = new Set(allSeedsForEuro.filter((s) => Boolean(s.europeanComp)).map((s) => s.id));
+  for (const sc of secondaryCups) {
+    const pool = Object.values(clubs)
+      .filter((c) => sc.leagueIds.includes(c.leagueId))
+      .map((c) => c.id);
+    // Non-European clubs play Preliminary/R1; European giants enter in R2
+    const r1Entrants = pool.filter((id) => !euroClubSet.has(id)).sort(() => Math.random() - 0.5).slice(0, 16);
+    for (let i = 0; i + 1 < r1Entrants.length; i += 2) {
+      fixtures.push({
+        id: uid('lgc'),
+        competitionType: 'cup',
+        competitionId: sc.id,
+        competitionName: `${sc.name} 第1轮（欧战球队轮空）`,
+        round: 1,
+        date: sc.dates[0],
+        homeClubId: r1Entrants[i],
+        awayClubId: r1Entrants[i + 1],
+        played: false
+      });
+    }
+  }
+
   // Build UEFA Competitions (strictly 36 distinct clubs each!)
   const usedEuroSet = new Set<string>();
   const takeUniqueEuro = (preferredComp: 'ucl' | 'uel' | 'uecl') => {

@@ -379,7 +379,7 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
         powerPreference: 'high-performance'
       });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.18;
       container.innerHTML = '';
@@ -1107,7 +1107,7 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
 
         const curSpeed = speedRef.current;
         const simSpeedFactor = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 0.45 : curSpeed === 1 ? 0.85 : curSpeed === 2 ? 1.35 : 2.0;
-        const followRate = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 2.8 : curSpeed === 1 ? 4.2 : curSpeed === 2 ? 7.8 : 15.0;
+        const followRate = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 1.55 : curSpeed === 1 ? 2.35 : curSpeed === 2 ? 4.5 : 9.5;
         const followK = 1 - Math.exp(-followRate * dt);
         const ballK = 1 - Math.exp(-(followRate * 1.18) * dt);
 

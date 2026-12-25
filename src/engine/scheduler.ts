@@ -15,11 +15,14 @@ export function getLeagueMatchDates(totalRounds: number, seasonStartYear: number
   // Reserve UEFA league/knockout & domestic cup dates so league rounds avoid same-day double-booking
   const reserved = new Set<string>([
     `${seasonStartYear}-09-16`,
+    `${seasonStartYear}-09-23`, // EFL / League Cup R2/R3 midweek
     `${seasonStartYear}-09-30`,
     `${seasonStartYear}-10-21`,
+    `${seasonStartYear}-10-28`, // EFL / League Cup R4 midweek
     `${seasonStartYear}-11-04`,
     `${seasonStartYear}-11-25`,
     `${seasonStartYear}-12-09`,
+    `${seasonStartYear}-12-16`, // EFL / League Cup QF midweek
     `${y2}-01-10`,
     `${y2}-01-20`,
     `${y2}-01-27`,

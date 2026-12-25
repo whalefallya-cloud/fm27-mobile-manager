@@ -87,6 +87,7 @@ import {
   daysBetween,
   formatChineseDate,
   formatMoney,
+  formatWage,
   positionLabel,
   getNewPositionTrainingDailyRate,
   getPlayerRoleMap,
@@ -3382,18 +3383,60 @@ export function renewPlayerContract(
   state: GameState,
   playerId: string,
   newWage: number,
-  years: number
-): { ok: boolean; message: string } {
+  years: number,
+  terms?: { signingBonus?: number; promisedStatus?: Player['squadStatus'] }
+): { ok: boolean; message: string; counterWage?: number; counterBonus?: number } {
   const player = state.players[playerId];
   const userClub = state.clubs[state.userClubId];
   if (!player || player.clubId !== state.userClubId) {
     return { ok: false, message: '未找到队内球员。' };
   }
   const fair = calculateFairWage(player.ca, userClub.leagueId);
-  if (newWage < fair * 0.85) {
+  const signingBonus = Math.max(0, Math.round(terms?.signingBonus ?? 0));
+  const promisedStatus = terms?.promisedStatus ?? player.squadStatus;
+
+  // FM27-style negotiation levers:
+  // 1) Base floor respects both league-tiered fair wage & player's current wage
+  const baseFloor = Math.max(fair * 0.85, player.wage * 0.9);
+  // 2) Signing bonus amortizes across contract length to legitimately lower weekly wage ask
+  const bonusWeeklyOffset = (signingBonus / Math.max(1, years * 52)) * 0.85;
+  // 3) Squad role commitment & contract length discount/premium
+  const roleRank: Record<Player['squadStatus'], number> = {
+    核心主力: 3,
+    重要轮换: 2,
+    替补球员: 1,
+    未来新星: 0
+  };
+  const roleDelta = (roleRank[promisedStatus] ?? 1) - (roleRank[player.squadStatus] ?? 1);
+  const roleMult = roleDelta > 0 ? Math.max(0.88, 1 - roleDelta * 0.05) : roleDelta < 0 ? Math.min(1.14, 1 + Math.abs(roleDelta) * 0.05) : 1.0;
+  const yearMult = years >= 4 ? 0.95 : years === 1 ? 1.06 : 1.0;
+
+  const requiredWage = Math.max(
+    1_500,
+    Math.round(((baseFloor * roleMult * yearMult) - bonusWeeklyOffset) / 1_000) * 1_000
+  );
+
+  if (newWage < requiredWage) {
+    const gapPct = (requiredWage - newWage) / Math.max(1, requiredWage);
+    const counterWage = Math.round(((requiredWage + newWage) * 0.5 + requiredWage * 0.08) / 1_000) * 1_000;
+    const counterBonus = Math.max(
+      signingBonus,
+      Math.round(((requiredWage - newWage) * years * 40) / 100_000) * 100_000
+    );
     return {
       ok: false,
-      message: `${player.name} 认为薪资过低，要求至少 €${Math.round(fair * 0.85)}/周。`
+      counterWage: Math.min(Math.round(requiredWage * 1.02 / 1_000) * 1_000, counterWage),
+      counterBonus,
+      message:
+        gapPct <= 0.16
+          ? `${player.name} 经纪人提出还价：周薪 ${formatWage(requiredWage)}（或加签字费至 ${formatMoney(counterBonus)}）即可当场落笔！`
+          : `${player.name} 认为报价诚意不足，期望周薪至少 ${formatWage(requiredWage)}（可提高签字费或承诺更高队内定位换取降薪）。`
+    };
+  }
+  if (signingBonus > 0 && userClub.balance < signingBonus) {
+    return {
+      ok: false,
+      message: `俱乐部账面现金不足以支付签字费 ${formatMoney(signingBonus)}。`
     };
   }
   const wageBillWithoutPlayer =
@@ -3409,10 +3452,25 @@ export function renewPlayerContract(
       message: `周薪额度超限！续约后总周薪将超出俱乐部工资帽 115% 警戒线。`
     };
   }
+  if (signingBonus > 0) {
+    userClub.balance -= signingBonus;
+    userClub.financeHistory.unshift({
+      id: uid('fin'),
+      date: state.currentDate,
+      season: state.season,
+      category: 'wages',
+      description: `续约签字费：${player.name} (${years}年合同)`,
+      amount: -signingBonus
+    });
+  }
   player.wage = newWage;
+  player.squadStatus = promisedStatus;
   player.contractEndSeason = state.season + years;
   player.morale = clamp(player.morale + 10, 0, 100);
-  return { ok: true, message: `已与 ${player.name} 续约 ${years} 年！` };
+  return {
+    ok: true,
+    message: `续约达成！${player.name} 签约 ${years} 年（周薪 ${formatWage(newWage)}${signingBonus > 0 ? `，签字费 ${formatMoney(signingBonus)}` : ''}，定位：${promisedStatus}）！`
+  };
 }
 
 export function promoteYouthPlayer(

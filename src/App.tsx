@@ -1163,12 +1163,13 @@ export function App() {
             showToast(res.message, res.ok);
             if (res.ok) setSelectedPlayerId(null);
           }}
-          onRenewContract={(playerId, wage, years) => {
-            let res = { ok: false, message: '' };
+          onRenewContract={(playerId, wage, years, terms) => {
+            let res: { ok: boolean; message: string; counterWage?: number; counterBonus?: number } = { ok: false, message: '' };
             commitDraftSync((draft) => {
-              res = renewPlayerContract(draft, playerId, wage, years);
+              res = renewPlayerContract(draft, playerId, wage, years, terms);
             });
             showToast(res.message, res.ok);
+            return res;
           }}
           onPromoteYouth={(playerId) => {
             let res = { ok: false, message: '' };

@@ -64,7 +64,12 @@ interface PlayerModalProps {
   onToggleFollowPlayer: (playerId: string) => void;
   onScout: (playerId: string) => void;
   onSignFree: (playerId: string, wage: number, years: number) => void;
-  onRenewContract: (playerId: string, wage: number, years: number) => void;
+  onRenewContract: (
+    playerId: string,
+    wage: number,
+    years: number,
+    terms?: { signingBonus?: number; promisedStatus?: Player['squadStatus'] }
+  ) => { ok: boolean; message: string; counterWage?: number; counterBonus?: number } | void;
   onPromoteYouth: (playerId: string) => void;
   onToggleTransferList: (playerId: string) => void;
   onToggleLoanList: (playerId: string) => void;
@@ -194,10 +199,13 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
   const condMeta = getConditionArrowMeta(player.conditionArrow);
   const scoutReport = (state.scoutReports ?? []).find((r) => r.playerId === player.id);
 
-  const fairWage = calculateFairWage(player.ca);
+  const fairWage = calculateFairWage(player.ca, club?.leagueId);
   const [offerWageStr, setOfferWageStr] = useState<string>(
     String(Math.max(fairWage, player.wage))
   );
+  const [signingBonus, setSigningBonus] = useState<number>(0);
+  const [promisedStatus, setPromisedStatus] = useState<Player['squadStatus']>(player.squadStatus);
+  const [renewCounter, setRenewCounter] = useState<{ wage: number; bonus: number; note: string } | null>(null);
   const parsedOfferWage = parseInt(offerWageStr, 10) || 0;
   const [offerYears, setOfferYears] = useState<number>(3);
 
@@ -1196,13 +1204,88 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                             { label: '4年', value: 4 }
                           ]}
                         />
+                        <DualBidControl
+                          label="续约签字费 (€ · 可有效换取降薪)"
+                          value={signingBonus}
+                          onChange={(v) => setSigningBonus(v)}
+                          min={0}
+                          max={Math.max(5_000_000, Math.round(player.marketValue * 0.15 / 100_000) * 100_000)}
+                          step={100_000}
+                          formatDisplay={formatMoney}
+                          unitHint="€"
+                          presets={[
+                            { label: '无签字费', value: 0 },
+                            { label: '€50万', value: 500_000 },
+                            { label: '€200万', value: 2_000_000 }
+                          ]}
+                        />
+                        <div className="space-y-1">
+                          <div className="text-[11px] font-semibold text-slate-300">承诺队内定位</div>
+                          <div className="grid grid-cols-4 gap-1.5">
+                            {(['核心主力', '重要轮换', '替补球员', '未来新星'] as Player['squadStatus'][]).map((st) => (
+                              <button
+                                key={st}
+                                type="button"
+                                onClick={() => setPromisedStatus(st)}
+                                className={`py-1.5 rounded-lg text-[10px] font-bold border transition ${
+                                  promisedStatus === st
+                                    ? 'bg-emerald-600/25 border-emerald-400 text-emerald-300'
+                                    : 'bg-slate-900 border-slate-700 text-slate-400'
+                                }`}
+                              >
+                                {st}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        {renewCounter && (
+                          <div className="p-2.5 rounded-xl bg-amber-950/35 border border-amber-500/45 text-[11px] text-amber-200 flex items-center justify-between gap-2">
+                            <span className="min-w-0 leading-snug">{renewCounter.note}</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOfferWageStr(String(renewCounter.wage));
+                                setSigningBonus(renewCounter.bonus);
+                                setRenewCounter(null);
+                              }}
+                              className="px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-black shrink-0"
+                            >
+                              接受还价
+                            </button>
+                          </div>
+                        )}
                       </div>
-                      <button
-                        onClick={() => onRenewContract(player.id, parsedOfferWage, offerYears)}
-                        className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
-                      >
-                        提交续约合同（{formatWage(parsedOfferWage)} · 建议 ≥ {formatWage(Math.round(fairWage * 0.85))}）
-                      </button>
+                      {(() => {
+                        const baseFloor = Math.max(fairWage * 0.85, player.wage * 0.9);
+                        const bonusOffset = (signingBonus / Math.max(1, offerYears * 52)) * 0.85;
+                        const rank: Record<Player['squadStatus'], number> = { 核心主力: 3, 重要轮换: 2, 替补球员: 1, 未来新星: 0 };
+                        const rd = (rank[promisedStatus] ?? 1) - (rank[player.squadStatus] ?? 1);
+                        const rMult = rd > 0 ? Math.max(0.88, 1 - rd * 0.05) : rd < 0 ? Math.min(1.14, 1 + Math.abs(rd) * 0.05) : 1.0;
+                        const yMult = offerYears >= 4 ? 0.95 : offerYears === 1 ? 1.06 : 1.0;
+                        const estMin = Math.max(1_500, Math.round(((baseFloor * rMult * yMult) - bonusOffset) / 1_000) * 1_000);
+                        return (
+                          <button
+                            onClick={() => {
+                              const res = onRenewContract(player.id, parsedOfferWage, offerYears, {
+                                signingBonus,
+                                promisedStatus
+                              });
+                              if (res && !res.ok && res.counterWage) {
+                                setRenewCounter({
+                                  wage: res.counterWage,
+                                  bonus: res.counterBonus ?? signingBonus,
+                                  note: `经纪人还价：周薪 ${formatWage(res.counterWage)} · 签字费 ${formatMoney(res.counterBonus ?? signingBonus)}`
+                                });
+                              } else {
+                                setRenewCounter(null);
+                              }
+                            }}
+                            className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs"
+                          >
+                            提交续约合同（{formatWage(parsedOfferWage)} · 预估底线 {formatWage(estMin)}）
+                          </button>
+                        );
+                      })()}
                     </div>
                   )}
                 </>

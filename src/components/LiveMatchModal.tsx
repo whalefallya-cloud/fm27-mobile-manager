@@ -102,7 +102,14 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
     const timer = window.setInterval(() => {
       setMatch((prev) => {
         if (prev.phase === 'fulltime' || prev.phase === 'halftime') return prev;
-        const next = structuredClone(prev);
+        // Fast shallow copy avoids full structuredClone GC pauses every tick
+        const next: LiveMatchState = {
+          ...prev,
+          homePlayers: prev.homePlayers.map((p) => ({ ...p })),
+          awayPlayers: prev.awayPlayers.map((p) => ({ ...p })),
+          events: prev.events.slice(),
+          ballFlight: prev.ballFlight ? { ...prev.ballFlight } : undefined
+        };
         stepLiveMatch(next, clubs, players, fixture, userClubId, managerAttrs);
         return next;
       });

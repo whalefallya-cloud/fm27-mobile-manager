@@ -179,7 +179,7 @@ export function checkPlayerWillingness(
     };
   }
   const repGap = player.ca - 85 - userClub.reputation;
-  if (player.ca >= 160 && repGap > 8) {
+  if (player.ca >= 160 && userClub.reputation < 88 && repGap > 12) {
     return {
       willing: false,
       reason: `${player.name} 希望争夺欧冠与最高级别荣誉，认为 ${userClub.name}（声望 ${userClub.reputation}）暂时缺乏足够竞技吸引力，拒绝展开个人谈判。`
