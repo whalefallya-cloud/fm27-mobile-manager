@@ -1,4 +1,5 @@
 import { FORMATIONS } from './formations';
+import { lookupRealContractEndSeason } from './realContracts';
 import { REAL_CLUB_HONOURS } from './leagues/clubHonours';
 import { CHAMPIONSHIP_CLUBS, PREMIER_LEAGUE_CLUBS } from './leagues/england';
 import { LA_LIGA_CLUBS, SEGUNDA_CLUBS } from './leagues/spain';
@@ -513,7 +514,7 @@ export function createPlayer(opts: {
         : 0;
   const maxDefaultPA = opts.name ? 200 : opts.isYouth ? 168 : 158;
   const pa = clamp(opts.targetPA ?? ca + defaultPotGain, ca, maxDefaultPA);
-  const contractEndSeason = opts.season + randInt(1, 4);
+  const contractEndSeason = lookupRealContractEndSeason(opts.englishName, opts.season, age);
   const marketValue = calculateMarketValue(ca, pa, age, undefined, opts.pos, contractEndSeason - opts.season);
 
   const secondaryMap: Record<Position, Position | undefined> = {

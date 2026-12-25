@@ -26,6 +26,7 @@ BASE_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data"
 ROOT = Path(__file__).resolve().parent.parent
 LEAGUES_DIR = ROOT / "src" / "data" / "leagues"
 OUTPUT_TS = ROOT / "src" / "data" / "realCareerHistory.ts"
+CONTRACTS_TS = ROOT / "src" / "data" / "realContracts.ts"
 REPORT_JSON = ROOT / "scripts" / "transfermarkt_sync_report.json"
 CACHE_DIR = Path("/tmp/tm_datasets_cache")
 
@@ -435,6 +436,7 @@ def main() -> int:
                 "mv": max(mv, 0),
                 "hmv": max(hmv, 0),
                 "club_name": row.get("current_club_name") or "",
+                "contract_exp": row.get("contract_expiration_date") or "",
             }
             tm_by_norm[norm_name(nm)].append(rec)
             tm_by_ascii[ascii_name(nm)].append(rec)
@@ -700,6 +702,44 @@ def main() -> int:
     ])
 
     OUTPUT_TS.write_text("\n".join(lines), encoding="utf-8")
+
+    # Emit verified real contract expiration years (from Transfermarkt players.csv.gz)
+    contract_lines = [
+        "/**",
+        " * Verified real contract expiration years keyed by lowercased player englishName.",
+        " * Auto-synced from dcaribou/transfermarkt-datasets (players.csv.gz -> contract_expiration_date).",
+        " */",
+        "export const REAL_CONTRACT_EXPIRATIONS: Record<string, number> = {",
+    ]
+    contract_count = 0
+    for key in sorted(key_to_tm.keys()):
+        exp_raw = (key_to_tm[key].get("contract_exp") or "").strip()
+        if len(exp_raw) >= 4 and exp_raw[:4].isdigit():
+            yr = int(exp_raw[:4])
+            if 2026 <= yr <= 2035:
+                contract_lines.append(f"  '{ts_escape(key)}': {yr},")
+                contract_count += 1
+    contract_lines.extend([
+        "};",
+        "",
+        "export function lookupRealContractEndSeason(",
+        "  englishName: string | undefined,",
+        "  currentSeason: number,",
+        "  age: number",
+        "): number {",
+        "  if (englishName) {",
+        "    const yr = REAL_CONTRACT_EXPIRATIONS[englishName.trim().toLowerCase()];",
+        "    if (yr && yr >= currentSeason + 1) return yr;",
+        "  }",
+        "  // Realistic fallback when upstream contract date is missing or already expired:",
+        "  // avoids random mass day-1 renewal spam!",
+        "  if (age >= 32) return currentSeason + 2;",
+        "  if (age <= 21) return currentSeason + 4;",
+        "  return currentSeason + 3;",
+        "}",
+        "",
+    ])
+    CONTRACTS_TS.write_text("\n".join(contract_lines), encoding="utf-8")
 
     tier1_total = sum(1 for p in league_players.values() if p["tier"] == 1)
     tier1_cov = sum(1 for k, p in league_players.items() if p["tier"] == 1 and k in final_data)

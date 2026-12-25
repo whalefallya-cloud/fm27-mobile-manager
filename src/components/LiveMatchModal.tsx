@@ -74,7 +74,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
 }) => {
   const [match, setMatch] = useState<LiveMatchState>(() => structuredClone(initialMatch));
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
-  const [speed, setSpeed] = useState<0 | 1 | 2 | 4>(() => getUserPreferences().defaultMatchSpeed);
+  const [speed, setSpeed] = useState<0 | 0.5 | 1 | 2 | 4>(() => getUserPreferences().defaultMatchSpeed);
   const [activeTab, setActiveTab] = useState<'commentary' | 'stats' | 'subs' | 'tactics'>('commentary');
   const [selectedSwap, setSelectedSwap] = useState<{
     group: 'pitch' | 'bench' | 'reserve';
@@ -92,7 +92,11 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       return;
     }
 
-    const intervalMs = speed === 1 ? 260 : speed === 2 ? 120 : 45;
+    // Dynamic smooth pacing: brief slowdown on key events (goal / save / woodwork) for broadcast drama
+    const recentHighlight =
+      match.lastEventFlash && Date.now() - match.lastEventFlash.timestamp < 2200;
+    const baseMs = speed === 0.5 ? 520 : speed === 1 ? 260 : speed === 2 ? 125 : 48;
+    const intervalMs = recentHighlight && speed <= 2 ? Math.round(baseMs * 1.45) : baseMs;
     const timer = window.setInterval(() => {
       setMatch((prev) => {
         if (prev.phase === 'fulltime' || prev.phase === 'halftime') return prev;
@@ -103,7 +107,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
     }, intervalMs);
 
     return () => window.clearInterval(timer);
-  }, [speed, match.phase, clubs, players, fixture, userClubId]);
+  }, [speed, match.phase, match.lastEventFlash?.timestamp, clubs, players, fixture, userClubId]);
 
   const performPreMatchBenchSwap = (pitchId: string, benchId: string) => {
     const newLineup = [...userClub.tactics.lineup];
@@ -419,9 +423,9 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
 
       <div className="flex-1 overflow-y-auto px-3 py-3 max-w-2xl w-full mx-auto space-y-3">
         {viewMode === '3d' ? (
-          <Match3D match={match} homeClub={homeClub} awayClub={awayClub} />
+          <Match3D match={match} homeClub={homeClub} awayClub={awayClub} speed={speed} />
         ) : (
-          <Pitch2D match={match} homeClub={homeClub} awayClub={awayClub} />
+          <Pitch2D match={match} homeClub={homeClub} awayClub={awayClub} speed={speed} />
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
@@ -460,7 +464,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                   {speed === 0 ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                   {speed === 0 ? '继续' : '暂停'}
                 </button>
-                {([1, 2, 4] as const).map((s) => (
+                {([0.5, 1, 2, 4] as const).map((s) => (
                   <button
                     key={s}
                     onClick={() => setSpeed(s)}
