@@ -1,0 +1,310 @@
+{
+  "source": "dcaribou/transfermarkt-datasets",
+  "seasons": "2019-2025 (2019/20 to 2025/26)",
+  "totalPlayersInLeagues": 718,
+  "tier1Covered": 678,
+  "tier1Total": 715,
+  "tier2Covered": 3,
+  "tier2Total": 3,
+  "matchedFromTransfermarkt": 677,
+  "preservedFromManual": 4,
+  "stillMissingCount": 37,
+  "stillMissing": [
+    {
+      "englishName": "Aaron Epia",
+      "cnName": "阿隆·埃皮亚",
+      "age": 18,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Alain Taho",
+      "cnName": "阿兰·塔霍",
+      "age": 19,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SERIE_A_CLUBS"
+    },
+    {
+      "englishName": "Albert Guðmundsson",
+      "cnName": "阿尔伯特·古德蒙德松",
+      "age": 29,
+      "ca": 152,
+      "tier": 1,
+      "leagueExport": "SERIE_A_CLUBS"
+    },
+    {
+      "englishName": "Andy Robertson",
+      "cnName": "安迪·罗伯逊",
+      "age": 32,
+      "ca": 152,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Arthur Augusto",
+      "cnName": "阿图尔·奥古斯托",
+      "age": 23,
+      "ca": 146,
+      "tier": 1,
+      "leagueExport": "BUNDESLIGA_CLUBS"
+    },
+    {
+      "englishName": "Brooklyn Nfonkeu",
+      "cnName": "布鲁克林·恩丰克",
+      "age": 19,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Christian Comotto",
+      "cnName": "克里斯蒂安·科莫托",
+      "age": 18,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SERIE_A_CLUBS"
+    },
+    {
+      "englishName": "Ebrima Tunkara",
+      "cnName": "埃布里马·通卡拉",
+      "age": 17,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Emanuel Emegha",
+      "cnName": "埃马努埃尔·埃梅加",
+      "age": 23,
+      "ca": 150,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Emi Buendía",
+      "cnName": "埃米·布恩迪亚",
+      "age": 30,
+      "ca": 146,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Floyd Samba",
+      "cnName": "弗洛伊德·桑巴",
+      "age": 18,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Gabriel Mec",
+      "cnName": "加布里埃尔·梅克",
+      "age": 18,
+      "ca": 122,
+      "tier": 1,
+      "leagueExport": "PRIMEIRA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Guille Fernández",
+      "cnName": "吉列·费尔南德斯",
+      "age": 18,
+      "ca": 126,
+      "tier": 1,
+      "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Harrison Parker",
+      "cnName": "哈里森·帕克",
+      "age": 20,
+      "ca": 110,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Hwang In-beom",
+      "cnName": "黄仁范",
+      "age": 30,
+      "ca": 150,
+      "tier": 1,
+      "leagueExport": "PRIMEIRA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Illia Zabarnyi",
+      "cnName": "伊利亚·扎巴尔尼",
+      "age": 24,
+      "ca": 158,
+      "tier": 1,
+      "leagueExport": "LIGUE_1_CLUBS"
+    },
+    {
+      "englishName": "Ismeal Kabia",
+      "cnName": "伊斯梅尔·卡比亚",
+      "age": 21,
+      "ca": 114,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Jack Porter",
+      "cnName": "杰克·波特",
+      "age": 18,
+      "ca": 96,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Jesús Fortea",
+      "cnName": "赫苏斯·福尔特亚",
+      "age": 19,
+      "ca": 126,
+      "tier": 1,
+      "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Joan Martínez",
+      "cnName": "琼·马丁内斯",
+      "age": 19,
+      "ca": 132,
+      "tier": 1,
+      "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Josh Nichols",
+      "cnName": "乔什·尼科尔斯",
+      "age": 20,
+      "ca": 114,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Joshua Wynder",
+      "cnName": "约书亚·温德",
+      "age": 21,
+      "ca": 138,
+      "tier": 1,
+      "leagueExport": "PRIMEIRA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Kostas Tsimikas",
+      "cnName": "科斯塔斯·齐米卡斯",
+      "age": 30,
+      "ca": 146,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Lee Kang-in",
+      "cnName": "李刚仁",
+      "age": 25,
+      "ca": 156,
+      "tier": 1,
+      "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Leon Klanac",
+      "cnName": "莱昂·克拉纳茨",
+      "age": 19,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "BUNDESLIGA_CLUBS"
+    },
+    {
+      "englishName": "Leonardo Bovio",
+      "cnName": "莱昂纳多·博维奥",
+      "age": 18,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SERIE_A_CLUBS"
+    },
+    {
+      "englishName": "Maldini Kacurri",
+      "cnName": "马尔迪尼·卡库里",
+      "age": 21,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Nicolás González",
+      "cnName": "尼科·冈萨雷斯",
+      "age": 24,
+      "ca": 156,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Oliver Irow",
+      "cnName": "奥利弗·伊罗",
+      "age": 20,
+      "ca": 114,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Rory Finneran",
+      "cnName": "罗里·芬纳兰",
+      "age": 18,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Salvi Esquivel",
+      "cnName": "萨尔维·埃斯基韦尔",
+      "age": 21,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Shim Mheuka",
+      "cnName": "希姆·姆休卡",
+      "age": 19,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Sékou Koné",
+      "cnName": "塞库·科内",
+      "age": 20,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Teddy Sharman-Lowe",
+      "cnName": "泰迪·沙曼-洛",
+      "age": 23,
+      "ca": 128,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Toju Wellspring",
+      "cnName": "托朱·韦尔斯普林",
+      "age": 17,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Yann Aurel Bisseck",
+      "cnName": "扬·比塞克",
+      "age": 26,
+      "ca": 154,
+      "tier": 1,
+      "leagueExport": "SERIE_A_CLUBS"
+    },
+    {
+      "englishName": "Đorđe Petrović",
+      "cnName": "乔尔杰·彼得罗维奇",
+      "age": 27,
+      "ca": 148,
+      "tier": 1,
+      "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    }
+  ]
+}
