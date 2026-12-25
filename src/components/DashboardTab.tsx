@@ -78,6 +78,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   externalOpenNews,
   onGoToTab
 }) => {
+  const [newsChannel, setNewsChannel] = useState<'all' | 'inbox' | 'portal'>('inbox');
   const [newsFilter, setNewsFilter] = useState<
     | 'all'
     | 'unread'
@@ -132,36 +133,66 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   const isHome = displayFixture?.homeClubId === club.id;
   const daysUntilNext = displayFixture ? daysBetween(state.currentDate, displayFixture.date) : null;
 
-  const filteredNews = state.news.filter((n) => {
-    if (newsFilter === 'all') return true;
-    if (newsFilter === 'unread') return !n.read;
-    if (newsFilter === 'staff') {
-      return n.category === 'staff' || n.category === 'injury' || Boolean(n.staffAction);
-    }
-    if (newsFilter === 'manager')
-      return (
-        n.category === 'manager' ||
-        n.category === 'staff' ||
-        n.category === 'board' ||
-        n.category === 'youth' ||
-        n.category === 'injury' ||
-        n.category === 'contract'
-      );
-    if (newsFilter === 'transfer')
-      return (
-        n.category === 'transfer' ||
-        n.category === 'loan' ||
-        n.category === 'rumour' ||
-        n.category === 'deadline'
-      );
-    if (newsFilter === 'scouting')
-      return (
-        n.category === 'scouting' ||
-        n.category === 'training' ||
-        n.category === 'record'
-      );
-    return n.category === newsFilter;
-  });
+  const INBOX_CATS = new Set<NewsItem['category']>([
+    'board', 'staff', 'injury', 'contract', 'training', 'youth',
+    'finance', 'manager', 'press', 'analytics', 'scouting'
+  ]);
+  const isItemActionRequired = (n: NewsItem) =>
+    Boolean(
+      (n.staffAction && n.staffAction.resolvedIndex === undefined) ||
+      (n.pressChoices && n.pressAnsweredIndex === undefined)
+    );
+  const unreadInboxCount = state.news.filter(
+    (n) => !n.read && (INBOX_CATS.has(n.category) || isItemActionRequired(n))
+  ).length;
+  const unreadPortalCount = state.news.filter(
+    (n) => !n.read && !INBOX_CATS.has(n.category) && !isItemActionRequired(n)
+  ).length;
+
+  const filteredNews = state.news
+    .filter((n) => {
+      if (newsChannel === 'inbox' && !INBOX_CATS.has(n.category) && !isItemActionRequired(n)) {
+        return false;
+      }
+      if (newsChannel === 'portal' && (INBOX_CATS.has(n.category) || isItemActionRequired(n))) {
+        return false;
+      }
+      if (newsFilter === 'all') return true;
+      if (newsFilter === 'unread') return !n.read;
+      if (newsFilter === 'staff') {
+        return n.category === 'staff' || n.category === 'injury' || Boolean(n.staffAction);
+      }
+      if (newsFilter === 'manager')
+        return (
+          n.category === 'manager' ||
+          n.category === 'staff' ||
+          n.category === 'board' ||
+          n.category === 'youth' ||
+          n.category === 'injury' ||
+          n.category === 'contract'
+        );
+      if (newsFilter === 'transfer')
+        return (
+          n.category === 'transfer' ||
+          n.category === 'loan' ||
+          n.category === 'rumour' ||
+          n.category === 'deadline'
+        );
+      if (newsFilter === 'scouting')
+        return (
+          n.category === 'scouting' ||
+          n.category === 'training' ||
+          n.category === 'record'
+        );
+      return n.category === newsFilter;
+    })
+    .sort((a, b) => {
+      // Float actionable Must-Respond items to the top in Inbox mode (FM27 style!)
+      const aAct = isItemActionRequired(a) ? 1 : 0;
+      const bAct = isItemActionRequired(b) ? 1 : 0;
+      if (newsChannel === 'inbox' && aAct !== bAct) return bAct - aAct;
+      return 0;
+    });
 
   const readingItem = readingItemId ? state.news.find((n) => n.id === readingItemId) ?? null : null;
 
@@ -641,6 +672,32 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           </button>
         </div>
 
+        {/* FM27 Dual-Channel Switcher: Inbox (Internal / Actionable) vs Portal (World / Rumours) vs All */}
+        <div className="px-3 pt-2.5 pb-1.5 bg-slate-950/55 border-b border-slate-800/70 grid grid-cols-3 gap-1.5">
+          {(
+            [
+              ['inbox', `收件箱${unreadInboxCount > 0 ? ` (${unreadInboxCount})` : ''}`],
+              ['portal', `足坛资讯${unreadPortalCount > 0 ? ` (${unreadPortalCount})` : ''}`],
+              ['all', `全部 (${unreadCount})`]
+            ] as const
+          ).map(([ch, lbl]) => (
+            <button
+              key={ch}
+              onClick={() => {
+                setNewsChannel(ch);
+                setNewsFilter('all');
+              }}
+              className={`py-1.5 rounded-lg text-xs font-bold transition ${
+                newsChannel === ch
+                  ? 'bg-emerald-600 text-white shadow'
+                  : 'bg-slate-800/70 text-slate-400 hover:text-white'
+              }`}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+
         <div className="px-3 py-2 border-b border-slate-800/70 grid grid-cols-4 sm:grid-cols-6 gap-1.5 bg-slate-950/40">
           {(
             [
@@ -696,6 +753,11 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                     {!item.read && (
                       <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
                     )}
+                    {isItemActionRequired(item) && (
+                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-500 text-white shrink-0">
+                        待处理
+                      </span>
+                    )}
                     {newsTag(item.category)}
                     <span className="font-bold text-xs text-white truncate">{item.title}</span>
                   </div>
@@ -718,6 +780,23 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           item={readingItem}
           state={state}
           onClose={() => setReadingItemId(null)}
+          hasPrev={state.news.findIndex((n) => n.id === readingItem.id) > 0}
+          hasNextUnread={state.news.some((n) => !n.read && n.id !== readingItem.id)}
+          onPrevItem={() => {
+            const idx = state.news.findIndex((n) => n.id === readingItem.id);
+            if (idx > 0) {
+              const prev = state.news[idx - 1];
+              onMarkNewsRead(prev.id);
+              setReadingItemId(prev.id);
+            }
+          }}
+          onNextUnread={() => {
+            const nextUnread = state.news.find((n) => !n.read && n.id !== readingItem.id);
+            if (nextUnread) {
+              onMarkNewsRead(nextUnread.id);
+              setReadingItemId(nextUnread.id);
+            }
+          }}
           onAnswerPress={onAnswerPress}
           onResolveStaffAction={onResolveStaffAction}
           onSelectPlayer={onSelectPlayer}

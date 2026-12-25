@@ -15,7 +15,14 @@ export function shouldPushNewsItem(item: NewsItem, prefs: UserPreferences): bool
   }
   if (cat === 'injury') return prefs.pushCategories.injury;
   if (cat === 'award' || cat === 'record') return prefs.pushCategories.award;
-  if (cat === 'rumour' || cat === 'scouting' || cat === 'press' || cat === 'youth' || cat === 'analytics') {
+  if (
+    cat === 'rumour' ||
+    cat === 'scouting' ||
+    cat === 'press' ||
+    cat === 'youth' ||
+    cat === 'training' ||
+    cat === 'analytics'
+  ) {
     return item.importance === 'breaking' && prefs.pushCategories.rumors;
   }
   return item.importance === 'breaking';
@@ -42,6 +49,8 @@ function getPushBadge(cat: NewsItem['category']): { text: string; tone: string }
     case 'deadline':
     case 'loan':
       return { text: '转会速递', tone: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/35' };
+    case 'rumour':
+      return { text: '转会流言', tone: 'bg-violet-500/20 text-violet-300 border-violet-500/35' };
     case 'match':
     case 'europe_draw':
       return { text: '赛事重磅', tone: 'bg-sky-500/20 text-sky-400 border-sky-500/35' };
@@ -49,10 +58,21 @@ function getPushBadge(cat: NewsItem['category']): { text: string; tone: string }
       return { text: '伤情预警', tone: 'bg-rose-500/20 text-rose-400 border-rose-500/35' };
     case 'board':
     case 'finance':
-      return { text: '董事会', tone: 'bg-amber-500/20 text-amber-400 border-amber-500/35' };
+      return { text: '管理财务', tone: 'bg-amber-500/20 text-amber-400 border-amber-500/35' };
     case 'award':
     case 'record':
       return { text: '荣耀时刻', tone: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/35' };
+    case 'scouting':
+    case 'analytics':
+      return { text: '球探分析', tone: 'bg-lime-500/20 text-lime-400 border-lime-500/35' };
+    case 'youth':
+    case 'training':
+      return { text: '训练青训', tone: 'bg-teal-500/20 text-teal-400 border-teal-500/35' };
+    case 'staff':
+    case 'manager':
+      return { text: '教练职员', tone: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/35' };
+    case 'press':
+      return { text: '媒体发布', tone: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/35' };
     default:
       return { text: '足坛资讯', tone: 'bg-violet-500/20 text-violet-400 border-violet-500/35' };
   }

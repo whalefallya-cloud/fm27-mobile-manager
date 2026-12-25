@@ -756,10 +756,52 @@ export function generateFollowedAndAmbientNews(state: GameState): void {
  * pre-match opponent dossiers (T-2 days), contract expiry warnings, transfer rumours,
  * agent pitches, training progress highlights, and milestone records.
  */
+export function hasRecentNewsWithKey(
+  state: GameState,
+  titleSnippet: string,
+  withinDays = 7
+): boolean {
+  const curMs = Date.parse(`${state.currentDate}T00:00:00Z`);
+  return state.news.some((n) => {
+    if (!n.title.includes(titleSnippet)) return false;
+    const nMs = Date.parse(`${n.date}T00:00:00Z`);
+    if (!Number.isFinite(curMs) || !Number.isFinite(nMs)) return true;
+    return Math.abs(curMs - nMs) <= withinDays * 86_400_000;
+  });
+}
+
 export function generateDailyFMInboxNews(state: GameState): void {
   const userClub = state.clubs[state.userClubId];
   const userPlayers = Object.values(state.players).filter((p) => p.clubId === userClub.id);
   const [, month, day] = state.currentDate.split('-').map(Number);
+
+  // 0. Locker room player voice / comeback pulse (deduped over 7 days!)
+  const lowMoralePlayer = userPlayers.find(
+    (p) => !p.isYouth && p.injuryDays === 0 && p.morale < 66 && p.ca >= 130
+  );
+  if (lowMoralePlayer && Math.random() < 0.14 && !hasRecentNewsWithKey(state, `更衣室心声：${lowMoralePlayer.name}`, 7)) {
+    state.news.unshift({
+      id: uid('news'),
+      date: state.currentDate,
+      season: state.season,
+      title: `更衣室心声：${lowMoralePlayer.name} 期待获得更多上场机会`,
+      subtitle: '球员私下沟通 · 士气偏低',
+      senderName: lowMoralePlayer.name,
+      senderRole: `${positionLabel(lowMoralePlayer.position)} · 一线队成员`,
+      body: `教练，我觉得自己最近训练状态保持得不错，希望能在接下来的赛程里争取到更多出场时间，帮球队一起冲击赛季目标！`,
+      quote: `“我愿意竞争首发位置，只需要一个证明自己的舞台。”`,
+      paragraphs: [
+        `【球迷社媒反应】@北看台老铁：“他确实有实力，轮换给他半场试试看。” ｜ @理性战术党：“最近中前场踢得很稳，还是看训练状态说话。” ｜ @俱乐部跟队：“更衣室目前整体团结，主帅安抚好就行。”`
+      ],
+      relatedPlayerIds: [lowMoralePlayer.id],
+      relatedClubIds: [userClub.id],
+      category: 'manager',
+      read: false,
+      actionTab: 'tactics',
+      actionSubTab: 'squad',
+      actionLabel: '前往一线队查看球员状态'
+    });
+  }
 
   // 1. Pre-match Opposition Scout Dossier (exactly 2 days before user match)
   const dossierTargetDate = addDays(state.currentDate, 2);

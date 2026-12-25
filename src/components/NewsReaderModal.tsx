@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ArrowRight, Briefcase, MessageSquare, Quote, ShieldAlert, User, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Briefcase, MessageSquare, Quote, ShieldAlert, User, X } from 'lucide-react';
 import { pushBackHandler } from '../utils/nativeDisplay';
 import type { GameState, NewsItem, Player } from '../types/game';
 import { formatCALabel, formatChineseDate, getCADisplay, shouldHideCA } from '../engine/utils';
@@ -16,6 +16,10 @@ interface NewsReaderModalProps {
   onSelectPlayer: (player: Player) => void;
   onSelectClub: (clubId: string) => void;
   onNavigateTab: (tab: 'tactics' | 'competitions' | 'transfers' | 'club', subTab?: string) => void;
+  onPrevItem?: () => void;
+  onNextUnread?: () => void;
+  hasPrev?: boolean;
+  hasNextUnread?: boolean;
 }
 
 export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
@@ -26,7 +30,11 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
   onResolveStaffAction,
   onSelectPlayer,
   onSelectClub,
-  onNavigateTab
+  onNavigateTab,
+  onPrevItem,
+  onNextUnread,
+  hasPrev = false,
+  hasNextUnread = false
 }) => {
   useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
 
@@ -36,6 +44,19 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
       : item.category === 'award'
         ? '/assets/trophy-cabinet.jpg'
         : '/assets/stadium-hero.jpg';
+
+  const bannerTint =
+    item.category === 'injury'
+      ? 'from-[#0b111e] via-rose-950/70 to-rose-900/30'
+      : item.category === 'finance'
+        ? 'from-[#0b111e] via-amber-950/70 to-amber-900/30'
+        : item.category === 'transfer' || item.category === 'loan' || item.category === 'contract'
+          ? 'from-[#0b111e] via-emerald-950/70 to-emerald-900/30'
+          : item.category === 'europe_draw'
+            ? 'from-[#0b111e] via-indigo-950/70 to-indigo-900/30'
+            : item.category === 'board' || item.category === 'staff' || item.category === 'manager'
+              ? 'from-[#0b111e] via-purple-950/70 to-purple-900/30'
+              : 'from-[#0b111e] via-slate-950/60 to-transparent';
 
   const relatedFixture = item.relatedFixtureId
     ? state.fixtures.find((f) => f.id === item.relatedFixtureId)
@@ -55,7 +76,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
       {/* Full-screen Atmospheric Banner */}
       <div className="fm-preserve-dark relative h-48 sm:h-52 w-full shrink-0 overflow-hidden bg-slate-950 border-b border-slate-800">
         <img src={bannerImg} alt={item.title} className="w-full h-full object-cover opacity-55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b111e] via-slate-950/60 to-transparent" />
+        <div className={`absolute inset-0 bg-gradient-to-t ${bannerTint}`} />
         <button
           onClick={onClose}
           className="absolute safe-floating-close right-3 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-950/90 text-slate-100 hover:bg-slate-800 border border-white/15 shadow-lg backdrop-blur"
@@ -343,26 +364,44 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
         )}
       </div>
 
-      {/* Footer Actions */}
+      {/* Footer Actions with FM27 Prev / Next Unread rapid reading */}
       <div className="px-4 py-3 bg-slate-950 border-t border-slate-800 shrink-0">
-        <div className="max-w-3xl mx-auto flex gap-2">
+        <div className="max-w-3xl mx-auto flex gap-2 flex-wrap sm:flex-nowrap">
+          {onPrevItem && (
+            <button
+              onClick={onPrevItem}
+              disabled={!hasPrev}
+              className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-bold flex items-center gap-1 shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> 上一篇
+            </button>
+          )}
           {item.actionTab && (
             <button
               onClick={() => {
                 onClose();
                 onNavigateTab(item.actionTab!, item.actionSubTab);
               }}
-              className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+              className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 min-w-[140px]"
             >
               <span>{item.actionLabel ?? '前往对应板块处理'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
+          {onNextUnread && (
+            <button
+              onClick={onNextUnread}
+              disabled={!hasNextUnread}
+              className="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1 shrink-0"
+            >
+              下一未读 <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
           <button
             onClick={onClose}
-            className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold"
+            className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold shrink-0"
           >
-            关闭返回
+            关闭
           </button>
         </div>
       </div>
