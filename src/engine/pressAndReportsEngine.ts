@@ -501,7 +501,14 @@ export function runMonthlyAnalyticsAndValuationUpdate(state: GameState): void {
   if (isValuationCycle) {
     for (const p of Object.values(state.players)) {
       const prevVal = p.marketValue;
-      const formulaVal = calculateMarketValue(p.ca, p.pa, p.age, p.seasonStats, p.position);
+      const formulaVal = calculateMarketValue(
+        p.ca,
+        p.pa,
+        p.age,
+        p.seasonStats,
+        p.position,
+        Math.max(0, p.contractEndSeason - state.season)
+      );
       // Smoothly evolve anchored real Transfermarkt market values instead of crashing to formula baseline
       const nextVal = Math.max(
         100_000,

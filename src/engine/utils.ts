@@ -362,12 +362,42 @@ export function calculateMarketValue(
             ? 1.04
             : 1.0;
 
-  const raw = Math.min(185_000_000, (base * ageMult + potBonus) * formMult * contractMult);
+  const raw = Math.min(205_000_000, (base * ageMult + potBonus) * formMult * contractMult);
   return Math.max(100_000, Math.round(raw / 50_000) * 50_000);
 }
 
-export function calculateFairWage(ca: number): number {
-  const raw = Math.pow(Math.max(1, ca - 60), 2.05) * 14;
+export function getLeagueWageMultiplier(leagueId?: string): number {
+  switch (leagueId) {
+    case 'premier_league':
+      return 1.12;
+    case 'la_liga':
+    case 'bundesliga':
+      return 0.94;
+    case 'serie_a':
+    case 'ligue_1':
+      return 0.86;
+    case 'eredivisie':
+    case 'primeira_liga':
+      return 0.48;
+    case 'championship':
+      return 0.42;
+    case 'segunda':
+    case 'serie_b':
+    case 'bundesliga_2':
+    case 'ligue_2':
+    case 'eerste_divisie':
+    case 'liga_portugal_2':
+      return 0.28;
+    default:
+      return 1.0;
+  }
+}
+
+export function calculateFairWage(ca: number, leagueId?: string): number {
+  // Steeper realistic star curve (~€450k-500k/w for CA 192 superstars in PL/La Liga)
+  // scaled by league commercial/wage tier so Eredivisie/Primeira/Tier-2 stay realistic
+  const mult = getLeagueWageMultiplier(leagueId);
+  const raw = Math.pow(Math.max(1, ca - 60), 2.15) * 11.2 * mult;
   return Math.max(1_000, Math.round(raw / 500) * 500);
 }
 

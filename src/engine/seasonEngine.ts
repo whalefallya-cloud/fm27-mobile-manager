@@ -924,7 +924,7 @@ function applyDailyClubTrainingAndGrowth(
     const playerRisk =
       baseInjuryRisk *
       ((p.injuryProneness ?? 9) / 10) *
-      (p.fitness < 70 ? 1.85 : 1.0) *
+      (p.fitness < 70 ? 1.85 : p.fitness < 82 ? 1.3 : 1.0) *
       (p.age >= 32 ? 1.25 : 1.0) *
       (p.medicalLightLoadUntil && p.medicalLightLoadUntil >= state.currentDate ? 0.35 : 1.0);
 
@@ -974,35 +974,50 @@ function applyDailyClubTrainingAndGrowth(
           mentorMult *
           (intensity === 'intense' ? 1.15 : intensity === 'light' ? 0.78 : 1.0);
         const attrs = focusAttrMap[focus];
-        const chosenAttr = attrs[randInt(0, attrs.length - 1)];
+        const trainableAttrs = attrs.filter((k) => p.attributes[k] < 20);
+        if (trainableAttrs.length === 0) continue;
+        const chosenAttr = trainableAttrs[randInt(0, trainableAttrs.length - 1)];
         p.attrProgress ??= {};
         const nextProg = (p.attrProgress[chosenAttr] ?? 0) + dailyXp;
         if (nextProg >= 100) {
           p.attrProgress[chosenAttr] = nextProg - 100;
           const prevWeightedCA = calculateCA(p.position, p.attributes);
-          let totalDeltaCount = 0;
-          if (p.attributes[chosenAttr] < 20) {
-            p.attributes[chosenAttr] += 1;
-            p.attrDeltas ??= {};
-            p.attrDeltas[chosenAttr] = (p.attrDeltas[chosenAttr] ?? 0) + 1;
-            totalDeltaCount = Object.values(p.attrDeltas).reduce((s, v) => s + (v ?? 0), 0);
-          }
+          p.attributes[chosenAttr] += 1;
+          p.attrDeltas ??= {};
+          p.attrDeltas[chosenAttr] = (p.attrDeltas[chosenAttr] ?? 0) + 1;
           const newWeightedCA = calculateCA(p.position, p.attributes);
-          // CA derives strictly from weighted attribute growth (or balanced every-2nd training gain on soft traits)
-          if (p.ca < p.pa && (newWeightedCA > prevWeightedCA || totalDeltaCount % 2 === 0)) {
+          // CA derives strictly from real weighted attribute growth (no free even-count bonus!)
+          if (p.ca < p.pa && newWeightedCA > prevWeightedCA) {
             const caStep = Math.max(1, newWeightedCA - prevWeightedCA);
             const appliedStep = Math.min(caStep, 1, p.pa - p.ca);
+            const prevFormula = Math.max(
+              1,
+              calculateMarketValue(
+                p.ca,
+                p.pa,
+                p.age,
+                p.seasonStats,
+                p.position,
+                Math.max(0, p.contractEndSeason - state.season)
+              )
+            );
             p.ca = Math.min(p.pa, p.ca + appliedStep);
             p.caDelta = (p.caDelta ?? 0) + appliedStep;
             p.caMonthlyGain = mGain + appliedStep;
             p.caSeasonGain = sGain + appliedStep;
-            p.marketValue = calculateMarketValue(
+            const nextFormula = calculateMarketValue(
               p.ca,
               p.pa,
               p.age,
               p.seasonStats,
               p.position,
               Math.max(0, p.contractEndSeason - state.season)
+            );
+            // Relative ratio preserves anchored real Transfermarkt marketValue (never crashes on +1 CA!)
+            const growthRatio = Math.max(1.0, nextFormula / prevFormula);
+            p.marketValue = Math.min(
+              205_000_000,
+              Math.round((p.marketValue * growthRatio) / 50_000) * 50_000
             );
           }
         } else {
@@ -1324,11 +1339,20 @@ function checkYouthAcademyMilestones(state: GameState): void {
     const bonuses = getClubStaffBonuses(state, userClub.id);
     const positions: Position[] = ['GK', 'DEF', 'DEF', 'MID', 'MID', 'FWD'];
     const candidates: Player[] = positions.map((pos, idx) => {
-      const targetCA = clamp(65 + userClub.facilities.youthLevel * 6 + randInt(0, 14), 60, 118);
+      const yLvl = userClub.facilities.youthLevel;
+      const targetCA = clamp(62 + yLvl * 5 + randInt(0, 12), 60, 108);
+      // Realistic pyramid PA distribution: mostly squad/prospect tier, rare generational wonderkid (<5%)
+      const roll = Math.random();
+      const baseGap =
+        roll < 0.045
+          ? randInt(62, 82) + Math.round(yLvl * 1.5) // rare wonderkid
+          : roll < 0.25
+            ? randInt(40, 56) + Math.round(yLvl * 1.8) // promising prospect
+            : randInt(24, 42) + Math.round(yLvl * 1.2); // standard academy grad
       const targetPA = clamp(
-        targetCA + 35 + userClub.facilities.youthLevel * 8 + bonuses.youthPotentialBonus * 2 + randInt(0, 35),
-        115,
-        198
+        targetCA + baseGap + Math.min(6, Math.round(bonuses.youthPotentialBonus * 0.6)),
+        112,
+        192
       );
       return createPlayer({
         clubId: userClub.id,
@@ -2897,7 +2921,24 @@ export function startNextSeason(state: GameState): void {
       p.attrDeltas = {};
     }
     const prevMarketVal = p.marketValue;
-    p.marketValue = calculateMarketValue(p.ca, p.pa, p.age, p.seasonStats, p.position);
+    const contractYearsLeft = Math.max(0, p.contractEndSeason - newSeason);
+    const formulaVal = calculateMarketValue(
+      p.ca,
+      p.pa,
+      p.age,
+      p.seasonStats,
+      p.position,
+      contractYearsLeft
+    );
+    // Smooth blend preserves real anchored Transfermarkt market values while reflecting age/form/contract
+    const ageDecay = p.age >= 31 ? 0.86 : p.age >= 29 ? 0.94 : 1.0;
+    p.marketValue = Math.max(
+      100_000,
+      Math.min(
+        205_000_000,
+        Math.round(((prevMarketVal * ageDecay) * 0.68 + formulaVal * 0.32) / 50_000) * 50_000
+      )
+    );
     p.valueDelta = p.marketValue - prevMarketVal;
     p.valueHistory.push({
       label: `${String(newSeason).slice(-2)}/${String(newSeason + 1).slice(-2)}`,
@@ -3076,7 +3117,7 @@ export function signFreeAgent(
   if (!willing.willing) {
     return { ok: false, message: willing.reason ?? `${player.name} 拒绝加盟。` };
   }
-  const fairWage = calculateFairWage(player.ca);
+  const fairWage = calculateFairWage(player.ca, userClub.leagueId);
   if (wage < fairWage * 0.82) {
     return {
       ok: false,
@@ -3194,7 +3235,7 @@ export function renewPlayerContract(
   if (!player || player.clubId !== state.userClubId) {
     return { ok: false, message: '未找到队内球员。' };
   }
-  const fair = calculateFairWage(player.ca);
+  const fair = calculateFairWage(player.ca, userClub.leagueId);
   if (newWage < fair * 0.85) {
     return {
       ok: false,

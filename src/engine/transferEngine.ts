@@ -362,7 +362,7 @@ export function evaluateContractProposal(
   }
 
   const negFactor = 1 - Math.max(0, state.manager.attributes.negotiation - 10) * 0.012;
-  const fairWage = calculateFairWage(player.ca);
+  const fairWage = calculateFairWage(player.ca, userClub.leagueId);
   const rolePenalty =
     player.ca >= 155 && terms.squadStatus !== '核心主力'
       ? 1.25

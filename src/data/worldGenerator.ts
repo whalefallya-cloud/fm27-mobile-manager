@@ -465,6 +465,7 @@ export function createPlayer(opts: {
   clubId: string | null;
   clubName?: string;
   compName?: string;
+  leagueId?: string;
   pos: Position;
   primaryRole?: DetailedRole;
   targetCA: number; // 1..200
@@ -585,7 +586,7 @@ export function createPlayer(opts: {
     pa,
     marketValue,
     valueDelta: 0,
-    wage: calculateFairWage(ca),
+    wage: calculateFairWage(ca, opts.leagueId),
     contractEndSeason,
     squadStatus: isYouthFlag ? '未来新星' : ca >= 150 ? '核心主力' : ca >= 128 ? '重要轮换' : '替补球员',
     morale: randInt(72, 88),
@@ -910,6 +911,7 @@ export function createNewGameWorld(
           clubId: seed.id,
           clubName: seed.name,
           compName: leagueName,
+          leagueId,
           pos: req.pos,
           targetCA: clamp(baseDepthCA + randInt(-7, 4), 84, 144),
           nationality: seed.country,
@@ -1103,7 +1105,7 @@ export function createNewGameWorld(
         .filter((st) => st.clubId === seed.id)
         .reduce((sum, st) => sum + st.wage, 0);
     const effectiveWageBudget =
-      Math.round(Math.max(seed.wageBudget, clubWageBill * 1.25) / 10_000) * 10_000;
+      Math.round(clubWageBill * 1.28 / 10_000) * 10_000;
 
     clubs[seed.id] = {
       id: seed.id,
