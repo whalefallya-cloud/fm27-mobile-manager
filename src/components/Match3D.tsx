@@ -930,28 +930,71 @@ export const Match3D: React.FC<Match3DProps> = ({
         createHumanFootballerRig(false, i === 0, i + 4)
       );
 
-      // Load rigged skeletal GLB player model (Xbot.glb, MIT license)
-      const homeBodyMat = trackMat(
-        new THREE.MeshStandardMaterial({ color: homeClub.primaryColor, roughness: 0.45, metalness: 0.12 })
+      // Load CC0 Quaternius footballer mesh with GPU bind-pose kit shader (skin/jersey/shorts/socks/boots)
+      const ocxEyeMat = trackMat(
+        new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.25, metalness: 0.05 })
       );
-      const awayBodyMat = trackMat(
-        new THREE.MeshStandardMaterial({ color: awayClub.primaryColor, roughness: 0.45, metalness: 0.12 })
-      );
-      const homeTrimMat = trackMat(
-        new THREE.MeshStandardMaterial({ color: homeClub.secondaryColor || '#f8fafc', roughness: 0.5, metalness: 0.18 })
-      );
-      const awayTrimMat = trackMat(
-        new THREE.MeshStandardMaterial({ color: awayClub.secondaryColor || '#0f172a', roughness: 0.5, metalness: 0.18 })
-      );
-      const gkHomeBodyMat = trackMat(
-        new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.42, metalness: 0.15 })
-      );
-      const gkAwayBodyMat = trackMat(
-        new THREE.MeshStandardMaterial({ color: '#84cc16', roughness: 0.42, metalness: 0.15 })
-      );
-      const ocxHairMat = trackMat(
-        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.72, metalness: 0.05 })
-      );
+      const skinPalette = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#f6d5b8'];
+      // GPU bind-pose kit shader: paints realistic boots, socks, skin calves/arms/head, shorts & jersey!
+      const makeKitMaterial = (shirtHex: string, shortsHex: string, socksHex: string, skinHex: string, isGK: boolean) => {
+        const mat = trackMat(
+          new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.68, metalness: 0.04 })
+        );
+        mat.onBeforeCompile = (shader) => {
+          shader.uniforms.uShirt = { value: new THREE.Color(shirtHex) };
+          shader.uniforms.uShorts = { value: new THREE.Color(shortsHex) };
+          shader.uniforms.uSocks = { value: new THREE.Color(socksHex) };
+          shader.uniforms.uSkin = { value: new THREE.Color(skinHex) };
+          shader.uniforms.uBoots = { value: new THREE.Color('#18181b') };
+          shader.uniforms.uKeeper = { value: isGK ? 1.0 : 0.0 };
+          shader.vertexShader = shader.vertexShader
+            .replace(
+              '#include <common>',
+              '#include <common>\nvarying vec3 vKitPos;'
+            )
+            .replace(
+              '#include <begin_vertex>',
+              '#include <begin_vertex>\nvKitPos = position;'
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace(
+              '#include <common>',
+              `#include <common>
+              varying vec3 vKitPos;
+              uniform vec3 uShirt;
+              uniform vec3 uShorts;
+              uniform vec3 uSocks;
+              uniform vec3 uSkin;
+              uniform vec3 uBoots;
+              uniform float uKeeper;`
+            )
+            .replace(
+              '#include <color_fragment>',
+              `#include <color_fragment>
+              float kax = abs(vKitPos.x);
+              float ky = vKitPos.y;
+              vec3 kitCol = uSkin;
+              float sleeveEnd = uKeeper > 0.5 ? 0.665 : 0.385;
+              float neckY = 1.485 - (vKitPos.z > 0.0 ? max(0.0, 0.055 - kax) * 1.6 : 0.0);
+              if (ky < 0.135) {
+                kitCol = uBoots;
+              } else if (ky < 0.475 && kax < 0.30) {
+                kitCol = uSocks;
+              } else if (ky >= 0.66 && ky < 0.99 && kax < 0.26) {
+                kitCol = uShorts;
+              } else if (kax >= 0.19 && kax < sleeveEnd && ky > 1.28 && ky < 1.56) {
+                kitCol = uShirt;
+              } else if (ky >= 0.985 && ky < neckY && kax < 0.24) {
+                kitCol = uShirt;
+              } else if (uKeeper > 0.5 && kax > 0.665 && ky > 1.22) {
+                kitCol = vec3(0.95, 0.96, 0.98);
+              }
+              diffuseColor.rgb = kitCol;`
+            );
+        };
+        mat.customProgramCacheKey = () => `ocx_kit_${shirtHex}_${shortsHex}_${socksHex}_${skinHex}_${isGK ? 1 : 0}`;
+        return mat;
+      };
 
       const gltfLoader = new GLTFLoader();
       // Load CC0 Quaternius footballer mesh (614KB) + 21-clip CC0 football mocap library (378KB)
@@ -980,8 +1023,32 @@ export const Match3D: React.FC<Match3DProps> = ({
               const isGK = idx === 0;
               const clone = SkeletonUtils.clone(playerGltf.scene);
               clone.scale.setScalar(1.42);
-              const primaryMat = isGK ? (isHome ? gkHomeBodyMat : gkAwayBodyMat) : isHome ? homeBodyMat : awayBodyMat;
-              const trimMat = isHome ? homeTrimMat : awayTrimMat;
+              const shirtHex = isGK
+                ? isHome
+                  ? '#f59e0b'
+                  : '#84cc16'
+                : isHome
+                  ? homeClub.primaryColor
+                  : awayClub.primaryColor;
+              const shortsHex = isGK
+                ? '#111827'
+                : isHome
+                  ? homeClub.secondaryColor || '#f8fafc'
+                  : awayClub.secondaryColor || '#0f172a';
+              const socksHex = isGK
+                ? '#111827'
+                : isHome
+                  ? homeClub.primaryColor
+                  : awayClub.primaryColor;
+              const skinHex = skinPalette[(idx + (isHome ? 0 : 2)) % skinPalette.length];
+              const kitMat = makeKitMaterial(shirtHex, shortsHex, socksHex, skinHex, isGK);
+              const hairVariant = trackMat(
+                new THREE.MeshStandardMaterial({
+                  color: ['#1e293b', '#3b2416', '#5a3a22', '#09090b', '#785a32'][(idx + (isHome ? 1 : 3)) % 5],
+                  roughness: 0.76,
+                  metalness: 0.04
+                })
+              );
               clone.traverse((child) => {
                 if ((child as THREE.Mesh).isMesh) {
                   const m = child as THREE.Mesh;
@@ -994,11 +1061,11 @@ export const Match3D: React.FC<Match3DProps> = ({
                     ? ''
                     : (m.material as THREE.Material)?.name ?? '';
                   if (origName.includes('Hair')) {
-                    m.material = ocxHairMat;
+                    m.material = hairVariant;
                   } else if (origName.includes('Eye')) {
-                    m.material = trimMat;
+                    m.material = ocxEyeMat;
                   } else {
-                    m.material = primaryMat;
+                    m.material = kitMat;
                   }
                   m.frustumCulled = false;
                 }
