@@ -78,7 +78,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
     prev: null,
     curr: structuredClone(initialMatch),
     lastTickAt: performance.now(),
-    tickMs: 1100
+    tickMs: 420
   });
   // Sync frameRef whenever user-driven match actions replace `match` (kickoff/subs/halftime/skip)
   useEffect(() => {
@@ -107,13 +107,13 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       return;
     }
 
-    // Authentic full-match broadcast pacing (~5 minutes at 1x for 270 ticks):
-    // 1x = 1100ms/tick (~4m 57s full match)
-    // 0.5x = 1800ms/tick, 2x = 550ms/tick (~2.5 min), 4x = 220ms/tick (~1 min)
+    // Crisp broadcast match pacing (~2.6x faster than previous 1100ms):
+    // 1x = 420ms/tick (~1m 53s full match)
+    // 0.5x = 750ms/tick, 2x = 210ms/tick (~56s), 4x = 95ms/tick (~25s)
     const recentHighlight =
-      match.lastEventFlash && Date.now() - match.lastEventFlash.timestamp < 2400;
-    const baseMs = speed === 0.5 ? 1800 : speed === 1 ? 1100 : speed === 2 ? 550 : 220;
-    const intervalMs = recentHighlight && speed <= 2 ? Math.round(baseMs * 1.25) : baseMs;
+      match.lastEventFlash && Date.now() - match.lastEventFlash.timestamp < 2000;
+    const baseMs = speed === 0.5 ? 750 : speed === 1 ? 420 : speed === 2 ? 210 : 95;
+    const intervalMs = recentHighlight && speed <= 2 ? Math.round(baseMs * 1.2) : baseMs;
     frameRef.current.tickMs = intervalMs;
     const timer = window.setInterval(() => {
       const prev = frameRef.current.curr;

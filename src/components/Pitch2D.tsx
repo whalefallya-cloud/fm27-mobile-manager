@@ -27,7 +27,7 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
     prev: null,
     curr: match,
     lastTickAt: performance.now(),
-    tickMs: 1100
+    tickMs: 420
   });
   const clubRef = useRef({ homeClub, awayClub });
   clubRef.current = { homeClub, awayClub };
@@ -38,7 +38,7 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
       f.prev = captureMatchSnapshot(f.curr);
       f.curr = match;
       f.lastTickAt = performance.now();
-      f.tickMs = speed <= 0.5 ? 1800 : speed === 1 ? 1100 : speed === 2 ? 550 : 220;
+      f.tickMs = speed <= 0.5 ? 750 : speed === 1 ? 420 : speed === 2 ? 210 : 95;
     }
   }, [match, speed, frameRef]);
 
