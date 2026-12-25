@@ -1049,13 +1049,22 @@ export const Match3D: React.FC<Match3DProps> = ({
         prevSnap: MatchFrameBuffer['prev'],
         alpha: number,
         carrierId: string | null,
-        isFlight: boolean,
+        curState: LiveMatchState,
+        isHomeTeam: boolean,
         bx: number,
         bz: number,
         dt: number,
         animSpeedMult: number
       ): { x: number; y: number; wx: number; wz: number } | null => {
         let foundCarrier: { x: number; y: number; wx: number; wz: number } | null = null;
+        const isFlight = Boolean(curState.ballFlight);
+        const flashAgeMs = curState.lastEventFlash ? Date.now() - curState.lastEventFlash.timestamp : 9999;
+        const isCelebrating = Boolean(curState.pendingKickoff && !curState.pendingKickoff.goalData);
+        const celebrationTeamIsHome = curState.pendingKickoff?.side === 'away';
+        const teamFlashClub = curState.lastEventFlash?.clubId;
+        const isSaveFlash = curState.lastEventFlash?.type === 'save' && flashAgeMs < 900;
+        const isGoalFlash = curState.lastEventFlash?.type === 'goal' && flashAgeMs < 950;
+
         rigs.forEach((rig, idx) => {
           const mp = list[idx];
           if (!mp) {
@@ -1068,7 +1077,10 @@ export const Match3D: React.FC<Match3DProps> = ({
           const wz = interp.y - 34;
           rig.group.position.x = wx;
           rig.group.position.z = wz;
-          rig.group.position.y = interp.z;
+          let extraY = 0;
+          let targetPitch = 0;
+          let targetRoll = 0;
+          let targetScaleY = 1.0;
 
           const vx = rig.group.position.x - rig.prevX;
           const vz = rig.group.position.z - rig.prevZ;
@@ -1078,7 +1090,7 @@ export const Match3D: React.FC<Match3DProps> = ({
 
           // Smooth facing rotation
           const targetRot =
-            moveSpeed > 1.2
+            moveSpeed > 0.9
               ? Math.atan2(vx, vz)
               : Math.atan2(bx - rig.group.position.x, bz - rig.group.position.z);
           let diff = targetRot - rig.group.rotation.y;
@@ -1086,16 +1098,61 @@ export const Match3D: React.FC<Match3DProps> = ({
           while (diff < -Math.PI) diff += Math.PI * 2;
           rig.group.rotation.y += diff * Math.min(1, dt * 10);
 
+          // Procedural football action overlays:
+          // 1) Sprint forward lean (at ~5-min match pacing, real sprints sit around 2.8+ units/sec)
+          if (moveSpeed > 2.8) {
+            targetPitch = 0.14;
+          }
+          // 2) Kick / Pass / Shoot follow-through lunge right as a pass or shot leaves the boot
+          if (curState.ballFlight && curState.ballFlight.progress <= 0.65) {
+            const distFromOrigin = Math.hypot(mp.x - curState.ballFlight.fromX, mp.y - curState.ballFlight.fromY);
+            if (distFromOrigin < 4.8) {
+              const kickPulse = Math.sin((1 - curState.ballFlight.progress / 0.65) * Math.PI);
+              targetPitch = 0.34 * kickPulse;
+              extraY = Math.max(extraY, 0.35 * kickPulse);
+              targetScaleY = 1.0 - 0.05 * kickPulse;
+            }
+          }
+          // 3) Goalkeeper diving save / desperate lunge on goals & saves
+          if (mp.position === 'GK') {
+            const myClubId = isHomeTeam ? curState.homeClubId : curState.awayClubId;
+            const divingSave = isSaveFlash && teamFlashClub === myClubId;
+            const divingGoal = isGoalFlash && teamFlashClub !== myClubId;
+            if (divingSave || divingGoal) {
+              const tNorm = Math.min(1, flashAgeMs / 900);
+              const diveArc = Math.sin(tNorm * Math.PI);
+              const diveDir = bz >= rig.group.position.z ? 1 : -1;
+              targetRoll = diveDir * 1.15 * diveArc;
+              extraY = Math.max(extraY, 0.55 * diveArc);
+            }
+          }
+          // 4) Defender pressing/tackling crouch near ball carrier
+          const distToBall = Math.hypot(bx - wx, bz - wz);
+          if (mp.position !== 'GK' && !isFlight && carrierId && carrierId !== mp.playerId && distToBall < 3.4 && moveSpeed > 1.8) {
+            targetPitch = Math.max(targetPitch, 0.25);
+            targetScaleY = Math.min(targetScaleY, 0.9);
+          }
+          // 5) Goal celebration leaping bounce for scoring team!
+          if (isCelebrating && isHomeTeam === celebrationTeamIsHome && mp.position !== 'GK' && distToBall < 24) {
+            extraY = Math.max(extraY, Math.abs(Math.sin(elapsed * 11 + idx * 0.9)) * 0.95);
+            targetPitch = -0.12;
+          }
+
+          rig.group.position.y = interp.z + extraY;
+          rig.group.rotation.x += (targetPitch - rig.group.rotation.x) * Math.min(1, dt * 12);
+          rig.group.rotation.z += (targetRoll - rig.group.rotation.z) * Math.min(1, dt * 12);
+          rig.group.scale.y += (targetScaleY - rig.group.scale.y) * Math.min(1, dt * 12);
+
           if (rig.glbReady && rig.mixer && rig.actions) {
             const desiredClip: 'idle' | 'walk' | 'run' =
-              moveSpeed > 6.5 ? 'run' : moveSpeed > 1.4 ? 'walk' : 'idle';
+              moveSpeed > 2.8 ? 'run' : moveSpeed > 0.65 ? 'walk' : 'idle';
             if (rig.activeClip !== desiredClip) {
               const prevAction = rig.activeClip ? rig.actions[rig.activeClip] : undefined;
               const nextAction = rig.actions[desiredClip];
               if (nextAction) {
-                nextAction.reset().fadeIn(0.22).play();
+                nextAction.reset().fadeIn(0.18).play();
                 if (prevAction && prevAction !== nextAction) {
-                  prevAction.fadeOut(0.22);
+                  prevAction.fadeOut(0.18);
                 }
                 rig.activeClip = desiredClip;
               }
@@ -1104,16 +1161,16 @@ export const Match3D: React.FC<Match3DProps> = ({
             if (curAction) {
               curAction.timeScale =
                 rig.activeClip === 'run'
-                  ? clampVal(moveSpeed * 0.14 * animSpeedMult, 0.75, 2.0)
+                  ? clampVal(moveSpeed * 0.28 * animSpeedMult, 0.9, 2.2)
                   : rig.activeClip === 'walk'
-                    ? clampVal(moveSpeed * 0.25 * animSpeedMult, 0.7, 1.8)
+                    ? clampVal(moveSpeed * 0.42 * animSpeedMult, 0.85, 1.9)
                     : 1.0;
             }
             rig.mixer.update(dt);
           } else {
-            const strideSpeed = moveSpeed > 1.2 ? clampVal(moveSpeed * 1.1 * dt, 0.08, 0.42) : 0.02;
+            const strideSpeed = moveSpeed > 0.8 ? clampVal(moveSpeed * 1.6 * dt, 0.1, 0.5) : 0.02;
             rig.stridePhase += strideSpeed;
-            const swingAmp = moveSpeed > 1.2 ? 0.65 : 0.05;
+            const swingAmp = moveSpeed > 2.8 ? 0.85 : moveSpeed > 0.8 ? 0.52 : 0.05;
             rig.leftLeg.rotation.x = Math.sin(rig.stridePhase) * swingAmp;
             rig.rightLeg.rotation.x = -Math.sin(rig.stridePhase) * swingAmp;
             rig.leftArm.rotation.x = -Math.sin(rig.stridePhase) * swingAmp * 0.75;
@@ -1168,7 +1225,8 @@ export const Match3D: React.FC<Match3DProps> = ({
           prevSnap,
           alpha,
           cur.ballCarrierId,
-          Boolean(cur.ballFlight),
+          cur,
+          true,
           ball.position.x,
           ball.position.z,
           dt,
@@ -1180,7 +1238,8 @@ export const Match3D: React.FC<Match3DProps> = ({
           prevSnap,
           alpha,
           cur.ballCarrierId,
-          Boolean(cur.ballFlight),
+          cur,
+          false,
           ball.position.x,
           ball.position.z,
           dt,
