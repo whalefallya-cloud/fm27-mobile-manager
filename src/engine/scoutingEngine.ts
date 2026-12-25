@@ -155,8 +155,12 @@ export function evaluatePlayerScoutReport(
   if (player.age >= 31) {
     concerns.push(`年龄与退化提醒：现已 ${player.age} 岁，身体爆发力与转会保值率将逐步下滑`);
   }
+  const weakKeys =
+    player.position === 'GK'
+      ? ['decisions', 'positioning', 'composure']
+      : ['stamina', 'strength', 'pace', 'decisions'];
   const weakPhysical = sortedAttrs
-    .filter((a) => ['stamina', 'strength', 'pace', 'decisions'].includes(a.key) && a.val <= 10)
+    .filter((a) => weakKeys.includes(a.key) && a.val <= 10)
     .slice(0, 2);
   if (weakPhysical.length > 0) {
     concerns.push(
@@ -278,6 +282,13 @@ export function createScoutDiscoveryTask(
   const tripCost = 120_000;
   if (userClub.budgetPools && userClub.budgetPools.scoutingFund >= tripCost) {
     userClub.budgetPools.scoutingFund -= tripCost;
+  } else if (userClub.balance >= tripCost) {
+    userClub.balance -= tripCost;
+  } else {
+    return {
+      ok: false,
+      message: `球探专项经费与现金流均不足，无法支付外派考察差旅费 ${formatMoney(tripCost)}。`
+    };
   }
 
   const bonuses = getClubStaffBonuses(state, userClub.id);
@@ -332,8 +343,15 @@ function executeDiscoveryResults(state: GameState, task: ScoutDiscoveryAssignmen
     return p.ca >= Math.max(105, userClub.reputation + 28);
   });
 
-  // Evaluate candidates and pick top 5 authentic highest-priority finds
-  const scored = pool
+  // Sample across the whole pool (shuffle) so later leagues (Bundesliga/Ligue 1/NL/PT/Tier-2) are represented fairly
+  const shuffledPool = [...pool];
+  for (let i = shuffledPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = shuffledPool[i];
+    shuffledPool[i] = shuffledPool[j];
+    shuffledPool[j] = tmp;
+  }
+  const scored = shuffledPool
     .slice(0, 180)
     .map((p) => {
       const rep = evaluatePlayerScoutReport(state, p, task.id);
@@ -358,7 +376,8 @@ export function processDailyScoutingSystem(state: GameState): void {
   const userClub = state.clubs[state.userClubId];
   const bonuses = getClubStaffBonuses(state, userClub.id);
   const scoutFund = userClub.budgetPools?.scoutingFund ?? 0;
-  const fundSpeedBoost = scoutFund >= 1_000_000 ? 1.25 : scoutFund >= 400_000 ? 1.1 : 1.0;
+  const fundSpeedBoost =
+    scoutFund >= 1_000_000 ? 1.25 : scoutFund >= 400_000 ? 1.1 : scoutFund > 0 ? 1.0 : 0.55;
   const dailySpeed = Math.round(
     (8 + userClub.facilities.scoutingLevel * 3 + Math.round(bonuses.scoutingSpeedBonus * 0.25)) *
       fundSpeedBoost

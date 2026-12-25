@@ -46,7 +46,7 @@ export const STAFF_ROLE_CAPS: Record<StaffRole, number> = {
   analyst: 2
 };
 
-export const MAX_CLUB_STAFF = 16;
+export const MAX_CLUB_STAFF = 22;
 
 const STAFF_NAMES = [
   '卡洛斯·奎罗斯', '米克尔·贝尔纳特', '鲁本·法里亚', '保罗·克莱门特',
@@ -56,19 +56,19 @@ const STAFF_NAMES = [
   '加里·奥德里斯科尔', '安东尼奥·平图斯', '伊尼戈·多明格斯', '马尔科·内佩',
   '达维德·安切洛蒂', '胡安·卡洛斯·翁苏埃', '格雷厄姆·琼斯', '彼得·克劳维茨',
   '雷内·马里奇', '马尔科·罗斯纳', '弗朗切斯科·卡尔佐纳', '保罗·萨尔瓦多',
-  '若昂·特拉良', '维托尔·布鲁诺', '蒂亚戈·门德斯', '路易斯·坎波斯二世',
-  '斯蒂芬·弗里德利希', '克里斯托夫·弗罗因德', '拉尔夫·朗尼克二世', '海科·布彻',
-  '罗伯托·桑佩里', '安东尼奥·康特二世', '马西莫·卡雷拉', '吉安卢卡·孔蒂',
+  '若昂·特拉良', '维托尔·布鲁诺', '蒂亚戈·门德斯', '路易斯·梅内塞斯',
+  '斯蒂芬·弗里德利希', '克里斯托夫·弗罗因德', '拉尔夫·鲍曼', '海科·布彻',
+  '罗伯托·桑佩里', '安东尼奥·加斯佩里', '马西莫·卡雷拉', '吉安卢卡·孔蒂',
   '丹尼尔·法尔克', '克里斯·休顿', '史蒂夫·库珀', '凯文·基恩',
-  '亨里克·拉尔森', '托马斯·弗兰克二世', '约尔格·施马特克', '迈克尔·爱德华兹二世',
-  '朱利安·沃德', '保罗·米切尔', '蒂姆·施泰德滕', '阿什沃斯·丹',
+  '亨里克·拉尔森', '托马斯·施密特', '约尔格·施马特克', '迈克尔·汉森',
+  '朱利安·沃德', '保罗·米切尔', '蒂姆·施泰德滕', '丹·阿什沃斯',
   '李明哲', '陈志刚', '周海滨', '高洪波', '吴金贵', '徐正源',
   '郑智', '邵佳一', '范志毅', '孙继海', '李霄鹏', '于根伟',
-  '让-吕克·瓦瑟', '克洛德·马凯莱莱', '维利·萨尼奥尔', '帕特里克·维埃拉二世',
+  '让-吕克·瓦瑟', '克洛德·马凯莱莱', '维利·萨尼奥尔', '帕特里克·勒梅尔',
   '弗兰克·德波尔', '丹尼·布林德', '帕特里克·克鲁伊维特', '温特·阿隆',
-  '塞尔吉奥·佩利西耶', '菲利波·因扎吉二世', '加图索·詹纳罗', '迭戈·马丁内斯',
+  '塞尔吉奥·佩利西耶', '菲利波·隆巴多', '詹纳罗·加图索', '迭戈·马丁内斯',
   '哈维尔·阿吉雷', '加布里埃尔·米利托', '埃尔南·克雷斯波', '马塞洛·加拉多',
-  '拉斐尔·贝尼特斯二世', '胡安·马努埃尔·利略', '多梅内克·托伦特', '劳尔·冈萨雷斯二世'
+  '拉斐尔·贝尼特斯', '胡安·马努埃尔·利略', '多梅内克·托伦特', '劳尔·巴尔德斯'
 ];
 
 const STAFF_FIRST_POOL = [
@@ -216,10 +216,13 @@ export function getClubStaffBonuses(
   const clubStaff =
     prefilteredStaff ?? Object.values(state.staff).filter((s) => s.clubId === clubId);
   const byRole = (role: StaffRole) => clubStaff.filter((s) => s.role === role);
-  const avgAttr = (list: StaffMember[], key: keyof StaffAttributes, fallback = 10) =>
-    list.length === 0
-      ? fallback
-      : list.reduce((sum, s) => sum + s.attributes[key], 0) / list.length;
+  // Use lead-weighted score (65% top specialist + 35% department mean) so hiring extra staff never dilutes a world-class chief
+  const avgAttr = (list: StaffMember[], key: keyof StaffAttributes, fallback = 10) => {
+    if (list.length === 0) return fallback;
+    const mean = list.reduce((sum, s) => sum + s.attributes[key], 0) / list.length;
+    const peak = Math.max(...list.map((s) => s.attributes[key]));
+    return peak * 0.65 + mean * 0.35;
+  };
 
   const dofs = byRole('director_of_football');
   const assistants = byRole('assistant');
@@ -295,6 +298,12 @@ export function hireStaffMember(
   const candidate = state.staff[staffId];
   if (!candidate) return { ok: false, message: '未找到该职员。' };
   if (candidate.clubId === userClub.id) return { ok: false, message: '该职员已在您麾下工作。' };
+  if (candidate.reputation > userClub.reputation + 18 && userClub.reputation < 82) {
+    return {
+      ok: false,
+      message: `${candidate.name}（声望 ${candidate.reputation}）认为我队当前平台吸引力不足，暂不考虑加盟。`
+    };
+  }
 
   const currentClubStaff = Object.values(state.staff).filter((s) => s.clubId === userClub.id);
   const sameRoleStaff = currentClubStaff.filter((s) => s.role === candidate.role);

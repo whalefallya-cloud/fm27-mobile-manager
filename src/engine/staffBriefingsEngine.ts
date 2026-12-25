@@ -104,18 +104,22 @@ function buildDofDispatch(state: GameState, club: Club): NewsItem | null {
     };
   }
 
-  // Otherwise suggest scouting/negotiating a transfer reinforcement
-  const target = Object.values(state.players)
+  // Otherwise suggest scouting/negotiating a transfer reinforcement (diversified, skips already-shortlisted targets)
+  const shortlistSet = new Set(state.shortlistedPlayerIds ?? []);
+  const targetsPool = Object.values(state.players)
     .filter(
       (p) =>
         p.clubId !== null &&
         p.clubId !== club.id &&
         !p.isYouth &&
+        !shortlistSet.has(p.id) &&
         !areArchRivals(state.clubs, club.id, p.clubId) &&
         p.marketValue <= Math.max(club.transferBudget * 1.1, 25_000_000) &&
         p.ca >= 135
     )
-    .sort((a, b) => b.ca - a.ca)[0];
+    .sort((a, b) => b.ca - a.ca);
+
+  const target = targetsPool[randInt(0, Math.min(7, Math.max(0, targetsPool.length - 1)))];
 
   if (!target) return null;
   const seller = target.clubId ? state.clubs[target.clubId] : null;
@@ -167,6 +171,9 @@ function buildChiefScoutDispatch(state: GameState, club: Club): NewsItem | null 
   const scoutName = chiefScout?.name ?? `${club.shortName} 首席球探`;
 
   const alreadyQueued = new Set(state.scoutAssignments.map((s) => s.playerId));
+  // Rank by visible CA + age upside + noisy scout-eye heuristic (never leak exact hidden PA!)
+  const scoutSkill = chiefScout?.attributes.judging ?? 10;
+  const noiseRange = Math.max(6, 26 - scoutSkill);
   const candidates = Object.values(state.players)
     .filter(
       (p) =>
@@ -178,9 +185,15 @@ function buildChiefScoutDispatch(state: GameState, club: Club): NewsItem | null 
         p.age <= 25 &&
         p.ca >= 125
     )
-    .sort((a, b) => b.pa - a.pa);
+    .map((p) => {
+      const approxScore =
+        p.ca + (25 - p.age) * 3.5 + (Math.random() - 0.5) * noiseRange * 2;
+      return { p, approxScore };
+    })
+    .sort((a, b) => b.approxScore - a.approxScore)
+    .map((x) => x.p);
 
-  const pick = candidates[randInt(0, Math.min(8, Math.max(0, candidates.length - 1)))];
+  const pick = candidates[randInt(0, Math.min(11, Math.max(0, candidates.length - 1)))];
   if (!pick) return null;
   const seller = pick.clubId ? state.clubs[pick.clubId] : null;
 
@@ -496,8 +509,16 @@ export function resolveStaffDelegationAction(
   if (act.taskType === 'dof_contract_renewal' && player) {
     const dofScore = staff ? staff.attributes.judging + staff.attributes.motivating : 24;
     const successChance = clamp(0.45 + (dofScore - 20) * 0.025 + (club.reputation - 75) * 0.008, 0.38, 0.85);
+    const bump = Math.max(5_000, Math.round((player.wage * 0.12) / 1000) * 1000);
+    const clubWageBill = Object.values(state.players)
+      .filter((p) => p.clubId === club.id)
+      .reduce((sum, p) => sum + p.wage, 0);
+    if (clubWageBill + bump > club.wageBudget) {
+      act.needsManagerFollowUp = true;
+      act.outcomeNote = `⚠️ 周薪预算告警：按对方要求续约 ${player.name}（预计加薪 +${formatWage(bump)}）将突破俱乐部周薪上限（${formatWage(club.wageBudget)}），请主教练亲自权衡！`;
+      return { ok: true, message: act.outcomeNote, openPlayerId: player.id };
+    }
     if (Math.random() < successChance) {
-      const bump = Math.max(5_000, Math.round((player.wage * 0.12) / 1000) * 1000);
       player.wage += bump;
       player.contractEndSeason = Math.max(player.contractEndSeason + 2, state.season + 3);
       player.morale = clamp(player.morale + 6, 0, 100);

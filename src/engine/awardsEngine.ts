@@ -286,6 +286,18 @@ export function evaluateWeeklyAwards(state: GameState): void {
             : `入选 ${league.name} 周最佳11人阵容（本周均分 ${entry.avg.toFixed(2)}）`
         );
       });
+      // Ensure overall #1 POTW still receives award record even if position quota excluded them from TOTW
+      if (!totw.some((x) => x.p.id === scored[0].p.id)) {
+        const p0 = scored[0];
+        recordPlayerAward(
+          p0.p,
+          ceremony,
+          1,
+          p0.score,
+          p0.p.clubId ? state.clubs[p0.p.clubId]?.name ?? '-' : '-',
+          `荣膺 ${league.name} 周最佳球员（${p0.ws.goals}球${p0.ws.assists}助，均分 ${p0.avg.toFixed(2)}）`
+        );
+      }
 
       // Strictly NO ceremony popup for weekly awards
       dispatchAwardCeremony(state, ceremony, false);
@@ -391,10 +403,12 @@ export function evaluateMonthlyAwards(state: GameState): void {
 
     // Monthly Manager of the Month
     const sortedClubs = sortStandings(Object.values(state.standings[league.id] ?? {}));
-    const mgrCandidates = sortedClubs.slice(0, 5).map((row, idx) => {
+    const mgrCandidates = sortedClubs.slice(0, 6).map((row, idx) => {
       const c = state.clubs[row.clubId];
       const winsForm = row.form.filter((f) => f === 'W').length;
-      const score = Math.round(row.points * 2 + winsForm * 14 + (c.id === state.userClubId ? state.manager.attributes.mediaHandling : 10));
+      const drawsForm = row.form.filter((f) => f === 'D').length;
+      const ppg = row.played > 0 ? row.points / row.played : 0;
+      const score = Math.round(winsForm * 24 + drawsForm * 8 + ppg * 22 + row.points * 0.45);
       return {
         rank: idx + 1,
         targetType: 'manager' as const,
@@ -404,9 +418,9 @@ export function evaluateMonthlyAwards(state: GameState): void {
         clubName: c.name,
         positionLabel: `联赛第${idx + 1}`,
         score,
-        statSummary: `积分 ${row.points} · 近5场${winsForm}胜`
+        statSummary: `近5场${winsForm}胜${drawsForm}平 · 场均${ppg.toFixed(2)}分`
       };
-    }).sort((a, b) => b.score - a.score);
+    }).sort((a, b) => b.score - a.score).slice(0, 5);
     mgrCandidates.forEach((m, i) => (m.rank = i + 1));
 
     const motmUserRank = mgrCandidates.find((n) => n.clubId === state.userClubId)?.rank;
@@ -768,9 +782,16 @@ export function evaluateGlobalAnnualAwards(state: GameState): void {
     .map((c) => {
       const rank = rankMap[c.id] ?? 10;
       const isUser = c.id === state.userClubId;
-      const winRateBonus = isUser && state.manager.matchesManaged > 0 ? (state.manager.wins / state.manager.matchesManaged) * 80 : 40;
-      const trophyBonus = isUser ? state.manager.trophies * 18 : Math.max(0, c.reputation - 82) * 3;
-      const coachScore = Math.round(clamp(22 - rank, 1, 22) * 9 + (c.reputation - 60) * 1.4 + winRateBonus + trophyBonus);
+      const row = state.standings[c.leagueId]?.[c.id];
+      const winRate =
+        row && row.played > 0
+          ? row.won / row.played
+          : isUser && state.manager.matchesManaged > 0
+            ? state.manager.wins / state.manager.matchesManaged
+            : 0.45;
+      const winRateBonus = winRate * 80;
+      const trophyBonus = isUser ? Math.min(36, state.manager.trophies * 12) : Math.max(0, c.reputation - 80) * 2.5;
+      const coachScore = Math.round(clamp(22 - rank, 1, 22) * 9 + (c.reputation - 60) * 1.3 + winRateBonus + trophyBonus);
       return {
         club: c,
         name: isUser ? state.manager.name : c.aiManager?.name ?? `${c.shortName}主帅`,
@@ -833,13 +854,13 @@ export function evaluateEndOfSeasonAwards(state: GameState): void {
   const league = state.leagues[userClub.leagueId];
   if (!league) return;
 
-  // 1. European Golden Shoe (ESM 2.0 / 1.5 coefficient)
+  // 1. European Golden Shoe (ESM 2.0 / 1.5 / 1.0 coefficient)
   const goldenShoePool = Object.values(state.players)
     .filter((p) => p.clubId && !p.isYouth && p.seasonStats.goals > 0)
     .map((p) => {
       const c = state.clubs[p.clubId!];
       const lg = c ? state.leagues[c.leagueId] : null;
-      const coeff = lg && TOP5_LEAGUE_IDS.has(lg.id) ? 2.0 : 1.5;
+      const coeff = lg && TOP5_LEAGUE_IDS.has(lg.id) ? 2.0 : lg?.tier === 1 ? 1.5 : 1.0;
       const esmScore = Math.round(p.seasonStats.goals * coeff);
       return { p, esmScore, coeff };
     })
@@ -866,7 +887,7 @@ export function evaluateEndOfSeasonAwards(state: GameState): void {
       season: state.season,
       date: state.currentDate,
       headline: `⚽ 欧洲金靴奖：${gsNominees[0].name} 以 ${gsNominees[0].score} 分加冕欧洲射手王！`,
-      formulaDescription: '采用欧足联真实 ESM 积分体系：五大联赛进球 ×2.0 分，荷甲/葡超及次级联赛 ×1.5 分。',
+      formulaDescription: '采用欧足联真实 ESM 积分体系：五大联赛进球 ×2.0 分，荷甲/葡超 ×1.5 分，次级联赛 ×1.0 分。',
       userClubContenderRank: gsNominees.find((n) => n.clubId === state.userClubId)?.rank,
       userClubWinnerName: gsNominees.find((n) => n.clubId === state.userClubId)?.name,
       topList: gsNominees
@@ -999,8 +1020,11 @@ export function evaluateEndOfSeasonAwards(state: GameState): void {
     const mgrSeasonList = finalSorted.slice(0, 5).map((row, idx) => {
       const c = state.clubs[row.clubId];
       const gd = row.goalsFor - row.goalsAgainst;
-      const expectedRank = clamp(Math.round(18 - ((c.reputation - 70) / 26) * 14), 1, 18);
-      const overperformBonus = Math.max(-5, (expectedRank - (idx + 1)) * 5);
+      const expectedRank =
+        league.tier === 1
+          ? clamp(Math.round(18 - ((c.reputation - 70) / 26) * 14), 1, 18)
+          : clamp(Math.round(18 - ((c.reputation - 57) / 18) * 14), 1, 20);
+      const overperformBonus = clamp((expectedRank - (idx + 1)) * 4, -8, 28);
       const score = Math.round(row.points * 2.4 + gd * 0.6 + overperformBonus);
       return {
         rank: 0,
@@ -1103,17 +1127,32 @@ export function evaluateEndOfSeasonAwards(state: GameState): void {
       }))
     };
 
-    tots.forEach((entry, i) => {
+    const mvpId = scored[0].p.id;
+    tots.forEach((entry) => {
       const cname = entry.p.clubId ? state.clubs[entry.p.clubId]?.name ?? '-' : '-';
+      const isMvp = entry.p.id === mvpId;
       recordPlayerAward(
         entry.p,
         potsCeremony,
-        i === 0 ? 1 : 2,
+        isMvp ? 1 : 2,
         entry.score,
         cname,
-        `入选 ${league.name} 赛季最佳11人阵容`
+        isMvp
+          ? `荣膺 ${league.name} 赛季最佳球员 (MVP) 并入选最佳11人`
+          : `入选 ${league.name} 赛季最佳11人阵容`
       );
     });
+    if (!tots.some((x) => x.p.id === mvpId)) {
+      const m = scored[0];
+      recordPlayerAward(
+        m.p,
+        potsCeremony,
+        1,
+        m.score,
+        m.p.clubId ? state.clubs[m.p.clubId]?.name ?? '-' : '-',
+        `荣膺 ${league.name} 赛季最佳球员 (MVP，均分 ${m.avg.toFixed(2)})`
+      );
+    }
     dispatchAwardCeremony(state, potsCeremony, true);
   }
 }
