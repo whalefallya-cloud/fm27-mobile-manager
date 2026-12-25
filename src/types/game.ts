@@ -347,6 +347,9 @@ export interface ClubBudgetAllocation {
   medicalFund: number;
   scoutingFund: number;
   lastAllocatedMonth?: string;
+  transferAllocatedThisSeason?: number;
+  campaignCooldowns?: Record<string, string>;
+  ffpWarnedSeason?: number;
 }
 
 export interface AIClubManager {

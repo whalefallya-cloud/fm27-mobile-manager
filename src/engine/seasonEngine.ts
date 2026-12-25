@@ -1110,11 +1110,11 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
 
     const league = state.leagues[club.leagueId];
     const tvBase =
-      league?.id === 'england_pl'
+      league?.id === 'premier_league'
         ? 2_050_000
-        : league?.id === 'spain_laliga' || league?.id === 'germany_bundesliga'
+        : league?.id === 'la_liga' || league?.id === 'bundesliga'
           ? 1_300_000
-          : league?.id === 'italy_seriea' || league?.id === 'france_ligue1'
+          : league?.id === 'serie_a' || league?.id === 'ligue_1'
             ? 1_020_000
             : league?.tier === 1
               ? 460_000
@@ -1128,10 +1128,14 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         ? club.sponsorships.reduce((s, d) => s + d.weeklyIncome, 0)
         : Math.round((club.reputation * 12_000) / 1000) * 1000;
     const sponsorIncome = sponsorBase + broadcastIncome;
+    const youthMaint =
+      league?.tier === 1
+        ? club.facilities.youthLevel * club.facilities.youthLevel * 10_000
+        : club.facilities.youthLevel * 18_000;
     const maintenanceCost =
       club.facilities.stadiumLevel * 28_000 +
       club.facilities.trainingLevel * 18_000 +
-      club.facilities.youthLevel * 12_000;
+      youthMaint;
     club.balance += sponsorIncome - totalWages - maintenanceCost;
 
     if (club.id === state.userClubId) {
@@ -1141,11 +1145,78 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
       state.manager.personalWealth = Math.max(0, state.manager.personalWealth + netPersonal);
       state.manager.totalCareerEarnings += Math.max(0, state.manager.weeklySalary + passive);
 
-      // Replenish operational funds moderately from club balance if profitable
+      // Record weekly P&L breakdown in finance history
+      club.financeHistory.unshift({
+        id: uid('fin'),
+        date: state.currentDate,
+        season: state.season,
+        category: 'sponsor',
+        description: `周度营收：转播分成 ${formatMoney(broadcastIncome)} + 商业赞助 ${formatMoney(sponsorBase)}`,
+        amount: sponsorIncome
+      });
+      club.financeHistory.unshift({
+        id: uid('fin'),
+        date: state.currentDate,
+        season: state.season,
+        category: 'wages',
+        description: `周度支出：薪资 ${formatMoney(totalWages)} + 设施与青训维护 ${formatMoney(maintenanceCost)}`,
+        amount: -(totalWages + maintenanceCost)
+      });
+      if (club.financeHistory.length > 120) {
+        club.financeHistory.length = 120;
+      }
+
+      // Replenish operational funds proportionally to league commercial scale & facility level
       if (club.budgetPools && club.balance > 2_000_000) {
-        club.budgetPools.youthFund += 25_000;
-        club.budgetPools.scoutingFund += 20_000;
-        club.budgetPools.medicalFund += 20_000;
+        const leagueMult =
+          league?.id === 'premier_league'
+            ? 1.0
+            : league?.id === 'la_liga' || league?.id === 'bundesliga'
+              ? 0.8
+              : league?.id === 'serie_a' || league?.id === 'ligue_1'
+                ? 0.68
+                : league?.tier === 1
+                  ? 0.42
+                  : 0.25;
+        club.budgetPools.youthFund += Math.round((15_000 + club.facilities.youthLevel * 10_000) * leagueMult);
+        club.budgetPools.scoutingFund += Math.round((12_000 + club.facilities.scoutingLevel * 7_000) * leagueMult);
+        club.budgetPools.medicalFund += Math.round((12_000 + club.facilities.trainingLevel * 6_000) * leagueMult);
+      }
+
+      // Basic FFP / PSR deficit warning & transfer freeze
+      if (club.balance < -20_000_000) {
+        club.budgetPools ??= {
+          transferSharePct: 75,
+          wagePool: club.wageBudget,
+          youthFund: 1_000_000,
+          medicalFund: 800_000,
+          scoutingFund: 900_000
+        };
+        if (club.budgetPools.ffpWarnedSeason !== state.season) {
+          club.budgetPools.ffpWarnedSeason = state.season;
+          club.boardConfidence = clamp(club.boardConfidence - 6, 5, 100);
+          if (club.balance < -40_000_000) {
+            club.transferBudget = 0;
+          }
+          addNews(
+            state,
+            `财务危机预警：${club.shortName} 触及财政赤字红线`,
+            `俱乐部当前账面余额已跌至 ${formatMoney(club.balance)}。${
+              club.balance < -40_000_000
+                ? '董事会已紧急冻结剩余转会预算，要求立即通过出售球员与压缩薪资回笼现金。'
+                : '董事会已发出财政公平（PSR/FFP）预警，请尽快控制支出并提升商业收入。'
+            }`,
+            'finance',
+            {
+              senderName: `${club.shortName} 财务总监`,
+              senderRole: '财政公平审查',
+              importance: 'breaking',
+              actionTab: 'tactics',
+              actionSubTab: 'finance',
+              actionLabel: '前往查看财务收支'
+            }
+          );
+        }
       }
 
       // Playing-time unhappiness & promise resolution
@@ -2175,13 +2246,34 @@ export function signYouthCandidate(
     };
   }
 
+  const userClub = state.clubs[state.userClubId];
+  const signingFee = 25_000 + Math.max(0, cand.ca - 60) * 2_000;
+  if ((userClub.budgetPools?.youthFund ?? 0) >= signingFee && userClub.budgetPools) {
+    userClub.budgetPools.youthFund -= signingFee;
+  } else {
+    userClub.balance -= signingFee;
+  }
+  userClub.financeHistory.unshift({
+    id: uid('fin'),
+    date: state.currentDate,
+    season: state.season,
+    category: 'youth_ops',
+    description: `青训试训签约津贴：${cand.name}`,
+    amount: -signingFee
+  });
+
   cand.isYouth = true;
   cand.squadTier = targetTier;
+  cand.clubTrained = true;
+  cand.homegrownCountry = true;
   cand.clubId = state.userClubId;
   state.players[cand.id] = cand;
   state.youthTrial.signedIds.push(candidateId);
 
-  return { ok: true, message: `已与青训新星 ${cand.name} 正式签下青训学院合同！` };
+  return {
+    ok: true,
+    message: `已与青训新星 ${cand.name} 正式签下青训学院合同（签约津贴 ${formatMoney(signingFee)}，已标记本队青训资格）！`
+  };
 }
 
 export const YOUTH_SCOUT_REGIONS: {
@@ -2193,7 +2285,7 @@ export const YOUTH_SCOUT_REGIONS: {
   caBonus: number;
   paBonus: number;
 }[] = [
-  { id: 'domestic', label: '本国校园与梯队枢纽', nationality: '英格兰', cost: 250_000, desc: '深耕本国校园精英，技术扎实、即战力适应快', caBonus: 5, paBonus: 4 },
+  { id: 'domestic', label: '本国校园与梯队枢纽', nationality: '本国', cost: 250_000, desc: '深耕本国校园精英，技术扎实、即战力适应快', caBonus: 5, paBonus: 4 },
   { id: 'south_america', label: '南美桑巴与潘帕斯球探网', nationality: '巴西', cost: 550_000, desc: '南美街球技术魔术师，进攻天赋与上限极高', caBonus: 2, paBonus: 12 },
   { id: 'iberian', label: '伊比利亚传控青训营', nationality: '西班牙', cost: 500_000, desc: '主打大局观视野与小范围一脚出球中场幼苗', caBonus: 4, paBonus: 10 },
   { id: 'west_africa', label: '西非速度与体能选材营', nationality: '尼日利亚', cost: 420_000, desc: '身体爆发力与耐力天赋出众，极佳边锋/中卫胚子', caBonus: 4, paBonus: 8 },
@@ -2223,9 +2315,10 @@ function simulateYouthLeagueRound(state: GameState, playersByClub: Record<string
   };
 
   for (const yl of allYouthLeagues) {
-    if (!yl || yl.nextRound > 34) continue;
-    const league = state.leagues[yl.leagueId];
-    if (!league || league.clubIds.length < 4) continue;
+    const league = yl ? state.leagues[yl.leagueId] : undefined;
+    if (!yl || !league || league.clubIds.length < 4) continue;
+    const maxRounds = (league.clubIds.length - 1) * 2;
+    if (yl.nextRound > maxRounds) continue;
 
     const clubsPool = [...league.clubIds];
     const offset = yl.nextRound % (clubsPool.length - 1);
@@ -2257,7 +2350,20 @@ function simulateYouthLeagueRound(state: GameState, playersByClub: Record<string
         const sortedPool = [...list]
           .filter((p) => p.injuryDays === 0 && p.suspendedMatches === 0)
           .sort((a, b) => b.ca - a.ca);
-        const matchSquad = sortedPool.slice(0, 14);
+        // Core top-9 starters + rotating pool so lower-CA U18/U21 players also earn minutes & develop
+        let matchSquad: Player[];
+        if (sortedPool.length <= 14) {
+          matchSquad = sortedPool;
+        } else {
+          const core = sortedPool.slice(0, 9);
+          const rest = sortedPool.slice(9);
+          const rotOffset = (yl.nextRound - 1) % rest.length;
+          const rotated: Player[] = [];
+          for (let r = 0; r < 5 && r < rest.length; r++) {
+            rotated.push(rest[(rotOffset + r) % rest.length]);
+          }
+          matchSquad = [...core, ...rotated];
+        }
         if (matchSquad.length === 0) return;
 
         const starters = matchSquad.slice(0, 11);
@@ -2531,6 +2637,21 @@ export function signRecruitedYouth(
       message: `${recruitTier.toUpperCase()} 梯队人数已满 ${YOUTH_TIER_MAX_PLAYERS} 人上限，请先整理梯队编制后再签入！`
     };
   }
+  const recruitFee = 25_000 + Math.max(0, cand.ca - 60) * 2_000;
+  if ((userClub.budgetPools?.youthFund ?? 0) >= recruitFee && userClub.budgetPools) {
+    userClub.budgetPools.youthFund -= recruitFee;
+  } else {
+    userClub.balance -= recruitFee;
+  }
+  userClub.financeHistory.unshift({
+    id: uid('fin'),
+    date: state.currentDate,
+    season: state.season,
+    category: 'youth_ops',
+    description: `月度青训签约津贴：${cand.name}`,
+    amount: -recruitFee
+  });
+
   cand.isYouth = true;
   cand.squadTier = recruitTier;
   cand.clubTrained = true;
@@ -2542,11 +2663,11 @@ export function signRecruitedYouth(
   addNews(
     state,
     `青训签约：${cand.age}岁新星 ${cand.name} 加入 ${recruitTier.toUpperCase()} 梯队`,
-    `${userClub.name} 正式签下来自「${rec.lastRegion ?? '地区选拔营'}」的 ${cand.age}岁小将 ${cand.name}（CA ${cand.ca}）。`,
+    `${userClub.name} 正式签下来自「${rec.lastRegion ?? '地区选拔营'}」的 ${cand.age}岁小将 ${cand.name}（CA ${cand.ca}，签约津贴 ${formatMoney(recruitFee)}）。`,
     'youth',
     { relatedPlayerIds: [cand.id] }
   );
-  return { ok: true, message: `已将 ${cand.name} 正式签入 ${userClub.shortName} ${cand.squadTier === 'u21' ? 'U21' : 'U18'} 梯队！` };
+  return { ok: true, message: `已将 ${cand.name} 正式签入 ${userClub.shortName} ${cand.squadTier === 'u21' ? 'U21' : 'U18'} 梯队（津贴 ${formatMoney(recruitFee)}）！` };
 }
 
 export function startNextSeason(state: GameState): void {
@@ -2961,6 +3082,30 @@ export function startNextSeason(state: GameState): void {
         p.clubId = null;
         addNews(state, `合同到期离队：${p.name}`, `${p.name} 合同到期成为自由球员。`, 'transfer');
       }
+    }
+  }
+
+  // Promote aging-out youth players (age >= 22) to first team so U21/U18 rosters stay healthy
+  for (const p of Object.values(state.players)) {
+    if (p.clubId && (p.isYouth || p.squadTier === 'u21' || p.squadTier === 'u18') && p.age >= 22) {
+      p.isYouth = false;
+      p.squadTier = 'first';
+      if (p.clubId === state.userClubId) {
+        addNews(
+          state,
+          `青训超龄毕业：${p.name} 自动升入一线队`,
+          `${p.age}岁的 ${p.name} 已达到梯队年龄上限，现已正式从 U21 梯队毕业并转入一线队编制，请评估其留队或外租/出售计划。`,
+          'youth',
+          { relatedPlayerIds: [p.id] }
+        );
+      }
+    }
+  }
+
+  // Reset seasonal transfer allocation cap for all clubs
+  for (const c of Object.values(state.clubs)) {
+    if (c.budgetPools) {
+      c.budgetPools.transferAllocatedThisSeason = 0;
     }
   }
 

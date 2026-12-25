@@ -129,6 +129,39 @@ export const COMMERCIAL_CAMPAIGNS: {
   }
 ];
 
+export const CAMPAIGN_COOLDOWN_DAYS = 120;
+
+export function getLeagueCommercialMultiplier(leagueId: string): number {
+  switch (leagueId) {
+    case 'premier_league':
+      return 1.0;
+    case 'la_liga':
+    case 'bundesliga':
+      return 0.78;
+    case 'serie_a':
+    case 'ligue_1':
+      return 0.65;
+    case 'eredivisie':
+    case 'liga_portugal':
+      return 0.38;
+    default:
+      return 0.24;
+  }
+}
+
+export function getSeasonalTransferAllocationCap(club: { leagueId: string; reputation: number }): number {
+  const mult = getLeagueCommercialMultiplier(club.leagueId);
+  const repScale = 0.75 + Math.max(0, club.reputation - 60) * 0.015;
+  return Math.round((50_000_000 * mult * repScale) / 500_000) * 500_000;
+}
+
+function diffDaysUTC(fromIso: string, toIso: string): number {
+  const a = Date.parse(fromIso);
+  const b = Date.parse(toIso);
+  if (Number.isNaN(a) || Number.isNaN(b)) return 999;
+  return Math.floor((b - a) / 86_400_000);
+}
+
 export function signClubSponsorDeal(
   state: GameState,
   templateId: string
@@ -145,8 +178,16 @@ export function signClubSponsorDeal(
     };
   }
 
+  const leagueMult = getLeagueCommercialMultiplier(club.leagueId);
   const finBonus = 1 + Math.max(0, (state.manager.attributes.financialAcumen ?? 10) - 10) * 0.03;
-  const finalWeekly = Math.round((tpl.baseWeeklyIncome * finBonus) / 5000) * 5000;
+  const finalWeekly = Math.max(
+    15_000,
+    Math.round((tpl.baseWeeklyIncome * leagueMult * finBonus) / 5000) * 5000
+  );
+  const finalWinBonus = Math.max(
+    5_000,
+    Math.round((tpl.winBonus * leagueMult) / 5000) * 5000
+  );
 
   club.sponsorships ??= [];
   const existingIdx = club.sponsorships.findIndex((d) => d.slot === tpl.slot);
@@ -159,7 +200,7 @@ export function signClubSponsorDeal(
     slot: tpl.slot,
     sponsorName: tpl.sponsorName,
     weeklyIncome: finalWeekly,
-    winBonus: tpl.winBonus,
+    winBonus: finalWinBonus,
     minInfluence: tpl.minInfluence,
     endSeason: state.season + tpl.years
   };
@@ -171,7 +212,7 @@ export function signClubSponsorDeal(
     date: state.currentDate,
     season: state.season,
     title: `商业签约：${club.shortName} 与 ${tpl.sponsorName} 达成合作`,
-    subtitle: `每周保底商业赞助 ${formatMoney(finalWeekly)} · 赢球奖金 ${formatMoney(tpl.winBonus)}`,
+    subtitle: `每周保底商业赞助 ${formatMoney(finalWeekly)} · 赢球奖金 ${formatMoney(finalWinBonus)}`,
     senderName: `${club.shortName} 商务总监`,
     senderRole: '商务开发部',
     body: `${club.name} 正式宣布与 ${tpl.sponsorName} 签署为期 ${tpl.years} 年的赞助合约，每年将为球队注入超过 ${formatMoney(
@@ -199,25 +240,49 @@ export function launchCommercialCampaign(
   const club = state.clubs[state.userClubId];
   const camp = COMMERCIAL_CAMPAIGNS.find((c) => c.id === campaignId);
   if (!camp) return { ok: false, message: '无效商业活动。' };
-  if (club.balance < camp.cost) {
-    return { ok: false, message: `俱乐部现金流不足，需 ${formatMoney(camp.cost)}。` };
+
+  club.budgetPools ??= {
+    transferSharePct: 75,
+    wagePool: club.wageBudget,
+    youthFund: 1_000_000,
+    medicalFund: 800_000,
+    scoutingFund: 900_000
+  };
+  club.budgetPools.campaignCooldowns ??= {};
+  const lastDate = club.budgetPools.campaignCooldowns[campaignId];
+  if (lastDate) {
+    const elapsed = diffDaysUTC(lastDate, state.currentDate);
+    if (elapsed < CAMPAIGN_COOLDOWN_DAYS) {
+      return {
+        ok: false,
+        message: `「${camp.name}」仍在冷却期中，需等待 ${CAMPAIGN_COOLDOWN_DAYS - elapsed} 天后才可再次筹办。`
+      };
+    }
   }
 
-  club.balance -= camp.cost;
+  const leagueMult = getLeagueCommercialMultiplier(club.leagueId);
+  const scaledCost = Math.max(200_000, Math.round((camp.cost * Math.max(0.45, leagueMult)) / 50_000) * 50_000);
+  if (club.balance < scaledCost) {
+    return { ok: false, message: `俱乐部现金流不足，需 ${formatMoney(scaledCost)}。` };
+  }
+
+  club.balance -= scaledCost;
+  club.budgetPools.campaignCooldowns[campaignId] = state.currentDate;
   club.influence = clamp((club.influence ?? club.reputation) + camp.influenceGain, 10, 100);
-  club.reputation = clamp(club.reputation + camp.repGain, 35, 99);
+  const repGain = campaignId === 'asian_tour' && club.reputation < 85 ? 1 : 0;
+  club.reputation = clamp(club.reputation + repGain, 35, 99);
   club.financeHistory.unshift({
     id: uid('fin'),
     date: state.currentDate,
     season: state.season,
     category: 'sponsor',
     description: `商业品牌推广：${camp.name}`,
-    amount: -camp.cost
+    amount: -scaledCost
   });
 
   return {
     ok: true,
-    message: `推广活动落地！商业影响力 +${camp.influenceGain}（当前 ${club.influence}），可前往洽谈更高级赞助！`
+    message: `推广活动落地！花费 ${formatMoney(scaledCost)}，商业影响力 +${camp.influenceGain}（当前 ${club.influence}），该活动进入 ${CAMPAIGN_COOLDOWN_DAYS} 天冷却期。`
   };
 }
 
@@ -228,6 +293,9 @@ export function allocateBudgetFund(
 ): { ok: boolean; message: string } {
   const club = state.clubs[state.userClubId];
   if (amount <= 0) return { ok: false, message: '调拨金额需大于 0。' };
+  if (club.balance < 0) {
+    return { ok: false, message: `俱乐部当前处于赤字状态（${formatMoney(club.balance)}），董事会已冻结额外预算调拨！` };
+  }
   if (club.balance < amount * 1.15) {
     return { ok: false, message: `现金流安全储备不足！划拨 ${formatMoney(amount)} 预算要求账面余额不少于 ${formatMoney(Math.round(amount * 1.15))}。` };
   }
@@ -238,6 +306,19 @@ export function allocateBudgetFund(
     medicalFund: 800_000,
     scoutingFund: 900_000
   };
+
+  if (targetPool === 'transfer') {
+    const cap = getSeasonalTransferAllocationCap(club);
+    const used = club.budgetPools.transferAllocatedThisSeason ?? 0;
+    if (used + amount > cap) {
+      const remaining = Math.max(0, cap - used);
+      return {
+        ok: false,
+        message: `超出本赛季董事会允许的额外转会预算调拨上限（${formatMoney(cap)}），本赛季剩余可调拨额度：${formatMoney(remaining)}。`
+      };
+    }
+    club.budgetPools.transferAllocatedThisSeason = used + amount;
+  }
 
   club.balance -= amount;
   if (targetPool === 'transfer') {
