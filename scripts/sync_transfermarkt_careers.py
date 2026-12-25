@@ -526,7 +526,9 @@ def main() -> int:
         if apps <= 0:
             continue
         raw_club, dom_comp = clubs.get(cid, ("", ""))
-        club_cn = map_club_cn(raw_club) if raw_club else "未知俱乐部"
+        if not raw_club:
+            continue
+        club_cn = map_club_cn(raw_club)
         # Pick domestic league label if recognized, else most frequent competition
         comp_label = COMP_MAP.get(dom_comp) if dom_comp in COMP_MAP else None
         if not comp_label and comp_counter:

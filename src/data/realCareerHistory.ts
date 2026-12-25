@@ -44,14 +44,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼联', competitionName: '英超', appearances: 30, goals: 0, assists: 3, marketValue: 20000000 },
     { season: 2024, clubName: '西汉姆联', competitionName: '英超', appearances: 38, goals: 2, assists: 5, marketValue: 24000000 },
     { season: 2025, clubName: '西汉姆联', competitionName: '英超', appearances: 27, goals: 0, assists: 3, marketValue: 15000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 6, goals: 0, assists: 0, marketValue: 15000000 },
   ],
   'abdukodir khusanov': [
     { season: 2023, clubName: '朗斯', competitionName: '法甲', appearances: 15, goals: 0, assists: 0, marketValue: 2500000 },
     { season: 2024, clubName: '朗斯', competitionName: '法甲', appearances: 15, goals: 0, assists: 0, marketValue: 35000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 10, goals: 1, assists: 0, marketValue: 35000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 36, goals: 0, assists: 0, marketValue: 50000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 50000000 },
   ],
   'achraf hakimi': [
     { season: 2019, clubName: '多特蒙德', competitionName: '德甲', appearances: 45, goals: 9, assists: 10, marketValue: 54000000 },
@@ -61,11 +59,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 37, goals: 5, assists: 6, marketValue: 60000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 47, goals: 10, assists: 13, marketValue: 80000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 34, goals: 3, assists: 11, marketValue: 80000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 8, goals: 1, assists: 2, marketValue: 80000000 },
   ],
   'adam wharton': [
     { season: 2023, clubName: '水晶宫', competitionName: '英超', appearances: 16, goals: 0, assists: 3, marketValue: 30000000 },
-    { season: 2023, clubName: '未知俱乐部', competitionName: 'CGB', appearances: 3, goals: 0, assists: 0, marketValue: 30000000 },
     { season: 2024, clubName: '水晶宫', competitionName: '英超', appearances: 26, goals: 0, assists: 2, marketValue: 45000000 },
     { season: 2025, clubName: '水晶宫', competitionName: '英超', appearances: 39, goals: 1, assists: 6, marketValue: 70000000 },
   ],
@@ -78,7 +74,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 40, goals: 20, assists: 7, marketValue: 60000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 24, goals: 9, assists: 4, marketValue: 40000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 19, goals: 3, assists: 2, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 6, goals: 3, assists: 4, marketValue: 40000000 },
   ],
   'adrien rabiot': [
     { season: 2019, clubName: '尤文图斯', competitionName: '意甲', appearances: 28, goals: 0, assists: 0, marketValue: 25500000 },
@@ -135,7 +130,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 22, goals: 2, assists: 2, marketValue: 30000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 32, goals: 1, assists: 1, marketValue: 55000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 44, goals: 4, assists: 2, marketValue: 90000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 90000000 },
   ],
   'aleksandar stanković': [
     { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 53, goals: 9, assists: 4, marketValue: 32000000 },
@@ -197,7 +191,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 40, goals: 25, assists: 2, marketValue: 75000000 },
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 37, goals: 24, assists: 6, marketValue: 120000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 22, goals: 4, assists: 1, marketValue: 85000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 3, marketValue: 85000000 },
   ],
   'alexander meyer': [
     { season: 2022, clubName: '多特蒙德', competitionName: '德甲', appearances: 12, goals: 0, assists: 0, marketValue: 1000000 },
@@ -231,7 +224,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 46, goals: 7, assists: 7, marketValue: 75000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 43, goals: 7, assists: 5, marketValue: 100000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 55, goals: 5, assists: 7, marketValue: 70000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 70000000 },
   ],
   'alisson becker': [
     { season: 2022, clubName: '利物浦', competitionName: '英超', appearances: 47, goals: 0, assists: 1 },
@@ -262,7 +254,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼联', competitionName: '英超', appearances: 12, goals: 2, assists: 1, marketValue: 18000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 40, goals: 10, assists: 9, marketValue: 45000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 33, goals: 2, assists: 4, marketValue: 45000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 8, goals: 4, assists: 1, marketValue: 45000000 },
   ],
   'amadou onana': [
     { season: 2021, clubName: '里尔', competitionName: '法甲', appearances: 40, goals: 1, assists: 0, marketValue: 10000000 },
@@ -288,7 +279,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '雷恩', competitionName: '法甲', appearances: 19, goals: 3, assists: 2, marketValue: 30000000 },
     { season: 2024, clubName: '马赛', competitionName: '法甲', appearances: 14, goals: 10, assists: 3, marketValue: 30000000 },
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 26, goals: 8, assists: 3, marketValue: 28000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 28000000 },
   ],
   'amir rrahmani': [
     { season: 2019, clubName: '维罗纳', competitionName: '意甲', appearances: 29, goals: 0, assists: 0, marketValue: 9500000 },
@@ -358,7 +348,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'ange-yoan bonny': [
     { season: 2024, clubName: '帕尔马', competitionName: '意甲', appearances: 38, goals: 6, assists: 4, marketValue: 20000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 47, goals: 7, assists: 9, marketValue: 35000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 35000000 },
   ],
   'angeliño': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 16, goals: 1, assists: 4, marketValue: 17500000 },
@@ -383,7 +372,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '维特斯', competitionName: '荷甲', appearances: 15, goals: 2, assists: 2, marketValue: 2000000 },
     { season: 2024, clubName: '费耶诺德', competitionName: '荷甲', appearances: 43, goals: 11, assists: 5, marketValue: 14000000 },
     { season: 2025, clubName: '费耶诺德', competitionName: '荷甲', appearances: 40, goals: 14, assists: 7, marketValue: 23000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 6, goals: 0, assists: 2, marketValue: 23000000 },
   ],
   'anthony elanga': [
     { season: 2021, clubName: '曼联', competitionName: '英超', appearances: 26, goals: 3, assists: 2, marketValue: 20000000 },
@@ -391,7 +379,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '诺丁汉森林', competitionName: '英超', appearances: 39, goals: 5, assists: 9, marketValue: 22000000 },
     { season: 2024, clubName: '诺丁汉森林', competitionName: '英超', appearances: 43, goals: 6, assists: 12, marketValue: 42000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 49, goals: 3, assists: 2, marketValue: 32000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 2, assists: 0, marketValue: 32000000 },
   ],
   'anthony gordon': [
     { season: 2019, clubName: '埃弗顿', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 1300000 },
@@ -415,7 +402,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '伯恩茅斯', competitionName: '英超', appearances: 42, goals: 13, assists: 7, marketValue: 40000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 26, goals: 10, assists: 3, marketValue: 80000000 },
     { season: 2025, clubName: '伯恩茅斯', competitionName: '英超', appearances: 21, goals: 10, assists: 3, marketValue: 80000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 80000000 },
   ],
   'anton gaaei': [
     { season: 2022, clubName: 'Viborg FF', competitionName: '丹麦超', appearances: 26, goals: 1, assists: 5, marketValue: 2000000 },
@@ -437,7 +423,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 36, goals: 5, assists: 7, marketValue: 28000000 },
     { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 4, goals: 0, assists: 1, marketValue: 28000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 35, goals: 5, assists: 4, marketValue: 32000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 32000000 },
   ],
   'antonio rüdiger': [
     { season: 2019, clubName: '切尔西', competitionName: '英超', appearances: 19, goals: 2, assists: 0, marketValue: 40000000 },
@@ -447,7 +432,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 48, goals: 2, assists: 3, marketValue: 25000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 51, goals: 3, assists: 1, marketValue: 20000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 29, goals: 1, assists: 0, marketValue: 6000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 6000000 },
   ],
   'antonio vergara': [
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 19, goals: 3, assists: 4, marketValue: 15000000 },
@@ -486,7 +470,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 12, goals: 6, assists: 0, marketValue: 30000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 45, goals: 6, assists: 9, marketValue: 45000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 54, goals: 6, assists: 16, marketValue: 90000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 90000000 },
   ],
   'artem dovbyk': [
     { season: 2019, clubName: 'Sönderjyske Fodbold', competitionName: '丹麦超', appearances: 18, goals: 4, assists: 1, marketValue: 325000 },
@@ -529,7 +512,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '费耶诺德', competitionName: '荷甲', appearances: 37, goals: 5, assists: 2, marketValue: 8000000 },
     { season: 2024, clubName: '费耶诺德', competitionName: '荷甲', appearances: 31, goals: 9, assists: 2, marketValue: 8000000 },
     { season: 2025, clubName: '费耶诺德', competitionName: '荷甲', appearances: 40, goals: 26, assists: 2, marketValue: 17000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 2, assists: 1, marketValue: 17000000 },
   ],
   'ayden heaven': [
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 6, goals: 0, assists: 0, marketValue: 5000000 },
@@ -545,7 +527,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '布莱顿', competitionName: '英超', appearances: 27, goals: 0, assists: 0, marketValue: 18000000 },
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 40, goals: 0, assists: 1, marketValue: 30000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 38, goals: 0, assists: 0, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 40000000 },
   ],
   'ben white': [
     { season: 2020, clubName: '布莱顿', competitionName: '英超', appearances: 38, goals: 0, assists: 0, marketValue: 28000000 },
@@ -637,7 +618,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '里昂', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 50000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 55, goals: 17, assists: 16, marketValue: 70000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 49, goals: 13, assists: 8, marketValue: 70000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 1, marketValue: 70000000 },
   ],
   'brahim díaz': [
     { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 8, goals: 1, assists: 1, marketValue: 13500000 },
@@ -647,7 +627,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 44, goals: 12, assists: 9, marketValue: 40000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 54, goals: 6, assists: 8, marketValue: 40000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 43, goals: 2, assists: 9, marketValue: 35000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 10, goals: 5, assists: 2, marketValue: 35000000 },
   ],
   'brajan gruda': [
     { season: 2023, clubName: '美因茨', competitionName: '德甲', appearances: 29, goals: 4, assists: 3, marketValue: 20000000 },
@@ -679,7 +658,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼联', competitionName: '英超', appearances: 48, goals: 15, assists: 13, marketValue: 70000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 54, goals: 17, assists: 17, marketValue: 50000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 37, goals: 9, assists: 22, marketValue: 35000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 35000000 },
   ],
   'bruno guimarães': [
     { season: 2019, clubName: '里昂', competitionName: '法甲', appearances: 4, goals: 0, assists: 0, marketValue: 28000000 },
@@ -690,7 +668,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 50, goals: 7, assists: 10, marketValue: 85000000 },
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 42, goals: 5, assists: 7, marketValue: 80000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 41, goals: 9, assists: 8, marketValue: 70000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 3, marketValue: 70000000 },
   ],
   'bryan mbeumo': [
     { season: 2021, clubName: '布伦特福德', competitionName: '英超', appearances: 36, goals: 7, assists: 7, marketValue: 22000000 },
@@ -698,7 +675,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '布伦特福德', competitionName: '英超', appearances: 27, goals: 9, assists: 6, marketValue: 40000000 },
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 39, goals: 20, assists: 8, marketValue: 55000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 34, goals: 12, assists: 3, marketValue: 75000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 5, goals: 0, assists: 1, marketValue: 75000000 },
   ],
   'bukayo saka': [
     { season: 2019, clubName: '阿森纳', competitionName: '英超', appearances: 31, goals: 3, assists: 9, marketValue: 20000000 },
@@ -708,7 +684,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿森纳', competitionName: '英超', appearances: 47, goals: 20, assists: 14, marketValue: 140000000 },
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 34, goals: 12, assists: 13, marketValue: 150000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 48, goals: 11, assists: 9, marketValue: 110000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 2, marketValue: 110000000 },
   ],
   'can uzun': [
     { season: 2024, clubName: '法兰克福', competitionName: '德甲', appearances: 31, goals: 5, assists: 3, marketValue: 18000000 },
@@ -732,7 +707,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '布莱顿', competitionName: '英超', appearances: 37, goals: 0, assists: 0, marketValue: 22000000 },
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 39, goals: 3, assists: 2, marketValue: 40000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 35, goals: 0, assists: 0, marketValue: 55000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 5, goals: 0, assists: 0, marketValue: 55000000 },
   ],
   'carney chukwuemeka': [
     { season: 2021, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 12, goals: 0, assists: 1, marketValue: 6000000 },
@@ -830,7 +804,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 53, goals: 16, assists: 6, marketValue: 50000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 43, goals: 13, assists: 6, marketValue: 70000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 52, goals: 9, assists: 6, marketValue: 60000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 2, assists: 1, marketValue: 60000000 },
   ],
   'cole campbell': [
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
@@ -911,7 +884,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 25, goals: 8, assists: 5, marketValue: 50000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 39, goals: 12, assists: 7, marketValue: 60000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 49, goals: 8, assists: 10, marketValue: 60000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 60000000 },
   ],
   'dani vivian': [
     { season: 2021, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 27, goals: 2, assists: 1, marketValue: 12000000 },
@@ -1041,7 +1013,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 33, goals: 1, assists: 0, marketValue: 45000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 37, goals: 2, assists: 2, marketValue: 50000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 42, goals: 2, assists: 3, marketValue: 70000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 70000000 },
   ],
   'dean henderson': [
     { season: 2019, clubName: '谢菲尔德联', competitionName: '英超', appearances: 33, goals: 0, assists: 0, marketValue: 14500000 },
@@ -1093,7 +1064,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '斯图加特', competitionName: '德甲', appearances: 33, goals: 19, assists: 10, marketValue: 25000000 },
     { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 38, goals: 13, assists: 6, marketValue: 20000000 },
     { season: 2025, clubName: '斯图加特', competitionName: '德甲', appearances: 45, goals: 25, assists: 14, marketValue: 22000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 3, assists: 2, marketValue: 22000000 },
   ],
   'dennis man': [
     { season: 2020, clubName: '帕尔马', competitionName: '意甲', appearances: 14, goals: 2, assists: 1, marketValue: 10000000 },
@@ -1108,7 +1078,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '国际米兰', competitionName: '意甲', appearances: 36, goals: 4, assists: 6, marketValue: 24000000 },
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 47, goals: 11, assists: 6, marketValue: 35000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 27, goals: 5, assists: 1, marketValue: 25000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 3, marketValue: 25000000 },
   ],
   'destiny udogie': [
     { season: 2020, clubName: '维罗纳', competitionName: '意甲', appearances: 7, goals: 0, assists: 0, marketValue: 1000000 },
@@ -1131,7 +1100,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '波尔图', competitionName: '葡超', appearances: 42, goals: 0, assists: 0, marketValue: 40000000 },
     { season: 2024, clubName: '波尔图', competitionName: '葡超', appearances: 43, goals: 0, assists: 0, marketValue: 40000000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 45, goals: 0, assists: 0, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 40000000 },
   ],
   'diogo dalot': [
     { season: 2019, clubName: '曼联', competitionName: '英超', appearances: 11, goals: 1, assists: 0, marketValue: 18000000 },
@@ -1157,7 +1125,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '热那亚', competitionName: '意甲', appearances: 16, goals: 0, assists: 0, marketValue: 8000000 },
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 31, goals: 1, assists: 2, marketValue: 20000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 44, goals: 0, assists: 0, marketValue: 30000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 30000000 },
   ],
   'dodô': [
     { season: 2019, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 23, goals: 2, assists: 4, marketValue: 3600000 },
@@ -1189,7 +1156,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 34, goals: 0, assists: 0, marketValue: 11000000 },
     { season: 2023, clubName: '萨格勒布迪纳摩', competitionName: '欧冠', appearances: 4, goals: 0, assists: 0, marketValue: 11000000 },
     { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 32, goals: 0, assists: 1, marketValue: 9000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 4000000 },
   ],
   'dominik szoboszlai': [
     { season: 2020, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 8, goals: 4, assists: 0, marketValue: 25000000 },
@@ -1209,7 +1175,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 17, goals: 3, assists: 0, marketValue: 25000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 29, goals: 7, assists: 2, marketValue: 45000000 },
     { season: 2025, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 20, goals: 15, assists: 3, marketValue: 45000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 45000000 },
   ],
   'dro fernández': [
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 13, goals: 1, assists: 0, marketValue: 10000000 },
@@ -1236,7 +1201,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '雷恩', competitionName: '法甲', appearances: 37, goals: 4, assists: 5, marketValue: 30000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 52, goals: 11, assists: 12, marketValue: 90000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 40, goals: 13, assists: 10, marketValue: 120000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 120000000 },
   ],
   'eberechi eze': [
     { season: 2020, clubName: '水晶宫', competitionName: '英超', appearances: 35, goals: 4, assists: 6, marketValue: 20000000 },
@@ -1255,7 +1219,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 46, goals: 3, assists: 1, marketValue: 45000000 },
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 43, goals: 0, assists: 2, marketValue: 35000000 },
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 44, goals: 5, assists: 3, marketValue: 35000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 4, goals: 1, assists: 0, marketValue: 35000000 },
   ],
   'eduardo camavinga': [
     { season: 2019, clubName: '雷恩', competitionName: '法甲', appearances: 30, goals: 1, assists: 2, marketValue: 37500000 },
@@ -1287,7 +1250,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 26, goals: 0, assists: 2, marketValue: 15000000 },
     { season: 2024, clubName: '诺丁汉森林', competitionName: '英超', appearances: 42, goals: 2, assists: 6, marketValue: 32000000 },
     { season: 2025, clubName: '诺丁汉森林', competitionName: '英超', appearances: 50, goals: 4, assists: 5, marketValue: 75000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 75000000 },
   ],
   'emiliano martínez': [
     { season: 2022, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 37, goals: 0, assists: 0 },
@@ -1346,7 +1308,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '奥格斯堡', competitionName: '德甲', appearances: 34, goals: 15, assists: 10, marketValue: 28000000 },
     { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 49, goals: 17, assists: 6, marketValue: 22000000 },
     { season: 2025, clubName: '斯图加特', competitionName: '德甲', appearances: 37, goals: 15, assists: 5, marketValue: 22000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 22000000 },
   ],
   'ernest nuamah': [
     { season: 2022, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 25, goals: 11, assists: 4, marketValue: 6000000 },
@@ -1380,7 +1341,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 34, goals: 0, assists: 3, marketValue: 25000000 },
     { season: 2024, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 51, goals: 1, assists: 2, marketValue: 30000000 },
     { season: 2025, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 42, goals: 5, assists: 0, marketValue: 35000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 4, goals: 0, assists: 0, marketValue: 35000000 },
   ],
   'evanilson': [
     { season: 2020, clubName: '波尔图', competitionName: '葡超', appearances: 20, goals: 3, assists: 0, marketValue: 7500000 },
@@ -1403,7 +1363,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 40, goals: 1, assists: 0, marketValue: 35000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 50, goals: 3, assists: 0, marketValue: 35000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 47, goals: 2, assists: 1, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 40000000 },
   ],
   'fabian schär': [
     { season: 2019, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 23, goals: 2, assists: 0, marketValue: 13000000 },
@@ -1429,7 +1388,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 30, goals: 1, assists: 5, marketValue: 30000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 52, goals: 6, assists: 11, marketValue: 40000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 33, goals: 4, assists: 5, marketValue: 30000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 30000000 },
   ],
   'facundo medina': [
     { season: 2020, clubName: '朗斯', competitionName: '法甲', appearances: 24, goals: 2, assists: 0, marketValue: 10000000 },
@@ -1473,7 +1431,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 54, goals: 3, assists: 8, marketValue: 120000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 61, goals: 11, assists: 8, marketValue: 130000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 52, goals: 9, assists: 13, marketValue: 90000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 90000000 },
   ],
   'felix nmecha': [
     { season: 2021, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 18, goals: 0, assists: 1, marketValue: 2000000 },
@@ -1481,7 +1438,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '多特蒙德', competitionName: '德甲', appearances: 29, goals: 2, assists: 2, marketValue: 20000000 },
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 39, goals: 6, assists: 3, marketValue: 28000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 44, goals: 5, assists: 3, marketValue: 50000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 2, marketValue: 50000000 },
   ],
   'ferdi kadıoğlu': [
     { season: 2019, clubName: '费内巴切', competitionName: '土超', appearances: 18, goals: 2, assists: 3, marketValue: 2500000 },
@@ -1517,7 +1473,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 42, goals: 11, assists: 4, marketValue: 30000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 45, goals: 19, assists: 7, marketValue: 40000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 49, goals: 21, assists: 3, marketValue: 50000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 50000000 },
   ],
   'fikayo tomori': [
     { season: 2019, clubName: '切尔西', competitionName: '英超', appearances: 22, goals: 2, assists: 1, marketValue: 16000000 },
@@ -1539,7 +1494,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 49, goals: 18, assists: 20, marketValue: 130000000 },
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 45, goals: 16, assists: 15, marketValue: 140000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 49, goals: 7, assists: 10, marketValue: 100000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 2, marketValue: 100000000 },
   ],
   'folarin balogun': [
     { season: 2020, clubName: '阿森纳', competitionName: '英超', appearances: 5, goals: 2, assists: 1, marketValue: 4000000 },
@@ -1608,7 +1562,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '本菲卡', competitionName: '葡超', appearances: 49, goals: 2, assists: 9, marketValue: 20000000 },
     { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 48, goals: 3, assists: 9, marketValue: 20000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 45, goals: 4, assists: 7, marketValue: 15000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 15000000 },
   ],
   'frenkie de jong': [
     { season: 2019, clubName: '巴塞罗那', competitionName: '西甲', appearances: 38, goals: 2, assists: 4, marketValue: 72000000 },
@@ -1618,7 +1571,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 30, goals: 2, assists: 0, marketValue: 70000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 46, goals: 2, assists: 2, marketValue: 45000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 38, goals: 1, assists: 8, marketValue: 35000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 35000000 },
   ],
   'fábio silva': [
     { season: 2019, clubName: '波尔图', competitionName: '葡超', appearances: 16, goals: 1, assists: 1, marketValue: 9000000 },
@@ -1847,7 +1799,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '多特蒙德', competitionName: '德甲', appearances: 42, goals: 0, assists: 0, marketValue: 40000000 },
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 50, goals: 0, assists: 0, marketValue: 40000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 49, goals: 0, assists: 0, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 40000000 },
   ],
   'guglielmo vicario': [
     { season: 2020, clubName: '卡利亚里', competitionName: '意甲', appearances: 7, goals: 0, assists: 1, marketValue: 2000000 },
@@ -1882,7 +1833,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2020, clubName: 'Sönderjyske Fodbold', competitionName: '丹麦超', appearances: 27, goals: 9, assists: 2, marketValue: 800000 },
     { season: 2021, clubName: 'Antalyaspor', competitionName: '土超', appearances: 32, goals: 14, assists: 2, marketValue: 2500000 },
     { season: 2022, clubName: 'Antalyaspor', competitionName: '土超', appearances: 28, goals: 15, assists: 3, marketValue: 6000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'CGB', appearances: 3, goals: 1, assists: 1, marketValue: 16000000 },
   ],
   'hakan çalhanoğlu': [
     { season: 2019, clubName: 'AC米兰', competitionName: '意甲', appearances: 28, goals: 6, assists: 3, marketValue: 14500000 },
@@ -1904,7 +1854,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 45, goals: 44, assists: 12, marketValue: 100000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 50, goals: 41, assists: 14, marketValue: 75000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 51, goals: 58, assists: 7, marketValue: 60000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 3, assists: 0, marketValue: 60000000 },
   ],
   'harry maguire': [
     { season: 2019, clubName: '曼联', competitionName: '英超', appearances: 42, goals: 3, assists: 3, marketValue: 56000000 },
@@ -1940,7 +1889,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '斯图加特', competitionName: '德甲', appearances: 29, goals: 0, assists: 2, marketValue: 30000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 8, goals: 1, assists: 0, marketValue: 25000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 22, goals: 1, assists: 2, marketValue: 18000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 18000000 },
   ],
   'honest ahanor': [
     { season: 2024, clubName: '热那亚', competitionName: '意甲', appearances: 6, goals: 0, assists: 1, marketValue: 5000000 },
@@ -1974,7 +1922,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'ibrahim mbaye': [
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 11, goals: 1, assists: 2, marketValue: 3000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 29, goals: 3, assists: 2, marketValue: 30000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 9, goals: 2, assists: 2, marketValue: 30000000 },
   ],
   'ibrahima konaté': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 11, goals: 0, assists: 0, marketValue: 40500000 },
@@ -1994,7 +1941,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '马赛', competitionName: '法甲', appearances: 46, goals: 4, assists: 5, marketValue: 15000000 },
     { season: 2024, clubName: '埃弗顿', competitionName: '英超', appearances: 36, goals: 11, assists: 0, marketValue: 22000000 },
     { season: 2025, clubName: '埃弗顿', competitionName: '英超', appearances: 34, goals: 6, assists: 3, marketValue: 55000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 8, goals: 2, assists: 2, marketValue: 55000000 },
   ],
   'illan meslier': [
     { season: 2020, clubName: '利兹联', competitionName: '英超', appearances: 35, goals: 0, assists: 0, marketValue: 20000000 },
@@ -2008,7 +1954,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '维罗纳', competitionName: '意甲', appearances: 11, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 42, goals: 0, assists: 1, marketValue: 30000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 39, goals: 1, assists: 0, marketValue: 22000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 22000000 },
   ],
   'isco': [
     { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 25, goals: 3, assists: 0, marketValue: 40000000 },
@@ -2024,7 +1969,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '埃因霍温', competitionName: '荷甲', appearances: 31, goals: 8, assists: 5, marketValue: 16000000 },
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 44, goals: 15, assists: 14, marketValue: 27000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 37, goals: 19, assists: 9, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 10, goals: 4, assists: 0, marketValue: 40000000 },
   ],
   'ivan perišić': [
     { season: 2019, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 30, goals: 6, assists: 9, marketValue: 17500000 },
@@ -2036,7 +1980,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 35, goals: 16, assists: 11, marketValue: 1500000 },
     { season: 2024, clubName: 'HNK Hajduk Split', competitionName: '欧协联', appearances: 3, goals: 0, assists: 0, marketValue: 1500000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 43, goals: 10, assists: 16, marketValue: 1200000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 1200000 },
   ],
   'ivan provedel': [
     { season: 2020, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 29, goals: 0, assists: 0, marketValue: 2500000 },
@@ -2088,7 +2031,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   ],
   'jakub kiwior': [
     { season: 2021, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 23, goals: 0, assists: 0, marketValue: 3000000 },
-    { season: 2021, clubName: '未知俱乐部', competitionName: '欧协联', appearances: 8, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2022, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 20, goals: 0, assists: 0, marketValue: 25000000 },
     { season: 2022, clubName: '阿森纳', competitionName: '英超', appearances: 8, goals: 1, assists: 0, marketValue: 25000000 },
     { season: 2023, clubName: '阿森纳', competitionName: '英超', appearances: 30, goals: 1, assists: 3, marketValue: 30000000 },
@@ -2102,7 +2044,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 38, goals: 12, assists: 8, marketValue: 120000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 43, goals: 21, assists: 8, marketValue: 140000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 24, goals: 5, assists: 6, marketValue: 100000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 100000000 },
   ],
   'james maddison': [
     { season: 2019, clubName: '莱斯特城', competitionName: '英超', appearances: 32, goals: 6, assists: 3, marketValue: 48000000 },
@@ -2165,7 +2106,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '布莱顿', competitionName: '英超', appearances: 39, goals: 0, assists: 2, marketValue: 18000000 },
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 38, goals: 1, assists: 1, marketValue: 32000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 40, goals: 3, assists: 3, marketValue: 45000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 45000000 },
   ],
   'janis blaswich': [
     { season: 2019, clubName: 'Heracles Almelo', competitionName: '荷甲', appearances: 26, goals: 0, assists: 1, marketValue: 800000 },
@@ -2310,7 +2250,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 41, goals: 6, assists: 4, marketValue: 30000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 48, goals: 4, assists: 6, marketValue: 16000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 43, goals: 10, assists: 7, marketValue: 13000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 13000000 },
   ],
   'john stones': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 17, goals: 0, assists: 1, marketValue: 36000000 },
@@ -2367,7 +2306,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '里尔', competitionName: '法甲', appearances: 36, goals: 20, assists: 5, marketValue: 50000000 },
     { season: 2024, clubName: '里尔', competitionName: '法甲', appearances: 46, goals: 25, assists: 9, marketValue: 45000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 46, goals: 8, assists: 5, marketValue: 30000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 3, assists: 0, marketValue: 30000000 },
   ],
   'jonathan tah': [
     { season: 2019, clubName: '勒沃库森', competitionName: '德甲', appearances: 37, goals: 0, assists: 1, marketValue: 29500000 },
@@ -2378,7 +2316,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 49, goals: 4, assists: 1, marketValue: 30000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 4, goals: 0, assists: 1, marketValue: 30000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 49, goals: 3, assists: 2, marketValue: 28000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 28000000 },
   ],
   'jordan henderson': [
     { season: 2019, clubName: '利物浦', competitionName: '英超', appearances: 37, goals: 3, assists: 5, marketValue: 28000000 },
@@ -2397,7 +2334,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '埃弗顿', competitionName: '英超', appearances: 42, goals: 0, assists: 0, marketValue: 22000000 },
     { season: 2024, clubName: '埃弗顿', competitionName: '英超', appearances: 40, goals: 0, assists: 1, marketValue: 18000000 },
     { season: 2025, clubName: '埃弗顿', competitionName: '英超', appearances: 39, goals: 0, assists: 0, marketValue: 13000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 13000000 },
   ],
   'jorrel hato': [
     { season: 2022, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 15, goals: 0, assists: 0, marketValue: 5000000 },
@@ -2427,7 +2363,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 43, goals: 2, assists: 10, marketValue: 50000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 54, goals: 3, assists: 14, marketValue: 45000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 49, goals: 2, assists: 13, marketValue: 35000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 2, marketValue: 35000000 },
   ],
   'joshua zirkzee': [
     { season: 2019, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 12, goals: 4, assists: 1, marketValue: 6300000 },
@@ -2445,14 +2380,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 38, goals: 4, assists: 6, marketValue: 28000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 25, goals: 0, assists: 2, marketValue: 32000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 43, goals: 3, assists: 7, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 40000000 },
   ],
   'josip šutalo': [
     { season: 2023, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 29, goals: 1, assists: 0, marketValue: 15000000 },
     { season: 2023, clubName: '萨格勒布迪纳摩', competitionName: '欧冠', appearances: 4, goals: 1, assists: 0, marketValue: 15000000 },
     { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 45, goals: 3, assists: 0, marketValue: 24000000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 31, goals: 0, assists: 0, marketValue: 12000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 12000000 },
   ],
   'joão cancelo': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 22, goals: 0, assists: 1, marketValue: 36000000 },
@@ -2463,7 +2396,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 42, goals: 4, assists: 5, marketValue: 25000000 },
     { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: 'KLUB', appearances: 3, goals: 0, assists: 0, marketValue: 15000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 23, goals: 2, assists: 4, marketValue: 8000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 8000000 },
   ],
   'joão gomes': [
     { season: 2022, clubName: '狼队', competitionName: '英超', appearances: 11, goals: 1, assists: 0, marketValue: 18000000 },
@@ -2476,7 +2408,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '本菲卡', competitionName: '葡超', appearances: 49, goals: 3, assists: 2, marketValue: 55000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 51, goals: 6, assists: 9, marketValue: 80000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 38, goals: 7, assists: 5, marketValue: 140000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 140000000 },
   ],
   'joão palhinha': [
     { season: 2019, clubName: '布拉加', competitionName: '葡超', appearances: 37, goals: 4, assists: 1, marketValue: 4800000 },
@@ -2505,7 +2436,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 42, goals: 5, assists: 3, marketValue: 75000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 52, goals: 6, assists: 2, marketValue: 75000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 26, goals: 2, assists: 5, marketValue: 70000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 70000000 },
   ],
   'juan foyth': [
     { season: 2019, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 7, goals: 0, assists: 0, marketValue: 13500000 },
@@ -2532,7 +2462,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 42, goals: 23, assists: 13, marketValue: 180000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 54, goals: 15, assists: 15, marketValue: 180000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 43, goals: 8, assists: 5, marketValue: 130000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 2, assists: 1, marketValue: 130000000 },
   ],
   'jules koundé': [
     { season: 2019, clubName: '塞维利亚', competitionName: '西甲', appearances: 32, goals: 2, assists: 1, marketValue: 22500000 },
@@ -2542,7 +2471,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 48, goals: 2, assists: 4, marketValue: 45000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 53, goals: 4, assists: 8, marketValue: 65000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 47, goals: 3, assists: 4, marketValue: 60000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 60000000 },
   ],
   'julian brandt': [
     { season: 2019, clubName: '多特蒙德', competitionName: '德甲', appearances: 42, goals: 7, assists: 13, marketValue: 40000000 },
@@ -2572,7 +2500,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 54, goals: 19, assists: 13, marketValue: 90000000 },
     { season: 2024, clubName: '马德里竞技', competitionName: '西甲', appearances: 57, goals: 29, assists: 8, marketValue: 100000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 49, goals: 20, assists: 9, marketValue: 100000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 100000000 },
   ],
   'jurriën timber': [
     { season: 2020, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 30, goals: 1, assists: 0, marketValue: 11000000 },
@@ -2626,7 +2553,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿森纳', competitionName: '英超', appearances: 51, goals: 14, assists: 7, marketValue: 70000000 },
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 32, goals: 13, assists: 5, marketValue: 65000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 23, goals: 6, assists: 5, marketValue: 55000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 2, assists: 0, marketValue: 55000000 },
   ],
   'kamaldeen sulemana': [
     { season: 2019, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 5, goals: 1, assists: 0, marketValue: 100000 },
@@ -2684,13 +2610,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2020, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 5, goals: 1, assists: 0, marketValue: 225000 },
     { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 25, goals: 4, assists: 1, marketValue: 9000000 },
     { season: 2024, clubName: 'Stade Reims', competitionName: '法甲', appearances: 32, goals: 11, assists: 2, marketValue: 8000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 1, marketValue: 10000000 },
   ],
   'kenan yıldız': [
     { season: 2023, clubName: '尤文图斯', competitionName: '意甲', appearances: 32, goals: 4, assists: 1, marketValue: 30000000 },
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 51, goals: 12, assists: 9, marketValue: 50000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 48, goals: 11, assists: 10, marketValue: 75000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 75000000 },
   ],
   'kenneth taylor': [
     { season: 2020, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
@@ -2728,7 +2652,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 26, goals: 6, assists: 18, marketValue: 50000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 40, goals: 6, assists: 8, marketValue: 20000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 21, goals: 5, assists: 4, marketValue: 8000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 8000000 },
   ],
   'kevin schade': [
     { season: 2021, clubName: '弗赖堡', competitionName: '德甲', appearances: 24, goals: 5, assists: 2, marketValue: 7000000 },
@@ -2822,7 +2745,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 43, goals: 1, assists: 4, marketValue: 30000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 45, goals: 3, assists: 4, marketValue: 25000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 47, goals: 3, assists: 13, marketValue: 32000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 32000000 },
   ],
   'kylian mbappé': [
     { season: 2019, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 28, goals: 24, assists: 12, marketValue: 180000000 },
@@ -2832,19 +2754,16 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 42, goals: 36, assists: 7, marketValue: 180000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 55, goals: 42, assists: 4, marketValue: 180000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 47, goals: 43, assists: 7, marketValue: 180000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 4, assists: 2, marketValue: 180000000 },
   ],
   'lamine camara': [
     { season: 2023, clubName: 'FC Metz', competitionName: '法甲', appearances: 31, goals: 1, assists: 4, marketValue: 10000000 },
     { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 39, goals: 2, assists: 7, marketValue: 22000000 },
     { season: 2025, clubName: '摩纳哥', competitionName: '法甲', appearances: 30, goals: 3, assists: 4, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 10, goals: 0, assists: 1, marketValue: 40000000 },
   ],
   'lamine yamal': [
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 50, goals: 7, assists: 9, marketValue: 90000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 55, goals: 18, assists: 25, marketValue: 200000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 45, goals: 24, assists: 18, marketValue: 200000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 200000000 },
   ],
   'lautaro martínez': [
     { season: 2019, clubName: '国际米兰', competitionName: '意甲', appearances: 35, goals: 17, assists: 6, marketValue: 64000000 },
@@ -2854,7 +2773,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '国际米兰', competitionName: '意甲', appearances: 44, goals: 27, assists: 7, marketValue: 110000000 },
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 53, goals: 24, assists: 7, marketValue: 95000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 40, goals: 21, assists: 6, marketValue: 85000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 85000000 },
   ],
   'lennart karl': [
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 38, goals: 9, assists: 8, marketValue: 60000000 },
@@ -2914,7 +2832,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 46, goals: 1, assists: 2, marketValue: 40000000 },
   ],
   'lewis koumas': [
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'CGB', appearances: 2, goals: 0, assists: 0, marketValue: 4000000 },
   ],
   'lewis miley': [
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 26, goals: 1, assists: 4, marketValue: 22000000 },
@@ -2999,7 +2916,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'lucas bergvall': [
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 41, goals: 0, assists: 4, marketValue: 38000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 33, goals: 1, assists: 5, marketValue: 35000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 35000000 },
   ],
   'lucas chevalier': [
     { season: 2022, clubName: '里尔', competitionName: '法甲', appearances: 32, goals: 0, assists: 0, marketValue: 10000000 },
@@ -3035,7 +2951,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 51, goals: 13, assists: 5, marketValue: 75000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 46, goals: 16, assists: 8, marketValue: 70000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 50, goals: 26, assists: 22, marketValue: 70000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 1, marketValue: 70000000 },
   ],
   'luis henrique': [
     { season: 2020, clubName: '马赛', competitionName: '法甲', appearances: 22, goals: 0, assists: 5, marketValue: 8000000 },
@@ -3052,7 +2967,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2022, clubName: '马赛', competitionName: '法甲', appearances: 11, goals: 3, assists: 1, marketValue: 8000000 },
     { season: 2023, clubName: '阿尔梅里亚', competitionName: '西甲', appearances: 15, goals: 6, assists: 0, marketValue: 3500000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 46, goals: 34, assists: 9, marketValue: 30000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 30000000 },
   ],
   'luiz júnior': [
     { season: 2020, clubName: '法马利康', competitionName: '葡超', appearances: 23, goals: 0, assists: 0, marketValue: 3000000 },
@@ -3071,7 +2985,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 59, goals: 4, assists: 9, marketValue: 4000000 },
     { season: 2025, clubName: 'AC米兰', competitionName: '意甲', appearances: 37, goals: 2, assists: 3, marketValue: 3500000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 3, goals: 0, assists: 0, marketValue: 3500000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 3500000 },
   ],
   'luka sučić': [
     { season: 2024, clubName: '皇家社会', competitionName: '西甲', appearances: 40, goals: 3, assists: 2, marketValue: 15000000 },
@@ -3142,7 +3055,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '埃因霍温', competitionName: '荷甲', appearances: 39, goals: 9, assists: 15, marketValue: 20000000 },
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 34, goals: 16, assists: 5, marketValue: 32000000 },
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 42, goals: 8, assists: 1, marketValue: 30000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 30000000 },
   ],
   'malo gusto': [
     { season: 2021, clubName: '里昂', competitionName: '法甲', appearances: 37, goals: 0, assists: 5, marketValue: 12000000 },
@@ -3167,7 +3079,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 48, goals: 4, assists: 0, marketValue: 45000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 39, goals: 0, assists: 2, marketValue: 28000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 44, goals: 2, assists: 0, marketValue: 17000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 17000000 },
   ],
   'manuel locatelli': [
     { season: 2019, clubName: '萨索洛', competitionName: '意甲', appearances: 24, goals: 0, assists: 3, marketValue: 15500000 },
@@ -3186,7 +3097,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 33, goals: 0, assists: 0, marketValue: 4000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 39, goals: 0, assists: 0, marketValue: 4000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 38, goals: 0, assists: 0, marketValue: 4000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 4000000 },
   ],
   'manuel ugarte': [
     { season: 2020, clubName: '法马利康', competitionName: '葡超', appearances: 20, goals: 1, assists: 2, marketValue: 5000000 },
@@ -3195,7 +3105,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 33, goals: 0, assists: 3, marketValue: 45000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 42, goals: 2, assists: 6, marketValue: 45000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 24, goals: 0, assists: 0, marketValue: 25000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 25000000 },
   ],
   'marc bernal': [
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 3, goals: 0, assists: 0, marketValue: 5000000 },
@@ -3209,7 +3118,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '切尔西', competitionName: '英超', appearances: 26, goals: 1, assists: 2, marketValue: 25000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 41, goals: 5, assists: 3, marketValue: 35000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 52, goals: 1, assists: 4, marketValue: 50000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 50000000 },
   ],
   'marc guiu': [
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 7, goals: 2, assists: 0, marketValue: 7500000 },
@@ -3224,7 +3132,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '水晶宫', competitionName: '英超', appearances: 41, goals: 3, assists: 2, marketValue: 45000000 },
     { season: 2025, clubName: '水晶宫', competitionName: '英超', appearances: 27, goals: 3, assists: 3, marketValue: 70000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 19, goals: 2, assists: 1, marketValue: 70000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 70000000 },
   ],
   'marc pubill': [
     { season: 2021, clubName: 'Levante UD', competitionName: '西甲', appearances: 11, goals: 0, assists: 1, marketValue: 800000 },
@@ -3240,7 +3147,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '多特蒙德', competitionName: '德甲', appearances: 40, goals: 6, assists: 9, marketValue: 20000000 },
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 41, goals: 1, assists: 0, marketValue: 8000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 36, goals: 1, assists: 4, marketValue: 6000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 1, marketValue: 6000000 },
   ],
   'marco bizot': [
     { season: 2019, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 41, goals: 0, assists: 0, marketValue: 5500000 },
@@ -3291,7 +3197,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 22, goals: 5, assists: 2, marketValue: 50000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 17, goals: 4, assists: 6, marketValue: 50000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 49, goals: 14, assists: 14, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 40000000 },
   ],
   'marcus thuram': [
     { season: 2019, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 39, goals: 14, assists: 9, marketValue: 22500000 },
@@ -3334,7 +3239,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 32, goals: 0, assists: 2, marketValue: 50000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 42, goals: 2, assists: 0, marketValue: 35000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 33, goals: 2, assists: 0, marketValue: 28000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 28000000 },
   ],
   'marten de roon': [
     { season: 2019, clubName: '亚特兰大', competitionName: '意甲', appearances: 34, goals: 1, assists: 6, marketValue: 19000000 },
@@ -3395,7 +3299,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 46, goals: 3, assists: 1, marketValue: 30000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 41, goals: 7, assists: 3, marketValue: 20000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 8, goals: 0, assists: 1, marketValue: 10000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 10000000 },
   ],
   'matheus cunha': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 13, goals: 0, assists: 1, marketValue: 13500000 },
@@ -3407,7 +3310,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '狼队', competitionName: '英超', appearances: 36, goals: 14, assists: 8, marketValue: 45000000 },
     { season: 2024, clubName: '狼队', competitionName: '英超', appearances: 35, goals: 17, assists: 6, marketValue: 60000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 35, goals: 10, assists: 4, marketValue: 75000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 3, assists: 0, marketValue: 75000000 },
   ],
   'matheus nunes': [
     { season: 2019, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 4, goals: 0, assists: 0 },
@@ -3434,7 +3336,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '那不勒斯', competitionName: '意甲', appearances: 29, goals: 1, assists: 1, marketValue: 15000000 },
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 33, goals: 0, assists: 3, marketValue: 20000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 33, goals: 0, assists: 2, marketValue: 15000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 15000000 },
   ],
   'mats wieffer': [
     { season: 2022, clubName: '费耶诺德', competitionName: '荷甲', appearances: 37, goals: 3, assists: 7, marketValue: 15000000 },
@@ -3541,7 +3442,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 17, goals: 0, assists: 0, marketValue: 7000000 },
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 15, goals: 0, assists: 0, marketValue: 5000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 44, goals: 0, assists: 0, marketValue: 8000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 8000000 },
   ],
   'mauro júnior': [
     { season: 2019, clubName: 'Heracles Almelo', competitionName: '荷甲', appearances: 29, goals: 6, assists: 7, marketValue: 2300000 },
@@ -3585,7 +3485,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '水晶宫', competitionName: '英超', appearances: 19, goals: 10, assists: 6, marketValue: 55000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 54, goals: 20, assists: 23, marketValue: 100000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 52, goals: 22, assists: 30, marketValue: 150000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 4, marketValue: 150000000 },
   ],
   'michele di gregorio': [
     { season: 2022, clubName: '蒙扎', competitionName: '意甲', appearances: 37, goals: 0, assists: 1, marketValue: 8000000 },
@@ -3622,7 +3521,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'AC米兰', competitionName: '意甲', appearances: 42, goals: 0, assists: 1, marketValue: 38000000 },
     { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 53, goals: 0, assists: 0, marketValue: 25000000 },
     { season: 2025, clubName: 'AC米兰', competitionName: '意甲', appearances: 41, goals: 0, assists: 0, marketValue: 20000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 20000000 },
   ],
   'mike penders': [
     { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 11, goals: 0, assists: 0, marketValue: 12000000 },
@@ -3636,7 +3534,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家社会', competitionName: '西甲', appearances: 45, goals: 8, assists: 5, marketValue: 50000000 },
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 41, goals: 9, assists: 5, marketValue: 35000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 34, goals: 6, assists: 3, marketValue: 25000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 25000000 },
   ],
   'mikel oyarzabal': [
     { season: 2022, clubName: '皇家社会', competitionName: '西甲', appearances: 28, goals: 4, assists: 1 },
@@ -3698,7 +3595,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '切尔西', competitionName: '英超', appearances: 48, goals: 1, assists: 4, marketValue: 75000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 44, goals: 1, assists: 5, marketValue: 90000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 51, goals: 5, assists: 1, marketValue: 100000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 100000000 },
   ],
   'morgan gibbs-white': [
     { season: 2019, clubName: '狼队', competitionName: '英超', appearances: 14, goals: 1, assists: 0, marketValue: 7200000 },
@@ -3713,7 +3609,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '米德尔斯堡', competitionName: '英超', appearances: 7, goals: 5, assists: 3, marketValue: 15000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 54, goals: 14, assists: 16, marketValue: 55000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 54, goals: 13, assists: 11, marketValue: 90000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 90000000 },
   ],
   'morten hjulmand': [
     { season: 2022, clubName: '莱切', competitionName: '意甲', appearances: 36, goals: 0, assists: 5, marketValue: 15000000 },
@@ -3736,7 +3631,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '诺丁汉森林', competitionName: '英超', appearances: 23, goals: 1, assists: 0, marketValue: 16000000 },
     { season: 2024, clubName: '里昂', competitionName: '法甲', appearances: 40, goals: 0, assists: 0, marketValue: 15000000 },
     { season: 2025, clubName: '里昂', competitionName: '法甲', appearances: 41, goals: 1, assists: 2, marketValue: 15000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 9, goals: 0, assists: 0, marketValue: 15000000 },
   ],
   'murillo': [
     { season: 2023, clubName: '诺丁汉森林', competitionName: '英超', appearances: 36, goals: 0, assists: 2, marketValue: 35000000 },
@@ -3766,7 +3660,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '西汉姆联', competitionName: '英超', appearances: 28, goals: 2, assists: 1, marketValue: 35000000 },
     { season: 2024, clubName: '皇家社会', competitionName: '西甲', appearances: 36, goals: 0, assists: 0, marketValue: 18000000 },
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 21, goals: 1, assists: 0, marketValue: 15000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 7, goals: 0, assists: 1, marketValue: 15000000 },
     { season: 2025, clubName: '西汉姆联', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 15000000 },
   ],
   'nehuén pérez': [
@@ -3826,20 +3719,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 37, goals: 8, assists: 19, marketValue: 60000000 },
     { season: 2024, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 45, goals: 11, assists: 7, marketValue: 70000000 },
     { season: 2025, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 32, goals: 6, assists: 7, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 40000000 },
   ],
   'nicolas jackson': [
     { season: 2022, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 30, goals: 12, assists: 5, marketValue: 30000000 },
     { season: 2023, clubName: '切尔西', competitionName: '英超', appearances: 44, goals: 17, assists: 6, marketValue: 35000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 33, goals: 10, assists: 6, marketValue: 50000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 34, goals: 11, assists: 4, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 8, goals: 2, assists: 2, marketValue: 40000000 },
   ],
   'nicolas seiwald': [
     { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 27, goals: 0, assists: 2, marketValue: 16000000 },
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 41, goals: 0, assists: 1, marketValue: 18000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 37, goals: 0, assists: 2, marketValue: 25000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 25000000 },
   ],
   'nicolás otamendi': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 32, goals: 2, assists: 0, marketValue: 14500000 },
@@ -3850,7 +3740,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '本菲卡', competitionName: '葡超', appearances: 46, goals: 3, assists: 2, marketValue: 1000000 },
     { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 50, goals: 8, assists: 6, marketValue: 1000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 47, goals: 3, assists: 4, marketValue: 1000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 1000000 },
   ],
   'nicolò barella': [
     { season: 2019, clubName: '国际米兰', competitionName: '意甲', appearances: 32, goals: 3, assists: 6, marketValue: 36000000 },
@@ -3908,7 +3797,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '切尔西', competitionName: '英超', appearances: 34, goals: 8, assists: 3, marketValue: 28000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 38, goals: 8, assists: 4, marketValue: 40000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 42, goals: 8, assists: 4, marketValue: 50000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 50000000 },
   ],
   'noussair mazraoui': [
     { season: 2019, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 20, goals: 0, assists: 0, marketValue: 9500000 },
@@ -3918,7 +3806,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 29, goals: 0, assists: 4, marketValue: 30000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 54, goals: 0, assists: 3, marketValue: 25000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 20, goals: 0, assists: 0, marketValue: 18000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 10, goals: 0, assists: 1, marketValue: 18000000 },
   ],
   'nuno mendes': [
     { season: 2019, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 3, goals: 0, assists: 0 },
@@ -3929,7 +3816,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 11, goals: 1, assists: 1, marketValue: 55000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 45, goals: 6, assists: 5, marketValue: 70000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 41, goals: 6, assists: 7, marketValue: 80000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 80000000 },
   ],
   'nuno tavares': [
     { season: 2019, clubName: '本菲卡', competitionName: '葡超', appearances: 11, goals: 1, assists: 3, marketValue: 4500000 },
@@ -3985,7 +3871,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '法兰克福', competitionName: '德甲', appearances: 26, goals: 20, assists: 14, marketValue: 75000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 24, goals: 8, assists: 3, marketValue: 75000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 36, goals: 8, assists: 3, marketValue: 50000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 9, goals: 2, assists: 0, marketValue: 50000000 },
   ],
   'omari hutchinson': [
     { season: 2024, clubName: '伊普斯维奇', competitionName: '英超', appearances: 32, goals: 3, assists: 2, marketValue: 22000000 },
@@ -4008,15 +3893,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 38, goals: 5, assists: 12, marketValue: 60000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 46, goals: 30, assists: 14, marketValue: 90000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 39, goals: 20, assists: 11, marketValue: 100000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 4, assists: 1, marketValue: 100000000 },
   ],
   'ousmane diomande': [
     { season: 2022, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 17, goals: 1, assists: 0, marketValue: 10000000 },
-    { season: 2022, clubName: '未知俱乐部', competitionName: 'POCP', appearances: 3, goals: 1, assists: 0, marketValue: 10000000 },
     { season: 2023, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 35, goals: 3, assists: 1, marketValue: 40000000 },
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 43, goals: 2, assists: 1, marketValue: 45000000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 27, goals: 1, assists: 1, marketValue: 42000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 3, goals: 0, assists: 0, marketValue: 42000000 },
   ],
   'owen wijndal': [
     { season: 2019, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 39, goals: 1, assists: 8, marketValue: 11000000 },
@@ -4057,13 +3939,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 33, goals: 13, assists: 3, marketValue: 22000000 },
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 45, goals: 27, assists: 1, marketValue: 27000000 },
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 42, goals: 22, assists: 4, marketValue: 18000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 18000000 },
   ],
   'pau cubarsí': [
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 24, goals: 0, assists: 1, marketValue: 30000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 56, goals: 1, assists: 4, marketValue: 80000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 48, goals: 1, assists: 0, marketValue: 80000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 80000000 },
   ],
   'pau torres': [
     { season: 2019, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 30, goals: 2, assists: 2, marketValue: 16000000 },
@@ -4079,7 +3959,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2022, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 4, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2024, clubName: '1. Fußballclub Heidenheim 1846', competitionName: '德甲', appearances: 32, goals: 5, assists: 3, marketValue: 18000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 32, goals: 5, assists: 4, marketValue: 22000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 22000000 },
   ],
   'paulo dybala': [
     { season: 2019, clubName: '尤文图斯', competitionName: '意甲', appearances: 39, goals: 16, assists: 13, marketValue: 72000000 },
@@ -4093,7 +3972,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'pavel šulc': [
     { season: 2024, clubName: 'FC Viktoria Plzen', competitionName: '欧联', appearances: 16, goals: 4, assists: 5, marketValue: 10000000 },
     { season: 2025, clubName: '里昂', competitionName: '法甲', appearances: 35, goals: 12, assists: 6, marketValue: 20000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 20000000 },
   ],
   'pedri': [
     { season: 2020, clubName: '巴塞罗那', competitionName: '西甲', appearances: 52, goals: 4, assists: 6, marketValue: 70000000 },
@@ -4102,7 +3980,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 34, goals: 4, assists: 5, marketValue: 80000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 59, goals: 6, assists: 8, marketValue: 140000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 43, goals: 2, assists: 12, marketValue: 150000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 150000000 },
   ],
   'pedro gonçalves': [
     { season: 2019, clubName: '法马利康', competitionName: '葡超', appearances: 29, goals: 5, assists: 6, marketValue: 1800000 },
@@ -4122,7 +3999,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '狼队', competitionName: '英超', appearances: 24, goals: 3, assists: 11, marketValue: 55000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 41, goals: 7, assists: 6, marketValue: 50000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 54, goals: 10, assists: 10, marketValue: 60000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 60000000 },
   ],
   'pedro porro': [
     { season: 2019, clubName: '巴拉多利德', competitionName: '西甲', appearances: 15, goals: 0, assists: 0, marketValue: 9000000 },
@@ -4148,7 +4024,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '萨格勒布迪纳摩', competitionName: '欧冠', appearances: 5, goals: 2, assists: 1, marketValue: 14000000 },
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 4, goals: 0, assists: 1, marketValue: 14000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 49, goals: 4, assists: 4, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 1, marketValue: 40000000 },
   ],
   'phil foden': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 24, goals: 6, assists: 6, marketValue: 27000000 },
@@ -4165,7 +4040,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 43, goals: 1, assists: 1, marketValue: 40000000 },
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 45, goals: 3, assists: 2, marketValue: 50000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 38, goals: 1, assists: 2, marketValue: 50000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 50000000 },
   ],
   'pierre kalulu': [
     { season: 2020, clubName: 'AC米兰', competitionName: '意甲', appearances: 18, goals: 1, assists: 0, marketValue: 7000000 },
@@ -4233,7 +4107,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'AC米兰', competitionName: '意甲', appearances: 47, goals: 15, assists: 14, marketValue: 90000000 },
     { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 50, goals: 12, assists: 13, marketValue: 70000000 },
     { season: 2025, clubName: 'AC米兰', competitionName: '意甲', appearances: 31, goals: 10, assists: 3, marketValue: 50000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 0, marketValue: 50000000 },
   ],
   'raffaele di gennaro': [
     { season: 2023, clubName: '国际米兰', competitionName: '意甲', appearances: 1, goals: 0, assists: 0, marketValue: 300000 },
@@ -4246,7 +4119,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '多特蒙德', competitionName: '德甲', appearances: 25, goals: 0, assists: 1, marketValue: 7000000 },
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 47, goals: 3, assists: 7, marketValue: 7000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 34, goals: 7, assists: 3, marketValue: 7000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 7, goals: 0, assists: 0, marketValue: 7000000 },
   ],
   'randal kolo muani': [
     { season: 2020, clubName: '南特', competitionName: '法甲', appearances: 37, goals: 9, assists: 8, marketValue: 9000000 },
@@ -4292,7 +4164,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '狼队', competitionName: '英超', appearances: 38, goals: 3, assists: 2, marketValue: 35000000 },
     { season: 2024, clubName: '狼队', competitionName: '英超', appearances: 41, goals: 5, assists: 7, marketValue: 35000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 29, goals: 0, assists: 5, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 8, goals: 0, assists: 1, marketValue: 40000000 },
   ],
   'rayan cherki': [
     { season: 2019, clubName: '里昂', competitionName: '法甲', appearances: 7, goals: 0, assists: 0, marketValue: 18000000 },
@@ -4303,7 +4174,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '里昂', competitionName: '法甲', appearances: 42, goals: 12, assists: 19, marketValue: 45000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 3, goals: 1, assists: 0, marketValue: 45000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 52, goals: 10, assists: 16, marketValue: 90000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 90000000 },
   ],
   'rayane bounida': [
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 28, goals: 2, assists: 9, marketValue: 5000000 },
@@ -4352,7 +4222,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '埃因霍温', competitionName: '荷甲', appearances: 40, goals: 9, assists: 3, marketValue: 12000000 },
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 28, goals: 17, assists: 3, marketValue: 16000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 34, goals: 19, assists: 2, marketValue: 30000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 30000000 },
   ],
   'riccardo calafiori': [
     { season: 2020, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 9, goals: 1, assists: 1, marketValue: 2500000 },
@@ -4365,7 +4234,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'richard ríos': [
     { season: 2024, clubName: 'Sociedade Esportiva Palmeiras', competitionName: '巴甲', appearances: 4, goals: 0, assists: 1, marketValue: 16000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 42, goals: 6, assists: 6, marketValue: 25000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 25000000 },
   ],
   'rico lewis': [
     { season: 2022, clubName: '曼城', competitionName: '英超', appearances: 21, goals: 1, assists: 0, marketValue: 20000000 },
@@ -4447,7 +4315,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 50, goals: 9, assists: 14, marketValue: 120000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 7, goals: 0, assists: 1, marketValue: 110000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 33, goals: 2, assists: 0, marketValue: 50000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 50000000 },
   ],
   'rodrigo mendoza': [
     { season: 2025, clubName: 'Elche CF', competitionName: '西甲', appearances: 20, goals: 2, assists: 1, marketValue: 20000000 },
@@ -4537,7 +4404,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 38, goals: 4, assists: 2, marketValue: 35000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 46, goals: 0, assists: 4, marketValue: 75000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 50, goals: 6, assists: 6, marketValue: 80000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 2, marketValue: 80000000 },
   ],
   'ryan mcaidoo': [
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 2, goals: 1, assists: 0 },
@@ -4597,7 +4463,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 36, goals: 13, assists: 6, marketValue: 50000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 50000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 44, goals: 14, assists: 4, marketValue: 40000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 40000000 },
   ],
   'sean steur': [
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 23, goals: 1, assists: 2, marketValue: 7000000 },
@@ -4611,7 +4476,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '雷恩', competitionName: '法甲', appearances: 16, goals: 1, assists: 1, marketValue: 10000000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 16, goals: 3, assists: 1, marketValue: 8000000 },
     { season: 2025, clubName: '雷恩', competitionName: '法甲', appearances: 12, goals: 1, assists: 0, marketValue: 8000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 6, goals: 0, assists: 0, marketValue: 8000000 },
   ],
   'senne lammens': [
     { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 30, goals: 0, assists: 0, marketValue: 9000000 },
@@ -4652,7 +4516,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '埃因霍温', competitionName: '荷甲', appearances: 37, goals: 2, assists: 7, marketValue: 22000000 },
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 7, goals: 0, assists: 1, marketValue: 16000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 38, goals: 2, assists: 8, marketValue: 18000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 18000000 },
   ],
   'serhou guirassy': [
     { season: 2019, clubName: 'Amiens SC', competitionName: '法甲', appearances: 23, goals: 9, assists: 1, marketValue: 8000000 },
@@ -4764,7 +4627,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '亚特兰大', competitionName: '意甲', appearances: 51, goals: 15, assists: 7, marketValue: 50000000 },
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 43, goals: 5, assists: 3, marketValue: 35000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 46, goals: 2, assists: 1, marketValue: 14000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 14000000 },
   ],
   'theo hernández': [
     { season: 2022, clubName: 'AC米兰', competitionName: '意甲', appearances: 43, goals: 4, assists: 5 },
@@ -4783,7 +4645,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 5, goals: 0, assists: 0, marketValue: 28000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 49, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 48, goals: 0, assists: 2, marketValue: 15000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 15000000 },
   ],
   'thierno barry': [
     { season: 2024, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 37, goals: 11, assists: 4, marketValue: 20000000 },
@@ -4886,7 +4747,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 36, goals: 0, assists: 0, marketValue: 30000000 },
     { season: 2024, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 23, goals: 0, assists: 0, marketValue: 28000000 },
     { season: 2025, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 46, goals: 0, assists: 0, marketValue: 22000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 22000000 },
   ],
   'valentín barco': [
     { season: 2023, clubName: '布莱顿', competitionName: '英超', appearances: 7, goals: 0, assists: 0, marketValue: 13000000 },
@@ -4935,7 +4795,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '那不勒斯', competitionName: '意甲', appearances: 32, goals: 17, assists: 4, marketValue: 100000000 },
     { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 37, goals: 32, assists: 7, marketValue: 70000000 },
     { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 32, goals: 22, assists: 8, marketValue: 75000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 6, goals: 4, assists: 2, marketValue: 75000000 },
   ],
   'viggo gebel': [
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 4, goals: 0, assists: 0, marketValue: 350000 },
@@ -4944,7 +4803,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 44, goals: 37, assists: 11, marketValue: 65000000 },
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 45, goals: 49, assists: 10, marketValue: 75000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 54, goals: 21, assists: 3, marketValue: 65000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 2, marketValue: 65000000 },
   ],
   'vinícius júnior': [
     { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 33, goals: 5, assists: 4, marketValue: 45000000 },
@@ -4954,7 +4812,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 39, goals: 24, assists: 11, marketValue: 180000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 54, goals: 21, assists: 18, marketValue: 170000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 56, goals: 22, assists: 14, marketValue: 140000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 4, assists: 1, marketValue: 140000000 },
   ],
   'virgil van dijk': [
     { season: 2019, clubName: '利物浦', competitionName: '英超', appearances: 43, goals: 4, assists: 2, marketValue: 80000000 },
@@ -4964,7 +4821,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 48, goals: 4, assists: 2, marketValue: 30000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 46, goals: 4, assists: 1, marketValue: 23000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 55, goals: 8, assists: 3, marketValue: 15000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 1, assists: 1, marketValue: 15000000 },
   ],
   'vitaly janelt': [
     { season: 2021, clubName: '布伦特福德', competitionName: '英超', appearances: 33, goals: 4, assists: 1, marketValue: 14000000 },
@@ -4982,7 +4838,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 41, goals: 9, assists: 5, marketValue: 50000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 51, goals: 8, assists: 5, marketValue: 80000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 50, goals: 7, assists: 10, marketValue: 140000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 140000000 },
   ],
   'vitor reis': [
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 30000000 },
@@ -5032,7 +4887,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '尤文图斯', competitionName: '意甲', appearances: 38, goals: 0, assists: 10, marketValue: 28000000 },
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 47, goals: 5, assists: 4, marketValue: 22000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 49, goals: 9, assists: 8, marketValue: 30000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 1, marketValue: 30000000 },
   ],
   'wilfried gnonto': [
     { season: 2022, clubName: '利兹联', competitionName: '英超', appearances: 27, goals: 4, assists: 4, marketValue: 18000000 },
@@ -5062,7 +4916,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '法兰克福', competitionName: '德甲', appearances: 38, goals: 0, assists: 2, marketValue: 35000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 50, goals: 0, assists: 1, marketValue: 65000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 42, goals: 2, assists: 1, marketValue: 80000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 80000000 },
   ],
   'wisdom mike': [
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 5, goals: 0, assists: 0, marketValue: 5000000 },
@@ -5089,7 +4942,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'yan diomande': [
     { season: 2024, clubName: '莱加内斯', competitionName: '西甲', appearances: 10, goals: 2, assists: 1, marketValue: 1500000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 36, goals: 13, assists: 10, marketValue: 90000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'Africa Cup Of Nations', appearances: 8, goals: 1, assists: 1, marketValue: 90000000 },
   ],
   'yankuba minteh': [
     { season: 2022, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 9, goals: 2, assists: 3, marketValue: 2000000 },
@@ -5109,7 +4961,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '布伦特福德', competitionName: '英超', appearances: 36, goals: 12, assists: 3, marketValue: 28000000 },
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 37, goals: 19, assists: 5, marketValue: 32000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 28, goals: 3, assists: 2, marketValue: 25000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 3, assists: 0, marketValue: 25000000 },
   ],
   'youri baas': [
     { season: 2022, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 10, goals: 0, assists: 0, marketValue: 900000 },
@@ -5125,7 +4976,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 37, goals: 2, assists: 6, marketValue: 25000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 53, goals: 5, assists: 10, marketValue: 38000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 34, goals: 1, assists: 7, marketValue: 30000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 30000000 },
   ],
   'zaidu sanusi': [
     { season: 2019, clubName: 'CD Santa Clara', competitionName: '葡超', appearances: 21, goals: 1, assists: 1, marketValue: 400000 },
@@ -5157,7 +5007,6 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 22, goals: 0, assists: 0, marketValue: 2500000 },
     { season: 2024, clubName: '帕尔马', competitionName: '意甲', appearances: 37, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '帕尔马', competitionName: '意甲', appearances: 22, goals: 0, assists: 0, marketValue: 20000000 },
-    { season: 2025, clubName: '未知俱乐部', competitionName: 'World Cup', appearances: 3, goals: 0, assists: 0, marketValue: 20000000 },
   ],
   'álex baena': [
     { season: 2020, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 20, goals: 2, assists: 4, marketValue: 2500000 },
