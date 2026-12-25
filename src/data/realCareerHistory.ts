@@ -2832,6 +2832,7 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 46, goals: 1, assists: 2, marketValue: 40000000 },
   ],
   'lewis koumas': [
+    { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 1, goals: 1, assists: 0, marketValue: 1000000 },
   ],
   'lewis miley': [
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 26, goals: 1, assists: 4, marketValue: 22000000 },
