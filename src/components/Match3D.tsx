@@ -962,16 +962,6 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
         () => {}
       );
 
-      // Subtle glowing pass/shot arc trail line
-      const trailPoints = Array.from({ length: 14 }, () => new THREE.Vector3(0, 0.2, 0));
-      const trailGeo = trackGeo(new THREE.BufferGeometry().setFromPoints(trailPoints));
-      const trailMat = trackMat(
-        new THREE.LineBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.58 })
-      );
-      const passTrail = new THREE.Line(trailGeo, trailMat);
-      passTrail.visible = false;
-      scene.add(passTrail);
-
       // Carrier Gold Halo Ring
       const halo = new THREE.Mesh(
         trackGeo(new THREE.RingGeometry(0.95, 1.32, 24)),
@@ -1159,28 +1149,6 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
         ball.rotation.x += (ball.position.z - oldBallZ) * 1.4;
         ballShadow.position.x = ball.position.x;
         ballShadow.position.z = ball.position.z;
-
-        // Parabolic pass/shot arc trail
-        const tx = cur.ballTargetX - 50;
-        const tz = cur.ballTargetY - 34;
-        const trailDist = Math.hypot(tx - ball.position.x, tz - ball.position.z);
-        if (trailDist > 4) {
-          passTrail.visible = true;
-          const posAttr = trailGeo.getAttribute('position') as THREE.BufferAttribute;
-          const arcH = Math.min(3.8, trailDist * 0.12 + cur.ballZ * 0.55);
-          for (let i = 0; i < 14; i++) {
-            const t = i / 13;
-            posAttr.setXYZ(
-              i,
-              ball.position.x + (tx - ball.position.x) * t,
-              ball.position.y * (1 - t) + 0.35 * t + Math.sin(t * Math.PI) * arcH,
-              ball.position.z + (tz - ball.position.z) * t
-            );
-          }
-          posAttr.needsUpdate = true;
-        } else {
-          passTrail.visible = false;
-        }
 
         // Subtle animated fan flags bounce on goals/chances
         if (crowdExcitement > 0) {

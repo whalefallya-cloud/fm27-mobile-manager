@@ -848,11 +848,11 @@ export function stepLiveMatch(
   const pressBonus =
     defClub.tactics.pressing === 'high' ? 1.24 : defClub.tactics.pressing === 'low' ? 0.92 : 1.04;
 
-  if (nearestDef && nearestDef.dist < 9.5) {
+  if (nearestDef && nearestDef.dist < 6.2) {
     const defPlayer = players[nearestDef.mp.playerId];
     const oppMark = defClub.tactics.oppositionMarks?.find((m) => m.targetPlayerId === carrier!.playerId);
-    const markMod = oppMark?.tightMark ? 1.12 : 1.0;
-    const hardMod = oppMark?.tackleHard ? 1.14 : 1.0;
+    const markMod = oppMark?.tightMark ? 1.1 : 1.0;
+    const hardMod = oppMark?.tackleHard ? 1.12 : 1.0;
     const tackleSkill =
       (getAttr(defPlayer, 'tackling', 10) * 0.42 +
         getAttr(defPlayer, 'marking', 10) * 0.32 +
@@ -870,7 +870,8 @@ export function stepLiveMatch(
         getAttr(carrierPlayer, 'composure', 10) * 0.12) *
       carrierFactor;
 
-    const stealProb = clamp(0.24 + (tackleSkill - dribbleSkill) * 0.019, 0.12, 0.46);
+    // Realistic football turnover rate: prevents A1->B1->A2 ping-pong!
+    const stealProb = clamp(0.11 + (tackleSkill - dribbleSkill) * 0.011, 0.06, 0.22);
     if (Math.random() < stealProb) {
       const atkGoalDist = isHomeAtk ? 100 - carrier.x : carrier.x;
       // Box foul -> rare Penalty Kick event!
@@ -1381,11 +1382,11 @@ export function stepLiveMatch(
           getAttr(carrierPlayer, 'vision', 10) * 0.4) *
         carrierFactor;
       const passDist = Math.hypot(target.x - carrier.x, target.y - carrier.y);
-      const laneRisk = picked.minLaneClearance < 3.5 ? 0.12 : picked.minLaneClearance < 6 ? 0.05 : 0;
+      const laneRisk = picked.minLaneClearance < 3.0 ? 0.06 : picked.minLaneClearance < 5.5 ? 0.025 : 0;
       const successProb = clamp(
-        0.87 + (passSkill - 10) * 0.014 - passDist * 0.0026 - laneRisk,
-        0.54,
-        0.95
+        0.92 + (passSkill - 10) * 0.008 - passDist * 0.0014 - laneRisk,
+        0.78,
+        0.97
       );
 
       state.ballTargetX = target.x;

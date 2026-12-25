@@ -559,28 +559,59 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
         </div>
 
         {activeTab === 'commentary' && (
-          <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-2 max-h-56 overflow-y-auto">
-            {match.events.map((evt) => (
-              <div
-                key={evt.id}
-                className={`text-xs px-2.5 py-2 rounded-lg border flex items-start gap-2 ${
-                  evt.type === 'goal'
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 font-semibold'
-                    : evt.type === 'red'
-                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-200'
-                      : evt.type === 'yellow'
-                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+          <div className="bg-slate-900/75 border border-slate-800 rounded-xl p-2.5 space-y-2 max-h-60 overflow-y-auto">
+            {match.events.map((evt) => {
+              const isGoal = evt.type === 'goal' || evt.type === 'penalty_scored';
+              const isCard = evt.type === 'yellow' || evt.type === 'red';
+              const badge =
+                isGoal
+                  ? { label: 'GOAL', cls: 'bg-emerald-500 text-slate-950' }
+                  : evt.type === 'red'
+                    ? { label: '红牌', cls: 'bg-rose-500 text-white' }
+                    : evt.type === 'yellow'
+                      ? { label: '黄牌', cls: 'bg-amber-400 text-slate-950' }
+                      : evt.type === 'woodwork'
+                        ? { label: '中框', cls: 'bg-orange-500 text-white' }
+                        : evt.type === 'offside'
+                          ? { label: 'VAR', cls: 'bg-sky-500 text-slate-950' }
+                          : evt.type === 'shot_saved'
+                            ? { label: '扑救', cls: 'bg-indigo-500/80 text-white' }
+                            : null;
+              return (
+                <div
+                  key={evt.id}
+                  className={`text-xs px-2.5 py-2 rounded-xl border flex items-start gap-2.5 transition ${
+                    isGoal
+                      ? 'bg-gradient-to-r from-emerald-500/20 via-emerald-500/10 to-transparent border-emerald-500/50 text-emerald-100 font-semibold shadow-sm'
+                      : isCard
+                        ? evt.type === 'red'
+                          ? 'bg-rose-500/15 border-rose-500/45 text-rose-200'
+                          : 'bg-amber-500/10 border-amber-500/35 text-amber-100'
                         : evt.isHighlight
-                          ? 'bg-slate-800/90 border-slate-700 text-slate-100'
+                          ? 'bg-slate-800/95 border-slate-600/70 text-slate-100'
                           : 'bg-slate-900/60 border-slate-800/80 text-slate-300'
-                }`}
-              >
-                <span className="font-mono font-bold text-slate-400 shrink-0 w-7">
-                  {evt.minute}&apos;
-                </span>
-                <span className="leading-relaxed">{evt.text}</span>
-              </div>
-            ))}
+                  }`}
+                >
+                  <span
+                    className={`font-mono font-black text-[10px] px-1.5 py-0.5 rounded-md shrink-0 min-w-[34px] text-center ${
+                      isGoal
+                        ? 'bg-emerald-500/30 text-emerald-200'
+                        : 'bg-slate-800 text-slate-300'
+                    }`}
+                  >
+                    {evt.minute}&apos;
+                  </span>
+                  <div className="flex-1 min-w-0 leading-relaxed flex items-start gap-1.5 flex-wrap">
+                    {badge && (
+                      <span className={`text-[9px] font-black px-1.5 py-0.5 rounded shrink-0 ${badge.cls}`}>
+                        {badge.label}
+                      </span>
+                    )}
+                    <span>{evt.text}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
 

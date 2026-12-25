@@ -463,6 +463,41 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               </div>
             </div>
 
+            {/* Unified Squad Contract Overview Strip */}
+            {(() => {
+              const totalWage = firstTeamBase.reduce((sum, pl) => sum + pl.wage, 0);
+              const expiringSoon = firstTeamBase.filter(
+                (pl) => pl.contractEndSeason - state.season <= 1
+              ).length;
+              const avgYears =
+                firstTeamBase.length > 0
+                  ? (
+                      firstTeamBase.reduce(
+                        (sum, pl) => sum + Math.max(0, pl.contractEndSeason - state.season),
+                        0
+                      ) / firstTeamBase.length
+                    ).toFixed(1)
+                  : '0.0';
+              return (
+                <div className="grid grid-cols-3 gap-2 text-[11px]">
+                  <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
+                    <span className="text-slate-400">一线队周薪</span>
+                    <span className="font-black text-amber-300">{formatWage(totalWage)}</span>
+                  </div>
+                  <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
+                    <span className="text-slate-400">1年内到期</span>
+                    <span className={`font-black ${expiringSoon > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+                      {expiringSoon} 人
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
+                    <span className="text-slate-400">平均合同期</span>
+                    <span className="font-black text-sky-300">{avgYears} 年</span>
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Filter & Sort Controls */}
             <div className="flex flex-wrap gap-1 text-[11px]">
               {(
@@ -640,13 +675,26 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                           <span className="text-[10px] text-rose-400">伤{p.injuryDays}天</span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">
-                        #{p.squadNumber} · {p.age}岁 · 周薪{' '}
-                        <span className="text-amber-300 font-semibold">{formatWage(p.wage)}</span> ·{' '}
-                        {p.seasonStats.appearances}场 {p.seasonStats.goals}球 {p.seasonStats.assists}助 · 均分{' '}
-                        {getAvgRating(p)} · {formatMoney(p.marketValue)}
+                      <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                        <span>#{p.squadNumber} · {p.age}岁</span>
+                        <span className="text-amber-300 font-semibold">{formatWage(p.wage)}</span>
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.2 rounded border ${
+                            p.contractEndSeason - state.season <= 1
+                              ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                              : p.contractEndSeason - state.season === 2
+                                ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                                : 'bg-emerald-500/12 text-emerald-300 border-emerald-500/30'
+                          }`}
+                        >
+                          合同至{p.contractEndSeason} ({Math.max(0, p.contractEndSeason - state.season)}年)
+                        </span>
+                        <span>
+                          {p.seasonStats.appearances}场 {p.seasonStats.goals}球 {p.seasonStats.assists}助 · 均分{' '}
+                          {getAvgRating(p)} · {formatMoney(p.marketValue)}
+                        </span>
                         {typeof p.valueDelta === 'number' && p.valueDelta !== 0 && (
-                          <span className={`ml-1 font-bold ${p.valueDelta > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                          <span className={`font-bold ${p.valueDelta > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                             ({p.valueDelta > 0 ? '▲' : '▼'})
                           </span>
                         )}

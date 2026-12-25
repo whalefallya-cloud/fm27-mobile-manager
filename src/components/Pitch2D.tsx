@@ -16,7 +16,6 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({ match, homeClub, awayClub, spe
   const carrier =
     activeHome.find((p) => p.playerId === match.ballCarrierId) ??
     activeAway.find((p) => p.playerId === match.ballCarrierId);
-  const passDist = Math.hypot(match.ballTargetX - match.ballX, match.ballTargetY - match.ballY);
 
   const shortName = (name: string) => {
     const parts = name.split('·');
@@ -95,20 +94,6 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({ match, homeClub, awayClub, spe
           <path d="M 5.4 72 A 1.4 1.4 0 0 0 4 70.6" />
           <path d="M 102.6 72 A 1.4 1.4 0 0 1 104 70.6" />
         </g>
-
-        {/* Subtle passing lane arrow when ball is traveling */}
-        {passDist > 4 && (
-          <line
-            x1={4 + match.ballX}
-            y1={4 + match.ballY}
-            x2={4 + match.ballTargetX}
-            y2={4 + match.ballTargetY}
-            stroke="#fde047"
-            strokeWidth="0.38"
-            strokeDasharray="1.4 1.0"
-            opacity="0.72"
-          />
-        )}
 
         {/* Home Players */}
         {activeHome.map((mp) => {

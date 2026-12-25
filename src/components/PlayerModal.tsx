@@ -489,6 +489,55 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
 
           {modalTab === 'attrs' && (
             <>
+              {/* Prominent Contract & Salary Card */}
+              {(() => {
+                const yearsLeft = Math.max(0, player.contractEndSeason - state.season);
+                const badgeCls =
+                  yearsLeft <= 1
+                    ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                    : yearsLeft === 2
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                      : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                return (
+                  <div className="rounded-xl p-3 bg-gradient-to-r from-slate-800/80 via-slate-800/60 to-slate-900/80 border border-slate-700/70 flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <div>
+                        <div className="text-[10px] text-slate-400">当前合同到期</div>
+                        <div className="text-sm font-black text-white flex items-center gap-1.5">
+                          <span>{player.contractEndSeason}年6月</span>
+                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${badgeCls}`}>
+                            {yearsLeft <= 0 ? '即将到期' : `剩 ${yearsLeft} 年`}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="h-7 w-px bg-slate-700/80 hidden sm:block" />
+                      <div>
+                        <div className="text-[10px] text-slate-400">当前周薪</div>
+                        <div className="text-sm font-black text-amber-300">{formatWage(player.wage)}</div>
+                      </div>
+                      <div className="h-7 w-px bg-slate-700/80 hidden sm:block" />
+                      <div>
+                        <div className="text-[10px] text-slate-400">市场身价</div>
+                        <div className="text-sm font-black text-emerald-300">{formatMoney(player.marketValue)}</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 font-semibold">
+                        定位：{player.squadStatus}
+                      </span>
+                      {isUserPlayer && (
+                        <button
+                          onClick={() => setModalTab('actions')}
+                          className="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                        >
+                          续约/操作 ›
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
+
               <div className="bg-slate-800/40 rounded-xl p-3 border border-slate-800 flex items-center gap-4">
                 <svg viewBox="0 0 100 100" className="w-28 h-28 shrink-0">
                   {[14, 26, 38].map((r) => (
