@@ -68,7 +68,8 @@ export function generateSwissLeagueFixtures(
   compId: 'ucl' | 'uel' | 'uecl',
   compName: string,
   orderedClubIds: string[],
-  seasonStartYear: number
+  seasonStartYear: number,
+  clubCountryMap?: Record<string, string>
 ): Fixture[] {
   const n = orderedClubIds.length;
   const matchDates =
@@ -95,9 +96,32 @@ export function generateSwissLeagueFixtures(
   for (let r = 0; r < numRounds; r++) {
     const date = matchDates[r];
     const order = [fixed, ...rotating];
+    const pairs: [string, string][] = [];
     for (let m = 0; m < half; m++) {
-      const t1 = order[m];
-      const t2 = order[n - 1 - m];
+      pairs.push([order[m], order[n - 1 - m]]);
+    }
+    // Same-country conflict avoidance swap within the round when country map is available
+    if (clubCountryMap) {
+      for (let i = 0; i < pairs.length; i++) {
+        const [a, b] = pairs[i];
+        if (clubCountryMap[a] && clubCountryMap[a] === clubCountryMap[b]) {
+          for (let j = 0; j < pairs.length; j++) {
+            if (j === i) continue;
+            const [c, d] = pairs[j];
+            if (
+              clubCountryMap[a] !== clubCountryMap[d] &&
+              clubCountryMap[c] !== clubCountryMap[b]
+            ) {
+              pairs[i][1] = d;
+              pairs[j][1] = b;
+              break;
+            }
+          }
+        }
+      }
+    }
+    for (let m = 0; m < pairs.length; m++) {
+      const [t1, t2] = pairs[m];
       const swap = (r + m) % 2 === 1;
       fixtures.push({
         id: uid(compId),
@@ -124,7 +148,8 @@ export function createInitialEuropeanCompetitions(
   uclClubs: string[],
   uelClubs: string[],
   ueclClubs: string[],
-  seasonStartYear: number
+  seasonStartYear: number,
+  clubCountryMap?: Record<string, string>
 ): {
   european: Record<'ucl' | 'uel' | 'uecl', EuropeanCompetition>;
   fixtures: Fixture[];
@@ -161,9 +186,9 @@ export function createInitialEuropeanCompetitions(
   };
 
   const fixtures = [
-    ...generateSwissLeagueFixtures('ucl', ucl.name, uclClubs, seasonStartYear),
-    ...generateSwissLeagueFixtures('uel', uel.name, uelClubs, seasonStartYear),
-    ...generateSwissLeagueFixtures('uecl', uecl.name, ueclClubs, seasonStartYear)
+    ...generateSwissLeagueFixtures('ucl', ucl.name, uclClubs, seasonStartYear, clubCountryMap),
+    ...generateSwissLeagueFixtures('uel', uel.name, uelClubs, seasonStartYear, clubCountryMap),
+    ...generateSwissLeagueFixtures('uecl', uecl.name, ueclClubs, seasonStartYear, clubCountryMap)
   ];
 
   return {
@@ -461,7 +486,7 @@ export function resolveEuropeanTieIfComplete(
   } else if (awayClubAgg > homeClubAgg) {
     tie.winnerId = tie.awayClubId;
   } else {
-    const winner = Math.random() < 0.52 ? tie.awayClubId : tie.homeClubId;
+    const winner = Math.random() < 0.5 ? tie.homeClubId : tie.awayClubId;
     tie.winnerId = winner;
     leg2.penaltiesWinnerId = winner;
   }

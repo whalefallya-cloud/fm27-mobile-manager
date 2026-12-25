@@ -624,9 +624,61 @@ export function purchaseManagerPerk(
   return { ok: true, message: `已解锁「${perk.name}」！` };
 }
 
+const AI_REPLACEMENT_NAMES = [
+  '马尔科·罗西',
+  '托马斯·施密特',
+  '迭戈·马丁内斯',
+  '安德烈·佩特罗夫',
+  '保罗·丰塞卡',
+  '马库斯·韦伯',
+  '卢卡·莫雷蒂',
+  '大卫·卡特',
+  '哈维尔·桑切斯',
+  '朱利安·勒梅尔',
+  '尼科·科瓦奇',
+  '塞尔吉奥·孔塞桑',
+  '埃里克·林德',
+  '弗朗切斯科·阿莱格里',
+  '拉法·贝尼特斯',
+  '斯蒂芬·皮奥利'
+];
+
+function createReplacementAIManager(club: GameState['clubs'][string], currentDate: string, excludeName?: string) {
+  const candidates = AI_REPLACEMENT_NAMES.filter((n) => n !== excludeName);
+  const name = candidates[randInt(0, candidates.length - 1)] ?? '马库斯·韦伯';
+  const styles: GameState['clubs'][string]['tactics']['mentality'][] = [
+    'balanced',
+    'attacking',
+    'defensive',
+    'gegenpress'
+  ];
+  return {
+    name,
+    age: randInt(41, 58),
+    nationality: club.country,
+    reputation: clamp(club.reputation - randInt(2, 8), 50, 92),
+    tacticsStyle: styles[randInt(0, styles.length - 1)],
+    hiredDate: currentDate,
+    matches: 0,
+    wins: 0,
+    jobSecurity: 78,
+    isVacant: false,
+    vacantSince: undefined
+  };
+}
+
 export function requestClubPayRaise(state: GameState): { ok: boolean; message: string } {
   const club = state.clubs[state.userClubId];
   const m = state.manager;
+  if (m.sacked) {
+    return { ok: false, message: '您当前处于待业状态，无法申请加薪。' };
+  }
+  if (m.lastPayRaiseDate) {
+    const gap = daysBetween(m.lastPayRaiseDate, state.currentDate);
+    if (gap < 180) {
+      return { ok: false, message: `距离上次加薪谈判未满半年，请等待 ${180 - gap} 天后再提出申请。` };
+    }
+  }
   if (club.boardConfidence < 78) {
     return { ok: false, message: `董事会信任度不足 78%（当前 ${club.boardConfidence}%），拒绝加薪请求。` };
   }
@@ -635,6 +687,7 @@ export function requestClubPayRaise(state: GameState): { ok: boolean; message: s
     return { ok: false, message: '您当前的周薪已处于俱乐部最高主帅薪资水平。' };
   }
   m.weeklySalary = targetSalary;
+  m.lastPayRaiseDate = state.currentDate;
   m.contractEndSeason = Math.max(m.contractEndSeason, state.season + 3);
   club.boardConfidence = clamp(club.boardConfidence - 4, 10, 100);
   return {
@@ -661,12 +714,9 @@ export function updateAIClubManagers(state: GameState): void {
     if (!standing || standing.played < 10) continue;
 
     if (club.aiManager.isVacant) {
-      // Vacant clubs eventually hire a replacement after ~28 days unless user applies
+      // Vacant clubs hire a brand-new replacement coach after ~28 days unless user applies
       if (club.aiManager.vacantSince && daysBetween(club.aiManager.vacantSince, state.currentDate) >= 28) {
-        club.aiManager.isVacant = false;
-        club.aiManager.vacantSince = undefined;
-        club.aiManager.hiredDate = state.currentDate;
-        club.aiManager.jobSecurity = 78;
+        club.aiManager = createReplacementAIManager(club, state.currentDate, club.aiManager.name);
       }
       continue;
     }
@@ -739,6 +789,8 @@ export function generateWeeklyJobOffers(state: GameState): void {
   }
 
   const m = state.manager;
+  // Don't flood player with poaching offers during 60-day job-switch cooldown
+  if (!m.sacked && getJobSwitchCooldownRemaining(state) > 0) return;
   // Require real body of work (at least 18 official matches unless sacked & desperate recovery)
   const minMatchesNeeded = m.sacked ? 0 : 18;
   if (m.matchesManaged < minMatchesNeeded) return;
@@ -938,6 +990,16 @@ export function evaluateClubInterview(
   const m = state.manager;
   if (!target) return { passed: false, score: 0, message: '未找到目标俱乐部。', salary: 0 };
 
+  const switchCooldown = getJobSwitchCooldownRemaining(state);
+  if (switchCooldown > 0) {
+    return {
+      passed: false,
+      score: 0,
+      salary: 0,
+      message: `跳槽冷却期限制：您刚履新不久，职业合约条款要求至少执教满 ${JOB_SWITCH_COOLDOWN_DAYS} 天方可再度换队（尚余 ${switchCooldown} 天）。`
+    };
+  }
+
   const elig = checkManagerEligibilityForClub(m, target);
   if (!elig.eligible) {
     state.lastFailedJobDates ??= {};
@@ -951,16 +1013,6 @@ export function evaluateClubInterview(
       score: 0,
       salary: 0,
       message: elig.reason ?? '执教资质或个人声望尚未达到该俱乐部准入标准。'
-    };
-  }
-
-  const switchCooldown = getJobSwitchCooldownRemaining(state);
-  if (switchCooldown > 0) {
-    return {
-      passed: false,
-      score: 0,
-      salary: 0,
-      message: `跳槽冷却期限制：您刚履新不久，职业合约条款要求至少执教满 ${JOB_SWITCH_COOLDOWN_DAYS} 天方可再度换队（尚余 ${switchCooldown} 天）。`
     };
   }
 
@@ -1080,13 +1132,17 @@ export function switchClubJob(
     newClub.aiManager.isVacant = false;
     newClub.aiManager.vacantSince = undefined;
   }
+  if (oldClub && oldClub.id !== newClub.id && !oldClub.aiManager) {
+    oldClub.aiManager = createReplacementAIManager(oldClub, state.currentDate);
+  }
+  state.pendingBoardMeeting = null;
   state.userClubId = newClub.id;
   // Sync Youth League & Academy scouting region cleanly to the new club's nation!
   if (state.youthLeagues && state.youthLeagues[newClub.country]) {
     state.youthLeague = state.youthLeagues[newClub.country];
   }
   if (state.youthRecruitment) {
-    state.youthRecruitment.lastRegion = newClub.country;
+    state.youthRecruitment.lastRegion = '本国校园与梯队枢纽';
   }
 
   for (const p of Object.values(state.players)) {
@@ -1126,7 +1182,14 @@ export function applyForClubVacancy(
   const target = state.clubs[targetClubId];
   if (!target) return { ok: false, message: '未找到目标俱乐部。' };
   const qs = buildJobInterviewQuestions(state, targetClubId);
-  const res = evaluateClubInterview(state, targetClubId, [0, 0, 0], qs);
+  const bestAnswers = qs.map((q) => {
+    let bestIdx = 0;
+    for (let i = 1; i < q.options.length; i++) {
+      if (q.options[i].scoreDelta > q.options[bestIdx].scoreDelta) bestIdx = i;
+    }
+    return bestIdx;
+  });
+  const res = evaluateClubInterview(state, targetClubId, bestAnswers, qs);
   return { ok: res.passed, message: res.message };
 }
 
@@ -1150,6 +1213,7 @@ export function evaluateBoardJobSecurity(state: GameState): void {
 
   if (userClub.boardConfidence <= 22) {
     m.sacked = true;
+    m.weeklySalary = 0;
     userClub.boardWarningLevel = 3;
     userClub.aiManager = {
       name: '代理看守主帅',

@@ -514,6 +514,7 @@ export interface ManagerProfile {
   awardsWon?: AwardWinRecord[];
   sacked?: boolean;
   lastJobSwitchDate?: string;
+  lastPayRaiseDate?: string;
   playingExperience?: PlayingExperienceId;
   coachingStyle?: CoachingStyleId;
   clubHistory: ManagerClubSpell[];

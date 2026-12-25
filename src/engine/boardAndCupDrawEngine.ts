@@ -384,7 +384,9 @@ export function createDomesticCupDraw(
 ): DomesticCupDrawState {
   state.domesticCupDraws ??= {};
   const roundName = CUP_ROUND_LABELS[opts.round] ?? `第${opts.round}轮`;
-  const shuffled = [...opts.teams].slice(0, opts.round === 1 ? 32 : opts.teams.length).sort(() => Math.random() - 0.5);
+  const raw = [...opts.teams].slice(0, opts.round === 1 ? 32 : opts.teams.length);
+  const evenCount = raw.length - (raw.length % 2);
+  const shuffled = raw.slice(0, evenCount).sort(() => Math.random() - 0.5);
   const draw: DomesticCupDrawState = {
     cupId: opts.cupId,
     cupName: opts.cupName,

@@ -1140,10 +1140,11 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
 
     if (club.id === state.userClubId) {
       const passive = state.manager.passiveIncome ?? 0;
-      const expenses = state.manager.weeklyExpenses ?? 0;
-      const netPersonal = state.manager.weeklySalary + passive - expenses;
+      const expenses = state.manager.sacked ? 0 : (state.manager.weeklyExpenses ?? 0);
+      const salary = state.manager.sacked ? 0 : state.manager.weeklySalary;
+      const netPersonal = salary + passive - expenses;
       state.manager.personalWealth = Math.max(0, state.manager.personalWealth + netPersonal);
-      state.manager.totalCareerEarnings += Math.max(0, state.manager.weeklySalary + passive);
+      state.manager.totalCareerEarnings += Math.max(0, salary + passive);
 
       // Record weekly P&L breakdown in finance history
       club.financeHistory.unshift({
@@ -3171,11 +3172,16 @@ export function startNextSeason(state: GameState): void {
   const uelList = takeUnique([...newEuroUEL, ...otherEuro], 36);
   const ueclList = takeUnique([...newEuroUECL, ...otherEuro], 36);
 
+  const clubCountryMap: Record<string, string> = {};
+  for (const c of Object.values(state.clubs)) {
+    clubCountryMap[c.id] = c.country;
+  }
   const { european, fixtures: uefaFixtures } = createInitialEuropeanCompetitions(
     uclList,
     uelList,
     ueclList,
-    newSeason
+    newSeason,
+    clubCountryMap
   );
   state.european = european;
   newFixtures.push(...uefaFixtures);

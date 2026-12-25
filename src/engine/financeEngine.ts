@@ -142,7 +142,7 @@ export function getLeagueCommercialMultiplier(leagueId: string): number {
     case 'ligue_1':
       return 0.65;
     case 'eredivisie':
-    case 'liga_portugal':
+    case 'primeira_liga':
       return 0.38;
     default:
       return 0.24;
