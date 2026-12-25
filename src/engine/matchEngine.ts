@@ -258,8 +258,10 @@ function updatePlayerTargets(
   const updateTeam = (team: MatchPlayerState[], club: Club, isHome: boolean) => {
     const hasBall = (state.possessionSide === 'home') === isHome;
     const oppTeam = isHome ? state.awayPlayers : state.homePlayers;
-    const widthMult =
+    // Dynamic shape: stretch wider in possession, compact defensively to protect central lanes
+    const baseWidthMult =
       club.tactics.width === 'narrow' ? 0.8 : club.tactics.width === 'wide' ? 1.22 : 1.0;
+    const widthMult = baseWidthMult * (hasBall ? 1.1 : 0.84);
     const mentalityShift =
       club.tactics.mentality === 'defensive'
         ? -7
@@ -274,9 +276,24 @@ function updatePlayerTargets(
         : club.tactics.defensiveLine === 'high'
           ? 6
           : 0;
-    const possessionShift = hasBall ? 9 : -8;
-    const ballOffsetFromCenter = (state.ballX - 50) * 0.36;
-    const ballYOffset = (state.ballY - 34) * 0.28;
+    const possessionShift = hasBall ? 10 : -8;
+    const ballOffsetFromCenter = (state.ballX - 50) * 0.4;
+    const ballYOffset = (state.ballY - 34) * (hasBall ? 0.24 : 0.38);
+    const activeOpps = oppTeam.filter((o) => !o.redCard && !o.subbedOut);
+    const carrier = hasBall
+      ? team.find((m) => m.playerId === state.ballCarrierId && !m.redCard && !m.subbedOut)
+      : undefined;
+
+    // Identify 2 nearest outfield teammates for dynamic angled support triangles
+    const supportIds = new Set<string>();
+    if (hasBall && carrier) {
+      team
+        .filter((m) => !m.redCard && !m.subbedOut && m.position !== 'GK' && m.playerId !== carrier.playerId)
+        .map((m) => ({ id: m.playerId, d: Math.hypot(m.x - carrier.x, m.y - carrier.y) }))
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 2)
+        .forEach((s) => supportIds.add(s.id));
+    }
 
     for (const mp of team) {
       if (mp.redCard || mp.subbedOut) continue;
@@ -286,36 +303,74 @@ function updatePlayerTargets(
       const baseY = clamp(34 + (rawBaseY - 34) * widthMult, 5, 63);
       const duty = club.tactics.slotDuties?.[mp.slotIndex];
       const dutyShift = duty === 'attack' ? 7 : duty === 'defense' ? -6 : 0;
+      const pObj = players[mp.playerId];
 
       if (mp.position === 'GK') {
-        mp.targetX = isHome
-          ? clamp(6 + (state.ballX - 50) * 0.08, 4, 15)
-          : clamp(94 + (state.ballX - 50) * 0.08, 85, 96);
-        mp.targetY = clamp(34 + (state.ballY - 34) * 0.2, 26, 42);
+        // Real angle-cutting GK positioning along goal-center <-> ball ray
+        const goalX = isHome ? 3 : 97;
+        const distBall = Math.hypot(state.ballX - goalX, state.ballY - 34);
+        const stepOut = clamp(distBall * 0.11, 2.2, 10.5);
+        const dirX = (state.ballX - goalX) / Math.max(1, distBall);
+        const dirY = (state.ballY - 34) / Math.max(1, distBall);
+        mp.targetX = clamp(goalX + dirX * stepOut, isHome ? 3 : 85, isHome ? 15 : 97);
+        mp.targetY = clamp(34 + dirY * stepOut * 1.15, 27, 41);
       } else {
         const dir = isHome ? 1 : -1;
+        const offBallAttr = getAttr(pObj, 'offTheBall', 11);
+        const channelRun =
+          hasBall && (mp.position === 'FWD' || duty === 'attack')
+            ? clamp((offBallAttr - 9) * 0.75, 0, 7) * dir
+            : 0;
         const shift =
-          (mentalityShift + possessionShift + dutyShift + (mp.position === 'DEF' ? lineShift : 0)) * dir;
+          (mentalityShift + possessionShift + dutyShift + (mp.position === 'DEF' ? lineShift : 0)) * dir +
+          channelRun;
         mp.targetX = clamp(baseX + shift + ballOffsetFromCenter, 8, 92);
         mp.targetY = clamp(baseY + ballYOffset, 5, 63);
 
-        if (
-          !hasBall &&
-          state.ballCarrierId &&
-          club.tactics.oppositionMarks?.some((m) => m.targetPlayerId === state.ballCarrierId && m.tightMark)
-        ) {
-          const targetCarrier = oppTeam.find((o) => o.playerId === state.ballCarrierId);
-          if (targetCarrier && Math.hypot(targetCarrier.x - mp.x, targetCarrier.y - mp.y) < 16) {
-            mp.targetX = clamp(mp.targetX * 0.5 + targetCarrier.x * 0.5, 8, 92);
-            mp.targetY = clamp(mp.targetY * 0.5 + targetCarrier.y * 0.5, 5, 63);
+        // Dynamic angled passing support triangle around ball carrier
+        if (hasBall && carrier && supportIds.has(mp.playerId)) {
+          const desiredDist = club.tactics.passing === 'short' ? 11 : 15;
+          const dx = mp.x - carrier.x;
+          const dy = mp.y - carrier.y;
+          const d = Math.max(1, Math.hypot(dx, dy));
+          const supportX = carrier.x + (dx / d) * desiredDist * 0.65 + dir * 4.5;
+          const supportY = carrier.y + (dy / d) * desiredDist * 0.85;
+          mp.targetX = clamp(mp.targetX * 0.45 + supportX * 0.55, 8, 92);
+          mp.targetY = clamp(mp.targetY * 0.45 + supportY * 0.55, 5, 63);
+        }
+
+        // Active pressing: closest non-GK defender closes down ball carrier
+        if (!hasBall && state.ballCarrierId) {
+          const oppCarrier = activeOpps.find((o) => o.playerId === state.ballCarrierId);
+          if (oppCarrier) {
+            const distToCarrier = Math.hypot(oppCarrier.x - mp.x, oppCarrier.y - mp.y);
+            const tightMarked = club.tactics.oppositionMarks?.some(
+              (m) => m.targetPlayerId === state.ballCarrierId && m.tightMark
+            );
+            const pressRadius =
+              club.tactics.pressing === 'high' ? 16 : club.tactics.pressing === 'low' ? 9 : 12.5;
+            if ((tightMarked && distToCarrier < 18) || distToCarrier < pressRadius) {
+              const weight = tightMarked ? 0.62 : 0.42;
+              mp.targetX = clamp(mp.targetX * (1 - weight) + oppCarrier.x * weight, 8, 92);
+              mp.targetY = clamp(mp.targetY * (1 - weight) + oppCarrier.y * weight, 5, 63);
+            }
           }
         }
       }
 
       if (state.ballCarrierId === mp.playerId) {
+        // Carrier advances toward goal while steering laterally away from nearest pressing defender
         const attackGoalX = isHome ? 94 : 6;
-        mp.targetX = clamp(mp.x + (attackGoalX - mp.x) * 0.35, 8, 94);
-        mp.targetY = clamp(mp.y + randFloat(-5, 5), 7, 61);
+        let evadeY = 0;
+        const nearestPress = activeOpps
+          .filter((o) => o.position !== 'GK')
+          .map((o) => ({ o, d: Math.hypot(o.x - mp.x, o.y - mp.y) }))
+          .sort((a, b) => a.d - b.d)[0];
+        if (nearestPress && nearestPress.d < 12) {
+          evadeY = mp.y >= nearestPress.o.y ? 4.5 : -4.5;
+        }
+        mp.targetX = clamp(mp.x + (attackGoalX - mp.x) * 0.34, 8, 94);
+        mp.targetY = clamp(mp.y + evadeY + (34 - mp.y) * 0.08, 7, 61);
       }
 
       const p = players[mp.playerId];
@@ -1258,32 +1313,83 @@ export function stepLiveMatch(
     );
     if (teammates.length > 0) {
       const forwardDir = isHomeAtk ? 1 : -1;
+      const activeDefenders = defendingTeam.filter((d) => !d.redCard && !d.subbedOut && d.position !== 'GK');
+      const shortBias = atkClub.tactics.passing === 'short';
       const directBias =
-        atkClub.tactics.passing === 'direct' ? 1.5 : atkClub.tactics.passing === 'short' ? 0.6 : 1.0;
+        atkClub.tactics.passing === 'direct' ? 1.55 : shortBias ? 0.65 : 1.05;
+
+      // Utility-based passing lane evaluation (inspired by agent-based football simulators)
+      const distPointToSegment = (
+        px: number,
+        py: number,
+        ax: number,
+        ay: number,
+        bx: number,
+        by: number
+      ) => {
+        const abx = bx - ax;
+        const aby = by - ay;
+        const lenSq = abx * abx + aby * aby;
+        if (lenSq < 1) return Math.hypot(px - ax, py - ay);
+        const t = clamp(((px - ax) * abx + (py - ay) * aby) / lenSq, 0, 1);
+        return Math.hypot(px - (ax + t * abx), py - (ay + t * aby));
+      };
 
       const scored = teammates.map((tm) => {
         const progress = (tm.x - carrier!.x) * forwardDir;
         const dist = Math.hypot(tm.x - carrier!.x, tm.y - carrier!.y);
-        const score = progress * directBias - dist * 0.25 + randFloat(0, 18);
-        return { tm, score };
+        // Check closest defender blocking the passing lane
+        let minLaneClearance = 99;
+        let laneBlocker: MatchPlayerState | undefined;
+        let receiverSpace = 99;
+        for (const d of activeDefenders) {
+          const lc = distPointToSegment(d.x, d.y, carrier!.x, carrier!.y, tm.x, tm.y);
+          if (lc < minLaneClearance) {
+            minLaneClearance = lc;
+            laneBlocker = d;
+          }
+          const rs = Math.hypot(d.x - tm.x, d.y - tm.y);
+          if (rs < receiverSpace) receiverSpace = rs;
+        }
+        const lanePenalty = minLaneClearance < 3.5 ? 24 : minLaneClearance < 6 ? 10 : 0;
+        const spaceBonus = Math.min(12, receiverSpace * 0.75);
+        const sweetSpotBonus = shortBias
+          ? dist >= 6 && dist <= 22
+            ? 8
+            : -6
+          : dist >= 10 && dist <= 34
+            ? 6
+            : -3;
+        const score =
+          progress * directBias +
+          spaceBonus +
+          sweetSpotBonus -
+          dist * 0.22 -
+          lanePenalty +
+          randFloat(0, 9);
+        return { tm, score, minLaneClearance, laneBlocker };
       });
       scored.sort((a, b) => b.score - a.score);
       const topChoices = scored.slice(0, Math.min(3, scored.length));
-      const target =
-        weightedPick(topChoices, (item) => topChoices.length - topChoices.indexOf(item))?.tm ??
-        scored[0].tm;
+      const picked =
+        weightedPick(topChoices, (item) => topChoices.length - topChoices.indexOf(item)) ??
+        scored[0];
+      const target = picked.tm;
 
       const passSkill =
         (getAttr(carrierPlayer, 'passing', 10) * 0.6 +
           getAttr(carrierPlayer, 'vision', 10) * 0.4) *
         carrierFactor;
       const passDist = Math.hypot(target.x - carrier.x, target.y - carrier.y);
+      const laneRisk = picked.minLaneClearance < 3.5 ? 0.12 : picked.minLaneClearance < 6 ? 0.05 : 0;
       const successProb = clamp(
-        0.84 + (passSkill - 10) * 0.014 - passDist * 0.0028,
-        0.55,
+        0.87 + (passSkill - 10) * 0.014 - passDist * 0.0026 - laneRisk,
+        0.54,
         0.95
       );
 
+      state.ballTargetX = target.x;
+      state.ballTargetY = target.y;
       if (passDist > 22) state.ballZ = randFloat(1.2, 3.0);
 
       if (Math.random() < successProb) {
@@ -1291,13 +1397,13 @@ export function stepLiveMatch(
         carrier.rating = clamp(carrier.rating + 0.02, 4, 10);
       } else {
         const interceptor =
-          defendingTeam
-            .filter((d) => !d.redCard && !d.subbedOut && d.position !== 'GK')
-            .sort(
-              (a, b) =>
-                Math.hypot(a.x - target.x, a.y - target.y) -
-                Math.hypot(b.x - target.x, b.y - target.y)
-            )[0] ?? defendingTeam[0];
+          picked.laneBlocker ??
+          activeDefenders.sort(
+            (a, b) =>
+              Math.hypot(a.x - target.x, a.y - target.y) -
+              Math.hypot(b.x - target.x, b.y - target.y)
+          )[0] ??
+          defendingTeam[0];
         state.possessionSide = isHomeAtk ? 'away' : 'home';
         state.ballCarrierId = interceptor?.playerId ?? null;
       }

@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Radio } from 'lucide-react';
 import type { Club, LiveMatchState } from '../types/game';
 import { Pitch2D } from './Pitch2D';
@@ -12,6 +14,7 @@ interface Match3DProps {
 
 interface HumanPlayerRig {
   group: THREE.Group;
+  placeholder: THREE.Group;
   leftLeg: THREE.Group;
   rightLeg: THREE.Group;
   leftArm: THREE.Group;
@@ -19,6 +22,14 @@ interface HumanPlayerRig {
   prevX: number;
   prevZ: number;
   stridePhase: number;
+  mixer?: THREE.AnimationMixer;
+  actions?: {
+    idle?: THREE.AnimationAction;
+    walk?: THREE.AnimationAction;
+    run?: THREE.AnimationAction;
+  };
+  activeClip?: 'idle' | 'walk' | 'run';
+  glbReady?: boolean;
 }
 
 const clampVal = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -292,6 +303,7 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
     const geometries: THREE.BufferGeometry[] = [];
     const materials: THREE.Material[] = [];
     const textures: THREE.Texture[] = [];
+    const glbMixers: THREE.AnimationMixer[] = [];
     const trackGeo = <T extends THREE.BufferGeometry>(g: T): T => {
       geometries.push(g);
       return g;
@@ -787,7 +799,9 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
         variantIdx: number
       ): HumanPlayerRig => {
         const grp = new THREE.Group();
-        grp.scale.setScalar(1.16);
+        const placeholder = new THREE.Group();
+        placeholder.scale.setScalar(1.16);
+        grp.add(placeholder);
         const jerseyMat = isGK
           ? isHome
             ? gkHomeMat
@@ -806,15 +820,15 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
 
         const shorts = new THREE.Mesh(shortsGeo, shortsMat);
         shorts.position.y = 1.05;
-        grp.add(shorts);
+        placeholder.add(shorts);
 
         const torso = new THREE.Mesh(torsoGeo, jerseyMat);
         torso.position.y = 1.62;
-        grp.add(torso);
+        placeholder.add(torso);
 
         const collarBand = new THREE.Mesh(shoulderStripeGeo, shortsMat);
         collarBand.position.y = 1.94;
-        grp.add(collarBand);
+        placeholder.add(collarBand);
 
         const buildLeg = (xOff: number) => {
           const pivot = new THREE.Group();
@@ -825,7 +839,7 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
           const boot = new THREE.Mesh(bootGeo, bootMat);
           boot.position.set(0, -0.82, 0.08);
           pivot.add(boot);
-          grp.add(pivot);
+          placeholder.add(pivot);
           return pivot;
         };
         const leftLeg = buildLeg(-0.22);
@@ -843,7 +857,7 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
           );
           forearm.position.y = -0.5;
           pivot.add(forearm);
-          grp.add(pivot);
+          placeholder.add(pivot);
           return pivot;
         };
         const leftArm = buildArm(-0.54);
@@ -851,15 +865,16 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
 
         const head = new THREE.Mesh(headGeo, skinMat);
         head.position.y = 2.34;
-        grp.add(head);
+        placeholder.add(head);
 
         const hair = new THREE.Mesh(hairGeo, hairMat);
         hair.position.y = 2.38;
-        grp.add(hair);
+        placeholder.add(hair);
 
         scene.add(grp);
         return {
           group: grp,
+          placeholder,
           leftLeg,
           rightLeg,
           leftArm,
@@ -876,6 +891,100 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
       const awayRigs = Array.from({ length: 11 }, (_, i) =>
         createHumanFootballerRig(false, i === 0, i + 4)
       );
+
+      // Asynchronously upgrade all 22 players to MIT-licensed rigged skeletal GLB (Xbot) with idle/walk/run animations
+      const homeBodyMat = trackMat(
+        new THREE.MeshStandardMaterial({ color: homeClub.primaryColor, roughness: 0.45, metalness: 0.15 })
+      );
+      const awayBodyMat = trackMat(
+        new THREE.MeshStandardMaterial({ color: awayClub.primaryColor, roughness: 0.45, metalness: 0.15 })
+      );
+      const homeTrimMat = trackMat(
+        new THREE.MeshStandardMaterial({ color: homeClub.secondaryColor || '#f8fafc', roughness: 0.5, metalness: 0.2 })
+      );
+      const awayTrimMat = trackMat(
+        new THREE.MeshStandardMaterial({ color: awayClub.secondaryColor || '#0f172a', roughness: 0.5, metalness: 0.2 })
+      );
+      const gkHomeBodyMat = trackMat(
+        new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.42, metalness: 0.18 })
+      );
+      const gkAwayBodyMat = trackMat(
+        new THREE.MeshStandardMaterial({ color: '#84cc16', roughness: 0.42, metalness: 0.18 })
+      );
+
+      const gltfLoader = new GLTFLoader();
+      gltfLoader.load(
+        '/models/player_rig.glb',
+        (gltf) => {
+          if (disposed) return;
+          const idleClip = gltf.animations.find((c) => c.name.toLowerCase() === 'idle');
+          const walkClip = gltf.animations.find((c) => c.name.toLowerCase() === 'walk');
+          const runClip = gltf.animations.find((c) => c.name.toLowerCase() === 'run');
+
+          const attachRigModel = (rigs: HumanPlayerRig[], isHome: boolean) => {
+            rigs.forEach((rig, idx) => {
+              const isGK = idx === 0;
+              const clone = SkeletonUtils.clone(gltf.scene);
+              clone.scale.setScalar(1.62);
+              const primaryMat = isGK
+                ? isHome
+                  ? gkHomeBodyMat
+                  : gkAwayBodyMat
+                : isHome
+                  ? homeBodyMat
+                  : awayBodyMat;
+              const trimMat = isHome ? homeTrimMat : awayTrimMat;
+              clone.traverse((child) => {
+                if ((child as THREE.Mesh).isMesh) {
+                  const m = child as THREE.Mesh;
+                  const origName = Array.isArray(m.material)
+                    ? ''
+                    : (m.material as THREE.Material)?.name ?? '';
+                  m.material = origName.includes('Joints') ? trimMat : primaryMat;
+                  m.frustumCulled = false;
+                }
+              });
+              rig.group.add(clone);
+              rig.placeholder.visible = false;
+
+              const mixer = new THREE.AnimationMixer(clone);
+              glbMixers.push(mixer);
+              const idleAction = idleClip ? mixer.clipAction(idleClip) : undefined;
+              const walkAction = walkClip ? mixer.clipAction(walkClip) : undefined;
+              const runAction = runClip ? mixer.clipAction(runClip) : undefined;
+              if (idleAction) {
+                idleAction.play();
+                mixer.update(Math.random() * 1.2); // de-sync player animations naturally
+              }
+              rig.mixer = mixer;
+              rig.actions = { idle: idleAction, walk: walkAction, run: runAction };
+              rig.activeClip = 'idle';
+              rig.glbReady = true;
+            });
+          };
+
+          attachRigModel(homeRigs, true);
+          attachRigModel(awayRigs, false);
+        },
+        undefined,
+        () => {
+          // Graceful fallback: keep procedural HumanPlayerRig visible if offline/missing
+        }
+      );
+
+      // Subtle glowing pass/shot arc trail line
+      const trailPoints = Array.from({ length: 12 }, () => new THREE.Vector3(0, 0.2, 0));
+      const trailGeo = trackGeo(new THREE.BufferGeometry().setFromPoints(trailPoints));
+      const trailMat = trackMat(
+        new THREE.LineBasicMaterial({
+          color: '#fde047',
+          transparent: true,
+          opacity: 0.65
+        })
+      );
+      const passTrail = new THREE.Line(trailGeo, trailMat);
+      passTrail.visible = false;
+      scene.add(passTrail);
 
       // Carrier Gold Halo Ring
       const halo = new THREE.Mesh(
@@ -959,13 +1068,36 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
             );
           }
 
-          const strideSpeed = moveSpeed > 0.025 ? clampVal(moveSpeed * 5.2, 0.16, 0.44) : 0.04;
-          rig.stridePhase += strideSpeed;
-          const swingAmp = moveSpeed > 0.025 ? 0.68 : 0.06;
-          rig.leftLeg.rotation.x = Math.sin(rig.stridePhase) * swingAmp;
-          rig.rightLeg.rotation.x = -Math.sin(rig.stridePhase) * swingAmp;
-          rig.leftArm.rotation.x = -Math.sin(rig.stridePhase) * swingAmp * 0.75;
-          rig.rightArm.rotation.x = Math.sin(rig.stridePhase) * swingAmp * 0.75;
+          if (rig.glbReady && rig.mixer && rig.actions) {
+            const desiredClip: 'idle' | 'walk' | 'run' =
+              moveSpeed > 0.24 ? 'run' : moveSpeed > 0.04 ? 'walk' : 'idle';
+            if (rig.activeClip !== desiredClip) {
+              const prevAction = rig.activeClip ? rig.actions[rig.activeClip] : undefined;
+              const nextAction = rig.actions[desiredClip];
+              if (nextAction) {
+                nextAction.reset().fadeIn(0.18).play();
+                if (prevAction && prevAction !== nextAction) {
+                  prevAction.fadeOut(0.18);
+                }
+                rig.activeClip = desiredClip;
+              }
+            }
+            const curAction = rig.actions[rig.activeClip ?? 'idle'];
+            if (curAction && rig.activeClip === 'run') {
+              curAction.timeScale = clampVal(moveSpeed * 2.2, 0.85, 1.55);
+            } else if (curAction) {
+              curAction.timeScale = 1.0;
+            }
+            rig.mixer.update(0.036);
+          } else {
+            const strideSpeed = moveSpeed > 0.025 ? clampVal(moveSpeed * 5.2, 0.16, 0.44) : 0.04;
+            rig.stridePhase += strideSpeed;
+            const swingAmp = moveSpeed > 0.025 ? 0.68 : 0.06;
+            rig.leftLeg.rotation.x = Math.sin(rig.stridePhase) * swingAmp;
+            rig.rightLeg.rotation.x = -Math.sin(rig.stridePhase) * swingAmp;
+            rig.leftArm.rotation.x = -Math.sin(rig.stridePhase) * swingAmp * 0.75;
+            rig.rightArm.rotation.x = Math.sin(rig.stridePhase) * swingAmp * 0.75;
+          }
 
           if (mp.playerId === matchRef.current.ballCarrierId) {
             foundCarrier = [rig.group.position.x, rig.group.position.z];
@@ -1026,6 +1158,28 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
         ballShadow.position.x = ball.position.x;
         ballShadow.position.z = ball.position.z;
 
+        // Render parabolic pass/shot arc trail when ball is travelling toward a distinct target
+        const tx = cur.ballTargetX - 50;
+        const tz = cur.ballTargetY - 34;
+        const trailDist = Math.hypot(tx - ball.position.x, tz - ball.position.z);
+        if (trailDist > 4) {
+          passTrail.visible = true;
+          const posAttr = trailGeo.getAttribute('position') as THREE.BufferAttribute;
+          const arcH = Math.min(4.2, trailDist * 0.14 + cur.ballZ * 0.6);
+          for (let i = 0; i < 12; i++) {
+            const t = i / 11;
+            posAttr.setXYZ(
+              i,
+              ball.position.x + (tx - ball.position.x) * t,
+              ball.position.y * (1 - t) + 0.35 * t + Math.sin(t * Math.PI) * arcH,
+              ball.position.z + (tz - ball.position.z) * t
+            );
+          }
+          posAttr.needsUpdate = true;
+        } else {
+          passTrail.visible = false;
+        }
+
         // O(1) GPU Crowd Celebration Stand Bounce
         if (crowdExcitement > 0) {
           crowdExcitement -= 1;
@@ -1074,6 +1228,7 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub }) =
     return () => {
       disposed = true;
       if (animId) cancelAnimationFrame(animId);
+      glbMixers.forEach((mx) => mx.stopAllAction());
       textures.forEach((t) => t.dispose());
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
