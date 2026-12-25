@@ -1094,6 +1094,19 @@ export interface LiveMatchState {
   userPreMatchShout?: MatchShoutOutcome;
   userHalftimeShout?: MatchShoutOutcome;
   lastEventFlash?: { type: 'goal' | 'card' | 'save' | 'woodwork'; timestamp: number; clubId?: string };
+  pendingKickoff?: {
+    side: 'home' | 'away';
+    ticksLeft: number;
+    goalData?: {
+      isHomeAtk: boolean;
+      atkClubId: string;
+      atkClubName: string;
+      scorerId: string;
+      scorerName: string;
+      assisterId?: string;
+      assisterName?: string;
+    };
+  };
   homePlayers: MatchPlayerState[];
   awayPlayers: MatchPlayerState[];
   homeBenchIds: string[];

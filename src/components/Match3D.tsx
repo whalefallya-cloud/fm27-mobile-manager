@@ -344,7 +344,7 @@ export const Match3D: React.FC<Match3DProps> = ({
     prev: null,
     curr: match,
     lastTickAt: performance.now(),
-    tickMs: 560
+    tickMs: 1100
   });
   useEffect(() => {
     if (!frameRef) {
@@ -352,7 +352,7 @@ export const Match3D: React.FC<Match3DProps> = ({
       f.prev = captureMatchSnapshot(f.curr);
       f.curr = match;
       f.lastTickAt = performance.now();
-      f.tickMs = speed <= 0.5 ? 820 : speed === 1 ? 560 : speed === 2 ? 280 : 110;
+      f.tickMs = speed <= 0.5 ? 1800 : speed === 1 ? 1100 : speed === 2 ? 550 : 220;
     }
   }, [match, speed, frameRef]);
 

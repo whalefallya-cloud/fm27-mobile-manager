@@ -807,6 +807,55 @@ export function stepLiveMatch(
         state.ballCarrierId = fl.recipientId;
       }
       state.ballFlight = null;
+      // If a shot just crossed the goal line, award the goal & flash RIGHT as it hits the net!
+      if (state.pendingKickoff?.goalData) {
+        const gd = state.pendingKickoff.goalData;
+        state.pendingKickoff.goalData = undefined;
+        if (gd.isHomeAtk) {
+          state.homeScore += 1;
+          state.homeBigChances = Math.max(state.homeScore, state.homeBigChances ?? 0);
+        } else {
+          state.awayScore += 1;
+          state.awayBigChances = Math.max(state.awayScore, state.awayBigChances ?? 0);
+        }
+        state.momentum = clamp((state.momentum ?? 0) + (gd.isHomeAtk ? 18 : -18), -100, 100);
+        const atkTeam = gd.isHomeAtk ? state.homePlayers : state.awayPlayers;
+        const sc = atkTeam.find((p) => p.playerId === gd.scorerId);
+        if (sc) {
+          sc.goals += 1;
+          sc.rating = clamp(sc.rating + 0.9, 4, 10);
+        }
+        if (gd.assisterId) {
+          const asst = atkTeam.find((p) => p.playerId === gd.assisterId);
+          if (asst) {
+            asst.assists += 1;
+            asst.rating = clamp(asst.rating + 0.5, 4, 10);
+          }
+        }
+        state.lastEventFlash = { type: 'goal', timestamp: Date.now(), clubId: gd.atkClubId };
+        addEvent(state, {
+          minute: state.minute,
+          type: 'goal',
+          clubId: gd.atkClubId,
+          playerId: gd.scorerId,
+          assistPlayerId: gd.assisterId,
+          text: `⚽ 球进了！${gd.atkClubName} 破门！${gd.scorerName} 冷静推射得手${
+            gd.assisterName ? `（助攻：${gd.assisterName}）` : ''
+          }！[${state.homeScore}-${state.awayScore}]`,
+          isHighlight: true
+        });
+      }
+    }
+    return;
+  }
+
+  // Brief post-goal celebration hold before moving smoothly back to center kickoff
+  if (state.pendingKickoff) {
+    state.pendingKickoff.ticksLeft -= 1;
+    if (state.pendingKickoff.ticksLeft <= 0) {
+      const side = state.pendingKickoff.side;
+      state.pendingKickoff = undefined;
+      resetKickoffPositions(state, side, clubs);
     }
     return;
   }
@@ -1245,19 +1294,6 @@ export function stepLiveMatch(
         return;
       }
 
-      if (isHomeAtk) {
-        state.homeScore += 1;
-        state.homeBigChances = Math.max(state.homeScore, state.homeBigChances ?? 0);
-      } else {
-        state.awayScore += 1;
-        state.awayBigChances = Math.max(state.awayScore, state.awayBigChances ?? 0);
-      }
-      state.momentum = clamp((state.momentum ?? 0) + (isHomeAtk ? 18 : -18), -100, 100);
-
-      carrier.goals += 1;
-      carrier.rating = clamp(carrier.rating + 0.9, 4, 10);
-      state.lastEventFlash = { type: 'goal', timestamp: Date.now(), clubId: atkClub.id };
-
       const potentialAssisters = attackingTeam.filter(
         (p) => !p.redCard && !p.subbedOut && p.playerId !== carrier!.playerId && p.position !== 'GK'
       );
@@ -1280,24 +1316,35 @@ export function stepLiveMatch(
                   : 0.45;
         return Math.pow(passVision / 10, 1.35) * roleBonus;
       });
-      if (assister && Math.random() < 0.76) {
-        assister.assists += 1;
-        assister.rating = clamp(assister.rating + 0.5, 4, 10);
-      }
+      const creditedAssister = assister && Math.random() < 0.76 ? assister : undefined;
 
-      addEvent(state, {
-        minute: state.minute,
-        type: 'goal',
-        clubId: atkClub.id,
-        playerId: carrier.playerId,
-        assistPlayerId: assister?.playerId,
-        text: `⚽ 球进了！${atkClub.name} 破门！${carrier.name} 冷静推射得手${
-          assister ? `（助攻：${assister.name}）` : ''
-        }！[${state.homeScore}-${state.awayScore}]`,
-        isHighlight: true
-      });
-
-      resetKickoffPositions(state, isHomeAtk ? 'away' : 'home', clubs);
+      // Launch real visible shot ballFlight into the goal net, then hold 2 celebration beats before kickoff!
+      const goalX = isHomeAtk ? 99.5 : 0.5;
+      const goalY = clamp(34 + randFloat(-2.6, 2.6), 31, 37);
+      state.ballCarrierId = null;
+      state.ballFlight = {
+        fromX: carrier.x,
+        fromY: carrier.y,
+        toX: goalX,
+        toY: goalY,
+        progress: 0,
+        durationTicks: 2,
+        isLofted: Math.random() < 0.35,
+        recipientId: carrier.playerId
+      };
+      state.pendingKickoff = {
+        side: isHomeAtk ? 'away' : 'home',
+        ticksLeft: 2,
+        goalData: {
+          isHomeAtk,
+          atkClubId: atkClub.id,
+          atkClubName: atkClub.name,
+          scorerId: carrier.playerId,
+          scorerName: carrier.name,
+          assisterId: creditedAssister?.playerId,
+          assisterName: creditedAssister?.name
+        }
+      };
     } else {
       if (gk) {
         gk.rating = clamp(gk.rating + 0.25, 4, 10);
@@ -1325,9 +1372,17 @@ export function stepLiveMatch(
             : undefined) ??
           attackingTeam.find((p) => !p.redCard && !p.subbedOut && p.position === 'MID') ??
           carrier;
-        state.ballCarrierId = taker.playerId;
-        state.ballX = isHomeAtk ? 95 : 5;
-        state.ballY = Math.random() < 0.5 ? 6 : 62;
+        state.ballCarrierId = null;
+        state.ballFlight = {
+          fromX: carrier.x,
+          fromY: carrier.y,
+          toX: isHomeAtk ? 95 : 5,
+          toY: Math.random() < 0.5 ? 6 : 62,
+          progress: 0,
+          durationTicks: 2,
+          isLofted: true,
+          recipientId: taker.playerId
+        };
       } else {
         addEvent(state, {
           minute: state.minute,
@@ -1337,7 +1392,21 @@ export function stepLiveMatch(
           text: `${carrier.name} 禁区内抽射，${gk?.name ?? '门将'} 稳稳将球抱住。`
         });
         state.possessionSide = isHomeAtk ? 'away' : 'home';
-        state.ballCarrierId = gk?.playerId ?? null;
+        if (gk) {
+          state.ballCarrierId = null;
+          state.ballFlight = {
+            fromX: carrier.x,
+            fromY: carrier.y,
+            toX: gk.x,
+            toY: gk.y,
+            progress: 0,
+            durationTicks: 2,
+            isLofted: false,
+            recipientId: gk.playerId
+          };
+        } else {
+          state.ballCarrierId = null;
+        }
       }
     }
     return;
