@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
   Box,
@@ -37,6 +37,7 @@ import { ClubBadge } from './ClubBadge';
 import { Match3D } from './Match3D';
 import { MatchReportVisual } from './MatchReportVisual';
 import { Pitch2D } from './Pitch2D';
+import { captureMatchSnapshot, type MatchFrameBuffer } from '../utils/ballInterpolation';
 import {
   formatCALabel,
   formatChineseDate,
@@ -73,6 +74,20 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
   onCompleteMatch
 }) => {
   const [match, setMatch] = useState<LiveMatchState>(() => structuredClone(initialMatch));
+  const frameRef = useRef<MatchFrameBuffer>({
+    prev: null,
+    curr: structuredClone(initialMatch),
+    lastTickAt: performance.now(),
+    tickMs: 560
+  });
+  // Sync frameRef whenever user-driven match actions replace `match` (kickoff/subs/halftime/skip)
+  useEffect(() => {
+    if (frameRef.current.curr !== match) {
+      frameRef.current.prev = captureMatchSnapshot(frameRef.current.curr);
+      frameRef.current.curr = match;
+      frameRef.current.lastTickAt = performance.now();
+    }
+  }, [match]);
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [speed, setSpeed] = useState<0 | 0.5 | 1 | 2 | 4>(() => getUserPreferences().defaultMatchSpeed);
   const [activeTab, setActiveTab] = useState<'commentary' | 'stats' | 'subs' | 'tactics'>('commentary');
@@ -99,20 +114,46 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       match.lastEventFlash && Date.now() - match.lastEventFlash.timestamp < 2400;
     const baseMs = speed === 0.5 ? 820 : speed === 1 ? 560 : speed === 2 ? 280 : 110;
     const intervalMs = recentHighlight && speed <= 2 ? Math.round(baseMs * 1.35) : baseMs;
+    frameRef.current.tickMs = intervalMs;
     const timer = window.setInterval(() => {
-      setMatch((prev) => {
-        if (prev.phase === 'fulltime' || prev.phase === 'halftime') return prev;
-        // Fast shallow copy avoids full structuredClone GC pauses every tick
-        const next: LiveMatchState = {
-          ...prev,
-          homePlayers: prev.homePlayers.map((p) => ({ ...p })),
-          awayPlayers: prev.awayPlayers.map((p) => ({ ...p })),
-          events: prev.events.slice(),
-          ballFlight: prev.ballFlight ? { ...prev.ballFlight } : undefined
-        };
-        stepLiveMatch(next, clubs, players, fixture, userClubId, managerAttrs);
-        return next;
-      });
+      const prev = frameRef.current.curr;
+      if (prev.phase === 'fulltime' || prev.phase === 'halftime') return;
+
+      const prevMinute = prev.minute;
+      const prevHomeScore = prev.homeScore;
+      const prevAwayScore = prev.awayScore;
+      const prevEventsLen = prev.events.length;
+      const prevPhase = prev.phase;
+      const prevFlashTs = prev.lastEventFlash?.timestamp;
+      const prevCarrier = prev.ballCarrierId;
+
+      const snap = captureMatchSnapshot(prev);
+      const next: LiveMatchState = {
+        ...prev,
+        homePlayers: prev.homePlayers.map((p) => ({ ...p })),
+        awayPlayers: prev.awayPlayers.map((p) => ({ ...p })),
+        events: prev.events.slice(),
+        ballFlight: prev.ballFlight ? { ...prev.ballFlight } : undefined
+      };
+      stepLiveMatch(next, clubs, players, fixture, userClubId, managerAttrs);
+
+      frameRef.current.prev = snap;
+      frameRef.current.curr = next;
+      frameRef.current.lastTickAt = performance.now();
+      frameRef.current.tickMs = intervalMs;
+
+      // Only trigger React re-render when visible HUD state meaningfully changes!
+      if (
+        next.minute !== prevMinute ||
+        next.homeScore !== prevHomeScore ||
+        next.awayScore !== prevAwayScore ||
+        next.events.length !== prevEventsLen ||
+        next.phase !== prevPhase ||
+        next.lastEventFlash?.timestamp !== prevFlashTs ||
+        next.ballCarrierId !== prevCarrier
+      ) {
+        setMatch(next);
+      }
     }, intervalMs);
 
     return () => window.clearInterval(timer);
@@ -432,9 +473,9 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
 
       <div className="flex-1 overflow-y-auto px-3 py-3 max-w-2xl w-full mx-auto space-y-3">
         {viewMode === '3d' ? (
-          <Match3D match={match} homeClub={homeClub} awayClub={awayClub} speed={speed} />
+          <Match3D match={match} homeClub={homeClub} awayClub={awayClub} speed={speed} frameRef={frameRef} />
         ) : (
-          <Pitch2D match={match} homeClub={homeClub} awayClub={awayClub} speed={speed} />
+          <Pitch2D match={match} homeClub={homeClub} awayClub={awayClub} speed={speed} frameRef={frameRef} />
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2">

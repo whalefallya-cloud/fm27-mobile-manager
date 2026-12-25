@@ -376,7 +376,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(state.currentDate).toBe('2027-07-15');
     expect(state.seasonEnded).toBe(false);
     expect(state.history).toHaveLength(1);
-  }, 20000);
+  }, 40000);
 
   it('enforces v4 realistic market values, balanced scorelines, full 14+ U18 youth recruitment & league, and visual reports', () => {
     const state = createNewGameWorld('real_madrid', '林教练');

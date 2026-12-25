@@ -5,12 +5,19 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Radio } from 'lucide-react';
 import type { Club, LiveMatchState } from '../types/game';
 import { Pitch2D } from './Pitch2D';
+import {
+  captureMatchSnapshot,
+  sampleInterpolatedBall,
+  sampleInterpolatedPlayer,
+  type MatchFrameBuffer
+} from '../utils/ballInterpolation';
 
 interface Match3DProps {
   match: LiveMatchState;
   homeClub: Club;
   awayClub: Club;
   speed?: number;
+  frameRef?: React.MutableRefObject<MatchFrameBuffer>;
 }
 
 interface HumanPlayerRig {
@@ -321,12 +328,33 @@ function createFloodlightMatrixTexture(): THREE.CanvasTexture {
 
 export type MatchCameraMode = 'broadcast' | 'aerial' | 'sideline' | 'goal';
 
-export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, speed = 1 }) => {
+export const Match3D: React.FC<Match3DProps> = ({
+  match,
+  homeClub,
+  awayClub,
+  speed = 1,
+  frameRef
+}) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const matchRef = useRef<LiveMatchState>(match);
   matchRef.current = match;
   const speedRef = useRef<number>(speed);
   speedRef.current = speed;
+  const localFrameRef = useRef<MatchFrameBuffer>({
+    prev: null,
+    curr: match,
+    lastTickAt: performance.now(),
+    tickMs: 560
+  });
+  useEffect(() => {
+    if (!frameRef) {
+      const f = localFrameRef.current;
+      f.prev = captureMatchSnapshot(f.curr);
+      f.curr = match;
+      f.lastTickAt = performance.now();
+      f.tickMs = speed <= 0.5 ? 820 : speed === 1 ? 560 : speed === 2 ? 280 : 110;
+    }
+  }, [match, speed, frameRef]);
 
   const [cameraMode, setCameraMode] = useState<MatchCameraMode>('broadcast');
   const cameraModeRef = useRef<MatchCameraMode>('broadcast');
@@ -1018,13 +1046,16 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
       const animateRigs = (
         rigs: HumanPlayerRig[],
         list: LiveMatchState['homePlayers'],
+        prevSnap: MatchFrameBuffer['prev'],
+        alpha: number,
+        carrierId: string | null,
+        isFlight: boolean,
         bx: number,
         bz: number,
         dt: number,
-        followK: number,
         animSpeedMult: number
-      ): [number, number] | null => {
-        let foundCarrier: [number, number] | null = null;
+      ): { x: number; y: number; wx: number; wz: number } | null => {
+        let foundCarrier: { x: number; y: number; wx: number; wz: number } | null = null;
         rigs.forEach((rig, idx) => {
           const mp = list[idx];
           if (!mp) {
@@ -1032,12 +1063,12 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
             return;
           }
           rig.group.visible = true;
-          const wx = mp.x - 50;
-          const wz = mp.y - 34;
-          // True frame-rate-independent exponential smoothing -> butter-smooth 60fps glide!
-          rig.group.position.x += (wx - rig.group.position.x) * followK;
-          rig.group.position.z += (wz - rig.group.position.z) * followK;
-          rig.group.position.y = mp.z;
+          const interp = sampleInterpolatedPlayer(prevSnap, mp, alpha);
+          const wx = interp.x - 50;
+          const wz = interp.y - 34;
+          rig.group.position.x = wx;
+          rig.group.position.z = wz;
+          rig.group.position.y = interp.z;
 
           const vx = rig.group.position.x - rig.prevX;
           const vz = rig.group.position.z - rig.prevZ;
@@ -1089,8 +1120,8 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
             rig.rightArm.rotation.x = Math.sin(rig.stridePhase) * swingAmp * 0.75;
           }
 
-          if (mp.playerId === matchRef.current.ballCarrierId) {
-            foundCarrier = [rig.group.position.x, rig.group.position.z];
+          if (!isFlight && mp.playerId === carrierId) {
+            foundCarrier = { x: interp.x, y: interp.y, wx, wz };
           }
         });
         return foundCarrier;
@@ -1107,14 +1138,14 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
 
         const curSpeed = speedRef.current;
         const simSpeedFactor = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 0.45 : curSpeed === 1 ? 0.85 : curSpeed === 2 ? 1.35 : 2.0;
-        const followRate = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 1.55 : curSpeed === 1 ? 2.35 : curSpeed === 2 ? 4.5 : 9.5;
-        const followK = 1 - Math.exp(-followRate * dt);
-        const ballK = 1 - Math.exp(-(followRate * 1.18) * dt);
 
         // Smooth scrolling LED perimeter boards
         ledTex.offset.x = (ledTex.offset.x + dt * 0.08 * Math.max(0.4, simSpeedFactor)) % 1;
 
-        const cur = matchRef.current;
+        const frame = (frameRef ?? localFrameRef).current;
+        const cur = frame.curr;
+        const prevSnap = frame.prev;
+        const alpha = Math.min(1, Math.max(0, (now - frame.lastTickAt) / Math.max(40, frame.tickMs)));
 
         if (cur.lastEventFlash && cur.lastEventFlash.timestamp !== lastFlashTsRef.current) {
           lastFlashTsRef.current = cur.lastEventFlash.timestamp;
@@ -1128,29 +1159,59 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
           }
         }
 
-        const bx = cur.ballX - 50;
-        const bz = cur.ballY - 34;
-
         const activeHome = cur.homePlayers.filter((p) => !p.subbedOut && !p.redCard);
         const activeAway = cur.awayPlayers.filter((p) => !p.subbedOut && !p.redCard);
 
-        const cHomePos = animateRigs(homeRigs, activeHome, bx, bz, dt, followK, Math.max(0.5, simSpeedFactor));
-        const cAwayPos = animateRigs(awayRigs, activeAway, bx, bz, dt, followK, Math.max(0.5, simSpeedFactor));
-        const carrierPos = cHomePos ?? cAwayPos;
+        const cHome = animateRigs(
+          homeRigs,
+          activeHome,
+          prevSnap,
+          alpha,
+          cur.ballCarrierId,
+          Boolean(cur.ballFlight),
+          ball.position.x,
+          ball.position.z,
+          dt,
+          Math.max(0.5, simSpeedFactor)
+        );
+        const cAway = animateRigs(
+          awayRigs,
+          activeAway,
+          prevSnap,
+          alpha,
+          cur.ballCarrierId,
+          Boolean(cur.ballFlight),
+          ball.position.x,
+          ball.position.z,
+          dt,
+          Math.max(0.5, simSpeedFactor)
+        );
+        const carrierInfo = cHome ?? cAway;
 
-        if (carrierPos) {
+        if (carrierInfo) {
           halo.visible = true;
-          halo.position.x = carrierPos[0];
-          halo.position.z = carrierPos[1];
+          halo.position.x = carrierInfo.wx;
+          halo.position.z = carrierInfo.wz;
         } else {
           halo.visible = false;
         }
 
+        // Analytic 60fps ball trajectory (continuous X, Y, Z altitude — zero stair-stepping!)
+        const interpBall = sampleInterpolatedBall(
+          prevSnap,
+          cur,
+          alpha,
+          elapsed,
+          carrierInfo ? { x: carrierInfo.x, y: carrierInfo.y } : null
+        );
+        const bx = interpBall.x - 50;
+        const bz = interpBall.y - 34;
+
         const oldBallX = ball.position.x;
         const oldBallZ = ball.position.z;
-        ball.position.x += (bx - ball.position.x) * ballK;
-        ball.position.z += (bz - ball.position.z) * ballK;
-        ball.position.y = 0.38 + cur.ballZ * 1.45;
+        ball.position.x = bx;
+        ball.position.z = bz;
+        ball.position.y = 0.38 + interpBall.z * 1.45;
         ball.rotation.z -= (ball.position.x - oldBallX) * 1.4;
         ball.rotation.x += (ball.position.z - oldBallZ) * 1.4;
         ballShadow.position.x = ball.position.x;

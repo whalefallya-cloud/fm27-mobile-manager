@@ -1,202 +1,254 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { Club, LiveMatchState } from '../types/game';
+import {
+  captureMatchSnapshot,
+  sampleInterpolatedBall,
+  sampleInterpolatedPlayer,
+  type MatchFrameBuffer
+} from '../utils/ballInterpolation';
 
 interface Pitch2DProps {
   match: LiveMatchState;
   homeClub: Club;
   awayClub: Club;
   speed?: number;
+  frameRef?: React.MutableRefObject<MatchFrameBuffer>;
 }
 
-export const Pitch2D: React.FC<Pitch2DProps> = ({ match, homeClub, awayClub, speed = 1 }) => {
-  const activeHome = match.homePlayers.filter((p) => !p.redCard && !p.subbedOut);
-  const activeAway = match.awayPlayers.filter((p) => !p.redCard && !p.subbedOut);
-  const transitionMs = speed <= 0.5 ? 820 : speed === 1 ? 560 : speed === 2 ? 280 : 110;
+export const Pitch2D: React.FC<Pitch2DProps> = ({
+  match,
+  homeClub,
+  awayClub,
+  speed = 1,
+  frameRef
+}) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const localFrameRef = useRef<MatchFrameBuffer>({
+    prev: null,
+    curr: match,
+    lastTickAt: performance.now(),
+    tickMs: 560
+  });
+  const clubRef = useRef({ homeClub, awayClub });
+  clubRef.current = { homeClub, awayClub };
+
+  useEffect(() => {
+    if (!frameRef) {
+      const f = localFrameRef.current;
+      f.prev = captureMatchSnapshot(f.curr);
+      f.curr = match;
+      f.lastTickAt = performance.now();
+      f.tickMs = speed <= 0.5 ? 820 : speed === 1 ? 560 : speed === 2 ? 280 : 110;
+    }
+  }, [match, speed, frameRef]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const W = 108;
+    const H = 76;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const scale = 8 * dpr;
+    canvas.width = Math.round(W * scale);
+    canvas.height = Math.round(H * scale);
+
+    const shortName = (name: string) => {
+      const parts = name.split('·');
+      return (parts[parts.length - 1] ?? name).slice(0, 4);
+    };
+
+    let rafId = 0;
+    let startTime = performance.now();
+
+    const draw = (now: number) => {
+      rafId = requestAnimationFrame(draw);
+      const elapsed = (now - startTime) / 1000;
+      const frame = (frameRef ?? localFrameRef).current;
+      const cur = frame.curr;
+      const prev = frame.prev;
+      const alpha = Math.min(1, Math.max(0, (now - frame.lastTickAt) / Math.max(40, frame.tickMs)));
+      const { homeClub: hc, awayClub: ac } = clubRef.current;
+
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      // Stadium rim
+      const rim = ctx.createLinearGradient(0, 0, 0, H);
+      rim.addColorStop(0, '#1e293b');
+      rim.addColorStop(1, '#0f172a');
+      ctx.fillStyle = rim;
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer turf apron
+      ctx.fillStyle = '#2c5e25';
+      ctx.beginPath();
+      ctx.roundRect(1.8, 1.8, 104.4, 72.4, 1.6);
+      ctx.fill();
+
+      // 16 crisp warm floodlit mowed grass stripes
+      for (let i = 0; i < 16; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#48882f' : '#3d7927';
+        ctx.fillRect(4 + i * 6.25, 4, 6.28, 68);
+      }
+
+      // Broadcast light vignette
+      const vig = ctx.createRadialGradient(54, 35, 8, 54, 38, 62);
+      vig.addColorStop(0, 'rgba(255,255,235,0.14)');
+      vig.addColorStop(0.65, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(4,16,9,0.42)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(1.8, 1.8, 104.4, 72.4);
+
+      // Regulation white pitch markings
+      ctx.strokeStyle = 'rgba(248,250,252,0.82)';
+      ctx.lineWidth = 0.36;
+      ctx.strokeRect(4, 4, 100, 68);
+      ctx.beginPath();
+      ctx.moveTo(54, 4);
+      ctx.lineTo(54, 72);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(54, 38, 9.15, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(54, 38, 0.52, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Penalty boxes
+      ctx.strokeRect(4, 17.8, 16.5, 40.4);
+      ctx.strokeRect(4, 28.8, 5.5, 18.4);
+      ctx.strokeRect(87.5, 17.8, 16.5, 40.4);
+      ctx.strokeRect(98.5, 28.8, 5.5, 18.4);
+      ctx.beginPath();
+      ctx.arc(15, 38, 9.15, -0.92, 0.92);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(93, 38, 9.15, Math.PI - 0.92, Math.PI + 0.92);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(15, 38, 0.4, 0, Math.PI * 2);
+      ctx.arc(93, 38, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Goals
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(2.0, 34.2, 2.0, 7.6);
+      ctx.strokeRect(2.0, 34.2, 2.0, 7.6);
+      ctx.fillRect(104, 34.2, 2.0, 7.6);
+      ctx.strokeRect(104, 34.2, 2.0, 7.6);
+
+      // Draw players using snapshot interpolation (zero stutter!)
+      let carrierPos: { x: number; y: number } | null = null;
+      const drawTeam = (
+        list: LiveMatchState['homePlayers'],
+        primary: string,
+        secondary: string,
+        gkColor: string
+      ) => {
+        for (const mp of list) {
+          if (mp.redCard || mp.subbedOut) continue;
+          const pos = sampleInterpolatedPlayer(prev, mp, alpha);
+          const px = 4 + pos.x;
+          const py = 4 + pos.y;
+          const hasBall = cur.ballCarrierId === mp.playerId && !cur.ballFlight;
+          if (hasBall) carrierPos = { x: pos.x, y: pos.y };
+
+          // Ground contact shadow
+          ctx.fillStyle = 'rgba(0,0,0,0.34)';
+          ctx.beginPath();
+          ctx.ellipse(px, py + 1.85, 1.9, 0.72, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (hasBall) {
+            ctx.fillStyle = 'rgba(253,224,71,0.18)';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 0.45;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '700 2.05px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(shortName(mp.name), px, py + 4.7);
+          }
+
+          ctx.fillStyle = mp.position === 'GK' ? gkColor : primary;
+          ctx.strokeStyle = secondary || '#f8fafc';
+          ctx.lineWidth = 0.42;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 1.95px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(mp.number), px, py + 0.08);
+          ctx.textBaseline = 'alphabetic';
+
+          if (mp.yellowCard) {
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(px + 1.5, py - 2.6, 1.0, 1.4);
+          }
+        }
+      };
+
+      drawTeam(cur.homePlayers, hc.primaryColor, hc.secondaryColor, '#f59e0b');
+      drawTeam(cur.awayPlayers, ac.primaryColor, ac.secondaryColor, '#84cc16');
+
+      // Analytic 60fps ball trajectory with dynamic altitude shadow & size scale
+      const ball = sampleInterpolatedBall(prev, cur, alpha, elapsed, carrierPos);
+      const bx = 4 + ball.x;
+      const by = 4 + ball.y;
+      const alt = Math.max(0, ball.z);
+      const ballScale = 1 + alt * 0.14;
+
+      // Altitude-offset shadow
+      ctx.fillStyle = `rgba(0,0,0,${Math.max(0.18, 0.48 - alt * 0.07)})`;
+      ctx.beginPath();
+      ctx.ellipse(bx + 0.28 + alt * 0.42, by + 0.36 + alt * 0.48, 0.98 * (1 + alt * 0.05), 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Football
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 0.28;
+      ctx.beginPath();
+      ctx.arc(bx, by - alt * 0.55, 0.92 * ballScale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(bx - 0.2 * ballScale, by - alt * 0.55 - 0.2 * ballScale, 0.27 * ballScale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    };
+
+    rafId = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(rafId);
+  }, [frameRef]);
 
   const carrier =
-    activeHome.find((p) => p.playerId === match.ballCarrierId) ??
-    activeAway.find((p) => p.playerId === match.ballCarrierId);
-
-  const shortName = (name: string) => {
-    const parts = name.split('·');
-    return (parts[parts.length - 1] ?? name).slice(0, 4);
-  };
+    match.homePlayers.find((p) => !p.redCard && !p.subbedOut && p.playerId === match.ballCarrierId) ??
+    match.awayPlayers.find((p) => !p.redCard && !p.subbedOut && p.playerId === match.ballCarrierId);
 
   return (
     <div className="relative w-full rounded-xl overflow-hidden border border-emerald-500/35 shadow-2xl bg-[#0e2a18]">
-      <svg
-        viewBox="0 0 108 76"
+      <canvas
+        ref={canvasRef}
         className="w-full h-auto block select-none"
-        role="img"
         aria-label="2D 比赛球场实时画面"
-      >
-        <defs>
-          <radialGradient id="pitchLight2D" cx="50%" cy="46%" r="62%">
-            <stop offset="0%" stopColor="rgba(255,255,235,0.14)" />
-            <stop offset="65%" stopColor="rgba(0,0,0,0.0)" />
-            <stop offset="100%" stopColor="rgba(4,16,9,0.42)" />
-          </radialGradient>
-          <filter id="playerShadow2D" x="-40%" y="-40%" width="180%" height="180%">
-            <feDropShadow dx="0" dy="0.45" stdDeviation="0.38" floodColor="#000000" floodOpacity="0.55" />
-          </filter>
-          <linearGradient id="stadiumFrame2D" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1e293b" />
-            <stop offset="100%" stopColor="#0f172a" />
-          </linearGradient>
-        </defs>
-
-        {/* Stadium rim surround */}
-        <rect x="0" y="0" width="108" height="76" fill="url(#stadiumFrame2D)" />
-        {/* Outer turf apron */}
-        <rect x="1.8" y="1.8" width="104.4" height="72.4" rx="1.6" fill="#2c5e25" />
-
-        {/* 16 crisp warm floodlit mowed grass stripes */}
-        {Array.from({ length: 16 }).map((_, idx) => (
-          <rect
-            key={idx}
-            x={4 + idx * 6.25}
-            y="4"
-            width="6.28"
-            height="68"
-            fill={idx % 2 === 0 ? '#48882f' : '#3d7927'}
-          />
-        ))}
-
-        {/* Broadcast lighting vignette */}
-        <rect x="1.8" y="1.8" width="104.4" height="72.4" rx="1.6" fill="url(#pitchLight2D)" />
-
-        {/* Regulation white markings */}
-        <g stroke="rgba(248,250,252,0.82)" strokeWidth="0.36" fill="none">
-          <rect x="4" y="4" width="100" height="68" />
-          <line x1="54" y1="4" x2="54" y2="72" />
-          <circle cx="54" cy="38" r="9.15" />
-          <circle cx="54" cy="38" r="0.52" fill="#f8fafc" stroke="none" />
-
-          {/* Left Box */}
-          <rect x="4" y="17.8" width="16.5" height="40.4" />
-          <rect x="4" y="28.8" width="5.5" height="18.4" />
-          <path d="M 20.5 30.7 A 9.15 9.15 0 0 1 20.5 45.3" />
-          <circle cx="15" cy="38" r="0.4" fill="#f8fafc" stroke="none" />
-
-          {/* Right Box */}
-          <rect x="87.5" y="17.8" width="16.5" height="40.4" />
-          <rect x="98.5" y="28.8" width="5.5" height="18.4" />
-          <path d="M 87.5 30.7 A 9.15 9.15 0 0 0 87.5 45.3" />
-          <circle cx="93" cy="38" r="0.4" fill="#f8fafc" stroke="none" />
-
-          {/* Goals with subtle net pattern */}
-          <rect x="2.0" y="34.2" width="2.0" height="7.6" fill="rgba(255,255,255,0.12)" stroke="#f8fafc" strokeWidth="0.4" />
-          <rect x="104" y="34.2" width="2.0" height="7.6" fill="rgba(255,255,255,0.12)" stroke="#f8fafc" strokeWidth="0.4" />
-
-          {/* Corner arcs */}
-          <path d="M 5.4 4 A 1.4 1.4 0 0 1 4 5.4" />
-          <path d="M 102.6 4 A 1.4 1.4 0 0 0 104 5.4" />
-          <path d="M 5.4 72 A 1.4 1.4 0 0 0 4 70.6" />
-          <path d="M 102.6 72 A 1.4 1.4 0 0 1 104 70.6" />
-        </g>
-
-        {/* Home Players */}
-        {activeHome.map((mp) => {
-          const hasBall = match.ballCarrierId === mp.playerId;
-          return (
-            <g
-              key={mp.playerId}
-              style={{
-                transform: `translate(${4 + mp.x}px, ${4 + mp.y}px)`,
-                transition: `transform ${transitionMs}ms linear`,
-                willChange: 'transform'
-              }}
-            >
-              <ellipse cx="0" cy="1.85" rx="1.9" ry="0.7" fill="rgba(0,0,0,0.34)" />
-              {hasBall && (
-                <>
-                  <circle r="3.6" fill="rgba(253,224,71,0.16)" stroke="#fde047" strokeWidth="0.45" />
-                  <text
-                    x="0"
-                    y="4.6"
-                    textAnchor="middle"
-                    fontSize="2.1"
-                    fontWeight="700"
-                    fill="#fef08a"
-                  >
-                    {shortName(mp.name)}
-                  </text>
-                </>
-              )}
-              <circle
-                r="2.15"
-                fill={mp.position === 'GK' ? '#f59e0b' : homeClub.primaryColor}
-                stroke={homeClub.secondaryColor || '#f8fafc'}
-                strokeWidth="0.42"
-              />
-              <text x="0" y="0.78" textAnchor="middle" fontSize="2.0" fontWeight="800" fill="#ffffff">
-                {mp.number}
-              </text>
-              {mp.yellowCard && (
-                <rect x="1.5" y="-2.6" width="1.0" height="1.4" rx="0.2" fill="#facc15" />
-              )}
-            </g>
-          );
-        })}
-
-        {/* Away Players */}
-        {activeAway.map((mp) => {
-          const hasBall = match.ballCarrierId === mp.playerId;
-          return (
-            <g
-              key={mp.playerId}
-              style={{
-                transform: `translate(${4 + mp.x}px, ${4 + mp.y}px)`,
-                transition: `transform ${transitionMs}ms linear`,
-                willChange: 'transform'
-              }}
-            >
-              <ellipse cx="0" cy="1.85" rx="1.9" ry="0.7" fill="rgba(0,0,0,0.34)" />
-              {hasBall && (
-                <>
-                  <circle r="3.6" fill="rgba(253,224,71,0.16)" stroke="#fde047" strokeWidth="0.45" />
-                  <text
-                    x="0"
-                    y="4.6"
-                    textAnchor="middle"
-                    fontSize="2.1"
-                    fontWeight="700"
-                    fill="#fef08a"
-                  >
-                    {shortName(mp.name)}
-                  </text>
-                </>
-              )}
-              <circle
-                r="2.15"
-                fill={mp.position === 'GK' ? '#84cc16' : awayClub.primaryColor}
-                stroke={awayClub.secondaryColor || '#0f172a'}
-                strokeWidth="0.42"
-              />
-              <text x="0" y="0.78" textAnchor="middle" fontSize="2.0" fontWeight="800" fill="#ffffff">
-                {mp.number}
-              </text>
-              {mp.yellowCard && (
-                <rect x="1.5" y="-2.6" width="1.0" height="1.4" rx="0.2" fill="#facc15" />
-              )}
-            </g>
-          );
-        })}
-
-        {/* Football */}
-        <g
-          style={{
-            transform: `translate(${4 + match.ballX}px, ${4 + match.ballY}px)`,
-            transition: `transform ${Math.max(40, Math.round(transitionMs * 0.72))}ms linear`
-          }}
-        >
-          <circle cx="0.25" cy="0.35" r="1.05" fill="rgba(0,0,0,0.48)" />
-          <circle r="0.92" fill="#ffffff" stroke="#0f172a" strokeWidth="0.3" />
-          <circle cx="-0.2" cy="-0.2" r="0.28" fill="#1e293b" />
-        </g>
-      </svg>
-
-      {/* Broadcast Footer Bar */}
+      />
       <div className="flex items-center justify-between px-3 py-1.5 bg-slate-950/90 text-[11px] border-t border-white/10">
         <div className="flex items-center gap-1.5">
           <span
