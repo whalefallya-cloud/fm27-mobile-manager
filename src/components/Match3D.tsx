@@ -34,9 +34,15 @@ interface HumanPlayerRig {
   actions?: {
     idle?: THREE.AnimationAction;
     walk?: THREE.AnimationAction;
+    jog?: THREE.AnimationAction;
     run?: THREE.AnimationAction;
+    slide?: THREE.AnimationAction;
+    jump?: THREE.AnimationAction;
+    dive?: THREE.AnimationAction;
+    celebrate?: THREE.AnimationAction;
+    gk_ready?: THREE.AnimationAction;
   };
-  activeClip?: 'idle' | 'walk' | 'run';
+  activeClip?: 'idle' | 'walk' | 'jog' | 'run' | 'slide' | 'jump' | 'dive' | 'celebrate' | 'gk_ready';
   glbReady?: boolean;
 }
 
@@ -943,30 +949,57 @@ export const Match3D: React.FC<Match3DProps> = ({
       const gkAwayBodyMat = trackMat(
         new THREE.MeshStandardMaterial({ color: '#84cc16', roughness: 0.42, metalness: 0.15 })
       );
+      const ocxHairMat = trackMat(
+        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.72, metalness: 0.05 })
+      );
 
       const gltfLoader = new GLTFLoader();
-      gltfLoader.load(
-        '/models/player_rig.glb',
-        (gltf) => {
+      // Load CC0 Quaternius footballer mesh (614KB) + 21-clip CC0 football mocap library (378KB)
+      Promise.all([
+        gltfLoader.loadAsync('/models/ocx_player.glb'),
+        gltfLoader.loadAsync('/models/ocx_anims.glb')
+      ])
+        .then(([playerGltf, animsGltf]) => {
           if (disposed) return;
-          const idleClip = gltf.animations.find((c) => c.name.toLowerCase() === 'idle');
-          const walkClip = gltf.animations.find((c) => c.name.toLowerCase() === 'walk');
-          const runClip = gltf.animations.find((c) => c.name.toLowerCase() === 'run');
+          const byName = (name: string) =>
+            animsGltf.animations.find((c) => c.name === name);
+          const clips = {
+            idle: byName('Idle_Loop'),
+            walk: byName('Walk_Loop'),
+            jog: byName('Jog_Fwd_Loop'),
+            run: byName('Sprint_Loop'),
+            slide: byName('Slide_Loop'),
+            jump: byName('Jump_Loop'),
+            dive: byName('Roll'),
+            celebrate: byName('Yes') ?? byName('Dance_Loop'),
+            gk_ready: byName('Crouch_Idle_Loop')
+          };
 
           const attachRigModel = (rigs: HumanPlayerRig[], isHome: boolean) => {
             rigs.forEach((rig, idx) => {
               const isGK = idx === 0;
-              const clone = SkeletonUtils.clone(gltf.scene);
-              clone.scale.setScalar(1.55);
+              const clone = SkeletonUtils.clone(playerGltf.scene);
+              clone.scale.setScalar(1.42);
               const primaryMat = isGK ? (isHome ? gkHomeBodyMat : gkAwayBodyMat) : isHome ? homeBodyMat : awayBodyMat;
               const trimMat = isHome ? homeTrimMat : awayTrimMat;
               clone.traverse((child) => {
                 if ((child as THREE.Mesh).isMesh) {
                   const m = child as THREE.Mesh;
+                  // Use single clean full-detail body mesh (hide duplicate lower LODs)
+                  if (m.name === 'Body_LOD1' || m.name === 'Body_LOD2') {
+                    m.visible = false;
+                    return;
+                  }
                   const origName = Array.isArray(m.material)
                     ? ''
                     : (m.material as THREE.Material)?.name ?? '';
-                  m.material = origName.includes('Joints') ? trimMat : primaryMat;
+                  if (origName.includes('Hair')) {
+                    m.material = ocxHairMat;
+                  } else if (origName.includes('Eye')) {
+                    m.material = trimMat;
+                  } else {
+                    m.material = primaryMat;
+                  }
                   m.frustumCulled = false;
                 }
               });
@@ -975,26 +1008,33 @@ export const Match3D: React.FC<Match3DProps> = ({
 
               const mixer = new THREE.AnimationMixer(clone);
               glbMixers.push(mixer);
-              const idleAction = idleClip ? mixer.clipAction(idleClip) : undefined;
-              const walkAction = walkClip ? mixer.clipAction(walkClip) : undefined;
-              const runAction = runClip ? mixer.clipAction(runClip) : undefined;
-              if (idleAction) {
-                idleAction.play();
+              const actions = {
+                idle: clips.idle ? mixer.clipAction(clips.idle) : undefined,
+                walk: clips.walk ? mixer.clipAction(clips.walk) : undefined,
+                jog: clips.jog ? mixer.clipAction(clips.jog) : undefined,
+                run: clips.run ? mixer.clipAction(clips.run) : undefined,
+                slide: clips.slide ? mixer.clipAction(clips.slide) : undefined,
+                jump: clips.jump ? mixer.clipAction(clips.jump) : undefined,
+                dive: clips.dive ? mixer.clipAction(clips.dive) : undefined,
+                celebrate: clips.celebrate ? mixer.clipAction(clips.celebrate) : undefined,
+                gk_ready: clips.gk_ready ? mixer.clipAction(clips.gk_ready) : undefined
+              };
+              const initial = isGK && actions.gk_ready ? actions.gk_ready : actions.idle;
+              if (initial) {
+                initial.play();
                 mixer.update(Math.random() * 1.2);
               }
               rig.mixer = mixer;
-              rig.actions = { idle: idleAction, walk: walkAction, run: runAction };
-              rig.activeClip = 'idle';
+              rig.actions = actions;
+              rig.activeClip = isGK && actions.gk_ready ? 'gk_ready' : 'idle';
               rig.glbReady = true;
             });
           };
 
           attachRigModel(homeRigs, true);
           attachRigModel(awayRigs, false);
-        },
-        undefined,
-        () => {}
-      );
+        })
+        .catch(() => {});
 
       // Carrier Gold Halo Ring
       const halo = new THREE.Mesh(
@@ -1144,15 +1184,50 @@ export const Match3D: React.FC<Match3DProps> = ({
           rig.group.scale.y += (targetScaleY - rig.group.scale.y) * Math.min(1, dt * 12);
 
           if (rig.glbReady && rig.mixer && rig.actions) {
-            const desiredClip: 'idle' | 'walk' | 'run' =
-              moveSpeed > 2.8 ? 'run' : moveSpeed > 0.65 ? 'walk' : 'idle';
+            const myClubId = isHomeTeam ? curState.homeClubId : curState.awayClubId;
+            const gkDiving =
+              mp.position === 'GK' &&
+              ((isSaveFlash && teamFlashClub === myClubId) || (isGoalFlash && teamFlashClub !== myClubId));
+            const isTackling =
+              mp.position !== 'GK' &&
+              !isFlight &&
+              Boolean(carrierId && carrierId !== mp.playerId && distToBall < 3.4 && moveSpeed > 1.8);
+            const isKickJump =
+              Boolean(
+                curState.ballFlight &&
+                  curState.ballFlight.progress <= 0.55 &&
+                  Math.hypot(mp.x - curState.ballFlight.fromX, mp.y - curState.ballFlight.fromY) < 4.5 &&
+                  curState.ballFlight.isLofted
+              );
+            const isGoalDance =
+              isCelebrating && isHomeTeam === celebrationTeamIsHome && mp.position !== 'GK' && distToBall < 24;
+
+            let desiredClip: NonNullable<HumanPlayerRig['activeClip']> =
+              gkDiving && rig.actions.dive
+                ? 'dive'
+                : isGoalDance && rig.actions.celebrate
+                  ? 'celebrate'
+                  : isTackling && rig.actions.slide
+                    ? 'slide'
+                    : isKickJump && rig.actions.jump
+                      ? 'jump'
+                      : mp.position === 'GK' && moveSpeed < 1.2 && rig.actions.gk_ready
+                        ? 'gk_ready'
+                        : moveSpeed > 3.2 && rig.actions.run
+                          ? 'run'
+                          : moveSpeed > 1.7 && rig.actions.jog
+                            ? 'jog'
+                            : moveSpeed > 0.55 && rig.actions.walk
+                              ? 'walk'
+                              : 'idle';
+
             if (rig.activeClip !== desiredClip) {
               const prevAction = rig.activeClip ? rig.actions[rig.activeClip] : undefined;
-              const nextAction = rig.actions[desiredClip];
+              const nextAction = rig.actions[desiredClip] ?? rig.actions.idle;
               if (nextAction) {
-                nextAction.reset().fadeIn(0.18).play();
+                nextAction.reset().fadeIn(0.16).play();
                 if (prevAction && prevAction !== nextAction) {
-                  prevAction.fadeOut(0.18);
+                  prevAction.fadeOut(0.16);
                 }
                 rig.activeClip = desiredClip;
               }
@@ -1161,10 +1236,12 @@ export const Match3D: React.FC<Match3DProps> = ({
             if (curAction) {
               curAction.timeScale =
                 rig.activeClip === 'run'
-                  ? clampVal(moveSpeed * 0.28 * animSpeedMult, 0.9, 2.2)
-                  : rig.activeClip === 'walk'
-                    ? clampVal(moveSpeed * 0.42 * animSpeedMult, 0.85, 1.9)
-                    : 1.0;
+                  ? clampVal(moveSpeed * 0.25 * animSpeedMult, 0.9, 2.2)
+                  : rig.activeClip === 'jog'
+                    ? clampVal(moveSpeed * 0.34 * animSpeedMult, 0.85, 2.0)
+                    : rig.activeClip === 'walk'
+                      ? clampVal(moveSpeed * 0.48 * animSpeedMult, 0.8, 1.8)
+                      : 1.0;
             }
             rig.mixer.update(dt);
           } else {
