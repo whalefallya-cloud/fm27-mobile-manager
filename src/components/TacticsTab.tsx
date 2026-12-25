@@ -373,43 +373,44 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* First Column MUST be 一线队; 2 rows so zero horizontal scroll on mobile */}
+      {/* First Column MUST be 一线队; 2 rows with crisp icons so zero horizontal scroll on mobile */}
       <div className="bg-slate-900 p-1.5 rounded-xl border border-slate-800 space-y-1">
         <div className="grid grid-cols-4 gap-1">
           {(
             [
-              ['squad', `一线队(${firstTeamPlayers.length})`],
-              ['board', '战术板'],
-              ['matrix', '位置分布'],
-              ['training', '训练']
+              ['squad', `一线队(${firstTeamPlayers.length})`, Users],
+              ['board', '战术板', Move],
+              ['matrix', '位置分布', Layers],
+              ['training', '训练', Dumbbell]
             ] as const
-          ).map(([key, label]) => (
+          ).map(([key, label, Icon]) => (
             <button
               key={key}
               onClick={() => setSubTab(key)}
-              className={`py-2 px-1 rounded-lg text-[11px] font-bold truncate transition ${
+              className={`py-2 px-1 rounded-lg text-[10.5px] font-bold truncate transition flex flex-col items-center justify-center gap-0.5 ${
                 subTab === key
                   ? 'bg-emerald-600 text-white shadow'
                   : 'text-slate-400 hover:text-white bg-slate-950/40'
               }`}
             >
-              {label}
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate max-w-full">{label}</span>
             </button>
           ))}
         </div>
         <div className="grid grid-cols-4 gap-1">
           {(
             [
-              ['medical', `医学中心(${clubInjuredPlayers.length})`],
-              ['staff', `职员 (${clubStaff.length})`],
-              ['youth', `青训 (${youthPlayers.length})`],
-              ['finance', '财务商务']
+              ['medical', `医学(${clubInjuredPlayers.length})`, HeartPulse],
+              ['staff', `职员(${clubStaff.length})`, Briefcase],
+              ['youth', `青训(${youthPlayers.length})`, GraduationCap],
+              ['finance', '财务商务', Landmark]
             ] as const
-          ).map(([key, label]) => (
+          ).map(([key, label, Icon]) => (
             <button
               key={key}
               onClick={() => setSubTab(key)}
-              className={`py-1.5 px-1 rounded-lg text-[11px] font-bold truncate transition ${
+              className={`py-1.5 px-1 rounded-lg text-[10.5px] font-bold truncate transition flex flex-col items-center justify-center gap-0.5 ${
                 subTab === key
                   ? 'bg-emerald-600 text-white shadow'
                   : key === 'youth' && state.youthTrial.intakeReady
@@ -419,7 +420,8 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       : 'text-slate-400 hover:text-white bg-slate-950/40'
               }`}
             >
-              {label}
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate max-w-full">{label}</span>
             </button>
           ))}
         </div>

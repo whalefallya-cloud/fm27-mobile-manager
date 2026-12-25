@@ -5115,16 +5115,35 @@ export function lookupRealCareerHistory(
       avgRating,
       marketValue: derivedValue
     });
-    valueHistory.push({
-      label: `${String(r.season).slice(-2)}/${String(r.season + 1).slice(-2)}`,
-      value: derivedValue
-    });
+    const label = `${String(r.season).slice(-2)}/${String(r.season + 1).slice(-2)}`;
+    const existingIdx = valueHistory.findIndex((p) => p.label === label);
+    if (existingIdx !== -1) {
+      valueHistory[existingIdx] = { label, value: Math.max(valueHistory[existingIdx].value, derivedValue) };
+    } else {
+      valueHistory.push({ label, value: derivedValue });
+    }
   }
+
+  const lastRealValue = valueHistory.length > 0 ? valueHistory[valueHistory.length - 1].value : currentValue;
+  const anchoredCurrentValue =
+    sorted.some((r) => typeof r.marketValue === 'number' && r.marketValue > 0)
+      ? lastRealValue
+      : currentValue;
 
   valueHistory.push({
     label: `${String(currentSeason).slice(-2)}/${String(currentSeason + 1).slice(-2)}`,
-    value: currentValue
+    value: anchoredCurrentValue
   });
 
   return { careerHistory, valueHistory };
+}
+
+export function getLatestRealMarketValue(englishName: string | undefined): number | null {
+  if (!englishName) return null;
+  const rows = REAL_CAREER_HISTORY[englishName.trim().toLowerCase()];
+  if (!rows || rows.length === 0) return null;
+  const withVal = rows
+    .filter((r) => typeof r.marketValue === 'number' && r.marketValue > 0)
+    .sort((a, b) => b.season - a.season || b.appearances - a.appearances);
+  return withVal.length > 0 ? (withVal[0].marketValue ?? null) : null;
 }

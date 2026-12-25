@@ -511,7 +511,7 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                       ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                       : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
                 return (
-                  <div className="rounded-xl p-3 bg-gradient-to-r from-slate-800/80 via-slate-800/60 to-slate-900/80 border border-slate-700/70 flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="rounded-xl p-3 bg-slate-900 border border-slate-700/80 flex flex-wrap items-center justify-between gap-2.5 shadow-sm">
                     <div className="flex items-center gap-3 flex-wrap">
                       <div>
                         <div className="text-[10px] text-slate-400">当前合同到期</div>

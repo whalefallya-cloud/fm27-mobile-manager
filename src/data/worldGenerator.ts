@@ -72,7 +72,7 @@ import { refreshAgentPitches } from '../engine/rivalryAndAgentEngine';
 import { seedInitialScoutBriefings } from '../engine/scoutingEngine';
 import { seedInitialStaffBriefings } from '../engine/staffBriefingsEngine';
 import { createDomesticCupDraw, triggerBoardMeeting } from '../engine/boardAndCupDrawEngine';
-import { lookupRealCareerHistory } from './realCareerHistory';
+import { getLatestRealMarketValue, lookupRealCareerHistory } from './realCareerHistory';
 
 const EURO_FIRST = [
   'Lucas', 'Oliver', 'Mateo', 'Hugo', 'Liam', 'Noah', 'Leo', 'Ethan',
@@ -515,7 +515,9 @@ export function createPlayer(opts: {
   const maxDefaultPA = opts.name ? 200 : opts.isYouth ? 168 : 158;
   const pa = clamp(opts.targetPA ?? ca + defaultPotGain, ca, maxDefaultPA);
   const contractEndSeason = lookupRealContractEndSeason(opts.englishName, opts.season, age);
-  const marketValue = calculateMarketValue(ca, pa, age, undefined, opts.pos, contractEndSeason - opts.season);
+  const formulaMarketValue = calculateMarketValue(ca, pa, age, undefined, opts.pos, contractEndSeason - opts.season);
+  const realMv = getLatestRealMarketValue(opts.englishName);
+  const marketValue = realMv && realMv > 0 ? realMv : formulaMarketValue;
 
   const secondaryMap: Record<Position, Position | undefined> = {
     GK: undefined,

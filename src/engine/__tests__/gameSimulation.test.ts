@@ -382,7 +382,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
 
     // 1. Realistic market value calibration (no €2.5亿+ / €3.15亿 filler bugs) & real stars starting
     const allPlayers = Object.values(state.players);
-    expect(allPlayers.every((p) => p.marketValue <= 185_000_000)).toBe(true);
+    expect(allPlayers.every((p) => p.marketValue <= 210_000_000)).toBe(true);
     const mbappe = allPlayers.find((p) => p.clubId === 'real_madrid' && p.name === '基利安·姆巴佩')!;
     const bellingham = allPlayers.find((p) => p.clubId === 'real_madrid' && p.name === '裘德·贝林厄姆')!;
     expect(rm.tactics.lineup).toContain(mbappe.id);
