@@ -33,16 +33,40 @@ export function recalibrateWindowTransferBudgets(
         ? clamp(Math.round(18 - ((club.reputation - 70) / 26) * 14), 1, 18)
         : clamp(Math.round(18 - ((club.reputation - 57) / 18) * 14), 1, 20);
     const perfDelta = expectedRank - rank; // positive = outperforming
-    const cashHealth = club.balance >= 60_000_000 ? 1.15 : club.balance >= 20_000_000 ? 1.0 : club.balance >= 0 ? 0.8 : 0.55;
-    const perfMult = clamp(1 + perfDelta * 0.035, 0.78, 1.32);
+    const cashHealth = club.balance >= 80_000_000 ? 1.15 : club.balance >= 25_000_000 ? 1.0 : club.balance >= 0 ? 0.78 : 0.45;
+    const perfMult = clamp(1 + perfDelta * 0.032, 0.76, 1.3);
+
+    // League commercial/TV revenue multiplier (real European football spending gaps)
+    const leagueMult =
+      league.id === 'premier_league'
+        ? 1.4
+        : league.id === 'championship'
+          ? 0.36
+          : league.tier === 2
+            ? 0.22
+            : league.id === 'eredivisie' || league.id === 'primeira_liga'
+              ? 0.52
+              : league.id === 'la_liga' || league.id === 'bundesliga'
+                ? 0.96
+                : league.id === 'serie_a' || league.id === 'ligue_1'
+                  ? 0.88
+                  : 0.75;
+
+    // Non-linear club stature curve so €120m+ giants and €8m mid-table clubs separate realistically
+    const statureBase = Math.pow(Math.max(45, club.reputation - 32) / 60, 2.55) * 95_000_000;
+    const summerTarget = Math.max(
+      1_500_000,
+      Math.round(((statureBase * leagueMult + Math.max(0, club.balance) * 0.12) * perfMult * cashHealth) / 250_000) * 250_000
+    );
 
     if (windowType === 'winter') {
-      const baseWinter =
-        Math.round(
-          ((club.reputation * 165_000 + Math.max(0, club.balance) * 0.07) * perfMult * cashHealth) /
-            100_000
-        ) * 100_000;
-      const adjusted = Math.max(1_000_000, Math.round((club.transferBudget * 0.45 + baseWinter * 0.75) / 100_000) * 100_000);
+      // Winter budgets are normally ~28-35% of summer allocation + capped leftover rollover
+      const winterCore = summerTarget * 0.3;
+      const rollover = Math.min(club.transferBudget * 0.45, summerTarget * 0.38);
+      const adjusted = Math.max(
+        1_000_000,
+        Math.round((winterCore + rollover) / 100_000) * 100_000
+      );
       const diff = adjusted - club.transferBudget;
       club.transferBudget = adjusted;
       if (club.id === state.userClubId) {
@@ -75,15 +99,10 @@ export function recalibrateWindowTransferBudgets(
         });
       }
     } else {
-      const baseSummer =
-        Math.round(
-          ((club.reputation * 340_000 + Math.max(0, club.balance) * 0.14) * perfMult * cashHealth) /
-            250_000
-        ) * 250_000;
-      club.transferBudget = Math.max(2_000_000, baseSummer);
+      club.transferBudget = summerTarget;
       club.wageBudget = Math.max(
         club.wageBudget,
-        Math.round((club.reputation * 26_000 * cashHealth) / 10_000) * 10_000
+        Math.round((club.reputation * 28_000 * Math.max(0.65, leagueMult) * cashHealth) / 10_000) * 10_000
       );
       if (club.id === state.userClubId) {
         state.news.unshift({

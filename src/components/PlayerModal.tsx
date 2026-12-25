@@ -594,17 +594,28 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                   })}
                 </svg>
 
-                <div className="flex-1 space-y-2 text-xs">
-                  <div className="text-slate-300 flex items-center gap-1 font-medium">
-                    <Activity className="w-3.5 h-3.5 text-emerald-400" />
-                    体能 {player.fitness}% · 士气 {player.morale}%
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="h-1.5 rounded-full bg-slate-700 overflow-hidden">
-                      <div className="h-full bg-emerald-500" style={{ width: `${player.fitness}%` }} />
+                <div className="flex-1 space-y-2.5 text-xs">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] font-semibold">
+                        <span className="text-slate-300 flex items-center gap-1">
+                          <Activity className="w-3 h-3 text-emerald-400" />
+                          体能
+                        </span>
+                        <span className="text-emerald-400 font-black">{player.fitness}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-slate-700 overflow-hidden">
+                        <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: `${player.fitness}%` }} />
+                      </div>
                     </div>
-                    <div className="h-1.5 rounded-full bg-slate-700 overflow-hidden">
-                      <div className="h-full bg-sky-500" style={{ width: `${player.morale}%` }} />
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px] font-semibold">
+                        <span className="text-slate-300">士气</span>
+                        <span className="text-sky-400 font-black">{player.morale}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-slate-700 overflow-hidden">
+                        <div className="h-full bg-sky-500 rounded-full transition-all" style={{ width: `${player.morale}%` }} />
+                      </div>
                     </div>
                   </div>
                   <div className="text-[11px] text-slate-400">
