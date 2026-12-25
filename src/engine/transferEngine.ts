@@ -48,6 +48,57 @@ export function getTransferWindowLabel(isoDate: string, fallbackSeason: number):
   return `${y}冬窗`;
 }
 
+export function isTransferWindowOpen(isoDate: string): boolean {
+  const [, m, d] = isoDate.split('-').map(Number);
+  if (!m || !d) return false;
+  if (m === 7 || m === 8 || (m === 9 && d <= 2)) return true;
+  if (m === 1 || (m === 2 && d <= 2)) return true;
+  return false;
+}
+
+export function getClubOverdraftLimit(club: GameState['clubs'][string]): number {
+  return -Math.round(Math.max(15_000_000, club.reputation * 700_000));
+}
+
+export function hasPlayerMovedThisWindow(state: GameState, playerId: string): boolean {
+  const winLabel = getTransferWindowLabel(state.currentDate, state.season);
+  if (
+    (state.globalTransfers ?? []).some(
+      (t) =>
+        t.playerId === playerId &&
+        t.season === state.season &&
+        t.windowLabel === winLabel &&
+        t.kind !== 'free'
+    )
+  ) {
+    return true;
+  }
+  for (const club of Object.values(state.clubs)) {
+    if (
+      (club.transferLog ?? []).some(
+        (r) =>
+          r.playerId === playerId &&
+          r.season === state.season &&
+          r.windowLabel === winLabel &&
+          (r.kind === 'in' || r.kind === 'out')
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function getSeasonTransferCount(state: GameState, playerId: string): number {
+  const seen = new Set<string>();
+  for (const t of state.globalTransfers ?? []) {
+    if (t.playerId === playerId && t.season === state.season && t.kind === 'transfer') {
+      seen.add(`${t.fromClubId}->${t.toClubId}`);
+    }
+  }
+  return seen.size;
+}
+
 export function getTransferCooldownRemaining(
   state: GameState,
   playerId: string
@@ -161,6 +212,21 @@ export function evaluateTransferProposal(
     };
   }
 
+  if (player.clubId && hasPlayerMovedThisWindow(state, playerId)) {
+    return {
+      outcome: 'walk_away',
+      cooldownBlocked: true,
+      message: `${player.name} 在本转会窗内已完成过一次转会/租借注册，按足球转会规范同一窗口内无法再次转会！`
+    };
+  }
+  if (player.clubId && getSeasonTransferCount(state, playerId) >= 2) {
+    return {
+      outcome: 'walk_away',
+      cooldownBlocked: true,
+      message: `${player.name} 本赛季已达转会注册次数上限（FIFA 规定单季最多效力 2 家新俱乐部），本赛季无法再次转会！`
+    };
+  }
+
   const willingness = checkPlayerWillingness(state, player);
   if (!willingness.willing) {
     return {
@@ -204,10 +270,10 @@ export function evaluateTransferProposal(
       counterInstallmentsFee: Math.min(installments, Math.round(userClub.transferBudget * 0.4))
     };
   }
-  if (userClub.balance - terms.baseFee < -80_000_000) {
+  if (userClub.balance - terms.baseFee < getClubOverdraftLimit(userClub)) {
     return {
       outcome: 'counter',
-      message: `俱乐部亏损透支已触及财政警戒线，董事会暂无法批复 ${formatMoney(terms.baseFee)} 即期首付。`,
+      message: `俱乐部亏损透支已触及财政公平（PSR/FFP）红线（上限 ${formatMoney(Math.abs(getClubOverdraftLimit(userClub)))}），董事会暂无法批复 ${formatMoney(terms.baseFee)} 即期首付。`,
       counterBaseFee: Math.max(50_000, Math.round((userClub.transferBudget * 0.55) / 50_000) * 50_000),
       counterInstallmentsFee: Math.min(installments, Math.round(userClub.transferBudget * 0.45))
     };
@@ -215,12 +281,15 @@ export function evaluateTransferProposal(
 
   const sellingClub = player.clubId ? state.clubs[player.clubId] : null;
   const { expectedFee } = getClubExpectedValuation(state, player);
-  const sellOnWeight = player.age <= 22 ? 0.011 : 0.0075;
+  // Realistic clause weighting: cap add-on valuation at 40% of guaranteed fee and prevent sell-on cheesing
+  const cappedAddOn = Math.min(Math.max(0, terms.addOnFee), Math.round(totalCommitment * 0.4));
+  const safeSellOnPct = clamp(terms.sellOnPct, 0, 25);
+  const sellOnWeight = player.age <= 22 ? 0.005 : 0.003;
   const effectiveOffer =
     terms.baseFee +
     installments * 0.88 +
-    terms.addOnFee * 0.65 +
-    player.marketValue * (terms.sellOnPct * sellOnWeight);
+    cappedAddOn * 0.55 +
+    player.marketValue * (safeSellOnPct * sellOnWeight);
 
   if (effectiveOffer >= expectedFee) {
     return {
@@ -374,10 +443,10 @@ export function completeTransferSigning(
   const upfrontCash = bid.baseFee + contract.signingBonus + agentFee;
   const totalBudgetHit = bid.baseFee + installments;
 
-  if (totalBudgetHit > userClub.transferBudget || userClub.balance - upfrontCash < -80_000_000) {
+  if (totalBudgetHit > userClub.transferBudget || userClub.balance - upfrontCash < getClubOverdraftLimit(userClub)) {
     return {
       ok: false,
-      message: `转会预算不足：本笔需占用预算 ${formatMoney(totalBudgetHit)}，可用预算 ${formatMoney(userClub.transferBudget)}。`
+      message: `转会预算或财政公平红线不足：本笔需占用预算 ${formatMoney(totalBudgetHit)}，可用预算 ${formatMoney(userClub.transferBudget)}。`
     };
   }
 
@@ -794,6 +863,37 @@ export function finalizeIncomingSale(state: GameState, offer: GameState['transfe
   userClub.tactics.lineup = userClub.tactics.lineup.map((id) => (id === player.id ? '' : id));
   userClub.tactics.bench = userClub.tactics.bench.filter((id) => id !== player.id);
 
+  // Cancel any stale pending transfer deals involving this newly sold player
+  for (const d of state.pendingTransfers ?? []) {
+    if (d.playerId === player.id && d.stage !== 'completed' && d.stage !== 'collapsed') {
+      d.stage = 'collapsed';
+      d.lastMessage = `${player.name} 已被出售至 ${buyer.shortName}，相关待处理流程自动关闭。`;
+    }
+  }
+
+  state.globalTransfers ??= [];
+  const buyerLeague = state.leagues[buyer.leagueId];
+  state.globalTransfers.unshift({
+    id: uid('gtr'),
+    date: state.currentDate,
+    season: state.season,
+    windowLabel,
+    playerId: player.id,
+    playerName: player.name,
+    age: player.age,
+    posLabel: positionLabel(player.position),
+    ca: player.ca,
+    fromClubId: userClub.id,
+    fromClubName: userClub.name,
+    toClubId: buyer.id,
+    toClubName: buyer.name,
+    leagueId: buyer.leagueId,
+    leagueName: buyerLeague?.name ?? buyer.country,
+    fee: offer.fee,
+    kind: 'transfer',
+    storyHeadline: `重磅转出：${buyer.shortName} ${formatMoney(offer.fee)} 签下 ${userClub.shortName} ${player.name}`
+  });
+
   (userClub.transferLog ??= []).unshift({
     id: uid('tr'),
     season: state.season,
@@ -880,11 +980,17 @@ export function evaluateAndCompleteLoan(
   if (cooldown > 0) {
     return { ok: false, message: `谈判冷却期尚余 ${cooldown} 天（需满2周后重谈）。` };
   }
+  if (!isTransferWindowOpen(state.currentDate)) {
+    return { ok: false, message: '当前转会窗口已关闭，暂无法完成租借注册！请在夏窗或冬窗开启后操作。' };
+  }
+  if (hasPlayerMovedThisWindow(state, playerId)) {
+    return { ok: false, message: `${player.name} 本转会窗已完成过转会/租借，同一窗口内无法再次租借转投。` };
+  }
   const willing = checkPlayerWillingness(state, player);
   if (!willing.willing) return { ok: false, message: willing.reason! };
 
-  if (terms.loanFee > userClub.balance) {
-    return { ok: false, message: '俱乐部现金不足以支付租借费。' };
+  if (terms.loanFee > userClub.transferBudget || terms.loanFee > userClub.balance - getClubOverdraftLimit(userClub)) {
+    return { ok: false, message: `可用转会预算（${formatMoney(userClub.transferBudget)}）或现金余额不足以支付租借费。` };
   }
 
   const parentClub = state.clubs[player.clubId];
@@ -918,8 +1024,24 @@ export function evaluateAndCompleteLoan(
   const windowLabel = getTransferWindowLabel(state.currentDate, state.season);
   if (parentClub) {
     parentClub.balance += terms.loanFee;
+    const parentShare = clamp((parentClub.budgetPools?.transferSharePct ?? 75) / 100, 0.4, 0.9);
+    parentClub.transferBudget += Math.round(terms.loanFee * parentShare);
     parentClub.tactics.lineup = parentClub.tactics.lineup.map((id) => (id === player.id ? '' : id));
     parentClub.tactics.bench = parentClub.tactics.bench.filter((id) => id !== player.id);
+    (parentClub.transferLog ??= []).unshift({
+      id: uid('tr'),
+      season: state.season,
+      windowLabel,
+      kind: 'out',
+      playerName: player.name,
+      playerId: player.id,
+      age: player.age,
+      posLabel: positionLabel(player.position),
+      nationality: player.nationality,
+      otherClubName: `${userClub.shortName} (外租)`,
+      feeText: terms.loanFee > 0 ? `租借 ${formatMoney(terms.loanFee)}` : '纯外租',
+      feeAmount: terms.loanFee
+    });
   }
   (userClub.transferLog ??= []).unshift({
     id: uid('tr'),
@@ -936,6 +1058,28 @@ export function evaluateAndCompleteLoan(
     feeAmount: terms.loanFee
   });
   userClub.balance -= terms.loanFee;
+  userClub.transferBudget = Math.max(0, userClub.transferBudget - terms.loanFee);
+  state.globalTransfers ??= [];
+  state.globalTransfers.unshift({
+    id: uid('gtr'),
+    date: state.currentDate,
+    season: state.season,
+    windowLabel,
+    playerId: player.id,
+    playerName: player.name,
+    age: player.age,
+    posLabel: positionLabel(player.position),
+    ca: player.ca,
+    fromClubId: parentClub?.id ?? 'free',
+    fromClubName: parentClub?.name ?? '租借',
+    toClubId: userClub.id,
+    toClubName: userClub.name,
+    leagueId: userClub.leagueId,
+    leagueName: state.leagues[userClub.leagueId]?.name ?? userClub.country,
+    fee: terms.loanFee,
+    kind: 'loan',
+    storyHeadline: `租借官宣：${userClub.shortName} 租借引进 ${player.name}`
+  });
   player.loanOriginalClubId = player.clubId;
   player.loanFromClubId = player.clubId;
   player.clubId = userClub.id;
@@ -1046,6 +1190,11 @@ export function acceptOutgoingLoanOffer(
     return { ok: true, message: `已拒绝 ${borrower.name} 对 ${player.name} 的租借申请。` };
   }
 
+  if (areArchRivals(state.clubs, userClub.id, borrower.id)) {
+    offer.status = 'rejected';
+    return { ok: false, message: `【死敌禁令】不可将球员直接外租至死敌 ${borrower.name}。` };
+  }
+
   const windowLabel = getTransferWindowLabel(state.currentDate, state.season);
   offer.status = 'accepted';
   userClub.balance += offer.fee;
@@ -1073,10 +1222,34 @@ export function acceptOutgoingLoanOffer(
   player.loanOriginalClubId = userClub.id;
   player.clubId = borrower.id;
   player.isYouth = false;
+  player.registeredLeague = false;
+  player.registeredEurope = false;
   player.loanListed = false;
   player.loanEndSeason = state.season;
   player.loanWagePct = offer.wagePct ?? 80;
   player.loanBuyOptionFee = offer.buyOptionFee;
+
+  state.globalTransfers ??= [];
+  state.globalTransfers.unshift({
+    id: uid('gtr'),
+    date: state.currentDate,
+    season: state.season,
+    windowLabel,
+    playerId: player.id,
+    playerName: player.name,
+    age: player.age,
+    posLabel: positionLabel(player.position),
+    ca: player.ca,
+    fromClubId: userClub.id,
+    fromClubName: userClub.name,
+    toClubId: borrower.id,
+    toClubName: borrower.name,
+    leagueId: borrower.leagueId,
+    leagueName: state.leagues[borrower.leagueId]?.name ?? borrower.country,
+    fee: offer.fee,
+    kind: 'loan',
+    storyHeadline: `外租锻炼：${userClub.shortName} 将 ${player.name} 外租至 ${borrower.shortName}`
+  });
 
   state.news.unshift({
     id: uid('news'),
@@ -1120,6 +1293,9 @@ export function submitPendingClubBid(
   const player = state.players[playerId];
   const userClub = state.clubs[state.userClubId];
   if (!player) return { ok: false, message: '未找到目标球员。' };
+  if (!isTransferWindowOpen(state.currentDate)) {
+    return { ok: false, message: '当前转会窗口已关闭，暂无法提交正式转会报价！请等待夏窗或冬窗开启。' };
+  }
   const willing = checkPlayerWillingness(state, player);
   if (!willing.willing) {
     return { ok: false, message: willing.reason! };
@@ -1132,6 +1308,12 @@ export function submitPendingClubBid(
       message: `${player.name} 仍处于转会谈判破裂冷却期内（尚余 ${cd} 天）。`
     };
   }
+  if (player.clubId && hasPlayerMovedThisWindow(state, playerId)) {
+    return {
+      ok: false,
+      message: `${player.name} 本转会窗已完成过转会/租借，同一窗口内无法再次求购！`
+    };
+  }
 
   const totalCost = terms.baseFee + (terms.installmentsFee ?? 0);
   if (totalCost > userClub.transferBudget) {
@@ -1140,10 +1322,10 @@ export function submitPendingClubBid(
       message: `首付 + 分期合计 ${formatMoney(totalCost)} 超出当前可用转会预算（${formatMoney(userClub.transferBudget)}）。`
     };
   }
-  if (userClub.balance - terms.baseFee < -80_000_000) {
+  if (userClub.balance - terms.baseFee < getClubOverdraftLimit(userClub)) {
     return {
       ok: false,
-      message: `俱乐部现金流透支过多，暂无法批复 ${formatMoney(terms.baseFee)} 首付。`
+      message: `俱乐部现金流已触及财政公平（PSR/FFP）红线，暂无法批复 ${formatMoney(terms.baseFee)} 首付。`
     };
   }
 
@@ -1222,6 +1404,9 @@ export function submitPendingLoanBid(
   const player = state.players[playerId];
   const userClub = state.clubs[state.userClubId];
   if (!player) return { ok: false, message: '未找到目标球员。' };
+  if (!isTransferWindowOpen(state.currentDate)) {
+    return { ok: false, message: '当前转会窗口已关闭，暂无法提交租借报价！' };
+  }
   const willing = checkPlayerWillingness(state, player);
   if (!willing.willing) {
     return { ok: false, message: willing.reason! };
@@ -1230,6 +1415,9 @@ export function submitPendingLoanBid(
   const cd = getTransferCooldownRemaining(state, playerId);
   if (cd > 0) {
     return { ok: false, message: `转会冷却期中（尚余 ${cd} 天）。` };
+  }
+  if (hasPlayerMovedThisWindow(state, playerId)) {
+    return { ok: false, message: `${player.name} 本转会窗已完成过转会/租借，同一窗口内无法再次租借！` };
   }
   if (loanTerms.loanFee > userClub.transferBudget && loanTerms.loanFee > userClub.balance) {
     return { ok: false, message: `可用转会预算（${formatMoney(userClub.transferBudget)}）不足以支付租借费。` };
@@ -1543,9 +1731,16 @@ export function processPendingTransferDeals(
 
     if (deal.stage === 'medical' && deal.contract) {
       const signRes = completeTransferSigning(state, player.id, deal.bid, deal.contract);
-      deal.stage = signRes.ok ? 'completed' : 'collapsed';
-      deal.lastMessage = signRes.message;
-      deal.history.unshift(`[${state.currentDate}] ${signRes.message}`);
+      if (!signRes.ok && signRes.message.includes('周薪')) {
+        // Don't collapse or blacklist on wage-cap snag; let manager adjust contract or wage budget
+        deal.stage = 'agent_counter';
+        deal.lastMessage = `${signRes.message}（交易未破裂，请调整工资预算或下调周薪后重新提交）`;
+        deal.history.unshift(`[${state.currentDate}] ${deal.lastMessage}`);
+      } else {
+        deal.stage = signRes.ok ? 'completed' : 'collapsed';
+        deal.lastMessage = signRes.message;
+        deal.history.unshift(`[${state.currentDate}] ${signRes.message}`);
+      }
     }
   }
 }

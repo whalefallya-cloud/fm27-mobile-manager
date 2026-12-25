@@ -30,6 +30,7 @@ import {
   holdPlayerTalk,
   promoteYouthPlayer,
   releasePlayerWithSeverance,
+  respondToIncomingOffer,
   runDailyTrainingAction,
   runInteractiveEuropeanDraw,
   runInteractiveEuropeanDrawSingleStep,
@@ -59,6 +60,7 @@ import {
   exerciseLoanBuyOption,
   getClubExpectedValuation,
   getTransferCooldownRemaining,
+  hasPlayerMovedThisWindow,
   stampFailedTransferCooldown
 } from '../transferEngine';
 import {
@@ -748,6 +750,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     proState.clubs['chelsea'].balance = 200_000_000;
     proState.clubs['chelsea'].transferBudget = 180_000_000;
 
+    proState.currentDate = '2027-01-10'; // Open winter transfer window for formal staged bid
     const submitBidRes = submitPendingClubBid(proState, target.id, {
       baseFee: Math.round(expectedFee * 1.15),
       installmentsFee: 0,
@@ -1072,7 +1075,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     // 1. Arch-rival matrix & transfer/loan blocks (Real Madrid vs Barcelona!)
     expect(areArchRivals(state.clubs, 'real_madrid', 'barcelona')).toBe(true);
     expect(areArchRivals(state.clubs, 'arsenal', 'tottenham')).toBe(true);
-    expect(areArchRivals(state.clubs, 'arsenal', 'chelsea')).toBe(true);
+    expect(areArchRivals(state.clubs, 'arsenal', 'chelsea')).toBe(false);
     expect(areArchRivals(state.clubs, 'inter', 'ac_milan')).toBe(true);
     expect(areArchRivals(state.clubs, 'bayern', 'dortmund')).toBe(true);
 
@@ -1573,6 +1576,122 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(parsed.state?.userClubId ?? parsed.userClubId).toBe('arsenal');
     // Import gracefully skips IndexedDB in node environment only if unavailable; verify function exists
     expect(typeof importSaveFromJson).toBe('function');
+  });
+
+  it('validates V2.3.1 transfer integrity: same-window lock, window-open gate, countered accept, loan budget, free-agent caps & London rivalry fix', () => {
+    const state = createNewGameWorld('arsenal', '测试主帅');
+    state.currentDate = '2026-07-20';
+    state.clubs.arsenal.transferBudget = 200_000_000;
+    state.clubs.arsenal.balance = 200_000_000;
+
+    // 1. London non-arch-rivals (Arsenal <-> Chelsea) are allowed; true arch-rivals remain blocked
+    expect(areArchRivals(state.clubs, 'arsenal', 'chelsea')).toBe(false);
+    expect(areArchRivals(state.clubs, 'arsenal', 'tottenham')).toBe(true);
+    expect(areArchRivals(state.clubs, 'real_madrid', 'barcelona')).toBe(true);
+
+    // 2. Closed transfer window blocks new formal bids & loans
+    const target = Object.values(state.players).find(
+      (p) => p.clubId === 'brighton' && !p.isYouth && p.ca >= 130 && p.ca <= 155
+    )!;
+    state.currentDate = '2026-10-15';
+    const closedBid = submitPendingClubBid(state, target.id, {
+      baseFee: 20_000_000,
+      installmentsFee: 0,
+      addOnFee: 0,
+      sellOnPct: 0,
+      round: 1
+    });
+    expect(closedBid.ok).toBe(false);
+    expect(closedBid.message).toContain('窗口已关闭');
+
+    const closedLoan = evaluateAndCompleteLoan(state, target.id, {
+      loanFee: 1_000_000,
+      wagePct: 80,
+      buyOptionFee: 0,
+      squadStatus: '重要轮换'
+    });
+    expect(closedLoan.ok).toBe(false);
+    expect(closedLoan.message).toContain('窗口已关闭');
+
+    // 3. Same-window double-transfer lock blocks buying a player who already moved this window
+    state.currentDate = '2026-07-20';
+    state.globalTransfers ??= [];
+    state.globalTransfers.unshift({
+      id: 'gtr_test_moved',
+      date: '2026-07-16',
+      season: state.season,
+      windowLabel: '2026夏窗',
+      playerId: target.id,
+      playerName: target.name,
+      age: target.age,
+      posLabel: '中场',
+      ca: target.ca,
+      fromClubId: 'bournemouth',
+      fromClubName: '伯恩茅斯',
+      toClubId: 'brighton',
+      toClubName: '布莱顿',
+      leagueId: 'premier_league',
+      leagueName: '英超',
+      fee: 15_000_000,
+      kind: 'transfer',
+      storyHeadline: 'test'
+    });
+    expect(hasPlayerMovedThisWindow(state, target.id)).toBe(true);
+    const doubleBid = submitPendingClubBid(state, target.id, {
+      baseFee: 30_000_000,
+      installmentsFee: 0,
+      addOnFee: 0,
+      sellOnPct: 0,
+      round: 1
+    });
+    expect(doubleBid.ok).toBe(false);
+    expect(doubleBid.message).toContain('同一窗口内');
+
+    // 4. Loan deducts user transferBudget and logs to parentClub + globalTransfers
+    const loanTarget = Object.values(state.players).find(
+      (p) => p.clubId === 'brighton' && p.id !== target.id && !p.isYouth && p.ca <= 155
+    )!;
+    loanTarget.loanListed = true;
+    const budgetBefore = state.clubs.arsenal.transferBudget;
+    const parentLogBefore = (state.clubs.brighton.transferLog ?? []).length;
+    const loanRes = evaluateAndCompleteLoan(state, loanTarget.id, {
+      loanFee: 2_000_000,
+      wagePct: 80,
+      buyOptionFee: 0,
+      squadStatus: '重要轮换'
+    });
+    expect(loanRes.ok).toBe(true);
+    expect(state.clubs.arsenal.transferBudget).toBe(budgetBefore - 2_000_000);
+    expect((state.clubs.brighton.transferLog ?? []).length).toBe(parentLogBefore + 1);
+    expect((state.globalTransfers ?? []).some((g) => g.playerId === loanTarget.id && g.kind === 'loan')).toBe(true);
+
+    // 5. respondToIncomingOffer accepts 'countered' incoming transfer offers & writes globalTransfers
+    const sellPlayer = Object.values(state.players).find(
+      (p) => p.clubId === 'arsenal' && !p.isYouth && !p.loanFromClubId
+    )!;
+    state.transferOffers.push({
+      id: 'offer_countered_test',
+      kind: 'transfer',
+      playerId: sellPlayer.id,
+      fromClubId: 'chelsea',
+      toClubId: 'arsenal',
+      date: state.currentDate,
+      isIncomingToUser: true,
+      fee: 25_000_000,
+      round: 2,
+      status: 'countered'
+    });
+    const acceptRes = respondToIncomingOffer(state, 'offer_countered_test', true);
+    expect(acceptRes.ok).toBe(true);
+    expect(sellPlayer.clubId).toBe('chelsea');
+    expect((state.globalTransfers ?? []).some((g) => g.playerId === sellPlayer.id && g.toClubId === 'chelsea')).toBe(true);
+
+    // 6. Free agent signing writes transferLog + globalTransfers and respects wage cap
+    const freePlayer = Object.values(state.players).find((p) => p.clubId === null)!;
+    const freeRes = signFreeAgent(state, freePlayer.id, Math.max(freePlayer.wage, 25_000), 2);
+    expect(freeRes.ok).toBe(true);
+    expect((state.clubs.arsenal.transferLog ?? []).some((r) => r.playerId === freePlayer.id)).toBe(true);
+    expect((state.globalTransfers ?? []).some((g) => g.playerId === freePlayer.id && g.kind === 'free')).toBe(true);
   });
 });
 

@@ -1134,6 +1134,33 @@ export function simulateGlobalAIMarketActivity(state: GameState): void {
   const dealsToTry = Math.random() < 0.35 ? 2 : 1;
   const winLabel = getTransferWindowLabel(state.currentDate, state.season);
 
+  const pendingDealIds = new Set(
+    (state.pendingTransfers ?? [])
+      .filter((d) => d.stage !== 'completed' && d.stage !== 'collapsed')
+      .map((d) => d.playerId)
+  );
+  const movedThisWindowIds = new Set<string>();
+  const seasonMoveCounts = new Map<string, Set<string>>();
+  for (const t of state.globalTransfers ?? []) {
+    if (t.season === state.season) {
+      if (t.windowLabel === winLabel && t.kind !== 'free') movedThisWindowIds.add(t.playerId);
+      if (t.kind === 'transfer') {
+        let s = seasonMoveCounts.get(t.playerId);
+        if (!s) {
+          s = new Set();
+          seasonMoveCounts.set(t.playerId, s);
+        }
+        s.add(`${t.fromClubId}->${t.toClubId}`);
+      }
+    }
+  }
+  for (const club of Object.values(state.clubs)) {
+    for (const r of club.transferLog ?? []) {
+      if (r.season === state.season && r.windowLabel === winLabel && (r.kind === 'in' || r.kind === 'out') && r.playerId) {
+        movedThisWindowIds.add(r.playerId);
+      }
+    }
+  }
   const candidates = Object.values(state.players).filter(
     (p) =>
       p.clubId &&
@@ -1142,13 +1169,16 @@ export function simulateGlobalAIMarketActivity(state: GameState): void {
       !p.loanFromClubId &&
       p.age <= 31 &&
       p.ca >= 115 &&
-      p.marketValue >= 1_200_000
+      p.marketValue >= 1_200_000 &&
+      !pendingDealIds.has(p.id) &&
+      !movedThisWindowIds.has(p.id) &&
+      (seasonMoveCounts.get(p.id)?.size ?? 0) < 2
   );
   if (candidates.length === 0) return;
 
   for (let i = 0; i < dealsToTry; i++) {
     const target = candidates[randInt(0, candidates.length - 1)];
-    if (!target.clubId) continue;
+    if (!target.clubId || movedThisWindowIds.has(target.id)) continue;
     const seller = state.clubs[target.clubId];
     if (!seller) continue;
 
@@ -1221,6 +1251,7 @@ export function simulateGlobalAIMarketActivity(state: GameState): void {
     target.clubId = buyer.id;
     target.transferListed = false;
     target.morale = 86;
+    movedThisWindowIds.add(target.id);
 
     const storyHeadline =
       fee >= 45_000_000

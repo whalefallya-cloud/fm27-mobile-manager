@@ -70,8 +70,11 @@ import { generateProactiveStaffDispatches } from './staffBriefingsEngine';
 import { processDailyTakeoverEvents } from './takeoverEngine';
 import { enforceCompetitionLineup } from './registrationEngine';
 import {
+  checkPlayerWillingness,
   finalizeIncomingSale,
+  getSeasonTransferCount,
   getTransferWindowLabel,
+  hasPlayerMovedThisWindow,
   processPendingTransferDeals
 } from './transferEngine';
 import {
@@ -84,6 +87,7 @@ import {
   daysBetween,
   formatChineseDate,
   formatMoney,
+  positionLabel,
   getNewPositionTrainingDailyRate,
   getPlayerRoleMap,
   getSquadTier,
@@ -1768,24 +1772,39 @@ export function advanceDeadlineHour(state: GameState): {
   // Live hourly Deadline Day drama
   const otherClubs = Object.values(state.clubs).filter((c) => c.id !== userClub.id);
   const activePool = Object.values(state.players).filter(
-    (p) => p.clubId && p.clubId !== userClub.id && !p.isYouth && p.age <= 30 && p.ca >= 132
+    (p) =>
+      p.clubId &&
+      p.clubId !== userClub.id &&
+      !p.isYouth &&
+      !p.loanFromClubId &&
+      p.age <= 30 &&
+      p.ca >= 132 &&
+      !hasPlayerMovedThisWindow(state, p.id) &&
+      getSeasonTransferCount(state, p.id) < 2
   );
 
   // 1) Rival confirmed buzzer transfer (~45% chance per hour)
   if (otherClubs.length >= 2 && activePool.length > 0 && Math.random() < 0.45) {
     const buyer = otherClubs[randInt(0, Math.min(40, otherClubs.length - 1))];
     const target = activePool[randInt(0, activePool.length - 1)];
+    const sellerSquadCount = target.clubId
+      ? Object.values(state.players).filter((p) => p.clubId === target.clubId && !p.isYouth).length
+      : 0;
     if (
       target.clubId &&
       target.clubId !== buyer.id &&
+      sellerSquadCount > 17 &&
       !areArchRivals(state.clubs, buyer.id, target.clubId) &&
-      buyer.transferBudget >= target.marketValue * 0.85
+      buyer.transferBudget >= target.marketValue * 0.85 &&
+      buyer.balance >= target.marketValue * 0.85
     ) {
       const seller = state.clubs[target.clubId];
       const fee = Math.round((target.marketValue * (0.95 + Math.random() * 0.2)) / 50_000) * 50_000;
       const winLabel = getTransferWindowLabel(state.currentDate, state.season);
       if (seller) {
         seller.balance += fee;
+        const sellShare = clamp((seller.budgetPools?.transferSharePct ?? 75) / 100, 0.4, 0.9);
+        seller.transferBudget += Math.round(fee * sellShare);
         seller.tactics.lineup = seller.tactics.lineup.map((id) => (id === target.id ? '' : id));
         seller.tactics.bench = seller.tactics.bench.filter((id) => id !== target.id);
         (seller.transferLog ??= []).unshift({
@@ -1803,6 +1822,7 @@ export function advanceDeadlineHour(state: GameState): {
           feeAmount: fee
         });
       }
+      buyer.balance -= fee;
       buyer.transferBudget = Math.max(0, buyer.transferBudget - fee);
       (buyer.transferLog ??= []).unshift({
         id: uid('tr'),
@@ -1819,7 +1839,29 @@ export function advanceDeadlineHour(state: GameState): {
         feeAmount: fee
       });
       target.clubId = buyer.id;
+      target.transferListed = false;
       target.morale = 88;
+      state.globalTransfers ??= [];
+      state.globalTransfers.unshift({
+        id: uid('gtr'),
+        date: state.currentDate,
+        season: state.season,
+        windowLabel: winLabel,
+        playerId: target.id,
+        playerName: target.name,
+        age: target.age,
+        posLabel: target.position,
+        ca: target.ca,
+        fromClubId: seller?.id ?? 'free',
+        fromClubName: seller?.name ?? '',
+        toClubId: buyer.id,
+        toClubName: buyer.name,
+        leagueId: buyer.leagueId,
+        leagueName: state.leagues[buyer.leagueId]?.name ?? buyer.country,
+        fee,
+        kind: 'transfer',
+        storyHeadline: `${hStr} 压哨官宣 · ${buyer.shortName} ${formatMoney(fee)} 签下 ${target.name}`
+      });
       ddl.feed.unshift({
         id: uid('ddl'),
         hour: h,
@@ -3030,6 +3072,10 @@ export function signFreeAgent(
   if (!player || player.clubId !== null) {
     return { ok: false, message: '该球员不是自由球员。' };
   }
+  const willing = checkPlayerWillingness(state, player);
+  if (!willing.willing) {
+    return { ok: false, message: willing.reason ?? `${player.name} 拒绝加盟。` };
+  }
   const fairWage = calculateFairWage(player.ca);
   if (wage < fairWage * 0.82) {
     return {
@@ -3037,7 +3083,21 @@ export function signFreeAgent(
       message: `${player.name} 拒绝了合同，希望周薪不低于 €${Math.round(fairWage * 0.82)}。`
     };
   }
+  const currentWageBill =
+    Object.values(state.players)
+      .filter((p) => p.clubId === userClub.id)
+      .reduce((s, p) => s + p.wage, 0) +
+    Object.values(state.staff)
+      .filter((st) => st.clubId === userClub.id)
+      .reduce((s, st) => s + st.wage, 0);
+  if (currentWageBill + wage > userClub.wageBudget * 1.15) {
+    return {
+      ok: false,
+      message: `周薪额度超限！免签后周薪总支出将超出俱乐部工资帽 115% 警戒线。`
+    };
+  }
 
+  const windowLabel = getTransferWindowLabel(state.currentDate, state.season);
   player.clubId = userClub.id;
   player.wage = wage;
   player.contractEndSeason = state.season + years;
@@ -3047,6 +3107,42 @@ export function signFreeAgent(
   player.squadTier = 'first';
   player.registeredLeague = true;
   player.registeredEurope = true;
+
+  (userClub.transferLog ??= []).unshift({
+    id: uid('tr'),
+    season: state.season,
+    windowLabel,
+    kind: 'in',
+    playerName: player.name,
+    playerId: player.id,
+    age: player.age,
+    posLabel: positionLabel(player.position),
+    nationality: player.nationality,
+    otherClubName: '自由身',
+    feeText: '免签',
+    feeAmount: 0
+  });
+  state.globalTransfers ??= [];
+  state.globalTransfers.unshift({
+    id: uid('gtr'),
+    date: state.currentDate,
+    season: state.season,
+    windowLabel,
+    playerId: player.id,
+    playerName: player.name,
+    age: player.age,
+    posLabel: positionLabel(player.position),
+    ca: player.ca,
+    fromClubId: 'free',
+    fromClubName: '自由身',
+    toClubId: userClub.id,
+    toClubName: userClub.name,
+    leagueId: userClub.leagueId,
+    leagueName: state.leagues[userClub.leagueId]?.name ?? userClub.country,
+    fee: 0,
+    kind: 'free',
+    storyHeadline: `免签官宣：${userClub.shortName} 免费签下 ${player.name}`
+  });
 
   addNews(
     state,
@@ -3065,7 +3161,7 @@ export function respondToIncomingOffer(
   accept: boolean
 ): { ok: boolean; message: string } {
   const offer = state.transferOffers.find(
-    (o) => o.id === offerId && o.kind === 'transfer' && o.status === 'pending'
+    (o) => o.id === offerId && o.kind === 'transfer' && (o.status === 'pending' || o.status === 'countered')
   );
   if (!offer) return { ok: false, message: '报价已失效。' };
 
@@ -3094,6 +3190,7 @@ export function renewPlayerContract(
   years: number
 ): { ok: boolean; message: string } {
   const player = state.players[playerId];
+  const userClub = state.clubs[state.userClubId];
   if (!player || player.clubId !== state.userClubId) {
     return { ok: false, message: '未找到队内球员。' };
   }
@@ -3102,6 +3199,19 @@ export function renewPlayerContract(
     return {
       ok: false,
       message: `${player.name} 认为薪资过低，要求至少 €${Math.round(fair * 0.85)}/周。`
+    };
+  }
+  const wageBillWithoutPlayer =
+    Object.values(state.players)
+      .filter((p) => p.clubId === userClub.id && p.id !== player.id)
+      .reduce((s, p) => s + p.wage, 0) +
+    Object.values(state.staff)
+      .filter((st) => st.clubId === userClub.id)
+      .reduce((s, st) => s + st.wage, 0);
+  if (wageBillWithoutPlayer + newWage > userClub.wageBudget * 1.15) {
+    return {
+      ok: false,
+      message: `周薪额度超限！续约后总周薪将超出俱乐部工资帽 115% 警戒线。`
     };
   }
   player.wage = newWage;

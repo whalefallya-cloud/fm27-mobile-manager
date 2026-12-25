@@ -2,46 +2,47 @@ import type { AgentPitchOffer, Club, GameState, Player } from '../types/game';
 import { clamp, formatMoney, positionLabel, randInt, uid } from './utils';
 
 /**
- * Historical, city, and fierce sporting arch-rivals across all 7 European nations.
- * Direct transfers or loans between these clubs are strictly blocked in realistic mode.
+ * Historical fierce arch-rivals (pairwise) across the 7 European nations.
+ * Direct transfers or loans between true arch-rivals are strictly blocked in realistic mode.
+ * Non-rival same-city clubs (e.g. Arsenal <-> Chelsea, Fulham, Brentford) are allowed.
  */
-export const ARCH_RIVAL_GROUPS: readonly (readonly string[])[] = [
+export const ARCH_RIVAL_PAIRS: readonly (readonly [string, string])[] = [
   // England
-  ['arsenal', 'tottenham', 'chelsea'],
-  ['liverpool', 'man_utd', 'everton'],
+  ['arsenal', 'tottenham'],
+  ['liverpool', 'man_utd'],
+  ['liverpool', 'everton'],
   ['man_city', 'man_utd'],
   ['newcastle', 'sunderland'],
   // Spain
-  ['real_madrid', 'barcelona', 'atletico'],
+  ['real_madrid', 'barcelona'],
   // Italy
-  ['inter', 'ac_milan', 'juventus'],
+  ['inter', 'ac_milan'],
   ['roma', 'lazio'],
   // Germany
   ['bayern', 'dortmund'],
   // France
   ['psg', 'marseille'],
-  ['lyon', 'marseille'],
   // Netherlands
-  ['ajax', 'feyenoord', 'psv'],
+  ['ajax', 'feyenoord'],
+  ['ajax', 'psv'],
   // Portugal
-  ['benfica', 'porto', 'sporting_cp']
+  ['benfica', 'porto'],
+  ['benfica', 'sporting_cp'],
+  ['porto', 'sporting_cp']
 ];
 
+export const ARCH_RIVAL_GROUPS: readonly (readonly string[])[] = ARCH_RIVAL_PAIRS;
+
 export function areArchRivals(
-  clubs: Record<string, Club>,
+  _clubs: Record<string, Club>,
   clubAId?: string | null,
   clubBId?: string | null
 ): boolean {
   if (!clubAId || !clubBId || clubAId === clubBId) return false;
-  for (const group of ARCH_RIVAL_GROUPS) {
-    if (group.includes(clubAId) && group.includes(clubBId)) {
+  for (const [a, b] of ARCH_RIVAL_PAIRS) {
+    if ((clubAId === a && clubBId === b) || (clubAId === b && clubBId === a)) {
       return true;
     }
-  }
-  const cA = clubs[clubAId];
-  const cB = clubs[clubBId];
-  if (cA && cB && cA.city === cB.city && cA.leagueId === cB.leagueId) {
-    return true;
   }
   return false;
 }
@@ -87,9 +88,32 @@ export function refreshAgentPitches(state: GameState): void {
   if (state.agentPitches.length >= 4) return;
 
   const existingPlayerIds = new Set(state.agentPitches.map((p) => p.playerId));
+  const pendingPlayerIds = new Set(
+    (state.pendingTransfers ?? [])
+      .filter((d) => d.stage !== 'completed' && d.stage !== 'collapsed')
+      .map((d) => d.playerId)
+  );
+  const currentMonth = Number((state.currentDate.split('-')[1] ?? '0'));
+  const currentYear = Number((state.currentDate.split('-')[0] ?? String(state.season)));
+  const currentWinLabel =
+    currentMonth >= 6 && currentMonth <= 10 ? `${currentYear}夏窗` : `${currentYear}冬窗`;
+  const movedThisWindowIds = new Set(
+    (state.globalTransfers ?? [])
+      .filter((t) => t.season === state.season && t.windowLabel === currentWinLabel)
+      .map((t) => t.playerId)
+  );
+
   const candidates = Object.values(state.players).filter((p) => {
-    if (!p.clubId || p.clubId === userClub.id || p.isYouth) return false;
-    if (existingPlayerIds.has(p.id)) return false;
+    if (!p.clubId || p.clubId === userClub.id || p.isYouth || p.loanFromClubId) return false;
+    if (existingPlayerIds.has(p.id) || pendingPlayerIds.has(p.id) || movedThisWindowIds.has(p.id)) {
+      return false;
+    }
+    if (state.lastFailedTransferDates?.[p.id]) {
+      const elapsedMs =
+        Date.parse(`${state.currentDate}T00:00:00Z`) -
+        Date.parse(`${state.lastFailedTransferDates[p.id]}T00:00:00Z`);
+      if (Number.isFinite(elapsedMs) && elapsedMs < 14 * 86_400_000) return false;
+    }
     if (areArchRivals(state.clubs, userClub.id, p.clubId)) return false;
     if (p.ca < Math.max(115, userClub.reputation + 40)) return false;
     if (p.marketValue > Math.max(45_000_000, userClub.transferBudget * 1.4)) return false;
