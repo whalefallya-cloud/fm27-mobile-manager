@@ -606,9 +606,9 @@ export function App() {
 
       {toast && (
         <div
-          className="fixed left-1/2 -translate-x-1/2 z-[75] px-4 py-2 rounded-xl shadow-xl text-xs font-bold border bg-slate-900/95 backdrop-blur max-w-[90vw] text-center whitespace-nowrap border-emerald-500/50 text-emerald-200"
+          className="fixed left-1/2 -translate-x-1/2 z-[95] px-4 py-2 rounded-xl shadow-xl text-xs font-bold border bg-slate-900/95 backdrop-blur w-fit max-w-[calc(100vw-2rem)] text-center break-words leading-snug border-emerald-500/50 text-emerald-200"
           style={{
-            top: 'calc(max(env(safe-area-inset-top, 0px), var(--native-safe-top, 0px), 0.5rem) + 3.75rem)'
+            top: 'calc(max(env(safe-area-inset-top, 0px), var(--native-safe-top, 0px), 0.75rem) + 3.5rem)'
           }}
         >
           <span className={toast.ok ? 'text-emerald-300' : 'text-rose-300'}>{toast.message}</span>

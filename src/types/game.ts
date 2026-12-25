@@ -1050,6 +1050,18 @@ export interface LiveMatchState {
   ballTargetX: number;
   ballTargetY: number;
   ballCarrierId: string | null;
+  ballFlight?: {
+    fromX: number;
+    fromY: number;
+    toX: number;
+    toY: number;
+    recipientId: string;
+    interceptedById?: string;
+    interceptSide?: 'home' | 'away';
+    isLofted: boolean;
+    progress: number;
+    durationTicks: number;
+  } | null;
   possessionSide: 'home' | 'away';
   shotCooldownTicks?: number;
   homeBigChances?: number;

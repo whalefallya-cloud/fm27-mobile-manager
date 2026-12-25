@@ -402,6 +402,7 @@ function resetKickoffPositions(
   state.ballZ = 0;
   state.ballTargetX = 50;
   state.ballTargetY = 34;
+  state.ballFlight = null;
   state.shotCooldownTicks = Math.max(state.shotCooldownTicks ?? 0, 5);
 
   const team = side === 'home' ? state.homePlayers : state.awayPlayers;
@@ -774,6 +775,42 @@ export function stepLiveMatch(
 
   updatePlayerTargets(state, clubs, players);
 
+  // Real ball-in-flight physics: ball MUST physically travel to receiver/interceptor feet
+  // before anyone can make the next pass, dribble, tackle, or shot!
+  if (state.ballFlight) {
+    const fl = state.ballFlight;
+    const allPlayers = [...state.homePlayers, ...state.awayPlayers];
+    const targetMp = allPlayers.find(
+      (p) => p.playerId === (fl.interceptedById ?? fl.recipientId) && !p.redCard && !p.subbedOut
+    );
+    if (targetMp) {
+      fl.toX = targetMp.x;
+      fl.toY = targetMp.y;
+    }
+    fl.progress = Math.min(1, fl.progress + 1 / Math.max(1, fl.durationTicks));
+    state.ballX = fl.fromX + (fl.toX - fl.fromX) * fl.progress;
+    state.ballY = fl.fromY + (fl.toY - fl.fromY) * fl.progress;
+    state.ballTargetX = fl.toX;
+    state.ballTargetY = fl.toY;
+    const dist = Math.hypot(fl.toX - fl.fromX, fl.toY - fl.fromY);
+    state.ballZ = fl.isLofted ? Math.sin(fl.progress * Math.PI) * Math.min(3.4, dist * 0.11) : 0;
+    state.ballCarrierId = null;
+
+    if (fl.progress >= 1) {
+      state.ballX = fl.toX;
+      state.ballY = fl.toY;
+      state.ballZ = 0;
+      if (fl.interceptedById && fl.interceptSide) {
+        state.possessionSide = fl.interceptSide;
+        state.ballCarrierId = fl.interceptedById;
+      } else {
+        state.ballCarrierId = fl.recipientId;
+      }
+      state.ballFlight = null;
+    }
+    return;
+  }
+
   const attackingTeam = state.possessionSide === 'home' ? state.homePlayers : state.awayPlayers;
   const defendingTeam = state.possessionSide === 'home' ? state.awayPlayers : state.homePlayers;
   const atkClub = state.possessionSide === 'home' ? homeClub : awayClub;
@@ -1077,12 +1114,12 @@ export function stepLiveMatch(
     ? clamp((getAttr(carrierPlayer, 'longShots', 10) - 11) * 0.014, -0.08, 0.07)
     : 0;
   const shootChance = inShootingRange
-    ? clamp(0.21 + (28 - effDistToGoal) * 0.013 + mentalityShotBias + longShotBias + momentumBias, 0.12, 0.46)
+    ? clamp(0.36 + (28 - effDistToGoal) * 0.016 + mentalityShotBias + longShotBias + momentumBias, 0.22, 0.62)
     : 0;
 
   if (inShootingRange && Math.random() < shootChance) {
-    // Cooldown ensures realistic ~9-14 shots per team (~2.4-2.85 total goals/match)
-    state.shotCooldownTicks = randInt(4, 7);
+    // Cooldown calibrated for real ballFlight ticks -> ~2.3-2.9 goals/match
+    state.shotCooldownTicks = randInt(1, 3);
 
     const gk = defendingTeam.find((p) => p.position === 'GK') ?? defendingTeam[0];
     const gkPlayer = players[gk?.playerId ?? ''];
@@ -1389,13 +1426,25 @@ export function stepLiveMatch(
         0.97
       );
 
-      state.ballTargetX = target.x;
-      state.ballTargetY = target.y;
-      if (passDist > 22) state.ballZ = randFloat(1.2, 3.0);
+      const isPassSuccess = Math.random() < successProb;
+      const isLofted = passDist > 22;
+      const durationTicks = clamp(Math.round(passDist / 13), 1, 3);
 
-      if (Math.random() < successProb) {
-        state.ballCarrierId = target.playerId;
+      if (isPassSuccess) {
         carrier.rating = clamp(carrier.rating + 0.02, 4, 10);
+        state.ballCarrierId = null;
+        state.ballTargetX = target.x;
+        state.ballTargetY = target.y;
+        state.ballFlight = {
+          fromX: carrier.x,
+          fromY: carrier.y,
+          toX: target.x,
+          toY: target.y,
+          recipientId: target.playerId,
+          isLofted,
+          progress: 0,
+          durationTicks
+        };
       } else {
         const interceptor =
           picked.laneBlocker ??
@@ -1405,8 +1454,22 @@ export function stepLiveMatch(
               Math.hypot(b.x - target.x, b.y - target.y)
           )[0] ??
           defendingTeam[0];
-        state.possessionSide = isHomeAtk ? 'away' : 'home';
-        state.ballCarrierId = interceptor?.playerId ?? null;
+        const intId = interceptor?.playerId ?? target.playerId;
+        state.ballCarrierId = null;
+        state.ballTargetX = interceptor?.x ?? target.x;
+        state.ballTargetY = interceptor?.y ?? target.y;
+        state.ballFlight = {
+          fromX: carrier.x,
+          fromY: carrier.y,
+          toX: interceptor?.x ?? target.x,
+          toY: interceptor?.y ?? target.y,
+          recipientId: target.playerId,
+          interceptedById: intId,
+          interceptSide: isHomeAtk ? 'away' : 'home',
+          isLofted,
+          progress: 0,
+          durationTicks: clamp(Math.round(Math.hypot((interceptor?.x ?? target.x) - carrier.x, (interceptor?.y ?? target.y) - carrier.y) / 13), 1, 3)
+        };
       }
     }
   }

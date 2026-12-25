@@ -178,18 +178,23 @@ html[data-theme="light"] .text-slate-500:not(.fm-preserve-dark *) {
   color: #64748b !important;
 }
 
+html[data-theme="light"] .text-emerald-50:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-emerald-100:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-emerald-200:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-emerald-300:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-emerald-400:not(.fm-preserve-dark *) {
-  color: #047857 !important;
+  color: #065f46 !important;
 }
 
+html[data-theme="light"] .text-sky-50:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-sky-100:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-sky-200:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-sky-300:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-sky-400:not(.fm-preserve-dark *) {
   color: #0369a1 !important;
 }
 
+html[data-theme="light"] .text-amber-50:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-amber-100:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-amber-200:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-amber-300:not(.fm-preserve-dark *),
@@ -197,17 +202,23 @@ html[data-theme="light"] .text-amber-400:not(.fm-preserve-dark *) {
   color: #b45309 !important;
 }
 
+html[data-theme="light"] .text-rose-50:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-rose-100:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-rose-200:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-rose-300:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-rose-400:not(.fm-preserve-dark *) {
   color: #be123c !important;
 }
 
+html[data-theme="light"] .text-indigo-100:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-indigo-200:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-indigo-300:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-purple-100:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-purple-200:not(.fm-preserve-dark *),
-html[data-theme="light"] .text-purple-300:not(.fm-preserve-dark *) {
-  color: #4338ca !important;
+html[data-theme="light"] .text-purple-300:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-orange-100:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-orange-200:not(.fm-preserve-dark *) {
+  color: #3730a3 !important;
 }
 
 /* Dark Hero / Banner Card Gradient Adaptation in Light Mode */

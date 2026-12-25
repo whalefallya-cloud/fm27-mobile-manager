@@ -319,12 +319,18 @@ function createFloodlightMatrixTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+export type MatchCameraMode = 'broadcast' | 'aerial' | 'sideline' | 'goal';
+
 export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, speed = 1 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const matchRef = useRef<LiveMatchState>(match);
   matchRef.current = match;
   const speedRef = useRef<number>(speed);
   speedRef.current = speed;
+
+  const [cameraMode, setCameraMode] = useState<MatchCameraMode>('broadcast');
+  const cameraModeRef = useRef<MatchCameraMode>('broadcast');
+  cameraModeRef.current = cameraMode;
 
   const [webglFailed, setWebglFailed] = useState(false);
   const lastFlashTsRef = useRef<number>(0);
@@ -1172,20 +1178,44 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
           }
         }
 
-        // Smooth Broadcast TV Camera framing pitch, bowl, roof trusses & glowing floodlights!
+        // Multi-mode selectable 3D camera (Broadcast / Aerial / Sideline / Behind Goal)
+        const mode = cameraModeRef.current;
         const boxDepth = Math.min(1, Math.max(0, (Math.abs(ball.position.x) - 24) / 22));
-        targetCam.set(
-          ball.position.x * 0.28,
-          19.5 - boxDepth * 1.8,
-          55 - boxDepth * 4.5
-        );
-        camera.position.lerp(targetCam, 1 - Math.exp(-3.5 * dt));
+        let lookX = ball.position.x * 0.36;
+        let lookY = 5.2;
+        let lookZ = -16;
+
+        if (mode === 'aerial') {
+          targetCam.set(ball.position.x * 0.2, 54, 28);
+          lookX = ball.position.x * 0.25;
+          lookY = 0;
+          lookZ = 0;
+        } else if (mode === 'sideline') {
+          targetCam.set(ball.position.x * 0.78, 12.5, 36);
+          lookX = ball.position.x * 0.85;
+          lookY = 1.6;
+          lookZ = ball.position.z * 0.35;
+        } else if (mode === 'goal') {
+          const attackRight = cur.possessionSide === 'home';
+          targetCam.set(attackRight ? -56 : 56, 13.5, ball.position.z * 0.32);
+          lookX = attackRight ? 28 : -28;
+          lookY = 2.0;
+          lookZ = ball.position.z * 0.22;
+        } else {
+          targetCam.set(
+            ball.position.x * 0.28,
+            19.5 - boxDepth * 1.8,
+            55 - boxDepth * 4.5
+          );
+        }
+
+        camera.position.lerp(targetCam, 1 - Math.exp(-3.8 * dt));
         if (shake > 0.02) {
           camera.position.x += (Math.random() - 0.5) * shake;
           camera.position.y += (Math.random() - 0.5) * shake;
           shake *= Math.pow(0.08, dt);
         }
-        camera.lookAt(ball.position.x * 0.36, 5.2, -16);
+        camera.lookAt(lookX, lookY, lookZ);
 
         renderer?.render(scene, camera);
       };
@@ -1230,6 +1260,30 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
       <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-white/15 text-[10px] font-bold text-emerald-300 backdrop-blur-sm">
         <Radio className="w-3 h-3 text-rose-500 animate-pulse" />
         <span>主转播机位 · {match.matchTone?.label ?? 'LIVE'}</span>
+      </div>
+
+      {/* User-Selectable 3D Camera Modes */}
+      <div className="absolute top-2.5 right-2.5 flex items-center gap-1 p-0.5 rounded-lg bg-slate-950/80 border border-white/15 backdrop-blur-sm">
+        {(
+          [
+            ['broadcast', '转播'],
+            ['aerial', '高空'],
+            ['sideline', '近景'],
+            ['goal', '球门']
+          ] as const
+        ).map(([m, label]) => (
+          <button
+            key={m}
+            onClick={() => setCameraMode(m)}
+            className={`px-2 py-0.5 rounded text-[10px] font-bold transition ${
+              cameraMode === m
+                ? 'bg-emerald-500 text-slate-950'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* Goal Celebration Overlay Flash */}
