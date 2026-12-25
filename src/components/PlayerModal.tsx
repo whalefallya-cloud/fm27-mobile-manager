@@ -281,15 +281,27 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
   return (
     <div className="fixed inset-0 z-[60] bg-[#0b111e] flex flex-col overflow-hidden">
       <div className="w-full max-w-3xl mx-auto h-full flex flex-col overflow-hidden">
-        {/* Header with SVG Facepack */}
-        <div className="px-4 pb-3.5 safe-modal-top bg-slate-950/90 border-b border-slate-800 flex items-start justify-between gap-3 shrink-0">
+        {/* Club-colored Star Card Header with SVG Facepack & Rating Shield */}
+        <div
+          className="fm-preserve-dark px-4 pb-3.5 safe-modal-top border-b border-white/15 flex items-start justify-between gap-3 shrink-0"
+          style={{
+            background: `linear-gradient(135deg, ${club?.primaryColor ?? '#0f766e'}bb 0%, #0b111e 68%, #020617 100%)`
+          }}
+        >
           <div className="flex items-center gap-3 min-w-0">
-            <PlayerAvatar
-              avatar={player.avatar}
-              primaryColor={club?.primaryColor}
-              secondaryColor={club?.secondaryColor}
-              size="lg"
-            />
+            <div className="relative shrink-0">
+              <PlayerAvatar
+                avatar={player.avatar}
+                primaryColor={club?.primaryColor}
+                secondaryColor={club?.secondaryColor}
+                size="lg"
+              />
+              {!hideCA && isScouted && (
+                <div className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-md bg-slate-950/90 border border-amber-400/70 text-[10px] font-black text-amber-300 shadow-lg">
+                  {player.ca}
+                </div>
+              )}
+            </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span

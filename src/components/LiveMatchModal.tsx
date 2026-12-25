@@ -92,11 +92,13 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       return;
     }
 
-    // Dynamic smooth pacing: brief slowdown on key events (goal / save / woodwork) for broadcast drama
+    // Realistic playable football tempo:
+    // 1x = 560ms/tick (~1.68s per game min, passes travel smoothly ~1.1-2.2s)
+    // 0.5x = 820ms/tick (slow-mo), 2x = 280ms/tick, 4x = 110ms/tick
     const recentHighlight =
-      match.lastEventFlash && Date.now() - match.lastEventFlash.timestamp < 2200;
-    const baseMs = speed === 0.5 ? 520 : speed === 1 ? 260 : speed === 2 ? 125 : 48;
-    const intervalMs = recentHighlight && speed <= 2 ? Math.round(baseMs * 1.45) : baseMs;
+      match.lastEventFlash && Date.now() - match.lastEventFlash.timestamp < 2400;
+    const baseMs = speed === 0.5 ? 820 : speed === 1 ? 560 : speed === 2 ? 280 : 110;
+    const intervalMs = recentHighlight && speed <= 2 ? Math.round(baseMs * 1.35) : baseMs;
     const timer = window.setInterval(() => {
       setMatch((prev) => {
         if (prev.phase === 'fulltime' || prev.phase === 'halftime') return prev;

@@ -1106,10 +1106,10 @@ export const Match3D: React.FC<Match3DProps> = ({ match, homeClub, awayClub, spe
         elapsed += dt;
 
         const curSpeed = speedRef.current;
-        const simSpeedFactor = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 0.55 : curSpeed === 1 ? 1.0 : curSpeed === 2 ? 1.4 : 2.1;
-        const followRate = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 4.5 : curSpeed === 1 ? 7.8 : curSpeed === 2 ? 13.0 : 22.0;
+        const simSpeedFactor = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 0.45 : curSpeed === 1 ? 0.85 : curSpeed === 2 ? 1.35 : 2.0;
+        const followRate = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 2.8 : curSpeed === 1 ? 4.2 : curSpeed === 2 ? 7.8 : 15.0;
         const followK = 1 - Math.exp(-followRate * dt);
-        const ballK = 1 - Math.exp(-(followRate * 1.35) * dt);
+        const ballK = 1 - Math.exp(-(followRate * 1.18) * dt);
 
         // Smooth scrolling LED perimeter boards
         ledTex.offset.x = (ledTex.offset.x + dt * 0.08 * Math.max(0.4, simSpeedFactor)) % 1;

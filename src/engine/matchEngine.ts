@@ -1114,7 +1114,7 @@ export function stepLiveMatch(
     ? clamp((getAttr(carrierPlayer, 'longShots', 10) - 11) * 0.014, -0.08, 0.07)
     : 0;
   const shootChance = inShootingRange
-    ? clamp(0.36 + (28 - effDistToGoal) * 0.016 + mentalityShotBias + longShotBias + momentumBias, 0.22, 0.62)
+    ? clamp(0.4 + (28 - effDistToGoal) * 0.017 + mentalityShotBias + longShotBias + momentumBias, 0.24, 0.65)
     : 0;
 
   if (inShootingRange && Math.random() < shootChance) {
@@ -1428,7 +1428,7 @@ export function stepLiveMatch(
 
       const isPassSuccess = Math.random() < successProb;
       const isLofted = passDist > 22;
-      const durationTicks = clamp(Math.round(passDist / 13), 1, 3);
+      const durationTicks = clamp(Math.round(passDist / 10), 2, 4);
 
       if (isPassSuccess) {
         carrier.rating = clamp(carrier.rating + 0.02, 4, 10);
@@ -1468,7 +1468,7 @@ export function stepLiveMatch(
           interceptSide: isHomeAtk ? 'away' : 'home',
           isLofted,
           progress: 0,
-          durationTicks: clamp(Math.round(Math.hypot((interceptor?.x ?? target.x) - carrier.x, (interceptor?.y ?? target.y) - carrier.y) / 13), 1, 3)
+          durationTicks: clamp(Math.round(Math.hypot((interceptor?.x ?? target.x) - carrier.x, (interceptor?.y ?? target.y) - carrier.y) / 10), 2, 4)
         };
       }
     }
