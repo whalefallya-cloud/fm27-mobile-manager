@@ -4,6 +4,8 @@ import {
   ArrowLeftRight,
   Binoculars,
   Briefcase,
+  ChevronDown,
+  ChevronUp,
   Dumbbell,
   GraduationCap,
   HeartPulse,
@@ -54,7 +56,14 @@ import {
   shouldHideCA,
   starRating
 } from '../engine/utils';
-import { COMMERCIAL_CAMPAIGNS, SPONSOR_TEMPLATES } from '../engine/financeEngine';
+import {
+  COMMERCIAL_CAMPAIGNS,
+  computeWeeklyCommercialRevenue,
+  ensureClubCommercial,
+  MERCHANDISE_TIERS,
+  SPONSOR_TEMPLATES,
+  STADIUM_EXPANSION_PLANS
+} from '../engine/financeEngine';
 import {
   getClubStaffBonuses,
   getStaffTerminationFee,
@@ -95,9 +104,12 @@ interface TacticsTabProps {
   onScoutYouthRegion: (regionId: string) => void;
   onSignRecruitedYouth: (candidateId: string) => void;
   onSignSponsor: (templateId: string) => void;
-  onRunCampaign: (campaignId: 'asian_tour' | 'digital_media' | 'vip_hospitality') => void;
+  onRunCampaign: (campaignId: 'asian_tour' | 'digital_media' | 'vip_hospitality' | 'global_ecommerce' | 'youth_brand_doc' | 'legends_match') => void;
   onAllocateBudget: (pool: 'transfer' | 'youth' | 'medical' | 'scouting', amount: number) => void;
   onUpdateTransferSharePct?: (pct: number) => void;
+  onSetPricing?: (ticketPriceEur: number, jerseyPriceEur: number) => void;
+  onStartStadiumExpansion?: (planId: 'small' | 'medium' | 'major') => void;
+  onUpgradeMerchandise?: () => void;
   onComparePlayer?: (player: Player) => void;
   onApplyMedicalCare?: (playerId: string, mode: 'physio_care' | 'rest_rehab') => void;
   onToggleMedicalLightLoad?: (playerId: string) => void;
@@ -126,6 +138,9 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
   onRunCampaign,
   onAllocateBudget,
   onUpdateTransferSharePct,
+  onSetPricing,
+  onStartStadiumExpansion,
+  onUpgradeMerchandise,
   onComparePlayer,
   onApplyMedicalCare,
   onToggleMedicalLightLoad,
@@ -143,6 +158,9 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
   const [squadSort, setSquadSort] = useState<'ca' | 'value' | 'goals' | 'assists' | 'rating' | 'wage' | 'age'>('ca');
   const [regModeOpen, setRegModeOpen] = useState(false);
   const [regComp, setRegComp] = useState<'league' | 'europe'>('league');
+  const [openFinanceSections, setOpenFinanceSections] = useState<Record<string, boolean>>({});
+  const toggleFinanceSection = (key: string) =>
+    setOpenFinanceSections((prev) => ({ ...prev, [key]: !prev[key] }));
 
   useEffect(() => {
     if (!deepLinkRoute?.subTab) return;
@@ -2128,14 +2146,29 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
             </div>
           </div>
 
-          {/* Budget Pool Allocation */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div className="flex items-center justify-between">
+          {/* Budget Pool Allocation (collapsed by default) */}
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => toggleFinanceSection('budget')}
+              className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left"
+            >
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Briefcase className="w-4 h-4 text-sky-400" /> 俱乐部预算池与专项运营基金调拨
               </div>
-              <span className="text-[10px] text-slate-400">盈余资金直接影响青训、康复与引援</span>
-            </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[10px] text-slate-400">
+                  留成 {club.budgetPools?.transferSharePct ?? 75}% · 转会 {formatMoney(club.transferBudget)}
+                </span>
+                {openFinanceSections.budget ? (
+                  <ChevronUp className="w-4 h-4 text-slate-400" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                )}
+              </div>
+            </button>
+            {openFinanceSections.budget && (
+              <div className="px-4 pb-4 space-y-3 border-t border-slate-800/70 pt-3">
             <div className="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 text-xs">
               <div className="min-w-0">
                 <div className="font-bold text-slate-200">
@@ -2211,13 +2244,163 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 </div>
               ))}
             </div>
+              </div>
+            )}
           </div>
 
-          {/* Commercial Campaigns to Grow Influence */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div className="text-xs font-bold text-white flex items-center gap-1.5">
-              <Megaphone className="w-4 h-4 text-amber-400" /> 商业品牌推广（提升影响力以解锁顶级赞助）
-            </div>
+          {/* Stadium Expansion, Ticket Pricing & Jersey Pricing (collapsed by default) */}
+          {(() => {
+            const com = ensureClubCommercial(club);
+            const comRev = computeWeeklyCommercialRevenue(club);
+            const curMerch = MERCHANDISE_TIERS.find((t) => t.tier === com.merchandiseTier) ?? MERCHANDISE_TIERS[0];
+            const nextMerch = MERCHANDISE_TIERS.find((t) => t.tier === com.merchandiseTier + 1);
+            return (
+              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => toggleFinanceSection('stadium')}
+                  className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left"
+                >
+                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <Landmark className="w-4 h-4 text-emerald-400" /> 球场扩建与票价 / 球衣定价
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[10px] text-slate-400">
+                      上座率 {Math.round(comRev.attendanceRate * 100)}% · 票€{com.ticketPriceEur} · 衣€{com.jerseyPriceEur}
+                    </span>
+                    {openFinanceSections.stadium ? (
+                      <ChevronUp className="w-4 h-4 text-slate-400" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-slate-400" />
+                    )}
+                  </div>
+                </button>
+                {openFinanceSections.stadium && (
+                  <div className="px-4 pb-4 space-y-3 border-t border-slate-800/70 pt-3 text-xs">
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+                        <div className="text-[10px] text-slate-400">预计上座率</div>
+                        <div className="text-sm font-black text-emerald-400 mt-0.5">
+                          {Math.round(comRev.attendanceRate * 100)}%
+                        </div>
+                        <div className="text-[10px] text-slate-500 truncate">{club.stadiumCapacity.toLocaleString('zh-CN')}座</div>
+                      </div>
+                      <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+                        <div className="text-[10px] text-slate-400">周门票 / 周边</div>
+                        <div className="text-xs font-black text-sky-400 mt-1">
+                          {formatMoney(comRev.ticketIncome + comRev.merchIncome)}
+                        </div>
+                        <div className="text-[10px] text-slate-500">票 {formatMoney(comRev.ticketIncome)}</div>
+                      </div>
+                      <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+                        <div className="text-[10px] text-slate-400">球迷满意度</div>
+                        <div className={`text-sm font-black mt-0.5 ${com.fanSatisfaction >= 70 ? 'text-emerald-400' : com.fanSatisfaction >= 50 ? 'text-amber-400' : 'text-rose-400'}`}>
+                          {com.fanSatisfaction}%
+                        </div>
+                        <div className="text-[10px] text-slate-500">{curMerch.label.split(' ')[0]}</div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-slate-200">主场球票定价</span>
+                          <span className="font-black text-emerald-400">€{com.ticketPriceEur}</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={15}
+                          max={140}
+                          step={5}
+                          value={com.ticketPriceEur}
+                          onChange={(e) => onSetPricing?.(Number(e.target.value), com.jerseyPriceEur)}
+                          className="w-full accent-emerald-500"
+                        />
+                        <div className="text-[10px] text-slate-400">
+                          低价提升上座率与球迷满意度；高价提高单客收入但压低上座率
+                        </div>
+                      </div>
+                      <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-slate-200">官方球衣定价</span>
+                          <span className="font-black text-amber-400">€{com.jerseyPriceEur}</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={40}
+                          max={160}
+                          step={5}
+                          value={com.jerseyPriceEur}
+                          onChange={(e) => onSetPricing?.(com.ticketPriceEur, Number(e.target.value))}
+                          className="w-full accent-amber-500"
+                        />
+                        <div className="text-[10px] text-slate-400">
+                          与全球影响力及周边电商等级联动，决定每周球衣销量营收
+                        </div>
+                      </div>
+                    </div>
+
+                    {com.stadiumExpansion ? (
+                      <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/40 text-amber-200 text-xs">
+                        🏗️ 正在施工扩建：{com.stadiumExpansion.label}（+{com.stadiumExpansion.addSeats.toLocaleString('zh-CN')} 座），预计 {com.stadiumExpansion.finishDate} 竣工
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {STADIUM_EXPANSION_PLANS.map((plan) => (
+                          <button
+                            key={plan.id}
+                            onClick={() => onStartStadiumExpansion?.(plan.id)}
+                            className="p-2.5 rounded-xl bg-slate-950/60 hover:bg-emerald-600/20 border border-slate-800 hover:border-emerald-500/40 text-left space-y-1 transition"
+                          >
+                            <div className="font-bold text-white text-[11px]">{plan.label}</div>
+                            <div className="text-[10px] text-emerald-400">+{plan.addSeats.toLocaleString('zh-CN')} 座 · {plan.days}天完工</div>
+                            <div className="text-[10px] text-amber-300 font-bold">造价 {formatMoney(plan.cost)}</div>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {nextMerch ? (
+                      <button
+                        onClick={() => onUpgradeMerchandise?.()}
+                        className="w-full py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-200 font-bold text-xs"
+                      >
+                        升级商业版图：{nextMerch.label}（{formatMoney(nextMerch.cost)} · 周边收入 {nextMerch.mult}x · 影响力 +5）
+                      </button>
+                    ) : (
+                      <div className="text-[11px] text-emerald-400 font-bold text-center py-1">
+                        已解锁最高商业版图：{curMerch.label}（{curMerch.mult}x 收益）
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Commercial Campaigns to Grow Influence (collapsed by default) */}
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => toggleFinanceSection('campaigns')}
+              className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left"
+            >
+              <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                <Megaphone className="w-4 h-4 text-amber-400" /> 全球商业推广（提升影响力解锁顶级赞助）
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[10px] text-slate-400">
+                  影响力 {club.influence ?? club.reputation}/100 · {COMMERCIAL_CAMPAIGNS.length}项
+                </span>
+                {openFinanceSections.campaigns ? (
+                  <ChevronUp className="w-4 h-4 text-slate-400" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                )}
+              </div>
+            </button>
+            {openFinanceSections.campaigns && (
+              <div className="px-4 pb-4 border-t border-slate-800/70 pt-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {COMMERCIAL_CAMPAIGNS.map((camp) => (
                 <div
@@ -2240,16 +2423,33 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 </div>
               ))}
             </div>
+              </div>
+            )}
           </div>
 
-          {/* Active Sponsors & Available Sponsorship Tenders */}
-          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div className="flex items-center justify-between">
+          {/* Active Sponsors & Available Sponsorship Tenders (collapsed by default) */}
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
+            <button
+              type="button"
+              onClick={() => toggleFinanceSection('sponsors')}
+              className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left"
+            >
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Landmark className="w-4 h-4 text-emerald-400" /> 在执行赞助合约 & 商务招商大厅
               </div>
-              <span className="text-[10px] text-slate-400">财务手腕属性可提高谈判每周分成</span>
-            </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-[10px] text-slate-400">
+                  已签 {(club.sponsorships ?? []).length} 份 · {formatMoney((club.sponsorships ?? []).reduce((s, d) => s + d.weeklyIncome, 0))}/周
+                </span>
+                {openFinanceSections.sponsors ? (
+                  <ChevronUp className="w-4 h-4 text-slate-400" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                )}
+              </div>
+            </button>
+            {openFinanceSections.sponsors && (
+              <div className="px-4 pb-4 space-y-3 border-t border-slate-800/70 pt-3">
 
             {(club.sponsorships ?? []).length > 0 && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -2315,6 +2515,8 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 );
               })}
             </div>
+              </div>
+            )}
           </div>
 
           {/* Transfer Obligations & Clauses Ledger */}

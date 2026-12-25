@@ -1,5 +1,5 @@
-import type { ClubSponsorshipDeal, GameState } from '../types/game';
-import { clamp, formatMoney, uid } from './utils';
+import type { Club, ClubCommercialState, ClubSponsorshipDeal, GameState } from '../types/game';
+import { addDays, clamp, formatMoney, uid } from './utils';
 
 export interface AvailableSponsorTemplate {
   id: string;
@@ -96,7 +96,7 @@ export const SPONSOR_TEMPLATES: AvailableSponsorTemplate[] = [
 ];
 
 export const COMMERCIAL_CAMPAIGNS: {
-  id: 'asian_tour' | 'digital_media' | 'vip_hospitality';
+  id: 'asian_tour' | 'digital_media' | 'vip_hospitality' | 'global_ecommerce' | 'youth_brand_doc' | 'legends_match';
   name: string;
   cost: number;
   influenceGain: number;
@@ -112,12 +112,36 @@ export const COMMERCIAL_CAMPAIGNS: {
     desc: '花费 €60万打造幕后花絮，稳定提升俱乐部国际影响力 +4。'
   },
   {
+    id: 'youth_brand_doc',
+    name: '青训造星纪实 IP 联合宣发',
+    cost: 850_000,
+    influenceGain: 5,
+    repGain: 1,
+    desc: '打造俱乐部青训文化名片，吸引全球年轻球迷关注并提升影响力 +5。'
+  },
+  {
     id: 'vip_hospitality',
     name: '主场 VIP 商务包厢与名宿之夜',
     cost: 1_400_000,
     influenceGain: 7,
     repGain: 1,
     desc: '投入 €140万升级包厢招待赞助商，快速拔高商业影响力 +7。'
+  },
+  {
+    id: 'legends_match',
+    name: '国际元老传奇慈善邀请赛',
+    cost: 1_900_000,
+    influenceGain: 8,
+    repGain: 1,
+    desc: '集结俱乐部历史名宿举办全球转播纪念赛，大幅提振商业声望与球迷凝聚力。'
+  },
+  {
+    id: 'global_ecommerce',
+    name: '多语种跨境球迷商城出海计划',
+    cost: 2_300_000,
+    influenceGain: 10,
+    repGain: 1,
+    desc: '布局亚洲/北美/拉美直邮球衣渠道，长期夯实俱乐部全球影响力 +10。'
   },
   {
     id: 'asian_tour',
@@ -128,6 +152,216 @@ export const COMMERCIAL_CAMPAIGNS: {
     desc: '斥资 €280万开拓海外商业市场，俱乐部影响力暴涨 +12！'
   }
 ];
+
+export const STADIUM_EXPANSION_PLANS = [
+  { id: 'small' as const, label: '看台局部加座扩容', addSeats: 5_000, cost: 18_000_000, days: 45 },
+  { id: 'medium' as const, label: '双层新看台扩建工程', addSeats: 10_000, cost: 34_000_000, days: 75 },
+  { id: 'major' as const, label: '旗舰级全封闭球场翻新', addSeats: 18_000, cost: 58_000_000, days: 105 }
+];
+
+export const MERCHANDISE_TIERS = [
+  { tier: 1, label: 'Lv.1 主场实体官方店', cost: 0, mult: 1.0 },
+  { tier: 2, label: 'Lv.2 欧陆联名旗舰矩阵', cost: 6_500_000, mult: 1.45 },
+  { tier: 3, label: 'Lv.3 全球跨境电商帝国', cost: 15_000_000, mult: 2.0 }
+];
+
+export function getFairTicketPrice(leagueId: string): number {
+  switch (leagueId) {
+    case 'premier_league':
+      return 65;
+    case 'la_liga':
+    case 'bundesliga':
+    case 'serie_a':
+    case 'ligue_1':
+      return 48;
+    case 'eredivisie':
+    case 'primeira_liga':
+      return 34;
+    default:
+      return 24;
+  }
+}
+
+export function ensureClubCommercial(club: Club): ClubCommercialState {
+  club.commercial ??= {
+    ticketPriceEur: getFairTicketPrice(club.leagueId),
+    jerseyPriceEur: 85,
+    fanSatisfaction: clamp(Math.round(62 + (club.reputation - 60) * 0.6), 45, 92),
+    merchandiseTier: club.reputation >= 88 ? 2 : 1
+  };
+  return club.commercial;
+}
+
+export function computeAttendanceRate(club: Club): number {
+  const com = ensureClubCommercial(club);
+  const fair = getFairTicketPrice(club.leagueId);
+  const priceRatio = com.ticketPriceEur / Math.max(10, fair);
+  // Elasticity: fair price ~1.0 -> normal demand; high price hurts attendance steeply
+  const priceImpact = priceRatio <= 1 ? (1 - priceRatio) * 0.22 : -(priceRatio - 1) * 0.48;
+  const repBase = clamp(0.68 + (club.reputation - 60) * 0.006, 0.55, 0.96);
+  const fanImpact = (com.fanSatisfaction - 70) * 0.004;
+  return clamp(repBase + priceImpact + fanImpact, 0.35, 1.0);
+}
+
+export function computeWeeklyCommercialRevenue(club: Club): {
+  attendanceRate: number;
+  ticketIncome: number;
+  merchIncome: number;
+} {
+  const com = ensureClubCommercial(club);
+  const attendanceRate = computeAttendanceRate(club);
+  // Amortized weekly matchday ticket revenue (~1 home match every 2 weeks)
+  const ticketIncome =
+    Math.round((club.stadiumCapacity * attendanceRate * com.ticketPriceEur * 0.45) / 1000) * 1000;
+
+  const influence = club.influence ?? club.reputation;
+  const jerseyRatio = com.jerseyPriceEur / 85;
+  const merchDemand = jerseyRatio <= 1 ? 1 + (1 - jerseyRatio) * 0.35 : Math.max(0.32, 1 - (jerseyRatio - 1) * 0.72);
+  const tierInfo = MERCHANDISE_TIERS.find((t) => t.tier === com.merchandiseTier) ?? MERCHANDISE_TIERS[0];
+  const merchIncome =
+    Math.round((influence * 2_200 * merchDemand * tierInfo.mult * jerseyRatio) / 1000) * 1000;
+
+  return { attendanceRate, ticketIncome, merchIncome };
+}
+
+export function setClubCommercialPricing(
+  state: GameState,
+  ticketPriceEur: number,
+  jerseyPriceEur: number
+): { ok: boolean; message: string } {
+  const club = state.clubs[state.userClubId];
+  const com = ensureClubCommercial(club);
+  const fair = getFairTicketPrice(club.leagueId);
+  const prevTicket = com.ticketPriceEur;
+  const prevJersey = com.jerseyPriceEur;
+
+  com.ticketPriceEur = clamp(Math.round(ticketPriceEur), 15, 140);
+  com.jerseyPriceEur = clamp(Math.round(jerseyPriceEur), 40, 160);
+
+  const deltaSat =
+    Math.round(((prevTicket - com.ticketPriceEur) / Math.max(10, fair)) * 10) +
+    Math.round(((prevJersey - com.jerseyPriceEur) / 85) * 6);
+  if (deltaSat !== 0) {
+    com.fanSatisfaction = clamp(com.fanSatisfaction + deltaSat, 20, 100);
+  }
+  const rev = computeWeeklyCommercialRevenue(club);
+  return {
+    ok: true,
+    message: `定价已生效：球票 €${com.ticketPriceEur}（预计上座率 ${Math.round(rev.attendanceRate * 100)}%）、球衣 €${com.jerseyPriceEur}，预计周商业门票收入 ${formatMoney(rev.ticketIncome + rev.merchIncome)}。`
+  };
+}
+
+export function startStadiumExpansion(
+  state: GameState,
+  planId: 'small' | 'medium' | 'major'
+): { ok: boolean; message: string } {
+  const club = state.clubs[state.userClubId];
+  const com = ensureClubCommercial(club);
+  if (com.stadiumExpansion) {
+    return {
+      ok: false,
+      message: `球场正在施工扩建中（+${com.stadiumExpansion.addSeats.toLocaleString('zh-CN')} 座，预计 ${com.stadiumExpansion.finishDate} 竣工）。`
+    };
+  }
+  const plan = STADIUM_EXPANSION_PLANS.find((p) => p.id === planId);
+  if (!plan) return { ok: false, message: '无效扩建方案。' };
+  if (club.balance < plan.cost) {
+    return { ok: false, message: `俱乐部现金余额不足，需要 ${formatMoney(plan.cost)} 启动扩建。` };
+  }
+
+  club.balance -= plan.cost;
+  const finishDate = addDays(state.currentDate, plan.days);
+  com.stadiumExpansion = {
+    addSeats: plan.addSeats,
+    cost: plan.cost,
+    finishDate,
+    label: plan.label
+  };
+  club.financeHistory.unshift({
+    id: uid('fin'),
+    date: state.currentDate,
+    season: state.season,
+    category: 'facility',
+    description: `启动球场扩建：${plan.label} (+${plan.addSeats.toLocaleString('zh-CN')}座)`,
+    amount: -plan.cost
+  });
+
+  state.news.unshift({
+    id: uid('news'),
+    date: state.currentDate,
+    season: state.season,
+    title: `🏗️ 球场扩建动工：${club.stadiumName} 新增 ${plan.addSeats.toLocaleString('zh-CN')} 座`,
+    subtitle: `预计 ${finishDate} 竣工启用`,
+    senderName: `${club.shortName} 基础设施委员会`,
+    senderRole: '场馆扩建简报',
+    body: `${club.name} 已斥资 ${formatMoney(plan.cost)} 启动「${plan.label}」工程。竣工后主场容量将永久增至 ${(club.stadiumCapacity + plan.addSeats).toLocaleString('zh-CN')} 人，并显著拉高每轮比赛日门票收入上限！`,
+    relatedClubIds: [club.id],
+    category: 'finance',
+    importance: 'breaking',
+    read: false,
+    actionTab: 'tactics',
+    actionSubTab: 'finance',
+    actionLabel: '查看球场与商业进度'
+  });
+
+  return { ok: true, message: `球场扩建已动工！预计 ${finishDate} 竣工扩容 +${plan.addSeats.toLocaleString('zh-CN')} 座。` };
+}
+
+export function upgradeMerchandiseEmpire(state: GameState): { ok: boolean; message: string } {
+  const club = state.clubs[state.userClubId];
+  const com = ensureClubCommercial(club);
+  const nextTier = MERCHANDISE_TIERS.find((t) => t.tier === com.merchandiseTier + 1);
+  if (!nextTier) return { ok: false, message: '俱乐部周边电商体系已达最高 Lv.3 满级！' };
+  if (club.balance < nextTier.cost) {
+    return { ok: false, message: `现金余额不足，升级「${nextTier.label}」需 ${formatMoney(nextTier.cost)}。` };
+  }
+
+  club.balance -= nextTier.cost;
+  com.merchandiseTier = nextTier.tier;
+  club.influence = clamp((club.influence ?? club.reputation) + 5, 10, 100);
+  club.financeHistory.unshift({
+    id: uid('fin'),
+    date: state.currentDate,
+    season: state.season,
+    category: 'sponsor',
+    description: `商业版图升级：${nextTier.label}`,
+    amount: -nextTier.cost
+  });
+  return {
+    ok: true,
+    message: `商业版图已升级至「${nextTier.label}」！球衣周边收入倍率提升至 ${nextTier.mult}x，全球影响力 +5！`
+  };
+}
+
+export function resolveStadiumExpansions(state: GameState): void {
+  for (const club of Object.values(state.clubs)) {
+    const exp = club.commercial?.stadiumExpansion;
+    if (!exp || state.currentDate < exp.finishDate) continue;
+    club.stadiumCapacity += exp.addSeats;
+    club.facilities.stadiumLevel = clamp(club.facilities.stadiumLevel + 1, 1, 5);
+    club.influence = clamp((club.influence ?? club.reputation) + 3, 10, 100);
+    if (club.commercial) {
+      club.commercial.fanSatisfaction = clamp(club.commercial.fanSatisfaction + 6, 0, 100);
+      club.commercial.stadiumExpansion = undefined;
+    }
+    if (club.id === state.userClubId) {
+      state.news.unshift({
+        id: uid('news'),
+        date: state.currentDate,
+        season: state.season,
+        title: `🎉 主场扩建竣工：${club.stadiumName} 容量突破 ${club.stadiumCapacity.toLocaleString('zh-CN')} 人！`,
+        subtitle: `新增 ${exp.addSeats.toLocaleString('zh-CN')} 个座位 · 全球影响力 +3`,
+        senderName: `${club.shortName} 俱乐部官方`,
+        senderRole: '场馆竣工公告',
+        body: `历时数周施工，${club.stadiumName} 扩建工程正式交付使用！主场容量现已达 ${club.stadiumCapacity.toLocaleString('zh-CN')} 座，球迷满意度与比赛日票房天花板全面跃升！`,
+        relatedClubIds: [club.id],
+        category: 'finance',
+        importance: 'breaking',
+        read: false
+      });
+    }
+  }
+}
 
 export const CAMPAIGN_COOLDOWN_DAYS = 120;
 
@@ -235,7 +469,7 @@ export function signClubSponsorDeal(
 
 export function launchCommercialCampaign(
   state: GameState,
-  campaignId: 'asian_tour' | 'digital_media' | 'vip_hospitality'
+  campaignId: 'asian_tour' | 'digital_media' | 'vip_hospitality' | 'global_ecommerce' | 'youth_brand_doc' | 'legends_match'
 ): { ok: boolean; message: string } {
   const club = state.clubs[state.userClubId];
   const camp = COMMERCIAL_CAMPAIGNS.find((c) => c.id === campaignId);

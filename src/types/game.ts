@@ -366,6 +366,19 @@ export interface AIClubManager {
   vacantSince?: string;
 }
 
+export interface ClubCommercialState {
+  ticketPriceEur: number; // e.g. 15..140
+  jerseyPriceEur: number; // e.g. 40..160
+  fanSatisfaction: number; // 0..100
+  merchandiseTier: number; // 1..3
+  stadiumExpansion?: {
+    addSeats: number;
+    cost: number;
+    finishDate: string;
+    label: string;
+  };
+}
+
 export interface Club {
   id: string;
   name: string;
@@ -394,6 +407,7 @@ export interface Club {
   wageBudget: number;
   sponsorships?: ClubSponsorshipDeal[];
   budgetPools?: ClubBudgetAllocation;
+  commercial?: ClubCommercialState;
   aiManager?: AIClubManager;
   tactics: Tactics;
   tacticalFamiliarity: number; // 0..100

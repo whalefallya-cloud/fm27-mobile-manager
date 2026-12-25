@@ -157,10 +157,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070b14] via-[#070b14]/70 to-[#070b14]/85" />
 
-        <div className="relative z-10 px-4 pt-3 safe-modal-top flex items-center justify-between max-w-3xl w-full mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">
-            <Trophy className="w-3.5 h-3.5" /> 2026/27 赛季典藏版
-          </div>
+        <div className="relative z-10 px-4 pt-3 safe-modal-top flex items-center justify-end max-w-3xl w-full mx-auto">
           <button
             onClick={onOpenSettings}
             className="min-w-[44px] min-h-[44px] px-3 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5 backdrop-blur"
@@ -169,36 +166,23 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
           </button>
         </div>
 
-        <div className="relative z-10 px-5 max-w-2xl w-full mx-auto text-center space-y-5 my-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-black">
-            <Sparkles className="w-3.5 h-3.5" /> 7大欧洲联赛一二级 · 272队真实数据 · 3D赛场实况
-          </div>
-          <div className="space-y-2">
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow-lg leading-tight">
-              绿茵传奇足球经理
-              <span className="block text-emerald-400 mt-1">欧洲足坛 2027</span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
-              执掌欧洲十四级职业联赛俱乐部 · 纵横转会谈判与压哨截止日 · 更衣室话语权、青训育才与欧战抽签盛典
-            </p>
-          </div>
+        <div className="relative z-10 px-5 max-w-2xl w-full mx-auto text-center space-y-6 my-auto">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow-lg leading-tight">
+            绿茵传奇足球经理
+            <span className="block text-emerald-400 mt-1">欧洲足坛 2027</span>
+          </h1>
 
-          <div className="pt-2 space-y-3 max-w-sm mx-auto">
+          <div className="pt-2 max-w-sm mx-auto">
             <button
               onClick={() => onChangeStage('menu')}
               className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-base shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.98]"
             >
               <Play className="w-5 h-5 fill-slate-950" /> 确认进入游戏
             </button>
-            <div className="text-[11px] text-slate-400">
-              {saves.length > 0 ? `已检测到 ${saves.length} 个本地执教存档，点击进入可选择读档或新开生涯` : '点击进入即可自定义主教练档案并挑选心仪俱乐部'}
-            </div>
           </div>
         </div>
 
-        <div className="relative z-10 px-4 pb-4 text-center text-[11px] text-slate-500">
-          支持安卓全屏 / 安全区切换 & 手势边缘左滑返回
-        </div>
+        <div className="relative z-10 h-4" />
       </div>
     );
   }

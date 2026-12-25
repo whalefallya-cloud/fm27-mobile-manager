@@ -54,7 +54,7 @@ import {
   maybeGeneratePreMatchHumanInterestNews,
   runMonthlyAnalyticsAndValuationUpdate
 } from './pressAndReportsEngine';
-import { cleanupExpiredSponsorships } from './financeEngine';
+import { cleanupExpiredSponsorships, computeWeeklyCommercialRevenue, resolveStadiumExpansions } from './financeEngine';
 import {
   attendBoardMeeting,
   autoResolvePendingDomesticDraws,
@@ -1128,6 +1128,8 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         ? club.sponsorships.reduce((s, d) => s + d.weeklyIncome, 0)
         : Math.round((club.reputation * 12_000) / 1000) * 1000;
     const sponsorIncome = sponsorBase + broadcastIncome;
+    const comRev = computeWeeklyCommercialRevenue(club);
+    const totalWeeklyIncome = sponsorIncome + comRev.ticketIncome + comRev.merchIncome;
     const youthMaint =
       league?.tier === 1
         ? club.facilities.youthLevel * club.facilities.youthLevel * 10_000
@@ -1136,7 +1138,7 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
       club.facilities.stadiumLevel * 28_000 +
       club.facilities.trainingLevel * 18_000 +
       youthMaint;
-    club.balance += sponsorIncome - totalWages - maintenanceCost;
+    club.balance += totalWeeklyIncome - totalWages - maintenanceCost;
 
     if (club.id === state.userClubId) {
       const passive = state.manager.passiveIncome ?? 0;
@@ -1152,8 +1154,8 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         date: state.currentDate,
         season: state.season,
         category: 'sponsor',
-        description: `周度营收：转播分成 ${formatMoney(broadcastIncome)} + 商业赞助 ${formatMoney(sponsorBase)}`,
-        amount: sponsorIncome
+        description: `周度营收：转播 ${formatMoney(broadcastIncome)} + 赞助 ${formatMoney(sponsorBase)} + 门票 ${formatMoney(comRev.ticketIncome)} + 周边 ${formatMoney(comRev.merchIncome)}`,
+        amount: totalWeeklyIncome
       });
       club.financeHistory.unshift({
         id: uid('fin'),
@@ -1694,6 +1696,7 @@ export function advanceDay(state: GameState): void {
   generateDailyFMInboxNews(state);
   generateProactiveStaffDispatches(state);
   processDailyTakeoverEvents(state);
+  resolveStadiumExpansions(state);
 
   // T-3 Derby & Former Player Reunion Narrative
   const plus3Date = addDays(state.currentDate, 3);

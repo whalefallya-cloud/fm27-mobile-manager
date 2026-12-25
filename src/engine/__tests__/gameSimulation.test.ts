@@ -325,7 +325,9 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(upgradeManagerLicense(state).ok).toBe(true);
     expect(purchaseManagerPerk(state, 'tactical_masterclass').ok).toBe(true);
 
-    const freeStaff = Object.values(state.staff).find((s) => s.clubId === null)!;
+    const freeStaff = Object.values(state.staff).find(
+      (s) => s.clubId === null && s.reputation <= state.clubs.leicester.reputation + 18
+    )!;
     expect(hireStaffMember(state, freeStaff.id).ok).toBe(true);
     expect(getClubStaffBonuses(state, 'leicester').trainingBonus).toBeGreaterThan(0.8);
 

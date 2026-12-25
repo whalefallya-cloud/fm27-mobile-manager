@@ -66,8 +66,11 @@ import { congratulateAwardCeremony, dismissAwardCeremony } from './engine/awards
 import {
   allocateBudgetFund,
   launchCommercialCampaign,
+  setClubCommercialPricing,
   signClubSponsorDeal,
-  updateClubTransferSharePct
+  startStadiumExpansion,
+  updateClubTransferSharePct,
+  upgradeMerchandiseEmpire
 } from './engine/financeEngine';
 import {
   answerPressConferenceQuestion,
@@ -249,6 +252,7 @@ export function App() {
   );
 
   const showToast = (message: string, ok = true) => {
+    if (!message || !message.trim()) return;
     setToast({ message, ok });
   };
 
@@ -606,9 +610,9 @@ export function App() {
 
       {toast && (
         <div
-          className="fixed left-1/2 -translate-x-1/2 z-[95] px-4 py-2 rounded-xl shadow-xl text-xs font-bold border bg-slate-900/95 backdrop-blur w-fit max-w-[calc(100vw-2rem)] text-center break-words leading-snug border-emerald-500/50 text-emerald-200"
+          className="fm-preserve-dark fixed left-1/2 -translate-x-1/2 z-[120] px-4 py-2 rounded-xl shadow-2xl text-xs font-bold border bg-slate-950/95 backdrop-blur w-fit max-w-[calc(100vw-2rem)] text-center break-words leading-snug border-emerald-500/50 text-emerald-200 pointer-events-none"
           style={{
-            top: 'calc(max(env(safe-area-inset-top, 0px), var(--native-safe-top, 0px), 0.75rem) + 3.5rem)'
+            top: 'calc(max(env(safe-area-inset-top, 0px), var(--native-safe-top, 0px), 0.75rem) + 3.75rem)'
           }}
         >
           <span className={toast.ok ? 'text-emerald-300' : 'text-rose-300'}>{toast.message}</span>
@@ -873,6 +877,27 @@ export function App() {
               });
               showToast(res.message, res.ok);
             }}
+            onSetPricing={(ticketPriceEur, jerseyPriceEur) => {
+              let res = { ok: false, message: '' };
+              commitDraftSync((draft) => {
+                res = setClubCommercialPricing(draft, ticketPriceEur, jerseyPriceEur);
+              });
+              showToast(res.message, res.ok);
+            }}
+            onStartStadiumExpansion={(planId) => {
+              let res = { ok: false, message: '' };
+              commitDraftSync((draft) => {
+                res = startStadiumExpansion(draft, planId);
+              });
+              showToast(res.message, res.ok);
+            }}
+            onUpgradeMerchandise={() => {
+              let res = { ok: false, message: '' };
+              commitDraftSync((draft) => {
+                res = upgradeMerchandiseEmpire(draft);
+              });
+              showToast(res.message, res.ok);
+            }}
             onComparePlayer={(p) => setComparisonPlayerAId(p.id)}
             onApplyMedicalCare={(playerId, mode) => {
               let res = { ok: false, message: '' };
@@ -1125,7 +1150,7 @@ export function App() {
           onToggleFollowPlayer={handleToggleFollowPlayer}
           onScout={(playerId) => {
             let res = { ok: false, message: '' };
-            mutateGame((draft) => {
+            commitDraftSync((draft) => {
               res = assignScout(draft, playerId);
             });
             showToast(res.message, res.ok);

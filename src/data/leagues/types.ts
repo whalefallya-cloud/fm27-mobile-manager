@@ -72,15 +72,34 @@ export function makeClubSeed(
   }
 ): RealClubSeed {
   const rep = partial.reputation;
+  const countryMult =
+    partial.country === '英格兰'
+      ? 1.05
+      : partial.country === '西班牙' || partial.country === '德国'
+        ? 0.86
+        : partial.country === '意大利' || partial.country === '法国'
+          ? 0.76
+          : partial.country === '荷兰' || partial.country === '葡萄牙'
+            ? 0.48
+            : 0.35;
+  // Smooth nonlinear stature curve so giants, European contenders, mid-table & Tier-2 separate realistically
+  const statureCurve = Math.pow(Math.max(12, rep - 38) / 54, 3.15) * 92_000_000;
+  const computedTransfer =
+    Math.max(1_200_000, Math.round((statureCurve * countryMult) / 500_000) * 500_000);
+  const computedBalance =
+    Math.max(2_500_000, Math.round((computedTransfer * 2.1) / 1_000_000) * 1_000_000);
+  const computedWage =
+    Math.max(45_000, Math.round((rep * rep * (rep < 72 ? 150 : 240) * Math.max(0.65, countryMult)) / 5_000) * 5_000);
+
   return {
     historySummary:
       partial.historySummary ??
       `成立于 ${partial.foundedYear} 年的${partial.country}职业俱乐部，主场坐落于${partial.city}的${partial.stadiumName}（容量 ${partial.stadiumCapacity.toLocaleString('zh-CN')} 人）。`,
     crestStyle: partial.crestStyle ?? (rep >= 80 ? 'shield' : 'circle'),
     crestPattern: partial.crestPattern ?? 'stripes',
-    balance: partial.balance ?? Math.round(rep * rep * (rep < 72 ? 4_200 : 13_000)),
-    transferBudget: partial.transferBudget ?? Math.round(rep * rep * (rep < 72 ? 2_100 : 6_200)),
-    wageBudget: partial.wageBudget ?? Math.round(rep * rep * (rep < 72 ? 150 : 220)),
+    balance: partial.balance ?? computedBalance,
+    transferBudget: partial.transferBudget ?? computedTransfer,
+    wageBudget: partial.wageBudget ?? computedWage,
     formation: partial.formation ?? (rep >= 78 ? '4-2-3-1' : '4-3-3'),
     mentality: partial.mentality ?? (rep >= 82 ? 'attacking' : 'balanced'),
     facilities: partial.facilities ?? {
