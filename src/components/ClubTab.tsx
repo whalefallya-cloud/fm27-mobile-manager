@@ -939,62 +939,74 @@ export const ClubTab: React.FC<ClubTabProps> = ({
           </div>
 
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div className="text-sm font-bold text-white flex items-center gap-2">
-                <Save className="w-4 h-4 text-emerald-400" /> 多赛季大容量存档（共 {ALL_SAVE_SLOT_IDS.length} 个槽位）
+                <Save className="w-4 h-4 text-emerald-400" /> 我的存档（{savedSlots.length}/{ALL_SAVE_SLOT_IDS.length}）
               </div>
-              <span className="text-[10px] text-slate-400">精确至秒时间戳</span>
+              <button
+                disabled={savedSlots.length >= ALL_SAVE_SLOT_IDS.length}
+                onClick={async () => {
+                  const used = new Set(savedSlots.map((s) => s.slotId));
+                  const nextEmpty = ALL_SAVE_SLOT_IDS.find((id) => !used.has(id));
+                  if (!nextEmpty) return;
+                  await onSaveToSlot(nextEmpty);
+                  setRefreshKey((k) => k + 1);
+                }}
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-400 text-white text-xs font-bold shrink-0"
+              >
+                + 新建存档
+              </button>
             </div>
             <div className="space-y-2 max-h-96 overflow-y-auto pr-0.5">
-              {ALL_SAVE_SLOT_IDS.map((slotId, idx) => {
-                const info = savedSlots.find((s) => s.slotId === slotId);
-                return (
-                  <div key={slotId} className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-white truncate">
-                        存档槽位 {idx + 1}：{info ? `${info.clubName} (${info.season}赛季)` : '空槽位'}
-                      </div>
-                      {info && (
+              {savedSlots.length === 0 ? (
+                <div className="p-4 rounded-xl bg-slate-800/40 border border-dashed border-slate-700 text-center text-xs text-slate-400">
+                  暂无已保存存档，点击右上角「+ 新建存档」保存当前进度
+                </div>
+              ) : (
+                savedSlots.map((info) => {
+                  const slotNum = info.slotId.replace('slot', '');
+                  return (
+                    <div key={info.slotId} className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-white truncate">
+                          存档 #{slotNum}：{info.clubName} ({info.season}赛季)
+                        </div>
                         <div className="text-[11px] text-slate-400 mt-0.5">
                           {info.managerName} · 游戏 {info.currentDate} · 保存于{' '}
                           <span className="text-emerald-300 font-semibold">{formatSaveTimestamp(info.savedAt)}</span>
                         </div>
-                      )}
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          onClick={async () => {
+                            await onSaveToSlot(info.slotId);
+                            setRefreshKey((k) => k + 1);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
+                        >
+                          覆盖
+                        </button>
+                        <button
+                          onClick={() => onLoadFromSlot(info.slotId)}
+                          className="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold"
+                        >
+                          读取
+                        </button>
+                        <button
+                          onClick={async () => {
+                            await deleteSaveSlot(info.slotId);
+                            setRefreshKey((k) => k + 1);
+                          }}
+                          className="p-1.5 rounded-lg bg-rose-500/20 text-rose-300"
+                          aria-label="删除存档"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        onClick={async () => {
-                          await onSaveToSlot(slotId);
-                          setRefreshKey((k) => k + 1);
-                        }}
-                        className="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold"
-                      >
-                        保存
-                      </button>
-                      {info && (
-                        <>
-                          <button
-                            onClick={() => onLoadFromSlot(slotId)}
-                            className="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold"
-                          >
-                            读取
-                          </button>
-                          <button
-                            onClick={async () => {
-                              await deleteSaveSlot(slotId);
-                              setRefreshKey((k) => k + 1);
-                            }}
-                            className="p-1.5 rounded-lg bg-rose-500/20 text-rose-300"
-                            aria-label="删除存档"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
 

@@ -235,22 +235,39 @@ export function createPostMatchPressConference(
               reputationDelta: 1
             }
           ]
-        : [
-            {
-              label: '“所有战术安排的责任由我个人承担，球员们已经倾其所有，请把批评对着我来。”',
-              effectText: '全队士气 +3 · 声望 +1 · 董事会 -1',
-              moraleDelta: 3,
-              confidenceDelta: -1,
-              reputationDelta: 1
-            },
-            {
-              label: '“这场比赛敲响了警钟，我们在门前终结与专注度上必须马上加练修正。”',
-              effectText: '董事会信心 +2 · 士气 -1',
-              moraleDelta: -1,
-              confidenceDelta: 2,
-              reputationDelta: 0
-            }
-          ]
+        : drew
+          ? [
+              {
+                label: '“比赛强度很高，这一分是全队咬牙拼回来的，但我们确实配得上更多机会。”',
+                effectText: '全队士气 +2 · 董事会信心 +1',
+                moraleDelta: 2,
+                confidenceDelta: 1,
+                reputationDelta: 0
+              },
+              {
+                label: '“错失了一些门前良机略显遗憾，不过防守纪律和客场韧性值得肯定。”',
+                effectText: '董事会信心 +2 · 主帅声望 +1',
+                moraleDelta: 1,
+                confidenceDelta: 2,
+                reputationDelta: 1
+              }
+            ]
+          : [
+              {
+                label: '“所有战术安排的责任由我个人承担，球员们已经倾其所有，请把批评对着我来。”',
+                effectText: '全队士气 +3 · 声望 +1 · 董事会 -1',
+                moraleDelta: 3,
+                confidenceDelta: -1,
+                reputationDelta: 1
+              },
+              {
+                label: '“这场比赛敲响了警钟，我们在门前终结与专注度上必须马上加练修正。”',
+                effectText: '董事会信心 +2 · 士气 -1',
+                moraleDelta: -1,
+                confidenceDelta: 2,
+                reputationDelta: 0
+              }
+            ]
     },
     {
       reporter: '马特奥·莫雷托',
@@ -999,11 +1016,14 @@ export function generateDailyFMInboxNews(state: GameState): void {
     }
   }
 
-  // 4. Training Standout & Form Surge Update (~18% daily)
+  // 4. Training Standout & Form Surge Update (~18% daily, rotate among top 5 so it's not always the same player)
   if (Math.random() < 0.18) {
-    const standout = userPlayers
+    const topTrainers = userPlayers
       .filter((p) => !p.isYouth && p.injuryDays === 0)
-      .sort((a, b) => (b.conditionArrow ?? 3) * 10 + b.morale - ((a.conditionArrow ?? 3) * 10 + a.morale))[0];
+      .sort((a, b) => (b.conditionArrow ?? 3) * 10 + b.morale - ((a.conditionArrow ?? 3) * 10 + a.morale))
+      .slice(0, 5);
+    const standout =
+      topTrainers.length > 0 ? topTrainers[randInt(0, topTrainers.length - 1)] : undefined;
     if (standout) {
       state.news.unshift({
         id: uid('news'),
@@ -1149,7 +1169,15 @@ export function generateDailyFMInboxNews(state: GameState): void {
       const apps = p.careerTotals?.appearances ?? 0;
       return apps > 0 && (apps === 50 || apps === 100 || apps === 200);
     });
-    if (milestonePlayer && milestonePlayer.careerTotals) {
+    if (
+      milestonePlayer &&
+      milestonePlayer.careerTotals &&
+      !hasRecentNewsWithKey(
+        state,
+        `${milestonePlayer.name} 迎来职业生涯第 ${milestonePlayer.careerTotals.appearances} 场`,
+        365
+      )
+    ) {
       state.news.unshift({
         id: uid('news'),
         date: state.currentDate,
@@ -1260,14 +1288,33 @@ export function simulateGlobalAIMarketActivity(state: GameState): void {
     buyer.balance -= fee;
     buyer.transferBudget -= fee;
 
-    // Clean seller lineup cleanly using an eligible club replacement
+    // Clean seller lineup cleanly using an eligible healthy club replacement
     const replacement = Object.values(state.players)
-      .filter((p) => p.clubId === seller.id && p.id !== target.id && !p.isYouth && p.position === target.position && !seller.tactics.lineup.includes(p.id))
+      .filter(
+        (p) =>
+          p.clubId === seller.id &&
+          p.id !== target.id &&
+          !p.isYouth &&
+          p.injuryDays === 0 &&
+          p.suspendedMatches === 0 &&
+          p.position === target.position &&
+          !seller.tactics.lineup.includes(p.id)
+      )
       .sort((a, b) => b.ca - a.ca)[0];
     seller.tactics.lineup = seller.tactics.lineup.map((id) =>
       id === target.id ? replacement?.id ?? '' : id
     );
     seller.tactics.bench = seller.tactics.bench.filter((id) => id !== target.id && id !== replacement?.id);
+    if (seller.tactics.captainId === target.id) {
+      seller.tactics.captainId = seller.tactics.lineup.find(Boolean) ?? null;
+    }
+    if (seller.tactics.setPieceTakers) {
+      const sp = seller.tactics.setPieceTakers;
+      if (sp.penaltyTakerId === target.id) sp.penaltyTakerId = null;
+      if (sp.freeKickTakerId === target.id) sp.freeKickTakerId = null;
+      if (sp.cornerLeftTakerId === target.id) sp.cornerLeftTakerId = null;
+      if (sp.cornerRightTakerId === target.id) sp.cornerRightTakerId = null;
+    }
 
     const buyerLeague = state.leagues[buyer.leagueId];
     const sellerLeague = state.leagues[seller.leagueId];

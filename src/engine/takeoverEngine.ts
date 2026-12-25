@@ -51,14 +51,18 @@ const CONSORTIUM_PROFILES: {
 ];
 
 const AI_NEW_OWNER_COACHES = [
-  '法比奥·卡纳瓦罗',
-  '蒂亚戈·莫塔',
-  '格雷厄姆·波特',
-  '阿迪·许特尔',
-  '朱利安·纳格尔斯曼',
-  '罗伯托·德泽尔比',
-  '马尔科·席尔瓦',
-  '布鲁诺·热内西奥'
+  '安东尼奥·莫雷蒂',
+  '托马斯·克鲁格',
+  '迭戈·萨拉查',
+  '马蒂亚斯·霍恩',
+  '菲利普·劳伦特',
+  '佩德罗·阿尔梅达',
+  '尼科拉·科瓦奇',
+  '亨利克·林德斯特伦',
+  '布鲁诺·梅内塞斯',
+  '斯特凡·布兰特',
+  '洛伦佐·里奇',
+  '米格尔·卡斯特罗'
 ];
 
 export function startClubTakeoverTalks(
@@ -231,7 +235,8 @@ export function resolveActiveTakeovers(state: GameState): void {
         club.aiManager.wins / Math.max(1, club.aiManager.matches) < 0.42 &&
         Math.random() < 0.4
       ) {
-        const newCoach = pickRandom(AI_NEW_OWNER_COACHES);
+        const coachPool = AI_NEW_OWNER_COACHES.filter((n) => n !== club.aiManager?.name);
+        const newCoach = pickRandom(coachPool.length > 0 ? coachPool : AI_NEW_OWNER_COACHES);
         club.aiManager.name = newCoach;
         club.aiManager.reputation = clamp(club.reputation - 2, 65, 92);
         club.aiManager.jobSecurity = 85;
@@ -306,10 +311,13 @@ export function processDailyTakeoverEvents(state: GameState): void {
 
   state.takeoverEvents ??= [];
   const hasOngoing = state.takeoverEvents.some((t) => t.status === 'rumour_talks');
+  const seasonStart = `${state.season}-07-01`;
+  const nextSeasonStart = `${state.season + 1}-07-01`;
   const seasonCompleted = state.takeoverEvents.filter(
     (t) =>
       t.status === 'completed' &&
-      t.startDate.startsWith(String(state.season))
+      t.startDate >= seasonStart &&
+      t.startDate < nextSeasonStart
   ).length;
   if (hasOngoing || seasonCompleted >= TAKEOVER_MAX_PER_SEASON) return;
 

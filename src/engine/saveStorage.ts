@@ -171,7 +171,16 @@ function hydrateSavedState(raw: GameState | null): GameState | null {
       if (!real) continue;
       const inGameSeasons = (p.careerHistory ?? []).filter((c) => c.season >= 2026);
       p.careerHistory = [...real.careerHistory, ...inGameSeasons];
-      const inGameValues = (p.valueHistory ?? []).filter((v) => !v.label.startsWith('22/') && !v.label.startsWith('23/') && !v.label.startsWith('24/') && !v.label.startsWith('25/'));
+      const inGameValues = (p.valueHistory ?? []).filter(
+        (v) =>
+          !v.label.startsWith('19/') &&
+          !v.label.startsWith('20/') &&
+          !v.label.startsWith('21/') &&
+          !v.label.startsWith('22/') &&
+          !v.label.startsWith('23/') &&
+          !v.label.startsWith('24/') &&
+          !v.label.startsWith('25/')
+      );
       p.valueHistory = [
         ...real.valueHistory.slice(0, -1),
         ...(inGameValues.length > 0 ? inGameValues : real.valueHistory.slice(-1))
@@ -386,6 +395,7 @@ export async function deleteSaveSlot(slotId: string): Promise<void> {
   delete meta[slotId];
   writeMetaMap(meta);
   localStorage.removeItem(`fm_v5_fallback_${slotId}`);
+  localStorage.removeItem(`fm_v4_fallback_${slotId}`);
   try {
     const db = await openDB();
     await new Promise<void>((resolve, reject) => {

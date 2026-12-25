@@ -138,7 +138,7 @@ export function auditClubRegistration(
     comp === 'europe' ? p.registeredEurope !== false : p.registeredLeague !== false
   );
 
-  const gkCount = registered.filter((p) => p.position === 'GK').length + exempt.filter((p) => p.position === 'GK' && getSquadTier(p) === 'first').length;
+  const gkCount = registered.filter((p) => p.position === 'GK').length;
   const hgCount = registered.filter((p) => isPlayerHomegrown(p, club.country)).length;
   const clubTrainedCount = registered.filter((p) => p.clubTrained).length;
   const nonEuCount = registered.filter((p) => isPlayerNonEU(p)).length;
@@ -210,6 +210,21 @@ export function autoRegisterClubSquad(
       setFlag(gk, true);
       if (isPlayerNonEU(gk)) nonEuUsed++;
       if (!isPlayerHomegrown(gk, club.country)) nonHgUsed++;
+    }
+  }
+
+  // Step 1.5: prioritize club-trained players when competition requires HG-Club quota
+  if (rule.minClubTrained > 0) {
+    let ctUsed = Array.from(selected).filter((id) => seniors.find((p) => p.id === id)?.clubTrained).length;
+    for (const p of seniors) {
+      if (ctUsed >= rule.minClubTrained || selected.size >= rule.maxSenior) break;
+      if (selected.has(p.id) || !p.clubTrained) continue;
+      if (rule.maxNonEU < 25 && isPlayerNonEU(p) && nonEuUsed >= rule.maxNonEU) continue;
+      selected.add(p.id);
+      setFlag(p, true);
+      ctUsed++;
+      if (isPlayerNonEU(p)) nonEuUsed++;
+      if (!isPlayerHomegrown(p, club.country)) nonHgUsed++;
     }
   }
 
@@ -295,11 +310,16 @@ export function enforceCompetitionLineup(
   const club = state.clubs[clubId];
   if (!club) return { replaced: [] };
 
-  // Fast O(11) precheck so compliant lineups incur near-zero overhead
-  const hasInvalid = club.tactics.lineup.some((pid) => {
-    const p = state.players[pid];
-    return Boolean(p && !isPlayerRegisteredForComp(p, comp));
-  });
+  // Fast O(18) precheck so compliant lineups/benches incur near-zero overhead
+  const hasInvalid =
+    club.tactics.lineup.some((pid) => {
+      const p = state.players[pid];
+      return Boolean(p && !isPlayerRegisteredForComp(p, comp));
+    }) ||
+    club.tactics.bench.some((pid) => {
+      const p = state.players[pid];
+      return Boolean(p && !isPlayerRegisteredForComp(p, comp));
+    });
   if (!hasInvalid) return { replaced: [] };
 
   const replaced: string[] = [];
@@ -318,14 +338,39 @@ export function enforceCompetitionLineup(
   club.tactics.lineup = club.tactics.lineup.map((pid) => {
     const p = state.players[pid];
     if (!p || isPlayerRegisteredForComp(p, comp)) return pid;
-    const replacement = pool.find((cand) => !usedIds.has(cand.id));
+    // Prefer same-position compliant replacement so GKs aren't replaced by strikers
+    const replacement =
+      pool.find((cand) => !usedIds.has(cand.id) && cand.position === p.position) ??
+      pool.find((cand) => !usedIds.has(cand.id));
     if (replacement) {
       usedIds.add(replacement.id);
+      club.tactics.bench = club.tactics.bench.filter((bid) => bid !== replacement.id);
       replaced.push(`${p.name}→${replacement.name}`);
       return replacement.id;
     }
     return pid;
   });
+
+  // Also scrub unregistered players out of matchday bench
+  const nextBench: string[] = [];
+  for (const bid of club.tactics.bench) {
+    const bp = state.players[bid];
+    if (!bp || isPlayerRegisteredForComp(bp, comp)) {
+      if (!usedIds.has(bid)) {
+        nextBench.push(bid);
+        usedIds.add(bid);
+      }
+      continue;
+    }
+    const subRep =
+      pool.find((cand) => !usedIds.has(cand.id) && cand.position === bp.position) ??
+      pool.find((cand) => !usedIds.has(cand.id));
+    if (subRep) {
+      usedIds.add(subRep.id);
+      nextBench.push(subRep.id);
+    }
+  }
+  club.tactics.bench = nextBench;
 
   if (replaced.length > 0 && clubId === state.userClubId) {
     state.news.unshift({

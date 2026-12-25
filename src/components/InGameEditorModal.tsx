@@ -195,6 +195,24 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
     setEditAttrs({ ...p.attributes });
   };
 
+  useEffect(() => {
+    if (sourcePlayer) {
+      setEditCA(sourcePlayer.ca);
+      setEditPA(sourcePlayer.pa);
+      setEditAge(sourcePlayer.age);
+      setEditValueM(String(Math.round(sourcePlayer.marketValue / 10_000)));
+      setEditWage(String(sourcePlayer.wage));
+      setEditContractEnd(sourcePlayer.contractEndSeason);
+      setEditClubId(sourcePlayer.clubId ?? '');
+      setEditFitness(sourcePlayer.fitness);
+      setEditMorale(sourcePlayer.morale);
+      setEditScoutProgress(sourcePlayer.scoutProgress);
+      setEditInjuryDays(sourcePlayer.injuryDays);
+      setEditAttrs({ ...sourcePlayer.attributes });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourcePlayer?.id]);
+
   const applyPlayerChanges = () => {
     if (!sourcePlayer) return;
     const pid = sourcePlayer.id;
@@ -230,12 +248,27 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
           const oldClub = draft.clubs[oldClubId];
           oldClub.tactics.bench = oldClub.tactics.bench.filter((id) => id !== p.id);
           if (oldClub.tactics.captainId === p.id) oldClub.tactics.captainId = null;
+          if (oldClub.tactics.setPieceTakers) {
+            const sp = oldClub.tactics.setPieceTakers;
+            if (sp.penaltyTakerId === p.id) sp.penaltyTakerId = null;
+            if (sp.freeKickTakerId === p.id) sp.freeKickTakerId = null;
+            if (sp.cornerLeftTakerId === p.id) sp.cornerLeftTakerId = null;
+            if (sp.cornerRightTakerId === p.id) sp.cornerRightTakerId = null;
+          }
           if (oldClub.tactics.lineup.includes(p.id)) {
             const oldIdx = oldClub.tactics.lineup.indexOf(p.id);
             const fallback = Object.values(draft.players).find(
-              (cand) => cand.clubId === oldClubId && !cand.isYouth && !oldClub.tactics.lineup.includes(cand.id)
+              (cand) =>
+                cand.clubId === oldClubId &&
+                cand.id !== p.id &&
+                !cand.isYouth &&
+                !oldClub.tactics.lineup.includes(cand.id) &&
+                !oldClub.tactics.bench.includes(cand.id)
             );
             oldClub.tactics.lineup[oldIdx] = fallback ? fallback.id : '';
+            if (fallback) {
+              oldClub.tactics.bench = oldClub.tactics.bench.filter((bid) => bid !== fallback.id);
+            }
           }
           if (oldClubId === draft.userClubId) {
             const clubRoster = Object.values(draft.players).filter((cp) => cp.clubId === oldClubId);
@@ -301,6 +334,19 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
     setFacScouting(c.facilities.scoutingLevel);
     setFacStadium(c.facilities.stadiumLevel);
   };
+
+  useEffect(() => {
+    setClubBalanceM(String(Math.round(sourceClub.balance / 10_000)));
+    setClubTransferM(String(Math.round(sourceClub.transferBudget / 10_000)));
+    setClubWageM(String(Math.round(sourceClub.wageBudget / 10_000)));
+    setClubRep(sourceClub.reputation);
+    setClubCapacity(sourceClub.stadiumCapacity);
+    setFacYouth(sourceClub.facilities.youthLevel);
+    setFacTraining(sourceClub.facilities.trainingLevel);
+    setFacScouting(sourceClub.facilities.scoutingLevel);
+    setFacStadium(sourceClub.facilities.stadiumLevel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sourceClub.id]);
 
   const applyClubChanges = () => {
     const cid = sourceClub.id;

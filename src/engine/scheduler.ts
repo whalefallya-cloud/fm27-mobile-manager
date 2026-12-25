@@ -11,21 +11,43 @@ export const SEASON_END_DATE = '2027-06-05';
  */
 export function getLeagueMatchDates(totalRounds: number, seasonStartYear: number): string[] {
   const start = `${seasonStartYear}-08-15`;
-  const end = `${seasonStartYear + 1}-05-23`;
-  // Compute span in days (~281 days) and spread rounds evenly
+  const y2 = seasonStartYear + 1;
+  // Reserve UEFA league/knockout & domestic cup dates so league rounds avoid same-day double-booking
+  const reserved = new Set<string>([
+    `${seasonStartYear}-09-16`,
+    `${seasonStartYear}-09-30`,
+    `${seasonStartYear}-10-21`,
+    `${seasonStartYear}-11-04`,
+    `${seasonStartYear}-11-25`,
+    `${seasonStartYear}-12-09`,
+    `${y2}-01-10`,
+    `${y2}-01-20`,
+    `${y2}-01-27`,
+    `${y2}-02-07`,
+    `${y2}-02-17`,
+    `${y2}-02-24`,
+    `${y2}-03-07`,
+    `${y2}-03-10`,
+    `${y2}-03-17`,
+    `${y2}-04-07`,
+    `${y2}-04-14`,
+    `${y2}-04-18`,
+    `${y2}-04-28`,
+    `${y2}-05-05`,
+    `${y2}-05-16`
+  ]);
   const dates: string[] = [];
   const used = new Set<string>();
 
   for (let r = 0; r < totalRounds; r++) {
     const dayOffset = Math.round((r / Math.max(1, totalRounds - 1)) * 280);
     let date = addDays(start, dayOffset);
-    while (used.has(date)) {
+    while (used.has(date) || reserved.has(date)) {
       date = addDays(date, 1);
     }
     used.add(date);
     dates.push(date);
   }
-  void end;
   return dates;
 }
 
