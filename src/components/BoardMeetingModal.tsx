@@ -11,6 +11,44 @@ interface BoardMeetingModalProps {
   onAttend: (optionId: string) => void;
 }
 
+// English mappings for known option IDs so English mode is fully native even if session was generated in Chinese
+const OPTION_EN: Record<string, { label: string; objective?: string; feedback?: string }> = {
+  ambitious: {
+    label: 'Publicly commit to title / top-4 challenge and request extra transfer funds',
+    objective: 'Win the league title and challenge for European trophies',
+    feedback: 'The board applaud your ambition and have approved extra funds, but expectations are now higher.'
+  },
+  balanced: {
+    label: 'Confirm the existing season objective and keep squad & finances balanced',
+    feedback: 'The board view this as a realistic target and have given solid support (+4% confidence).'
+  },
+  youth_project: {
+    label: 'Prioritise youth development and long-term building, request lower short-term pressure',
+    objective: 'Secure a solid mid-table finish while focusing on young players',
+    feedback: 'The board support the long-term vision. Tolerance increased (+6%) with some budget shifted to youth.'
+  },
+  push_winter: {
+    label: 'Push for winter reinforcements and commit to taking maximum points',
+    feedback: 'Winter boost approved. Confidence increased.'
+  },
+  internal_tactics: {
+    label: 'Extract more from the current squad with tactical tweaks instead of big spending',
+    feedback: 'The board appreciate the prudent approach and expect maximum from the dressing room.'
+  },
+  firm_defense: {
+    label: 'Highlight fixture congestion and injuries; ask for patience',
+    feedback: 'Some directors are unimpressed by external excuses. Results remain the priority.'
+  },
+  celebrate_build: {
+    label: 'Praise the squad and request stronger pre-season budget to continue growth',
+    feedback: 'Excellent season review. Extra off-season funds approved.'
+  },
+  humble_review: {
+    label: 'Thank the staff and players and promise to start fresh next season',
+    feedback: 'Your measured response has been well received by the board.'
+  }
+};
+
 export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
   session,
   state,
@@ -26,6 +64,38 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
       : session.phase === 'mid_season'
         ? tL(lang, '季中半程评估', 'Mid-Season Review')
         : tL(lang, '赛季末总评问责', 'End-of-Season Review');
+
+  const agendaEn =
+    session.phase === 'season_start'
+      ? [
+          'Set league and cup targets for the season',
+          `Review summer transfer budget (${formatMoney(club?.transferBudget ?? 0)}) and wage structure`,
+          'Define first-season red lines and long-term youth plan'
+        ]
+      : session.phase === 'mid_season'
+        ? [
+            `Mid-season review: currently ${session.currentRank ? `#${session.currentRank}` : 'unranked'}`,
+            `Check progress against original objective`,
+            'Agree winter window plans and coaching support level'
+          ]
+        : [
+            `Final ranking summary: ${session.currentRank ? `#${session.currentRank}` : 'unranked'}`,
+            'Assess achievement against the season objective',
+            'Decide manager confidence and off-season direction'
+          ];
+
+  const assessmentEn =
+    session.phase === 'season_start'
+      ? `Club reputation is ${club?.reputation ?? 70}. The board expect you to deliver on paper strength.`
+      : session.phase === 'mid_season'
+        ? (session.currentRank ?? 10) <= 5
+          ? 'Strong first half. The board are pleased with the competitive position.'
+          : 'Results are behind target. The board want to hear your winter plan.'
+        : (session.currentRank ?? 10) <= 4
+          ? 'Excellent season. The board highly commend the results.'
+          : (session.currentRank ?? 10) <= 10
+            ? 'Solid season overall with room for improvement in certain areas.'
+            : 'Final position is below expectations. A thorough review is required.';
 
   return (
     <div className="fixed inset-0 z-[80] bg-slate-950/95 backdrop-blur-md flex flex-col overflow-hidden">
@@ -67,7 +137,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
               <div className="text-[10px] text-slate-400">{tL(lang, '既定核心目标', 'Core Objective')}</div>
               <div className="font-bold text-amber-300 mt-0.5 truncate">
-                {lang === 'en' ? tL(lang, session.objectiveTarget, 'Confirm Season Objective') : session.objectiveTarget}
+                {lang === 'en' ? 'Confirm Season Objective' : session.objectiveTarget}
               </div>
             </div>
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 col-span-2 sm:col-span-1">
@@ -80,7 +150,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
             <div className="text-[11px] font-bold text-sky-400 flex items-center gap-1.5">
               <ClipboardCheck className="w-3.5 h-3.5" /> {tL(lang, '本次会议核心议程', 'Meeting Agenda')}
             </div>
-            {session.agendaItems.map((ag, idx) => (
+            {(lang === 'en' ? agendaEn : session.agendaItems).map((ag, idx) => (
               <div key={idx} className="text-xs text-slate-200 flex items-start gap-1.5">
                 <span className="text-amber-400 font-bold">{idx + 1}.</span>
                 <span>{ag}</span>
@@ -90,7 +160,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
 
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200">
             <span className="font-bold">{tL(lang, '董事局述职评价：', 'Board Assessment: ')}</span>
-            {session.achievementSummary}
+            {lang === 'en' ? assessmentEn : session.achievementSummary}
           </div>
         </div>
 
@@ -100,6 +170,9 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
           </div>
           {session.options.map((opt) => {
             const active = selectedId === opt.id;
+            const en = OPTION_EN[opt.id];
+            const label = lang === 'en' && en ? en.label : opt.label;
+            const objectiveText = lang === 'en' && en?.objective ? en.objective : opt.objectiveText;
             return (
               <button
                 key={opt.id}
@@ -112,13 +185,13 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-white">{opt.label}</span>
+                  <span className="text-xs sm:text-sm font-bold text-white">{label}</span>
                   {active && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />}
                 </div>
                 <div className="flex flex-wrap gap-2 text-[11px]">
-                  {opt.objectiveText && (
+                  {objectiveText && (
                     <span className="px-2 py-0.5 rounded bg-slate-950 text-amber-300 border border-slate-700">
-                      {tL(lang, `目标定调：${opt.objectiveText}`, `Target: ${opt.objectiveText}`)}
+                      {tL(lang, `目标定调：${objectiveText}`, `Target: ${objectiveText}`)}
                     </span>
                   )}
                   <span
