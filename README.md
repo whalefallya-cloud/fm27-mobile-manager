@@ -19,7 +19,7 @@
 
 <sub>免安装 · 源码级 <b>中文 / English</b> 原生双语界面切换（Zero-hack React i18n） · 手机/电脑打开即玩</sub>
 
-**[🎮 在线试玩](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 下载 APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.4.0) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [🧭 核心板块详解](#-游戏核心板块与玩法内容) · [💬 参与讨论](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
+**[🎮 在线试玩](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 下载 APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.4.0) · [📝 更新日志](CHANGELOG.md) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [💬 参与讨论](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
 
 </div>
 
