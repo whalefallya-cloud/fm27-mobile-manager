@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Trophy } from 'lucide-react';
 import type { Club } from '../types/game';
+import { displayClubName, useLang } from '../i18n';
 import { assetUrl } from '../utils/assetUrl';
 
 interface ClubBadgeProps {
@@ -12,6 +13,7 @@ interface ClubBadgeProps {
 }
 
 export const ClubBadge: React.FC<ClubBadgeProps> = ({ club, size = 'md' }) => {
+  const lang = useLang();
   const uid = useId().replace(/:/g, '');
   const [imgFailed, setImgFailed] = useState(false);
   const dims =
@@ -29,7 +31,7 @@ export const ClubBadge: React.FC<ClubBadgeProps> = ({ club, size = 'md' }) => {
     return (
       <img
         src={assetUrl(`/assets/badges/${club.id}.png`)}
-        alt={club.shortName}
+        alt={displayClubName({ id: club.id, name: club.shortName, shortName: club.shortName }, true, lang)}
         onError={() => setImgFailed(true)}
         className={`${dims} shrink-0 object-contain drop-shadow-md select-none`}
         loading="lazy"

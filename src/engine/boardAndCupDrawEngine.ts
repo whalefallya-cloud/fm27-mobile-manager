@@ -350,7 +350,7 @@ export function triggerBoardMeeting(
     season: state.season,
     title: session.title,
     subtitle: t('董事长召集必席工作会议 · 请主教练亲自参会回应', 'Chairman calls mandatory board meeting · Your attendance is required'),
-    senderName: t(`${club.shortName} 董事会主席`, `${club.shortName} Chairman`),
+    senderName: t(`${club.shortName} 董事会主席`, `${displayClubName(club, true)} Chairman`),
     senderRole: t('俱乐部最高决策层', 'Club Leadership'),
     body: t(
       `${session.subtitle}。主要议程：${session.agendaItems.join('；')}。请点击立即出席董事会完成表态！`,

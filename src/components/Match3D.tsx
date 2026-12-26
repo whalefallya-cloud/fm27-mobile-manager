@@ -5,6 +5,8 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Radio } from 'lucide-react';
 import type { Club, LiveMatchState } from '../types/game';
 import { Pitch2D } from './Pitch2D';
+import { displayClubName, tL, useLang } from '../i18n';
+import { displayStadium } from '../i18n/gameLabels';
 import { assetUrl } from '../utils/assetUrl';
 import {
   captureMatchSnapshot,
@@ -342,6 +344,7 @@ export const Match3D: React.FC<Match3DProps> = ({
   speed = 1,
   frameRef
 }) => {
+  const lang = useLang();
   const mountRef = useRef<HTMLDivElement>(null);
   const matchRef = useRef<LiveMatchState>(match);
   matchRef.current = match;
@@ -1524,17 +1527,17 @@ export const Match3D: React.FC<Match3DProps> = ({
       {/* Locked Broadcast TV Bug */}
       <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-white/15 text-[10px] font-bold text-emerald-300 backdrop-blur-sm">
         <Radio className="w-3 h-3 text-rose-500 animate-pulse" />
-        <span>主转播机位 · {match.matchTone?.label ?? 'LIVE'}</span>
+        <span>{tL(lang, '主转播机位', 'TV Cam')} · {match.matchTone?.label ?? 'LIVE'}</span>
       </div>
 
       {/* User-Selectable 3D Camera Modes */}
       <div className="absolute top-2.5 right-2.5 flex items-center gap-1 p-0.5 rounded-lg bg-slate-950/80 border border-white/15 backdrop-blur-sm">
         {(
           [
-            ['broadcast', '转播'],
-            ['aerial', '高空'],
-            ['sideline', '近景'],
-            ['goal', '球门']
+            ['broadcast', tL(lang, '转播', 'TV')],
+            ['aerial', tL(lang, '高空', 'High')],
+            ['sideline', tL(lang, '近景', 'Close')],
+            ['goal', tL(lang, '球门', 'Goal')]
           ] as const
         ).map(([m, label]) => (
           <button
@@ -1557,7 +1560,7 @@ export const Match3D: React.FC<Match3DProps> = ({
         Date.now() - match.lastEventFlash.timestamp < 3000 && (
           <div className="absolute inset-x-0 bottom-10 flex justify-center pointer-events-none animate-bounce">
             <div className="px-6 py-2 rounded-2xl bg-gradient-to-r from-amber-500 via-emerald-500 to-amber-500 text-slate-950 font-black text-base shadow-2xl border-2 border-white">
-              ⚽ GOAL!! 破门得分！
+              {tL(lang, '⚽ GOAL!! 破门得分！', '⚽ GOAL!!')}
             </div>
           </div>
         )}
@@ -1568,11 +1571,11 @@ export const Match3D: React.FC<Match3DProps> = ({
             className="w-2.5 h-2.5 rounded-full inline-block border"
             style={{ backgroundColor: homeClub.primaryColor, borderColor: homeClub.secondaryColor }}
           />
-          <span className="font-semibold text-slate-200">{homeClub.shortName} (主)</span>
+          <span className="font-semibold text-slate-200">{displayClubName(homeClub, true, lang)} {tL(lang, '(主)', '(H)')}</span>
         </div>
-        <span className="text-emerald-400 font-semibold">{match.stadiumName} · 3D转播</span>
+        <span className="text-emerald-400 font-semibold">{displayStadium(match.stadiumName, lang)} · {tL(lang, '3D转播', '3D Live')}</span>
         <div className="flex items-center gap-1.5">
-          <span className="font-semibold text-slate-200">{awayClub.shortName} (客)</span>
+          <span className="font-semibold text-slate-200">{displayClubName(awayClub, true, lang)} {tL(lang, '(客)', '(A)')}</span>
           <span
             className="w-2.5 h-2.5 rounded-full inline-block border"
             style={{ backgroundColor: awayClub.primaryColor, borderColor: awayClub.secondaryColor }}

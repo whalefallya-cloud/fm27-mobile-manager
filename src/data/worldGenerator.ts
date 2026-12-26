@@ -1,4 +1,6 @@
 import { FORMATIONS } from './formations';
+import { t, displayClubName } from '../i18n';
+import { displayCity, displayLeague, displayStadium } from '../i18n/gameLabels';
 import { lookupRealContractEndSeason } from './realContracts';
 import { REAL_CLUB_HONOURS } from './leagues/clubHonours';
 import { CHAMPIONSHIP_CLUBS, PREMIER_LEAGUE_CLUBS } from './leagues/england';
@@ -735,14 +737,15 @@ export function autoPickLineup(
 }
 
 function createBoardObjective(reputation: number, tier: 1 | 2, leagueName: string): string {
+  const enLg = displayLeague(leagueName, 'en');
   if (tier === 1) {
-    if (reputation >= 88) return `争夺${leagueName}冠军并冲击欧冠四强`;
-    if (reputation >= 81) return `稳居${leagueName}欧冠资格区`;
-    if (reputation >= 74) return `力争${leagueName}上半区并冲击欧战`;
-    return `全力完成${leagueName}保级任务`;
+    if (reputation >= 88) return t(`争夺${leagueName}冠军并冲击欧冠四强`, `Win ${enLg} and reach UCL Semi-Finals`);
+    if (reputation >= 81) return t(`稳居${leagueName}欧冠资格区`, `Secure ${enLg} Champions League qualification`);
+    if (reputation >= 74) return t(`力争${leagueName}上半区并冲击欧战`, `Finish top half in ${enLg} and push for Europe`);
+    return t(`全力完成${leagueName}保级任务`, `Avoid relegation from ${enLg}`);
   }
-  if (reputation >= 69) return `冲击${leagueName}前列直接升级`;
-  return `站稳${leagueName}中上游，培养青训骨干`;
+  if (reputation >= 69) return t(`冲击${leagueName}前列直接升级`, `Push for direct promotion from ${enLg}`);
+  return t(`站稳${leagueName}中上游，培养青训骨干`, `Consolidate mid-table in ${enLg} and develop youth`);
 }
 
 export function createNewGameWorld(
@@ -1578,67 +1581,91 @@ export function createNewGameWorld(
       intensity: 'normal',
       autoTraining: true,
       todayCompleted: false,
-      lastSessionNote: '季前集结日：体能测试与战术板讲解已安排。'
+      lastSessionNote: t('季前集结日：体能测试与战术板讲解已安排。', 'Pre-season arrival day: fitness tests and tactical briefing scheduled.')
     },
     news: [
       {
         id: uid('news'),
         date: SEASON_START_DATE,
         season,
-        title: `官宣上任：${manager.name} 正式执掌 ${userClub.name} 教鞭`,
-        subtitle: `${userClub.city} · ${userClub.stadiumName}（建于${userClub.foundedYear}年）`,
-        senderName: `${userClub.shortName} 俱乐部董事会`,
-        senderRole: '俱乐部主席',
-        body: `欢迎来到${userClub.stadiumName}！董事会正式任命 ${manager.name} 为一线队主教练。`,
+        title: t(
+          `官宣上任：${manager.name} 正式执掌 ${userClub.name} 教鞭`,
+          `Official: ${manager.name} Appointed ${displayClubName(userClub, false)} Manager`
+        ),
+        subtitle: t(
+          `${userClub.city} · ${userClub.stadiumName}（建于${userClub.foundedYear}年）`,
+          `${displayCity(userClub.city, 'en')} · ${displayStadium(userClub.stadiumName, 'en')} (Est. ${userClub.foundedYear})`
+        ),
+        senderName: t(`${userClub.shortName} 俱乐部董事会`, `${displayClubName(userClub, true)} Board`),
+        senderRole: t('俱乐部主席', 'Club Chairman'),
+        body: t(
+          `欢迎来到${userClub.stadiumName}！董事会正式任命 ${manager.name} 为一线队主教练。`,
+          `Welcome to ${displayStadium(userClub.stadiumName, 'en')}! The board has officially appointed ${manager.name} as First-Team Manager.`
+        ),
         paragraphs: [
-          `俱乐部历史底蕴：${userClub.historySummary}`,
-          `本赛季您的核心目标为「${userClub.boardObjective}」，俱乐部为您准备了 ${Math.round(
-            userClub.transferBudget / 10_000
-          )}万欧元转会预算与 ${Math.round(userClub.wageBudget / 10_000)}万欧元周薪额度。`,
-          `目前正值7月季前备战期，接下来的非比赛日您可以安排每日训练提升「战术熟练度」与「球队凝聚力」，并通过球探与转会谈判打造心仪阵容！`
+          t(`俱乐部历史底蕴：${userClub.historySummary}`, `Home ground: ${displayStadium(userClub.stadiumName, 'en')} (${userClub.stadiumCapacity.toLocaleString('en-US')} capacity) · Club reputation ${userClub.reputation}.`),
+          t(
+            `本赛季您的核心目标为「${userClub.boardObjective}」，俱乐部为您准备了 ${Math.round(
+              userClub.transferBudget / 10_000
+            )}万欧元转会预算与 ${Math.round(userClub.wageBudget / 10_000)}万欧元周薪额度。`,
+            `Your core objective this season is "${userClub.boardObjective}", backed by a €${(userClub.transferBudget / 1_000_000).toFixed(1)}M transfer budget and €${Math.round(userClub.wageBudget / 1_000)}k/wk wage budget.`
+          ),
+          t(
+            `目前正值7月季前备战期，接下来的非比赛日您可以安排每日训练提升「战术熟练度」与「球队凝聚力」，并通过球探与转会谈判打造心仪阵容！`,
+            `Pre-season is underway. Use non-matchdays for daily training to build Tactical Familiarity and Team Cohesion while shaping your squad via scouting and transfers.`
+          )
         ],
-        quote: `“我们相信 ${manager.name} 的现代战术理念将带领球队书写新篇章。”`,
+        quote: t(
+          `“我们相信 ${manager.name} 的现代战术理念将带领球队书写新篇章。”`,
+          `"We believe ${manager.name}'s modern tactical vision will write a thrilling new chapter for the club."`
+        ),
         relatedClubIds: [userClub.id],
         category: 'board',
         importance: 'breaking',
         read: false,
         actionTab: 'tactics',
         actionSubTab: 'board',
-        actionLabel: '前往布置季前战术'
+        actionLabel: t('前往布置季前战术', 'Set Pre-Season Tactics')
       },
       {
         id: uid('news'),
         date: SEASON_START_DATE,
         season,
-        title: `季前新闻发布会：媒体聚焦新帅建队思路`,
-        subtitle: `现场直播 · 新闻发布厅`,
-        senderName: '欧洲体育新闻社',
-        senderRole: '跟队首席记者',
-        body: `来自《BBC Sport》、《天空体育》与当地媒体的记者齐聚一堂，围绕新赛季的战术风格与夏窗引援计划向您提问：`,
+        title: t('季前新闻发布会：媒体聚焦新帅建队思路', 'Pre-Season Press Conference: Media Focus on Manager Vision'),
+        subtitle: t('现场直播 · 新闻发布厅', 'Live · Press Conference Room'),
+        senderName: t('欧洲体育新闻社', 'EuroSport Press Wire'),
+        senderRole: t('跟队首席记者', 'Chief Beat Reporter'),
+        body: t(
+          '来自《BBC Sport》、《天空体育》与当地媒体的记者齐聚一堂，围绕新赛季的战术风格与夏窗引援计划向您提问：',
+          'Reporters from BBC Sport, Sky Sports, and local press gathered to ask about your tactical philosophy and summer transfer plans:'
+        ),
         paragraphs: [
-          `记者提问：“主教练先生，距离联赛揭幕还有一个月，您在季前备战中最看重战术磨合还是转会窗的重磅引援？”`
+          t(
+            '记者提问：“主教练先生，距离联赛揭幕还有一个月，您在季前备战中最看重战术磨合还是转会窗的重磅引援？”',
+            'Reporter: "Manager, with a month until kickoff, what matters more in pre-season — tactical cohesion or marquee signings?"'
+          )
         ],
         relatedClubIds: [userClub.id],
         category: 'press',
         read: false,
         pressChoices: [
           {
-            label: '“我们将打造高位压迫、快速传控的攻势足球，让球迷热血沸腾！”',
-            effectText: '全队士气 +4 · 声望 +1',
+            label: t('“我们将打造高位压迫、快速传控的攻势足球，让球迷热血沸腾！”', '"We will play high-pressing, fast-passing attacking football that excites the fans!"'),
+            effectText: t('全队士气 +4 · 声望 +1', 'Squad Morale +4 · Rep +1'),
             moraleDelta: 4,
             confidenceDelta: 1,
             reputationDelta: 1
           },
           {
-            label: '“全队会脚踏实地，利用好每一天训练课与热身赛，不辜负董事会信任。”',
-            effectText: '董事会信心 +4 · 全队士气 +2',
+            label: t('“全队会脚踏实地，利用好每一天训练课与热身赛，不辜负董事会信任。”', '"We stay grounded, maximize every training session and friendly, and repay the board\'s trust."'),
+            effectText: t('董事会信心 +4 · 全队士气 +2', 'Board Confidence +4 · Morale +2'),
             moraleDelta: 2,
             confidenceDelta: 4,
             reputationDelta: 0
           },
           {
-            label: '“我们已在转会市场锁定关键目标，期待俱乐部全力配合谈判。”',
-            effectText: '声望 +2 · 董事会信心 -2',
+            label: t('“我们已在转会市场锁定关键目标，期待俱乐部全力配合谈判。”', '"We have key targets in the market and expect full club backing in negotiations."'),
+            effectText: t('声望 +2 · 董事会信心 -2', 'Rep +2 · Board Confidence -2'),
             moraleDelta: 1,
             confidenceDelta: -2,
             reputationDelta: 2
