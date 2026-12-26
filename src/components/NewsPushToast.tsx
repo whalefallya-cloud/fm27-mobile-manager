@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Bell, ChevronRight, X } from 'lucide-react';
 import type { NewsItem } from '../types/game';
 import type { UserPreferences } from '../utils/userPreferences';
+import { useLang, tL, type LanguageCode } from '../i18n';
 
 export function shouldPushNewsItem(item: NewsItem, prefs: UserPreferences): boolean {
   if (!prefs.pushNotifications || item.read || item.pushSent) return false;
@@ -42,39 +43,39 @@ export function triggerWebNotificationIfEnabled(item: NewsItem, prefs: UserPrefe
   }
 }
 
-function getPushBadge(cat: NewsItem['category']): { text: string; tone: string } {
+function getPushBadge(cat: NewsItem['category'], lang: LanguageCode): { text: string; tone: string } {
   switch (cat) {
     case 'transfer':
     case 'contract':
     case 'deadline':
     case 'loan':
-      return { text: '转会速递', tone: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/35' };
+      return { text: tL(lang, '转会速递', 'Transfer Alert'), tone: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/35' };
     case 'rumour':
-      return { text: '转会流言', tone: 'bg-violet-500/20 text-violet-300 border-violet-500/35' };
+      return { text: tL(lang, '转会流言', 'Transfer Rumour'), tone: 'bg-violet-500/20 text-violet-300 border-violet-500/35' };
     case 'match':
     case 'europe_draw':
-      return { text: '赛事重磅', tone: 'bg-sky-500/20 text-sky-400 border-sky-500/35' };
+      return { text: tL(lang, '赛事重磅', 'Match News'), tone: 'bg-sky-500/20 text-sky-400 border-sky-500/35' };
     case 'injury':
-      return { text: '伤情预警', tone: 'bg-rose-500/20 text-rose-400 border-rose-500/35' };
+      return { text: tL(lang, '伤情预警', 'Injury Alert'), tone: 'bg-rose-500/20 text-rose-400 border-rose-500/35' };
     case 'board':
     case 'finance':
-      return { text: '管理财务', tone: 'bg-amber-500/20 text-amber-400 border-amber-500/35' };
+      return { text: tL(lang, '管理财务', 'Board & Finance'), tone: 'bg-amber-500/20 text-amber-400 border-amber-500/35' };
     case 'award':
     case 'record':
-      return { text: '荣耀时刻', tone: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/35' };
+      return { text: tL(lang, '荣耀时刻', 'Award & Record'), tone: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/35' };
     case 'scouting':
     case 'analytics':
-      return { text: '球探分析', tone: 'bg-lime-500/20 text-lime-400 border-lime-500/35' };
+      return { text: tL(lang, '球探分析', 'Scouting & Data'), tone: 'bg-lime-500/20 text-lime-400 border-lime-500/35' };
     case 'youth':
     case 'training':
-      return { text: '训练青训', tone: 'bg-teal-500/20 text-teal-400 border-teal-500/35' };
+      return { text: tL(lang, '训练青训', 'Training & Youth'), tone: 'bg-teal-500/20 text-teal-400 border-teal-500/35' };
     case 'staff':
     case 'manager':
-      return { text: '教练职员', tone: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/35' };
+      return { text: tL(lang, '教练职员', 'Staff & Manager'), tone: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/35' };
     case 'press':
-      return { text: '媒体发布', tone: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/35' };
+      return { text: tL(lang, '媒体发布', 'Press Room'), tone: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/35' };
     default:
-      return { text: '足坛资讯', tone: 'bg-violet-500/20 text-violet-400 border-violet-500/35' };
+      return { text: tL(lang, '足坛资讯', 'Football News'), tone: 'bg-violet-500/20 text-violet-400 border-violet-500/35' };
   }
 }
 
@@ -91,6 +92,7 @@ export const NewsPushToast: React.FC<NewsPushToastProps> = ({
   onDismissCurrent,
   onDismissAll
 }) => {
+  const lang = useLang();
   const current = queue[0];
 
   useEffect(() => {
@@ -100,7 +102,7 @@ export const NewsPushToast: React.FC<NewsPushToastProps> = ({
   }, [current?.id, onDismissCurrent]);
 
   if (!current) return null;
-  const badge = getPushBadge(current.category);
+  const badge = getPushBadge(current.category, lang);
 
   return (
     <div
@@ -136,7 +138,7 @@ export const NewsPushToast: React.FC<NewsPushToastProps> = ({
             {current.body}
           </div>
           <div className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-400 pt-0.5">
-            <span>{current.actionLabel ?? '点击阅读报道详情'}</span>
+            <span>{current.actionLabel ?? tL(lang, '点击阅读报道详情', 'Tap to read full story')}</span>
             <ChevronRight className="w-3 h-3" />
           </div>
         </button>
@@ -145,7 +147,7 @@ export const NewsPushToast: React.FC<NewsPushToastProps> = ({
           <button
             type="button"
             onClick={() => onDismissCurrent(current.id)}
-            aria-label="关闭新闻推送"
+            aria-label={tL(lang, '关闭新闻推送', 'Dismiss notification')}
             className="w-7 h-7 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-slate-300 active:scale-90"
           >
             <X className="w-3.5 h-3.5" />
@@ -156,7 +158,7 @@ export const NewsPushToast: React.FC<NewsPushToastProps> = ({
               onClick={onDismissAll}
               className="text-[9.5px] font-bold text-slate-400 hover:text-slate-200 px-1 py-0.5"
             >
-              全清
+              {tL(lang, '全清', 'Clear')}
             </button>
           )}
         </div>

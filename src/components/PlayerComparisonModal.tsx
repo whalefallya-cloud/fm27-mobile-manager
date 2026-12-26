@@ -24,6 +24,8 @@ import {
 import { pushBackHandler } from '../utils/nativeDisplay';
 import { getAttrBadgeColorClass } from '../utils/userPreferences';
 import { PlayerAvatar } from './PlayerAvatar';
+import { useLang, tL, displayClubName, displayPlayerName, type LanguageCode } from '../i18n';
+import { ROLE_EN } from '../i18n/gameLabels';
 
 interface PlayerComparisonModalProps {
   playerA: Player;
@@ -36,62 +38,101 @@ interface PlayerComparisonModalProps {
 const COMPARE_GROUPS: {
   id: 'tech' | 'mental' | 'phys';
   title: string;
-  items: { key: keyof PlayerAttributes; label: string }[];
+  titleEn: string;
+  items: { key: keyof PlayerAttributes; label: string; labelEn: string }[];
 }[] = [
   {
     id: 'tech',
     title: '技术能力',
+    titleEn: 'Technical',
     items: [
-      { key: 'finishing', label: '射门' },
-      { key: 'longShots', label: '远射' },
-      { key: 'passing', label: '传球' },
-      { key: 'dribbling', label: '盘带' },
-      { key: 'firstTouch', label: '停球' },
-      { key: 'tackling', label: '抢断' },
-      { key: 'marking', label: '盯人' },
-      { key: 'heading', label: '头球' },
-      { key: 'crossing', label: '传中' }
+      { key: 'finishing', label: '射门', labelEn: 'Finishing' },
+      { key: 'longShots', label: '远射', labelEn: 'Long Shots' },
+      { key: 'passing', label: '传球', labelEn: 'Passing' },
+      { key: 'dribbling', label: '盘带', labelEn: 'Dribbling' },
+      { key: 'firstTouch', label: '停球', labelEn: 'First Touch' },
+      { key: 'tackling', label: '抢断', labelEn: 'Tackling' },
+      { key: 'marking', label: '盯人', labelEn: 'Marking' },
+      { key: 'heading', label: '头球', labelEn: 'Heading' },
+      { key: 'crossing', label: '传中', labelEn: 'Crossing' }
     ]
   },
   {
     id: 'mental',
     title: '精神意识',
+    titleEn: 'Mental',
     items: [
-      { key: 'vision', label: '视野' },
-      { key: 'decisions', label: '决断' },
-      { key: 'composure', label: '镇定' },
-      { key: 'positioning', label: '站位' },
-      { key: 'offTheBall', label: '跑位' },
-      { key: 'workRate', label: '投入' },
-      { key: 'determination', label: '意志' },
-      { key: 'leadership', label: '领导' }
+      { key: 'vision', label: '视野', labelEn: 'Vision' },
+      { key: 'decisions', label: '决断', labelEn: 'Decisions' },
+      { key: 'composure', label: '镇定', labelEn: 'Composure' },
+      { key: 'positioning', label: '站位', labelEn: 'Positioning' },
+      { key: 'offTheBall', label: '跑位', labelEn: 'Off the Ball' },
+      { key: 'workRate', label: '投入', labelEn: 'Work Rate' },
+      { key: 'determination', label: '意志', labelEn: 'Determination' },
+      { key: 'leadership', label: '领导', labelEn: 'Leadership' }
     ]
   },
   {
     id: 'phys',
     title: '身体与门将',
+    titleEn: 'Physical & GK',
     items: [
-      { key: 'pace', label: '速度' },
-      { key: 'acceleration', label: '爆发' },
-      { key: 'stamina', label: '耐力' },
-      { key: 'strength', label: '强壮' },
-      { key: 'jumping', label: '弹跳' },
-      { key: 'agility', label: '敏捷' },
-      { key: 'reflexes', label: '反应' },
-      { key: 'handling', label: '手控' }
+      { key: 'pace', label: '速度', labelEn: 'Pace' },
+      { key: 'acceleration', label: '爆发', labelEn: 'Acceleration' },
+      { key: 'stamina', label: '耐力', labelEn: 'Stamina' },
+      { key: 'strength', label: '强壮', labelEn: 'Strength' },
+      { key: 'jumping', label: '弹跳', labelEn: 'Jumping' },
+      { key: 'agility', label: '敏捷', labelEn: 'Agility' },
+      { key: 'reflexes', label: '反应', labelEn: 'Reflexes' },
+      { key: 'handling', label: '手控', labelEn: 'Handling' }
     ]
   }
 ];
 
-function computeRadarAxes(p: Player) {
+function computeRadarAxes(p: Player, lang: LanguageCode) {
   return [
-    { label: '进攻', val: Math.round((p.attributes.finishing + p.attributes.composure) / 2) },
-    { label: '组织', val: Math.round((p.attributes.passing + p.attributes.vision) / 2) },
-    { label: '技术', val: Math.round((p.attributes.dribbling + p.attributes.firstTouch) / 2) },
-    { label: '防守', val: Math.round((p.attributes.tackling + p.attributes.positioning) / 2) },
-    { label: '体能', val: Math.round((p.attributes.stamina + p.attributes.strength) / 2) },
-    { label: '速度', val: Math.round((p.attributes.pace + p.attributes.agility) / 2) }
+    { label: tL(lang, '进攻', 'Attack'), val: Math.round((p.attributes.finishing + p.attributes.composure) / 2) },
+    { label: tL(lang, '组织', 'Playmaking'), val: Math.round((p.attributes.passing + p.attributes.vision) / 2) },
+    { label: tL(lang, '技术', 'Technique'), val: Math.round((p.attributes.dribbling + p.attributes.firstTouch) / 2) },
+    { label: tL(lang, '防守', 'Defense'), val: Math.round((p.attributes.tackling + p.attributes.positioning) / 2) },
+    { label: tL(lang, '体能', 'Fitness'), val: Math.round((p.attributes.stamina + p.attributes.strength) / 2) },
+    { label: tL(lang, '速度', 'Pace'), val: Math.round((p.attributes.pace + p.attributes.agility) / 2) }
   ];
+}
+
+function getVerbalGradeEn(ca: number): string {
+  if (ca >= 180) return 'World Class';
+  if (ca >= 165) return 'European Elite';
+  if (ca >= 150) return 'Top Starter';
+  if (ca >= 135) return 'Top-5 League';
+  if (ca >= 120) return 'Squad Rotation';
+  if (ca >= 100) return 'Backup Depth';
+  return 'Youth / Reserve';
+}
+
+function displayCADispLabel(
+  caDisp: ReturnType<typeof getCADisplay>,
+  playerCa: number,
+  hideCA: boolean,
+  lang: LanguageCode
+): string {
+  if (lang !== 'en') {
+    return hideCA
+      ? caDisp.unlockedExact
+        ? formatCALabel(playerCa)
+        : caDisp.shortLabel
+      : caDisp.label;
+  }
+  if (!caDisp.unlockedExact) {
+    return caDisp.range ? `CA ${caDisp.range[0]}–${caDisp.range[1]}` : 'Unscouted';
+  }
+  return hideCA ? getVerbalGradeEn(playerCa) : `CA ${caDisp.exact ?? playerCa}`;
+}
+
+function displayPALabel(pa: ReturnType<typeof getPADisplay>, hidePA: boolean, lang: LanguageCode): string {
+  if (hidePA) return tL(lang, 'PA 已隐藏', 'Hidden');
+  if (lang !== 'en') return pa.label;
+  return pa.label === '未探明' ? 'Unscouted' : pa.label;
 }
 
 export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
@@ -103,6 +144,7 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
 }) => {
   useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
 
+  const lang = useLang();
   const userClub = state.clubs[state.userClubId];
   const hideCA = shouldHideCA();
   const hidePA = shouldHidePA();
@@ -162,8 +204,8 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
       .slice(0, 24);
   }, [playerA.id, playerA.position, playerA.ca, pickerSource, searchQuery, shortlistIds, state.players, state.clubs]);
 
-  const axesA = computeRadarAxes(playerA);
-  const axesB = computeRadarAxes(playerB);
+  const axesA = computeRadarAxes(playerA, lang);
+  const axesB = computeRadarAxes(playerB, lang);
   const toPolygon = (axes: { label: string; val: number }[]) =>
     axes
       .map((a, i) => {
@@ -211,16 +253,8 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
     </div>
   );
 
-  const caLabelA = hideCA
-    ? caDispA.unlockedExact
-      ? formatCALabel(playerA.ca)
-      : caDispA.shortLabel
-    : caDispA.label;
-  const caLabelB = hideCA
-    ? caDispB.unlockedExact
-      ? formatCALabel(playerB.ca)
-      : caDispB.shortLabel
-    : caDispB.label;
+  const caLabelA = displayCADispLabel(caDispA, playerA.ca, hideCA, lang);
+  const caLabelB = displayCADispLabel(caDispB, playerB.ca, hideCA, lang);
   const avgA = Number(getAvgRating(playerA)) || 0;
   const avgB = Number(getAvgRating(playerB)) || 0;
 
@@ -232,10 +266,14 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
           <Users className="w-4 h-4 text-emerald-400 shrink-0" />
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-black text-white truncate">
-              双球员全维度对比分析
+              {tL(lang, '双球员全维度对比分析', 'Player Comparison')}
             </h2>
             <p className="text-[10px] text-slate-400 truncate">
-              雷达战力叠加 · 身价数据对比 · 25项核心属性逐一差值对照
+              {tL(
+                lang,
+                '雷达战力叠加 · 身价数据对比 · 25项核心属性逐一差值对照',
+                'Radar overlay · Value & stats · Head-to-head across 25 core attributes'
+              )}
             </p>
           </div>
         </div>
@@ -244,12 +282,12 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
             onClick={swapSides}
             className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1"
           >
-            <ArrowLeftRight className="w-3.5 h-3.5" /> 互换
+            <ArrowLeftRight className="w-3.5 h-3.5" /> {tL(lang, '互换', 'Swap')}
           </button>
           <button
             onClick={onClose}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700"
-            aria-label="关闭球员对比"
+            aria-label={tL(lang, '关闭球员对比', 'Close player comparison')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -262,14 +300,14 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
           <div className="flex items-center gap-2 flex-wrap justify-between">
             <span className="text-xs font-bold text-sky-400 flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" /> 挑选对比球员（右侧）
+              <Sparkles className="w-3.5 h-3.5" /> {tL(lang, '挑选对比球员（右侧）', 'Select Comparison Player (Right)')}
             </span>
             <div className="flex gap-1 text-[11px]">
               {(
                 [
-                  ['same_pos', '同位置'],
-                  ['shortlist', `关注列表(${shortlistIds.length})`],
-                  ['all', '全欧球星']
+                  ['same_pos', tL(lang, '同位置', 'Same Pos')],
+                  ['shortlist', `${tL(lang, '关注列表', 'Shortlist')}(${shortlistIds.length})`],
+                  ['all', tL(lang, '全欧球星', 'All Players')]
                 ] as const
               ).map(([src, lbl]) => (
                 <button
@@ -293,7 +331,7 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="输入中英文姓名或俱乐部搜索对比对象..."
+              placeholder={tL(lang, '输入中英文姓名或俱乐部搜索对比对象...', 'Search player name or club...')}
               className="bg-transparent text-xs text-white outline-none w-full"
             />
           </div>
@@ -302,8 +340,16 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
             {candidatePool.length === 0 ? (
               <span className="text-[11px] text-slate-400 py-1">
                 {pickerSource === 'shortlist'
-                  ? '关注列表暂无其他候选球员，请先在转会市场或球员详情页点击「关注收藏」。'
-                  : '暂无符合条件的对比球员，请调整筛选范围。'}
+                  ? tL(
+                      lang,
+                      '关注列表暂无其他候选球员，请先在转会市场或球员详情页点击「关注收藏」。',
+                      'No other players on your shortlist. Star players in Transfers or their profile first.'
+                    )
+                  : tL(
+                      lang,
+                      '暂无符合条件的对比球员，请调整筛选范围。',
+                      'No matching players found. Try adjusting your filter.'
+                    )}
               </span>
             ) : (
               candidatePool.map((cand) => {
@@ -326,9 +372,9 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
                       size="sm"
                     />
                     <div className="min-w-0">
-                      <div className="text-[11px] font-bold whitespace-nowrap">{cand.name}</div>
+                      <div className="text-[11px] font-bold whitespace-nowrap">{displayPlayerName(cand, lang)}</div>
                       <div className="text-[9px] opacity-80 whitespace-nowrap">
-                        {cc?.shortName ?? '自由身'} · {formatMoney(cand.marketValue)}
+                        {cc ? displayClubName(cc, true, lang) : tL(lang, '自由身', 'Free Agent')} · {formatMoney(cand.marketValue)}
                       </div>
                     </div>
                   </button>
@@ -355,22 +401,22 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1 flex-wrap">
                     <span className={`text-[9px] font-black px-1.5 py-0.5 rounded border ${positionColor(p.position)}`}>
-                      {getDetailedRoleLabel(p.primaryRole ?? 'CM')}
+                      {lang === 'en' ? ROLE_EN[p.primaryRole ?? 'CM'] : getDetailedRoleLabel(p.primaryRole ?? 'CM')}
                     </span>
-                    <span className="text-[10px] font-bold opacity-80">{side} 方</span>
+                    <span className="text-[10px] font-bold opacity-80">{tL(lang, `${side} 方`, `Player ${side}`)}</span>
                   </div>
-                  <div className="text-sm font-black text-white truncate mt-0.5">{p.name}</div>
+                  <div className="text-sm font-black text-white truncate mt-0.5">{displayPlayerName(p, lang)}</div>
                   <div className="text-[10px] text-slate-400 truncate">
-                    {p.age}岁 ·{' '}
+                    {tL(lang, `${p.age}岁`, `${p.age}y`)} ·{' '}
                     {c && onSelectClub ? (
                       <button
                         onClick={() => onSelectClub(c.id)}
                         className="underline font-bold"
                       >
-                        {c.shortName}
+                        {displayClubName(c, true, lang)}
                       </button>
                     ) : (
-                      c?.shortName ?? '自由球员'
+                      c ? displayClubName(c, true, lang) : tL(lang, '自由球员', 'Free Agent')
                     )}
                   </div>
                 </div>
@@ -380,7 +426,7 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
 
           {/* Dual Polygon SVG Radar */}
           <div className="flex flex-col sm:flex-row items-center gap-4 bg-slate-800/40 rounded-xl p-3 border border-slate-800">
-            <svg viewBox="0 0 100 100" className="w-40 h-40 shrink-0">
+            <svg viewBox="-18 -8 136 116" className="w-44 h-40 shrink-0">
               {[14, 26, 38].map((r) => (
                 <polygon
                   key={r}
@@ -433,11 +479,11 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
               <div className="flex items-center gap-4 text-[11px] font-bold">
                 <span className="flex items-center gap-1.5 text-emerald-400">
                   <span className="w-3 h-3 rounded bg-emerald-500/40 border border-emerald-400 inline-block" />
-                  {playerA.name}
+                  {displayPlayerName(playerA, lang)}
                 </span>
                 <span className="flex items-center gap-1.5 text-sky-400">
                   <span className="w-3 h-3 rounded bg-sky-500/40 border border-sky-400 inline-block" />
-                  {playerB.name}
+                  {displayPlayerName(playerB, lang)}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -475,15 +521,15 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
         {/* Key KPI Comparison Card */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
           <div className="px-3.5 py-2.5 border-b border-slate-800 text-xs font-bold text-white flex items-center justify-between">
-            <span>综合评估与赛季表现对比</span>
+            <span>{tL(lang, '综合评估与赛季表现对比', 'Overall Rating & Season Output')}</span>
             {hideCA || hidePA ? (
               <span className="text-[10px] text-amber-400 flex items-center gap-1">
-                <Star className="w-3 h-3" /> 当前按保密隐藏设置展示
+                <Star className="w-3 h-3" /> {tL(lang, '当前按保密隐藏设置展示', 'Fog-of-war / hide setting active')}
               </span>
             ) : null}
           </div>
           {renderMetricRow(
-            hideCA ? '综合战力评级' : '当前能力 CA',
+            hideCA ? tL(lang, '综合战力评级', 'Ability Grade') : tL(lang, '当前能力 CA', 'Current Ability (CA)'),
             caLabelA,
             caLabelB,
             hideCA || !caDispA.unlockedExact || !caDispB.unlockedExact
@@ -495,13 +541,13 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
                   : 'tie'
           )}
           {renderMetricRow(
-            '潜力评估 PA',
-            hidePA ? 'PA 已隐藏' : paA.label,
-            hidePA ? 'PA 已隐藏' : paB.label,
+            tL(lang, '潜力评估 PA', 'Potential (PA)'),
+            displayPALabel(paA, hidePA, lang),
+            displayPALabel(paB, hidePA, lang),
             'tie'
           )}
           {renderMetricRow(
-            '市场估值',
+            tL(lang, '市场估值', 'Market Value'),
             formatMoney(playerA.marketValue),
             formatMoney(playerB.marketValue),
             playerA.marketValue > playerB.marketValue
@@ -511,21 +557,29 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
                 : 'tie'
           )}
           {renderMetricRow(
-            '当前周薪',
+            tL(lang, '当前周薪', 'Weekly Wage'),
             formatWage(playerA.wage),
             formatWage(playerB.wage),
             playerA.wage < playerB.wage ? 'A' : playerA.wage > playerB.wage ? 'B' : 'tie'
           )}
           {renderMetricRow(
-            '年龄 / 合同期',
-            `${playerA.age}岁 (至${playerA.contractEndSeason})`,
-            `${playerB.age}岁 (至${playerB.contractEndSeason})`,
+            tL(lang, '年龄 / 合同期', 'Age / Contract'),
+            tL(lang, `${playerA.age}岁 (至${playerA.contractEndSeason})`, `${playerA.age}y (until ${playerA.contractEndSeason})`),
+            tL(lang, `${playerB.age}岁 (至${playerB.contractEndSeason})`, `${playerB.age}y (until ${playerB.contractEndSeason})`),
             playerA.age < playerB.age ? 'A' : playerA.age > playerB.age ? 'B' : 'tie'
           )}
           {renderMetricRow(
-            '本季出场 / 进助',
-            `${playerA.seasonStats.appearances}场 ${playerA.seasonStats.goals}球${playerA.seasonStats.assists}助`,
-            `${playerB.seasonStats.appearances}场 ${playerB.seasonStats.goals}球${playerB.seasonStats.assists}助`,
+            tL(lang, '本季出场 / 进助', 'Season Apps / G+A'),
+            tL(
+              lang,
+              `${playerA.seasonStats.appearances}场 ${playerA.seasonStats.goals}球${playerA.seasonStats.assists}助`,
+              `${playerA.seasonStats.appearances} app · ${playerA.seasonStats.goals}G ${playerA.seasonStats.assists}A`
+            ),
+            tL(
+              lang,
+              `${playerB.seasonStats.appearances}场 ${playerB.seasonStats.goals}球${playerB.seasonStats.assists}助`,
+              `${playerB.seasonStats.appearances} app · ${playerB.seasonStats.goals}G ${playerB.seasonStats.assists}A`
+            ),
             playerA.seasonStats.goals + playerA.seasonStats.assists >
             playerB.seasonStats.goals + playerB.seasonStats.assists
               ? 'A'
@@ -535,7 +589,7 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
                 : 'tie'
           )}
           {renderMetricRow(
-            '赛季均分',
+            tL(lang, '赛季均分', 'Avg Rating'),
             getAvgRating(playerA),
             getAvgRating(playerB),
             avgA > avgB ? 'A' : avgA < avgB ? 'B' : 'tie'
@@ -545,14 +599,14 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
         {/* 25-Attribute Detailed Table */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
           <div className="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
-            <span className="text-xs font-bold text-white">25 项细腻属性逐项差异</span>
+            <span className="text-xs font-bold text-white">{tL(lang, '25 项细腻属性逐项差异', '25 Core Attributes Breakdown')}</span>
             <div className="flex gap-1 text-[11px]">
               {(
                 [
-                  ['all', '全部'],
-                  ['tech', '技术'],
-                  ['mental', '精神'],
-                  ['phys', '身体/门将']
+                  ['all', tL(lang, '全部', 'All')],
+                  ['tech', tL(lang, '技术', 'Tech')],
+                  ['mental', tL(lang, '精神', 'Mental')],
+                  ['phys', tL(lang, '身体/门将', 'Physical/GK')]
                 ] as const
               ).map(([k, lbl]) => (
                 <button
@@ -575,7 +629,7 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
               (g) => attrGroupFilter === 'all' || attrGroupFilter === g.id
             ).map((group) => (
               <div key={group.id} className="p-3 space-y-1.5">
-                <div className="text-[11px] font-bold text-slate-400">{group.title}</div>
+                <div className="text-[11px] font-bold text-slate-400">{tL(lang, group.title, group.titleEn)}</div>
                 <div className="space-y-1">
                   {group.items.map((item) => {
                     const valA = playerA.attributes[item.key];
@@ -586,7 +640,7 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
                     return (
                       <div
                         key={item.key}
-                        className="grid grid-cols-[1fr_76px_1fr] items-center gap-2 text-xs py-0.5"
+                        className="grid grid-cols-[1fr_88px_1fr] items-center gap-2 text-xs py-0.5"
                       >
                         <div className="flex items-center justify-start gap-1.5">
                           <span
@@ -605,7 +659,7 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
                           )}
                         </div>
                         <div className="text-center text-[11px] text-slate-300 font-medium">
-                          {item.label}
+                          {tL(lang, item.label, item.labelEn)}
                         </div>
                         <div className="flex items-center justify-end gap-1.5">
                           {diff !== null && diff < 0 && (

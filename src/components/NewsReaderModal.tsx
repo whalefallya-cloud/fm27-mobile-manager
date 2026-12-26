@@ -4,6 +4,7 @@ import { pushBackHandler } from '../utils/nativeDisplay';
 import { assetUrl } from '../utils/assetUrl';
 import type { GameState, NewsItem, Player } from '../types/game';
 import { formatCALabel, formatChineseDate, getCADisplay, shouldHideCA } from '../engine/utils';
+import { displayClubName, displayClubString, displayPlayerName, formatDateLocalized, tL, useLang } from '../i18n';
 import { ClubBadge } from './ClubBadge';
 import { MatchReportVisual } from './MatchReportVisual';
 import { PlayerAvatar } from './PlayerAvatar';
@@ -39,6 +40,9 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
 }) => {
   useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
 
+  const lang = useLang();
+  const caGradeEn = (ca: number) =>
+    ca >= 180 ? 'World-Class' : ca >= 165 ? 'Elite' : ca >= 150 ? 'Star' : ca >= 135 ? 'Top-Flight' : ca >= 120 ? 'Squad' : ca >= 100 ? 'Backup' : 'Prospect';
   const bannerImg = assetUrl(
     item.category === 'press'
       ? '/assets/press-room.jpg'
@@ -82,13 +86,14 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
         <button
           onClick={onClose}
           className="absolute safe-floating-close right-3 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-950/90 text-slate-100 hover:bg-slate-800 border border-white/15 shadow-lg backdrop-blur"
-          aria-label="关闭新闻"
+          aria-label={tL(lang, '关闭新闻', 'Close article')}
         >
           <X className="w-5 h-5" />
         </button>
         <div className="absolute bottom-3 left-4 right-4 max-w-3xl mx-auto">
           <div className="text-[11px] font-bold text-emerald-400">
-            {formatChineseDate(item.date)} · {item.subtitle ?? item.senderRole}
+            {lang === 'en' ? formatDateLocalized(item.date, lang) : formatChineseDate(item.date)} ·{' '}
+            {item.subtitle ?? item.senderRole}
           </div>
           <h3 className="text-lg sm:text-xl font-black text-white leading-snug mt-0.5">
             {item.title}
@@ -110,7 +115,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
           </div>
           {item.importance === 'breaking' && (
             <span className="px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[11px] font-bold">
-              重磅头条
+              {tL(lang, '重磅头条', 'BREAKING')}
             </span>
           )}
         </div>
@@ -161,8 +166,16 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
         {item.teamOfPeriod && item.teamOfPeriod.length > 0 && (
           <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5">
             <div className="flex items-center justify-between text-xs font-bold text-amber-300">
-              <span>🏅 官方最佳 {item.teamOfPeriod.length} 人大名单</span>
-              <span className="text-[10px] text-slate-400 font-normal">点击球员可查看完整档案</span>
+              <span>
+                {tL(
+                  lang,
+                  `🏅 官方最佳 ${item.teamOfPeriod.length} 人大名单`,
+                  `🏅 Official Team of the Period (${item.teamOfPeriod.length})`
+                )}
+              </span>
+              <span className="text-[10px] text-slate-400 font-normal">
+                {tL(lang, '点击球员可查看完整档案', 'Tap a player to view profile')}
+              </span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {item.teamOfPeriod.map((m, idx) => {
@@ -189,14 +202,18 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                         />
                       )}
                       <div className="min-w-0">
-                        <div className="font-bold text-white truncate">{m.name}</div>
+                        <div className="font-bold text-white truncate">
+                          {pl ? displayPlayerName(pl, lang) : displayPlayerName({ name: m.name }, lang)}
+                        </div>
                         <div className="text-[10px] text-slate-400 truncate">
-                          {m.positionLabel} · {m.clubName}
+                          {m.positionLabel} · {club ? displayClubName(club, false, lang) : displayClubString(m.clubName, lang)}
                         </div>
                       </div>
                     </div>
                     <div className="text-right shrink-0 ml-2">
-                      <div className="font-black text-emerald-400 text-[11px]">{m.score}分</div>
+                      <div className="font-black text-emerald-400 text-[11px]">
+                        {tL(lang, `${m.score}分`, `${m.score} pts`)}
+                      </div>
                       <div className="text-[10px] text-slate-400">{m.statSummary}</div>
                     </div>
                   </button>
@@ -217,7 +234,11 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
         {(relatedClubs.length > 0 || relatedPlayers.length > 0) && (
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
             <div className="text-xs font-bold text-slate-400">
-              新闻提及俱乐部与球员（点击任意俱乐部可查主队/球探 · 点击球员查档案）
+              {tL(
+                lang,
+                '新闻提及俱乐部与球员（点击任意俱乐部可查主队/球探 · 点击球员查档案）',
+                'Mentioned Clubs & Players (Tap to inspect or scout)'
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
               {relatedClubs.map((c) => (
@@ -227,8 +248,8 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                   className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-600/20 border border-slate-700 hover:border-emerald-400 flex items-center gap-1.5 text-xs text-slate-100 font-bold transition"
                 >
                   <ClubBadge club={c} size="xs" />
-                  <span>{c.name}</span>
-                  <span className="text-[10px] text-emerald-400">查看主队 ›</span>
+                  <span>{displayClubName(c, false, lang)}</span>
+                  <span className="text-[10px] text-emerald-400">{tL(lang, '查看主队 ›', 'Inspect ›')}</span>
                 </button>
               ))}
               {relatedPlayers.map((p) => {
@@ -245,12 +266,20 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                       secondaryColor={c?.secondaryColor}
                       size="sm"
                     />
-                    <span>{p.name}</span>
+                    <span>{displayPlayerName(p, lang)}</span>
                     <span className="text-[10px] text-amber-300">
                       {(() => {
                         const cd = getCADisplay(p, p.clubId === state.userClubId);
-                        if (shouldHideCA()) return cd.unlockedExact ? formatCALabel(p.ca, { compact: true }) : cd.shortLabel;
-                        return cd.shortLabel;
+                        if (shouldHideCA()) {
+                          return cd.unlockedExact
+                            ? lang === 'en'
+                              ? caGradeEn(p.ca)
+                              : formatCALabel(p.ca, { compact: true })
+                            : lang === 'en'
+                              ? 'Unscouted'
+                              : cd.shortLabel;
+                        }
+                        return cd.unlockedExact ? `CA ${p.ca}` : tL(lang, cd.shortLabel, 'Unscouted');
                       })()}
                     </span>
                   </button>
@@ -265,11 +294,11 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
           <div className="bg-slate-900/85 border border-emerald-500/35 rounded-2xl p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-black text-emerald-300 flex items-center gap-1.5">
-                <Briefcase className="w-4 h-4" /> 高层职员事务委派与亲理决策
+                <Briefcase className="w-4 h-4" /> {tL(lang, '高层职员事务委派与亲理决策', 'Backroom Delegation & Manager Action')}
               </div>
               {item.staffAction.needsManagerFollowUp && (
                 <span className="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold flex items-center gap-1">
-                  <ShieldAlert className="w-3 h-3" /> 委派遇阻 · 需主帅亲自出面
+                  <ShieldAlert className="w-3 h-3" /> {tL(lang, '委派遇阻 · 需主帅亲自出面', 'Stalled · Manager Needed')}
                 </span>
               )}
             </div>
@@ -299,7 +328,9 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                             : 'bg-amber-500/20 text-amber-300'
                         }`}
                       >
-                        {opt.kind === 'delegate' ? '委派高层' : '主教练亲理'}
+                        {opt.kind === 'delegate'
+                          ? tL(lang, '委派高层', 'Delegate')
+                          : tL(lang, '主教练亲理', 'Handle Personally')}
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-400 mt-1">{opt.summaryHint}</div>
@@ -327,7 +358,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                       }}
                       className="mt-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] block"
                     >
-                      主教练立即亲自接手谈判 / 处置 →
+                      {tL(lang, '主教练立即亲自接手谈判 / 处置 →', 'Take Over Personally →')}
                     </button>
                   )}
               </div>
@@ -339,7 +370,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
         {item.pressChoices && (
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
             <div className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-              <MessageSquare className="w-4 h-4" /> 主教练公开回应发言
+              <MessageSquare className="w-4 h-4" /> {tL(lang, '主教练公开回应发言', 'Manager Response')}
             </div>
             {item.pressChoices.map((ch, idx) => {
               const answered = item.pressAnsweredIndex !== undefined;
@@ -375,7 +406,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
               disabled={!hasPrev}
               className="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-bold flex items-center gap-1 shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> 上一篇
+              <ArrowLeft className="w-3.5 h-3.5" /> {tL(lang, '上一篇', 'Prev')}
             </button>
           )}
           {item.actionTab && (
@@ -386,7 +417,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
               }}
               className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 min-w-[140px]"
             >
-              <span>{item.actionLabel ?? '前往对应板块处理'}</span>
+              <span>{item.actionLabel ?? tL(lang, '前往对应板块处理', 'Go to Section')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}
@@ -396,14 +427,14 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
               disabled={!hasNextUnread}
               className="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1 shrink-0"
             >
-              下一未读 <ArrowRight className="w-3.5 h-3.5" />
+              {tL(lang, '下一未读', 'Next Unread')} <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
           <button
             onClick={onClose}
             className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold shrink-0"
           >
-            关闭
+            {tL(lang, '关闭', 'Close')}
           </button>
         </div>
       </div>

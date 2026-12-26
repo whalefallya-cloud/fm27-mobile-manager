@@ -23,6 +23,8 @@ import {
 import { evaluatePlayerScoutReport } from '../engine/scoutingEngine';
 import { autoPickLineup } from '../data/worldGenerator';
 import { pushBackHandler } from '../utils/nativeDisplay';
+import { displayClubName, displayPlayerName, tL, useLang } from '../i18n';
+import { displayStadium, POSITION_EN } from '../i18n/gameLabels';
 import { ClubBadge } from './ClubBadge';
 import { PlayerAvatar } from './PlayerAvatar';
 
@@ -37,46 +39,50 @@ interface InGameEditorModalProps {
 
 const ATTR_EDIT_GROUPS: {
   title: string;
-  items: { key: keyof PlayerAttributes; label: string }[];
+  titleEn: string;
+  items: { key: keyof PlayerAttributes; label: string; labelEn: string }[];
 }[] = [
   {
     title: '技术属性 (1–20)',
+    titleEn: 'Technical (1–20)',
     items: [
-      { key: 'finishing', label: '射门' },
-      { key: 'longShots', label: '远射' },
-      { key: 'passing', label: '传球' },
-      { key: 'dribbling', label: '盘带' },
-      { key: 'firstTouch', label: '停球' },
-      { key: 'crossing', label: '传中' },
-      { key: 'heading', label: '头球' },
-      { key: 'tackling', label: '抢断' },
-      { key: 'marking', label: '盯人' }
+      { key: 'finishing', label: '射门', labelEn: 'Finishing' },
+      { key: 'longShots', label: '远射', labelEn: 'Long Shots' },
+      { key: 'passing', label: '传球', labelEn: 'Passing' },
+      { key: 'dribbling', label: '盘带', labelEn: 'Dribbling' },
+      { key: 'firstTouch', label: '停球', labelEn: 'First Touch' },
+      { key: 'crossing', label: '传中', labelEn: 'Crossing' },
+      { key: 'heading', label: '头球', labelEn: 'Heading' },
+      { key: 'tackling', label: '抢断', labelEn: 'Tackling' },
+      { key: 'marking', label: '盯人', labelEn: 'Marking' }
     ]
   },
   {
     title: '精神属性 (1–20)',
+    titleEn: 'Mental (1–20)',
     items: [
-      { key: 'vision', label: '视野' },
-      { key: 'decisions', label: '决断' },
-      { key: 'composure', label: '镇定' },
-      { key: 'positioning', label: '站位' },
-      { key: 'offTheBall', label: '跑位' },
-      { key: 'workRate', label: '投入' },
-      { key: 'determination', label: '意志' },
-      { key: 'leadership', label: '领导' }
+      { key: 'vision', label: '视野', labelEn: 'Vision' },
+      { key: 'decisions', label: '决断', labelEn: 'Decisions' },
+      { key: 'composure', label: '镇定', labelEn: 'Composure' },
+      { key: 'positioning', label: '站位', labelEn: 'Positioning' },
+      { key: 'offTheBall', label: '跑位', labelEn: 'Off the Ball' },
+      { key: 'workRate', label: '投入', labelEn: 'Work Rate' },
+      { key: 'determination', label: '意志', labelEn: 'Determination' },
+      { key: 'leadership', label: '领导', labelEn: 'Leadership' }
     ]
   },
   {
     title: '身体与门将属性 (1–20)',
+    titleEn: 'Physical & GK (1–20)',
     items: [
-      { key: 'pace', label: '速度' },
-      { key: 'acceleration', label: '爆发' },
-      { key: 'stamina', label: '耐力' },
-      { key: 'strength', label: '强壮' },
-      { key: 'jumping', label: '弹跳' },
-      { key: 'agility', label: '敏捷' },
-      { key: 'reflexes', label: '反应' },
-      { key: 'handling', label: '手控' }
+      { key: 'pace', label: '速度', labelEn: 'Pace' },
+      { key: 'acceleration', label: '爆发', labelEn: 'Acceleration' },
+      { key: 'stamina', label: '耐力', labelEn: 'Stamina' },
+      { key: 'strength', label: '强壮', labelEn: 'Strength' },
+      { key: 'jumping', label: '弹跳', labelEn: 'Jumping' },
+      { key: 'agility', label: '敏捷', labelEn: 'Agility' },
+      { key: 'reflexes', label: '反应', labelEn: 'Reflexes' },
+      { key: 'handling', label: '手控', labelEn: 'Handling' }
     ]
   }
 ];
@@ -129,6 +135,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
 }) => {
   useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
 
+  const lang = useLang();
   const [section, setSection] = useState<'player' | 'club' | 'manager'>('player');
 
   // --- Player Editor State ---
@@ -218,7 +225,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
     const pid = sourcePlayer.id;
     onCommitState((draft) => {
       const p = draft.players[pid];
-      if (!p) return { ok: false, message: '未找到对应球员数据' };
+      if (!p) return { ok: false, message: tL(lang, '未找到对应球员数据', 'Player not found') };
       const nextPA = clamp(Math.round(editPA), 40, 200);
       const nextCA = clamp(Math.round(editCA), 40, Math.min(200, Math.max(nextPA, Math.round(editCA))));
       p.ca = nextCA;
@@ -290,8 +297,15 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
         draft.scoutReports = draft.scoutReports.map((r) => (r.playerId === p.id ? updatedReport : r));
       }
 
-      return { ok: true, message: `已保存对 ${p.name} 的全部修改并实时生效！` };
-    }, `已保存对 ${sourcePlayer.name} 的修改`);
+      return {
+        ok: true,
+        message: tL(
+          lang,
+          `已保存对 ${p.name} 的全部修改并实时生效！`,
+          `Saved all edits to ${displayPlayerName(p, lang)}.`
+        )
+      };
+    }, tL(lang, `已保存对 ${sourcePlayer.name} 的修改`, `Saved changes to ${displayPlayerName(sourcePlayer, lang)}`));
   };
 
   // --- Club Editor State ---
@@ -352,7 +366,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
     const cid = sourceClub.id;
     onCommitState((draft) => {
       const c = draft.clubs[cid];
-      if (!c) return { ok: false, message: '未找到对应俱乐部' };
+      if (!c) return { ok: false, message: tL(lang, '未找到对应俱乐部', 'Club not found') };
       c.balance = Math.max(0, (parseInt(clubBalanceM, 10) || 0) * 10_000);
       c.transferBudget = Math.max(0, (parseInt(clubTransferM, 10) || 0) * 10_000);
       c.wageBudget = Math.max(10_000, (parseInt(clubWageM, 10) || 0) * 10_000);
@@ -362,8 +376,15 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
       c.facilities.trainingLevel = clamp(Math.round(facTraining), 1, 5);
       c.facilities.scoutingLevel = clamp(Math.round(facScouting), 1, 5);
       c.facilities.stadiumLevel = clamp(Math.round(facStadium), 1, 5);
-      return { ok: true, message: `已保存对 ${c.name} 财务、声望与基地设施的修改！` };
-    }, `已更新 ${sourceClub.name}`);
+      return {
+        ok: true,
+        message: tL(
+          lang,
+          `已保存对 ${c.name} 财务、声望与基地设施的修改！`,
+          `Saved finances, reputation & facilities for ${displayClubName(c, false, lang)}.`
+        )
+      };
+    }, tL(lang, `已更新 ${sourceClub.name}`, `Updated ${displayClubName(sourceClub, false, lang)}`));
   };
 
   // --- Manager Editor State ---
@@ -384,8 +405,11 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
       draft.manager.attributes.manManagement = clamp(Math.round(mgrManMgmt), 1, 20);
       draft.manager.attributes.negotiation = clamp(Math.round(mgrNeg), 1, 20);
       draft.manager.attributes.fitnessCoaching = clamp(Math.round(mgrFitness), 1, 20);
-      return { ok: true, message: '主帅声望、个人资产与执教属性已保存生效！' };
-    }, '主帅属性修改已生效');
+      return {
+        ok: true,
+        message: tL(lang, '主帅声望、个人资产与执教属性已保存生效！', 'Manager profile & attributes saved.')
+      };
+    }, tL(lang, '主帅属性修改已生效', 'Manager updated'));
   };
 
   return (
@@ -395,16 +419,16 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
           <div>
             <div className="text-[11px] font-black text-amber-400 flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" /> IN-GAME EDITOR · 实时游戏编辑器
+              <Sparkles className="w-3.5 h-3.5" /> {tL(lang, 'IN-GAME EDITOR · 实时游戏编辑器', 'IN-GAME EDITOR')}
             </div>
             <h2 className="text-base sm:text-lg font-black text-white">
-              自定义修改球员数值、俱乐部财政与主帅档案
+              {tL(lang, '自定义修改球员数值、俱乐部财政与主帅档案', 'Edit Players, Club Finances & Manager')}
             </h2>
           </div>
           <button
             onClick={onClose}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 shrink-0"
-            aria-label="关闭内置编辑器"
+            aria-label={tL(lang, '关闭内置编辑器', 'Close in-game editor')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -416,9 +440,9 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
         <div className="max-w-3xl mx-auto grid grid-cols-3 gap-1.5">
           {(
             [
-              ['player', '球员属性修改', Users],
-              ['club', '俱乐部与财政', Building2],
-              ['manager', '主帅档案修改', UserCog]
+              ['player', tL(lang, '球员属性修改', 'Players'), Users],
+              ['club', tL(lang, '俱乐部与财政', 'Clubs & Finance'), Building2],
+              ['manager', tL(lang, '主帅档案修改', 'Manager'), UserCog]
             ] as const
           ).map(([id, label, Icon]) => (
             <button
@@ -449,7 +473,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                     type="text"
                     value={playerQuery}
                     onChange={(e) => setPlayerQuery(e.target.value)}
-                    placeholder="搜索任意中英文球员姓名或所属球队..."
+                    placeholder={tL(lang, '搜索任意中英文球员姓名或所属球队...', 'Search player name or club...')}
                     className="bg-transparent text-xs text-white outline-none w-full"
                   />
                 </div>
@@ -460,7 +484,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                       scope === 'own' ? 'bg-emerald-600 text-white' : 'text-slate-400'
                     }`}
                   >
-                    本队阵容
+                    {tL(lang, '本队阵容', 'My Squad')}
                   </button>
                   <button
                     onClick={() => setScope('all')}
@@ -468,7 +492,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                       scope === 'all' ? 'bg-emerald-600 text-white' : 'text-slate-400'
                     }`}
                   >
-                    全球玩家库
+                    {tL(lang, '全球玩家库', 'All Players')}
                   </button>
                 </div>
               </div>
@@ -488,11 +512,11 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                       }`}
                     >
                       <span className={`text-[10px] px-1 rounded border ${positionColor(p.position)}`}>
-                        {positionLabel(p.position)}
+                        {lang === 'en' ? POSITION_EN[p.position] : positionLabel(p.position)}
                       </span>
-                      <span className="text-xs font-bold">{p.name}</span>
+                      <span className="text-xs font-bold">{displayPlayerName(p, lang)}</span>
                       <span className="text-[10px] text-slate-400">
-                        {c?.shortName ?? '自由'} · {p.ca}
+                        {c ? displayClubName(c, true, lang) : tL(lang, '自由', 'Free')} · {p.ca}
                       </span>
                     </button>
                   );
@@ -511,11 +535,14 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                       size="md"
                     />
                     <div>
-                      <div className="text-base font-black text-white">{sourcePlayer.name}</div>
+                      <div className="text-base font-black text-white">{displayPlayerName(sourcePlayer, lang)}</div>
                       <div className="text-xs text-slate-400">
-                        当前归属：{sourcePlayer.clubId ? state.clubs[sourcePlayer.clubId]?.name : '自由球员'} ·{' '}
-                        {positionLabel(sourcePlayer.position)} · {formatMoney(sourcePlayer.marketValue)} ·{' '}
-                        {formatWage(sourcePlayer.wage)}
+                        {tL(lang, '当前归属：', 'Club: ')}
+                        {sourcePlayer.clubId && state.clubs[sourcePlayer.clubId]
+                          ? displayClubName(state.clubs[sourcePlayer.clubId], false, lang)
+                          : tL(lang, '自由球员', 'Free Agent')}{' '}
+                        · {lang === 'en' ? POSITION_EN[sourcePlayer.position] : positionLabel(sourcePlayer.position)} ·{' '}
+                        {formatMoney(sourcePlayer.marketValue)} · {formatWage(sourcePlayer.wage)}
                       </div>
                     </div>
                   </div>
@@ -524,13 +551,13 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                       onClick={() => loadPlayerDraft(sourcePlayer)}
                       className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300 font-bold flex items-center gap-1"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" /> 还原
+                      <RotateCcw className="w-3.5 h-3.5" /> {tL(lang, '还原', 'Reset')}
                     </button>
                     <button
                       onClick={applyPlayerChanges}
                       className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1.5 shadow"
                     >
-                      <Save className="w-4 h-4" /> 保存并应用修改
+                      <Save className="w-4 h-4" /> {tL(lang, '保存并应用修改', 'Save Changes')}
                     </button>
                   </div>
                 </div>
@@ -539,7 +566,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                   <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
                     <div className="flex items-center justify-between text-slate-400">
-                      <span>当前能力 CA</span>
+                      <span>{tL(lang, '当前能力 CA', 'Current Ability')}</span>
                       <span className={`font-black ${caColorClass(editCA)}`}>{editCA}</span>
                     </div>
                     <input
@@ -553,7 +580,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   </div>
                   <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
                     <div className="flex items-center justify-between text-slate-400">
-                      <span>潜力上限 PA</span>
+                      <span>{tL(lang, '潜力上限 PA', 'Potential Ability')}</span>
                       <span className="font-black text-sky-400">{editPA}</span>
                     </div>
                     <input
@@ -567,8 +594,8 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   </div>
                   <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
                     <div className="flex items-center justify-between text-slate-400">
-                      <span>年龄 (岁)</span>
-                      <span className="font-bold text-white">{editAge}岁</span>
+                      <span>{tL(lang, '年龄 (岁)', 'Age')}</span>
+                      <span className="font-bold text-white">{tL(lang, `${editAge}岁`, `${editAge}`)}</span>
                     </div>
                     <input
                       type="number"
@@ -581,7 +608,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   </div>
                   <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
                     <div className="flex items-center justify-between text-slate-400">
-                      <span>合同到期年份</span>
+                      <span>{tL(lang, '合同到期年份', 'Contract Expiry')}</span>
                       <span className="font-bold text-white">{editContractEnd}</span>
                     </div>
                     <input
@@ -597,7 +624,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   </div>
 
                   <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                    <div className="text-slate-400">身价 (€ 万)</div>
+                    <div className="text-slate-400">{tL(lang, '身价 (€ 万)', 'Value (€ ×10k)')}</div>
                     <input
                       type="number"
                       min={10}
@@ -607,7 +634,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                     />
                   </div>
                   <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                    <div className="text-slate-400">周薪 (€)</div>
+                    <div className="text-slate-400">{tL(lang, '周薪 (€)', 'Weekly Wage (€)')}</div>
                     <input
                       type="number"
                       min={500}
@@ -617,7 +644,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                     />
                   </div>
                   <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                    <div className="text-slate-400">体能 / 士气 (%)</div>
+                    <div className="text-slate-400">{tL(lang, '体能 / 士气 (%)', 'Fitness / Morale (%)')}</div>
                     <div className="grid grid-cols-2 gap-1">
                       <input
                         type="number"
@@ -638,18 +665,18 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                     </div>
                   </div>
                   <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                    <div className="text-slate-400">归属俱乐部转移</div>
+                    <div className="text-slate-400">{tL(lang, '归属俱乐部转移', 'Move to Club')}</div>
                     <select
                       value={editClubId}
                       onChange={(e) => setEditClubId(e.target.value)}
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-white font-semibold"
                     >
-                      <option value="">自由身</option>
+                      <option value="">{tL(lang, '自由身', 'Free Agent')}</option>
                       {Object.values(state.clubs)
                         .sort((a, b) => b.reputation - a.reputation)
                         .map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.name}
+                            {displayClubName(c, false, lang)}
                           </option>
                         ))}
                     </select>
@@ -666,13 +693,13 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                     }}
                     className="px-3 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-bold flex items-center gap-1"
                   >
-                    <HeartPulse className="w-3.5 h-3.5" /> 满体能 · 满士气 · 立即伤愈
+                    <HeartPulse className="w-3.5 h-3.5" /> {tL(lang, '满体能 · 满士气 · 立即伤愈', 'Full Fitness · Morale · Heal')}
                   </button>
                   <button
                     onClick={() => setEditScoutProgress(100)}
                     className="px-3 py-1.5 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold flex items-center gap-1"
                   >
-                    <Check className="w-3.5 h-3.5" /> 球探档案 100% 解锁
+                    <Check className="w-3.5 h-3.5" /> {tL(lang, '球探档案 100% 解锁', 'Unlock 100% Scout Report')}
                   </button>
                   <button
                     onClick={() =>
@@ -680,7 +707,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                     }
                     className="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold"
                   >
-                    按当前 25 项属性重算 CA
+                    {tL(lang, '按当前 25 项属性重算 CA', 'Recalculate CA from Attrs')}
                   </button>
                   <button
                     onClick={() => {
@@ -692,7 +719,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                     }}
                     className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 font-bold"
                   >
-                    全属性 +1
+                    {tL(lang, '全属性 +1', 'All Attrs +1')}
                   </button>
                   <button
                     onClick={() => {
@@ -704,7 +731,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                     }}
                     className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 font-bold"
                   >
-                    全属性 -1
+                    {tL(lang, '全属性 -1', 'All Attrs -1')}
                   </button>
                 </div>
 
@@ -716,7 +743,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                       className="bg-slate-950/75 border border-slate-800 rounded-xl p-3 space-y-2"
                     >
                       <div className="text-[11px] font-bold text-slate-300 border-b border-slate-800 pb-1">
-                        {grp.title}
+                        {lang === 'en' ? grp.titleEn : grp.title}
                       </div>
                       <div className="space-y-1.5">
                         {grp.items.map((item) => {
@@ -726,7 +753,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                               key={item.key}
                               className="flex items-center justify-between gap-2 text-xs"
                             >
-                              <span className="text-slate-300">{item.label}</span>
+                              <span className="text-slate-300">{lang === 'en' ? item.labelEn : item.label}</span>
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() =>
@@ -791,7 +818,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   type="text"
                   value={clubQuery}
                   onChange={(e) => setClubQuery(e.target.value)}
-                  placeholder="搜索俱乐部名称..."
+                  placeholder={tL(lang, '搜索俱乐部名称...', 'Search club name...')}
                   className="bg-transparent text-xs text-white outline-none w-full"
                 />
               </div>
@@ -807,7 +834,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                     }`}
                   >
                     <ClubBadge club={c} size="xs" />
-                    <span>{c.shortName}</span>
+                    <span>{displayClubName(c, true, lang)}</span>
                   </button>
                 ))}
               </div>
@@ -818,9 +845,10 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                 <div className="flex items-center gap-2.5">
                   <ClubBadge club={sourceClub} size="md" />
                   <div>
-                    <div className="text-base font-black text-white">{sourceClub.name}</div>
+                    <div className="text-base font-black text-white">{displayClubName(sourceClub, false, lang)}</div>
                     <div className="text-xs text-slate-400">
-                      声望 {sourceClub.reputation} · 球场 {sourceClub.stadiumName}
+                      {tL(lang, '声望', 'Rep')} {sourceClub.reputation} · {tL(lang, '球场', 'Stadium')}{' '}
+                      {displayStadium(sourceClub.stadiumName, lang)}
                     </div>
                   </div>
                 </div>
@@ -828,13 +856,13 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   onClick={applyClubChanges}
                   className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1.5"
                 >
-                  <Save className="w-4 h-4" /> 保存俱乐部修改
+                  <Save className="w-4 h-4" /> {tL(lang, '保存俱乐部修改', 'Save Club')}
                 </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                  <div className="text-slate-400">俱乐部总资金 (€ 万)</div>
+                  <div className="text-slate-400">{tL(lang, '俱乐部总资金 (€ 万)', 'Balance (€ ×10k)')}</div>
                   <input
                     type="number"
                     min={0}
@@ -844,7 +872,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   />
                 </div>
                 <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                  <div className="text-slate-400">转会预算 (€ 万)</div>
+                  <div className="text-slate-400">{tL(lang, '转会预算 (€ 万)', 'Transfer Budget (€ ×10k)')}</div>
                   <input
                     type="number"
                     min={0}
@@ -854,7 +882,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   />
                 </div>
                 <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                  <div className="text-slate-400">周薪预算 (€ 万)</div>
+                  <div className="text-slate-400">{tL(lang, '周薪预算 (€ 万)', 'Wage Budget (€ ×10k)')}</div>
                   <input
                     type="number"
                     min={1}
@@ -864,7 +892,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   />
                 </div>
                 <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                  <div className="text-slate-400">俱乐部声望 (20–100)</div>
+                  <div className="text-slate-400">{tL(lang, '俱乐部声望 (20–100)', 'Reputation (20–100)')}</div>
                   <input
                     type="number"
                     min={20}
@@ -875,7 +903,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                   />
                 </div>
                 <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                  <div className="text-slate-400">主场容量 (座)</div>
+                  <div className="text-slate-400">{tL(lang, '主场容量 (座)', 'Stadium Capacity')}</div>
                   <input
                     type="number"
                     min={3000}
@@ -892,10 +920,10 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
                 {(
                   [
-                    ['青训学院等级', facYouth, setFacYouth],
-                    ['训练中心等级', facTraining, setFacTraining],
-                    ['球探网络等级', facScouting, setFacScouting],
-                    ['主场设施等级', facStadium, setFacStadium]
+                    [tL(lang, '青训学院等级', 'Youth Academy'), facYouth, setFacYouth],
+                    [tL(lang, '训练中心等级', 'Training Ground'), facTraining, setFacTraining],
+                    [tL(lang, '球探网络等级', 'Scouting Network'), facScouting, setFacScouting],
+                    [tL(lang, '主场设施等级', 'Stadium Level'), facStadium, setFacStadium]
                   ] as const
                 ).map(([lbl, val, setter]) => (
                   <div
@@ -923,23 +951,23 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div>
                 <div className="text-base font-black text-white">
-                  {state.manager.name} · 个人与执教数值修改
+                  {state.manager.name} · {tL(lang, '个人与执教数值修改', 'Profile & Coaching Attributes')}
                 </div>
                 <div className="text-xs text-slate-400">
-                  Lv.{state.manager.level} · 教练执照 {state.manager.licenseLevel}
+                  Lv.{state.manager.level} · {tL(lang, '教练执照', 'License')} {state.manager.licenseLevel}
                 </div>
               </div>
               <button
                 onClick={applyManagerChanges}
                 className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1.5"
               >
-                <Save className="w-4 h-4" /> 保存主帅修改
+                <Save className="w-4 h-4" /> {tL(lang, '保存主帅修改', 'Save Manager')}
               </button>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
               <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                <div className="text-slate-400">主帅声望 (10–100)</div>
+                <div className="text-slate-400">{tL(lang, '主帅声望 (10–100)', 'Reputation (10–100)')}</div>
                 <input
                   type="number"
                   min={10}
@@ -950,7 +978,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                 />
               </div>
               <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                <div className="text-slate-400">主帅个人资产 (€ 万)</div>
+                <div className="text-slate-400">{tL(lang, '主帅个人资产 (€ 万)', 'Personal Wealth (€ ×10k)')}</div>
                 <input
                   type="number"
                   min={0}
@@ -960,7 +988,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                 />
               </div>
               <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                <div className="text-slate-400">战术调教 (1–20)</div>
+                <div className="text-slate-400">{tL(lang, '战术调教 (1–20)', 'Tactical Coaching (1–20)')}</div>
                 <input
                   type="number"
                   min={1}
@@ -971,7 +999,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                 />
               </div>
               <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                <div className="text-slate-400">更衣室管理 (1–20)</div>
+                <div className="text-slate-400">{tL(lang, '更衣室管理 (1–20)', 'Man Management (1–20)')}</div>
                 <input
                   type="number"
                   min={1}
@@ -982,7 +1010,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                 />
               </div>
               <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                <div className="text-slate-400">转会谈判 (1–20)</div>
+                <div className="text-slate-400">{tL(lang, '转会谈判 (1–20)', 'Negotiation (1–20)')}</div>
                 <input
                   type="number"
                   min={1}
@@ -993,7 +1021,7 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                 />
               </div>
               <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1">
-                <div className="text-slate-400">体能恢复 (1–20)</div>
+                <div className="text-slate-400">{tL(lang, '体能恢复 (1–20)', 'Fitness Coaching (1–20)')}</div>
                 <input
                   type="number"
                   min={1}

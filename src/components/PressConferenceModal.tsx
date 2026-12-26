@@ -3,6 +3,7 @@ import { CheckCircle2, Mic, X } from 'lucide-react';
 import { pushBackHandler } from '../utils/nativeDisplay';
 import { assetUrl } from '../utils/assetUrl';
 import type { PressConferenceSession } from '../types/game';
+import { tL, useLang } from '../i18n';
 
 interface PressConferenceModalProps {
   session: PressConferenceSession;
@@ -17,6 +18,7 @@ export const PressConferenceModal: React.FC<PressConferenceModalProps> = ({
 }) => {
   useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
 
+  const lang = useLang();
   const answeredCount = session.questions.filter((q) => q.answeredIndex !== undefined).length;
   const totalCount = session.questions.length;
 
@@ -33,7 +35,7 @@ export const PressConferenceModal: React.FC<PressConferenceModalProps> = ({
         <button
           onClick={onClose}
           className="absolute safe-floating-close right-3 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-950/90 text-slate-100 border border-white/15 shadow-lg backdrop-blur"
-          aria-label="离开新闻发布厅"
+          aria-label={tL(lang, '离开新闻发布厅', 'Leave press room')}
         >
           <X className="w-5 h-5" />
         </button>
@@ -41,8 +43,10 @@ export const PressConferenceModal: React.FC<PressConferenceModalProps> = ({
           <div className="flex items-center gap-2 text-[11px] font-bold text-emerald-400">
             <Mic className="w-3.5 h-3.5" />
             <span>
-              {session.phase === 'pre_match' ? '赛前新闻发布会' : '赛后新闻发布会'} · 进度{' '}
-              {answeredCount}/{totalCount}
+              {session.phase === 'pre_match'
+                ? tL(lang, '赛前新闻发布会', 'Pre-Match Press Conference')
+                : tL(lang, '赛后新闻发布会', 'Post-Match Press Conference')}{' '}
+              · {tL(lang, '进度', 'Progress')} {answeredCount}/{totalCount}
             </span>
           </div>
           <h2 className="text-lg font-black text-white mt-0.5">{session.title}</h2>
@@ -65,11 +69,15 @@ export const PressConferenceModal: React.FC<PressConferenceModalProps> = ({
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold text-amber-300">
-                  第 {qIdx + 1}/5 问 · {q.outlet}（{q.reporter}）
+                  {tL(
+                    lang,
+                    `第 ${qIdx + 1}/5 问 · ${q.outlet}（${q.reporter}）`,
+                    `Q${qIdx + 1}/${totalCount} · ${q.outlet} (${q.reporter})`
+                  )}
                 </span>
                 {isAnswered && (
                   <span className="text-emerald-400 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> 已回答
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {tL(lang, '已回答', 'Answered')}
                   </span>
                 )}
               </div>
@@ -107,7 +115,7 @@ export const PressConferenceModal: React.FC<PressConferenceModalProps> = ({
             onClick={onClose}
             className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm"
           >
-            发布会圆满结束 · 返回游戏
+            {tL(lang, '发布会圆满结束 · 返回游戏', 'End Press Conference')}
           </button>
         )}
       </div>

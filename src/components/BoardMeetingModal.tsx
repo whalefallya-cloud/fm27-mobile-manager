@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Building2, CheckCircle2, ClipboardCheck, ShieldAlert } from 'lucide-react';
 import type { BoardMeetingSession, GameState } from '../types/game';
 import { formatMoney } from '../engine/utils';
+import { displayClubName, tL, useLang } from '../i18n';
 import { ClubBadge } from './ClubBadge';
 
 interface BoardMeetingModalProps {
@@ -15,15 +16,16 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
   state,
   onAttend
 }) => {
+  const lang = useLang();
   const club = state.clubs[state.userClubId];
   const [selectedId, setSelectedId] = useState<string>(session.options[0]?.id ?? '');
 
   const phaseLabel =
     session.phase === 'season_start'
-      ? '赛季前战略定调'
+      ? tL(lang, '赛季前战略定调', 'Pre-Season Targets')
       : session.phase === 'mid_season'
-        ? '季中半程评估'
-        : '赛季末总评问责';
+        ? tL(lang, '季中半程评估', 'Mid-Season Review')
+        : tL(lang, '赛季末总评问责', 'End-of-Season Review');
 
   return (
     <div className="fixed inset-0 z-[80] bg-slate-950/95 backdrop-blur-md flex flex-col overflow-hidden">
@@ -32,39 +34,51 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
           {club && <ClubBadge club={club} size="sm" />}
           <div>
             <div className="text-[11px] font-bold text-amber-400 flex items-center gap-1">
-              <Building2 className="w-3.5 h-3.5" /> 俱乐部董事会强制必席会议 · {phaseLabel}
+              <Building2 className="w-3.5 h-3.5" /> {tL(lang, `俱乐部董事会强制必席会议 · ${phaseLabel}`, `Mandatory Board Meeting · ${phaseLabel}`)}
             </div>
-            <h2 className="text-sm sm:text-base font-black text-white">{session.title}</h2>
+            <h2 className="text-sm sm:text-base font-black text-white">
+              {lang === 'en'
+                ? `${session.season}/${String(session.season + 1).slice(-2)} ${phaseLabel}`
+                : session.title}
+            </h2>
           </div>
         </div>
         <span className="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-black shrink-0">
-          主教练必席
+          {tL(lang, '主教练必席', 'Mandatory')}
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 max-w-2xl w-full mx-auto space-y-4">
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <p className="text-xs text-slate-300 leading-relaxed">{session.subtitle}</p>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            {lang === 'en'
+              ? `${displayClubName(club, false, lang)} board requests your presence to review and confirm key objectives for the season.`
+              : session.subtitle}
+          </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-              <div className="text-[10px] text-slate-400">当前联赛排名</div>
+              <div className="text-[10px] text-slate-400">{tL(lang, '当前联赛排名', 'League Position')}</div>
               <div className="font-black text-white mt-0.5">
-                {session.currentRank ? `第 ${session.currentRank} 名` : '季前准备中'}
+                {session.currentRank
+                  ? tL(lang, `第 ${session.currentRank} 名`, `#${session.currentRank}`)
+                  : tL(lang, '季前准备中', 'Pre-Season')}
               </div>
             </div>
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-              <div className="text-[10px] text-slate-400">既定核心目标</div>
-              <div className="font-bold text-amber-300 mt-0.5 truncate">{session.objectiveTarget}</div>
+              <div className="text-[10px] text-slate-400">{tL(lang, '既定核心目标', 'Core Objective')}</div>
+              <div className="font-bold text-amber-300 mt-0.5 truncate">
+                {lang === 'en' ? tL(lang, session.objectiveTarget, 'Confirm Season Objective') : session.objectiveTarget}
+              </div>
             </div>
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 col-span-2 sm:col-span-1">
-              <div className="text-[10px] text-slate-400">当前董事会信心</div>
+              <div className="text-[10px] text-slate-400">{tL(lang, '当前董事会信心', 'Board Confidence')}</div>
               <div className="font-black text-emerald-400 mt-0.5">{club?.boardConfidence ?? 75}%</div>
             </div>
           </div>
 
           <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
             <div className="text-[11px] font-bold text-sky-400 flex items-center gap-1.5">
-              <ClipboardCheck className="w-3.5 h-3.5" /> 本次会议核心议程
+              <ClipboardCheck className="w-3.5 h-3.5" /> {tL(lang, '本次会议核心议程', 'Meeting Agenda')}
             </div>
             {session.agendaItems.map((ag, idx) => (
               <div key={idx} className="text-xs text-slate-200 flex items-start gap-1.5">
@@ -75,14 +89,14 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
           </div>
 
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200">
-            <span className="font-bold">董事局述职评价：</span>
+            <span className="font-bold">{tL(lang, '董事局述职评价：', 'Board Assessment: ')}</span>
             {session.achievementSummary}
           </div>
         </div>
 
         <div className="space-y-2.5">
           <div className="text-xs font-bold text-white flex items-center gap-1.5">
-            <ShieldAlert className="w-4 h-4 text-emerald-400" /> 请主教练明确表态与抉择：
+            <ShieldAlert className="w-4 h-4 text-emerald-400" /> {tL(lang, '请主教练明确表态与抉择：', 'Select your response:')}
           </div>
           {session.options.map((opt) => {
             const active = selectedId === opt.id;
@@ -104,7 +118,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
                 <div className="flex flex-wrap gap-2 text-[11px]">
                   {opt.objectiveText && (
                     <span className="px-2 py-0.5 rounded bg-slate-950 text-amber-300 border border-slate-700">
-                      目标定调：{opt.objectiveText}
+                      {tL(lang, `目标定调：${opt.objectiveText}`, `Target: ${opt.objectiveText}`)}
                     </span>
                   )}
                   <span
@@ -114,7 +128,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
                         : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
                     }`}
                   >
-                    信心 {opt.confidenceDelta >= 0 ? `+${opt.confidenceDelta}` : opt.confidenceDelta}%
+                    {tL(lang, '信心', 'Confidence')} {opt.confidenceDelta >= 0 ? `+${opt.confidenceDelta}` : opt.confidenceDelta}%
                   </span>
                   {typeof opt.budgetDelta === 'number' && opt.budgetDelta !== 0 && (
                     <span
@@ -124,7 +138,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
                           : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
                       }`}
                     >
-                      预算 {opt.budgetDelta > 0 ? `+${formatMoney(opt.budgetDelta)}` : formatMoney(opt.budgetDelta)}
+                      {tL(lang, '预算', 'Budget')} {opt.budgetDelta > 0 ? `+${formatMoney(opt.budgetDelta)}` : formatMoney(opt.budgetDelta)}
                     </span>
                   )}
                 </div>
@@ -142,7 +156,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
             onClick={() => onAttend(selectedId)}
             className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg"
           >
-            签署会议纪要并继续执教
+            {tL(lang, '签署会议纪要并继续执教', 'Confirm & Continue')}
           </button>
         </div>
       </div>

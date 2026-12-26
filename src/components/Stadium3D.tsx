@@ -3,12 +3,15 @@ import * as THREE from 'three';
 import { Building2, Users } from 'lucide-react';
 import type { Club } from '../types/game';
 import { assetUrl } from '../utils/assetUrl';
+import { tL, useLang } from '../i18n';
+import { displayCity, displayStadium } from '../i18n/gameLabels';
 
 interface Stadium3DProps {
   club: Club;
 }
 
 export const Stadium3D: React.FC<Stadium3DProps> = ({ club }) => {
+  const lang = useLang();
   const mountRef = useRef<HTMLDivElement>(null);
   const [webglError, setWebglError] = useState(false);
 
@@ -203,26 +206,34 @@ export const Stadium3D: React.FC<Stadium3DProps> = ({ club }) => {
         {webglError ? (
           <img
             src={assetUrl('/assets/stadium-hero.jpg')}
-            alt={club.stadiumName}
+            alt={displayStadium(club.stadiumName, lang)}
             className="w-full h-56 object-cover"
           />
         ) : (
           <div ref={mountRef} className="w-full h-60 bg-[#09111f]" />
         )}
         <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur border border-white/10 text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
-          <Building2 className="w-3.5 h-3.5" /> 3D 主场全景 · Lv.{club.facilities.stadiumLevel}
+          <Building2 className="w-3.5 h-3.5" /> {tL(lang, '3D 主场全景', '3D Stadium')} · Lv.{club.facilities.stadiumLevel}
         </div>
         <div className="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur border border-white/10 text-[11px] font-bold text-white flex items-center gap-1.5">
           <Users className="w-3.5 h-3.5 text-amber-400" />
-          容量 {club.stadiumCapacity.toLocaleString('zh-CN')} 人
+          {tL(
+            lang,
+            `容量 ${club.stadiumCapacity.toLocaleString('zh-CN')} 人`,
+            `Capacity ${club.stadiumCapacity.toLocaleString('en-US')}`
+          )}
         </div>
       </div>
 
       <div className="p-3.5 space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="font-black text-sm text-white">{club.stadiumName}</h4>
+          <h4 className="font-black text-sm text-white">{displayStadium(club.stadiumName, lang)}</h4>
           <span className="text-[11px] text-slate-400 shrink-0">
-            建队 {club.foundedYear} 年 · {club.city}
+            {tL(
+              lang,
+              `建队 ${club.foundedYear} 年 · ${club.city}`,
+              `Est. ${club.foundedYear} · ${displayCity(club.city, lang)}`
+            )}
           </span>
         </div>
         <p className="text-xs text-slate-400 leading-relaxed">{club.historySummary}</p>

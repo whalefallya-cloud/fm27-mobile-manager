@@ -8,6 +8,8 @@ import {
   positionColor,
   shouldHideCA
 } from '../engine/utils';
+import { displayPlayerName, tL, useLang } from '../i18n';
+import { ROLE_EN } from '../i18n/gameLabels';
 import { PlayerAvatar } from './PlayerAvatar';
 
 interface PitchPositionMatrixProps {
@@ -22,25 +24,36 @@ interface PitchPositionMatrixProps {
 const FM27_ZONE_NODES: {
   role: DetailedRole;
   short: string;
+  shortEn: string;
   xPct: number;
   yPct: number;
 }[] = [
-  { role: 'ST', short: 'ST 突前', xPct: 50, yPct: 11 },
-  { role: 'CF', short: 'CF 影锋', xPct: 50, yPct: 24 },
-  { role: 'LW', short: 'LW 左边锋', xPct: 16, yPct: 19 },
-  { role: 'RW', short: 'RW 右边锋', xPct: 84, yPct: 19 },
-  { role: 'CAM', short: 'CAM 前腰', xPct: 50, yPct: 37 },
-  { role: 'LM', short: 'LM 左前卫', xPct: 15, yPct: 43 },
-  { role: 'CM', short: 'CM 中前卫', xPct: 50, yPct: 51 },
-  { role: 'RM', short: 'RM 右前卫', xPct: 85, yPct: 43 },
-  { role: 'DM', short: 'DM 后腰', xPct: 50, yPct: 65 },
-  { role: 'LWB', short: 'LWB 左翼卫', xPct: 14, yPct: 64 },
-  { role: 'RWB', short: 'RWB 右翼卫', xPct: 86, yPct: 64 },
-  { role: 'LB', short: 'LB 左后卫', xPct: 16, yPct: 81 },
-  { role: 'CB', short: 'CB 中后卫', xPct: 50, yPct: 81 },
-  { role: 'RB', short: 'RB 右后卫', xPct: 84, yPct: 81 },
-  { role: 'GK', short: 'GK 门将', xPct: 50, yPct: 93 }
+  { role: 'ST', short: 'ST 突前', shortEn: 'ST', xPct: 50, yPct: 11 },
+  { role: 'CF', short: 'CF 影锋', shortEn: 'CF', xPct: 50, yPct: 24 },
+  { role: 'LW', short: 'LW 左边锋', shortEn: 'LW', xPct: 16, yPct: 19 },
+  { role: 'RW', short: 'RW 右边锋', shortEn: 'RW', xPct: 84, yPct: 19 },
+  { role: 'CAM', short: 'CAM 前腰', shortEn: 'CAM', xPct: 50, yPct: 37 },
+  { role: 'LM', short: 'LM 左前卫', shortEn: 'LM', xPct: 15, yPct: 43 },
+  { role: 'CM', short: 'CM 中前卫', shortEn: 'CM', xPct: 50, yPct: 51 },
+  { role: 'RM', short: 'RM 右前卫', shortEn: 'RM', xPct: 85, yPct: 43 },
+  { role: 'DM', short: 'DM 后腰', shortEn: 'DM', xPct: 50, yPct: 65 },
+  { role: 'LWB', short: 'LWB 左翼卫', shortEn: 'LWB', xPct: 14, yPct: 64 },
+  { role: 'RWB', short: 'RWB 右翼卫', shortEn: 'RWB', xPct: 86, yPct: 64 },
+  { role: 'LB', short: 'LB 左后卫', shortEn: 'LB', xPct: 16, yPct: 81 },
+  { role: 'CB', short: 'CB 中后卫', shortEn: 'CB', xPct: 50, yPct: 81 },
+  { role: 'RB', short: 'RB 右后卫', shortEn: 'RB', xPct: 84, yPct: 81 },
+  { role: 'GK', short: 'GK 门将', shortEn: 'GK', xPct: 50, yPct: 93 }
 ];
+
+function caGradeEn(ca: number): string {
+  if (ca >= 180) return 'World-Class';
+  if (ca >= 165) return 'Elite';
+  if (ca >= 150) return 'Star';
+  if (ca >= 135) return 'Top-Flight';
+  if (ca >= 120) return 'Squad';
+  if (ca >= 100) return 'Backup';
+  return 'Prospect';
+}
 
 function heatBadgeColor(score: number): string {
   if (score >= 90) return 'bg-emerald-500 border-emerald-200 text-slate-950 shadow-emerald-500/40';
@@ -54,9 +67,13 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
   primaryColor = '#10b981',
   secondaryColor = '#ffffff',
   onSelectPlayer,
-  title = '全队 15 区战术专精分布',
+  title,
   compactSinglePlayer
 }) => {
+  const lang = useLang();
+  const resolvedTitle = title ?? tL(lang, '全队 15 区战术专精分布', '15-Zone Tactical Familiarity');
+  const roleLabel = (role: DetailedRole) =>
+    lang === 'en' ? ROLE_EN[role] : getDetailedRoleLabel(role);
   const [activeRole, setActiveRole] = useState<DetailedRole>(
     compactSinglePlayer?.primaryRole ?? 'ST'
   );
@@ -67,10 +84,10 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
       <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5 overflow-hidden">
         <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
           <span className="font-bold text-slate-200 leading-snug">
-            十五区位置熟练度图谱（卓越 / 熟练 / 生疏）
+            {tL(lang, '十五区位置熟练度图谱（卓越 / 熟练 / 生疏）', '15-Zone Position Familiarity (Natural / Competent / Unfamiliar)')}
           </span>
           <span className="text-emerald-400 font-bold shrink-0">
-            最佳：{getDetailedRoleLabel(compactSinglePlayer.primaryRole ?? 'CM')}
+            {tL(lang, '最佳：', 'Best: ')}{roleLabel(compactSinglePlayer.primaryRole ?? 'CM')}
           </span>
         </div>
         <div className="fm-preserve-dark relative h-64 rounded-xl overflow-hidden border border-emerald-500/30 bg-gradient-to-b from-emerald-950 via-emerald-900/75 to-emerald-950">
@@ -102,13 +119,13 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
         </div>
         <div className="flex items-center justify-center gap-3 text-[10px] text-slate-400">
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> 卓越位置 (≥90%)
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> {tL(lang, '卓越位置 (≥90%)', 'Natural (≥90%)')}
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-lime-400 inline-block" /> 胜任位置 (70-89%)
+            <span className="w-2.5 h-2.5 rounded-full bg-lime-400 inline-block" /> {tL(lang, '胜任位置 (70-89%)', 'Competent (70-89%)')}
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80 inline-block" /> 客串降效 (45-69%)
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80 inline-block" /> {tL(lang, '客串降效 (45-69%)', 'Makeshift (45-69%)')}
           </span>
         </div>
       </div>
@@ -130,13 +147,17 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-sm font-black text-white">{title}</div>
+            <div className="text-sm font-black text-white">{resolvedTitle}</div>
             <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">
-              细化至 15 个场上战术位置（点击球场节点筛选卓越及胜任球员，客串不熟悉位置将影响赛场发挥）
+              {tL(
+                lang,
+                '细化至 15 个场上战术位置（点击球场节点筛选卓越及胜任球员，客串不熟悉位置将影响赛场发挥）',
+                '15 tactical zones. Tap any node to view natural and competent players; playing out of position reduces effectiveness.'
+              )}
             </div>
           </div>
           <span className="text-xs font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 rounded-lg shrink-0">
-            覆盖 {players.length} 人
+            {tL(lang, `覆盖 ${players.length} 人`, `${players.length} Players`)}
           </span>
         </div>
 
@@ -170,9 +191,13 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
                     : `${depthColor} hover:scale-105`
                 }`}
               >
-                <div className="text-[10px] font-black leading-none">{z.short}</div>
+                <div className="text-[10px] font-black leading-none">{lang === 'en' ? z.shortEn : z.short}</div>
                 <div className="text-[9px] font-bold mt-0.5 leading-none opacity-90">
-                  {specialists.length}人 ({naturals.length}卓越)
+                  {tL(
+                    lang,
+                    `${specialists.length}人 (${naturals.length}卓越)`,
+                    `${specialists.length} (${naturals.length} nat.)`
+                  )}
                 </div>
               </button>
             );
@@ -184,14 +209,22 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
       <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 space-y-2">
         <div className="flex items-center justify-between text-xs px-1">
           <span className="font-bold text-white">
-            「{getDetailedRoleLabel(activeRole)} ({activeRole})」可用人选（{selectedList.length}名）
+            {tL(
+              lang,
+              `「${roleLabel(activeRole)} (${activeRole})」可用人选（${selectedList.length}名）`,
+              `${roleLabel(activeRole)} (${activeRole}) — ${selectedList.length} options`
+            )}
           </span>
-          <span className="text-[11px] text-slate-400">熟练度 ≥75%</span>
+          <span className="text-[11px] text-slate-400">{tL(lang, '熟练度 ≥75%', 'Familiarity ≥75%')}</span>
         </div>
 
         {selectedList.length === 0 ? (
           <div className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl p-3 text-center">
-            ⚠️ 当前阵容在该位置缺乏熟练球员，强行客串将显著降低实战评分，建议引援或青训招才。
+            {tL(
+              lang,
+              '⚠️ 当前阵容在该位置缺乏熟练球员，强行客串将显著降低实战评分，建议引援或青训招才。',
+              '⚠️ No natural or competent cover here. Playing out of position hurts match ratings — consider signing or promoting youth.'
+            )}
           </div>
         ) : (
           <div className="divide-y divide-slate-800/70">
@@ -217,9 +250,9 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
                             p.position
                           )}`}
                         >
-                          {getDetailedRoleLabel(p.primaryRole ?? 'CM')}
+                          {roleLabel(p.primaryRole ?? 'CM')}
                         </span>
-                        <span className="text-xs font-bold text-white truncate">{p.name}</span>
+                        <span className="text-xs font-bold text-white truncate">{displayPlayerName(p, lang)}</span>
                         {p.isYouth && (
                           <span className="text-[9px] px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">
                             U18
@@ -227,15 +260,25 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
                         )}
                       </div>
                       <div className="text-[10px] text-slate-400 mt-0.5">
-                        {p.age}岁 · 位置熟练度 {prof}% {p.primaryRole === activeRole ? '(卓越)' : prof >= 95 ? '(卓越)' : '(兼任)'}
+                        {tL(
+                          lang,
+                          `${p.age}岁 · 位置熟练度 ${prof}% ${p.primaryRole === activeRole || prof >= 95 ? '(卓越)' : '(兼任)'}`,
+                          `Age ${p.age} · Familiarity ${prof}% ${p.primaryRole === activeRole || prof >= 95 ? '(Natural)' : '(Accomplished)'}`
+                        )}
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className={`text-xs font-black ${caColorClass(p.ca)}`}>
-                      {shouldHideCA() ? formatCALabel(p.ca, { compact: true }) : `CA ${p.ca}`}
+                      {shouldHideCA()
+                        ? lang === 'en'
+                          ? caGradeEn(p.ca)
+                          : formatCALabel(p.ca, { compact: true })
+                        : `CA ${p.ca}`}
                     </div>
-                    <div className="text-[10px] text-slate-400">体能 {p.fitness}%</div>
+                    <div className="text-[10px] text-slate-400">
+                      {tL(lang, `体能 ${p.fitness}%`, `Cond ${p.fitness}%`)}
+                    </div>
                   </div>
                 </div>
               );

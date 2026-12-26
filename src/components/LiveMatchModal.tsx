@@ -49,6 +49,8 @@ import {
   shouldHideCA
 } from '../engine/utils';
 import { getUserPreferences } from '../utils/userPreferences';
+import { displayClubName, displayPlayerName, formatDateLocalized, tL, useLang } from '../i18n';
+import { displayLeague, MENTALITY_EN, POSITION_EN, ROLE_EN } from '../i18n/gameLabels';
 
 interface LiveMatchModalProps {
   fixture: Fixture;
@@ -73,6 +75,9 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
   onUpdateUserTactics,
   onCompleteMatch
 }) => {
+  const lang = useLang();
+  const caGradeEn = (ca: number) =>
+    ca >= 180 ? 'World-Class' : ca >= 165 ? 'Elite' : ca >= 150 ? 'Star' : ca >= 135 ? 'Top-Flight' : ca >= 120 ? 'Squad' : ca >= 100 ? 'Backup' : 'Prospect';
   const [match, setMatch] = useState<LiveMatchState>(() => structuredClone(initialMatch));
   const frameRef = useRef<MatchFrameBuffer>({
     prev: null,
@@ -379,13 +384,17 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
 
   const phaseText =
     match.phase === 'pre_match'
-      ? '赛前更衣室备战'
+      ? tL(lang, '赛前更衣室备战', 'Pre-Match Dressing Room')
       : match.phase === 'halftime'
-        ? '中场休息'
+        ? tL(lang, '中场休息', 'Half-Time')
         : match.phase === 'fulltime'
-          ? '全场比赛结束'
+          ? tL(lang, '全场比赛结束', 'Full-Time')
           : match.phase === 'extra_time'
-            ? `加时 ${match.minute > 120 ? `120+${match.minute - 120}` : match.minute}'`
+            ? tL(
+                lang,
+                `加时 ${match.minute > 120 ? `120+${match.minute - 120}` : match.minute}'`,
+                `ET ${match.minute > 120 ? `120+${match.minute - 120}` : match.minute}'`
+              )
             : match.phase === 'first_half' && match.minute > 45
               ? `45+${match.minute - 45}'`
               : match.phase === 'second_half' && match.minute > 90
@@ -393,6 +402,8 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 : `${match.minute}'`;
 
   const momentumPct = Math.max(5, Math.min(95, 50 + (match.momentum ?? 0) * 0.45));
+  const homeShort = displayClubName(homeClub, true, lang);
+  const awayShort = displayClubName(awayClub, true, lang);
 
   return (
     <div className="fixed inset-0 z-50 bg-[#090e1a] flex flex-col overflow-hidden">
@@ -400,7 +411,8 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
         <div className="max-w-2xl mx-auto flex items-center justify-between text-[11px] mb-1.5">
           <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
             <Trophy className="w-3.5 h-3.5" />
-            {match.competitionName} · {formatChineseDate(fixture.date)}
+            {displayLeague({ id: fixture.competitionId, name: match.competitionName }, lang)} ·{' '}
+            {lang === 'en' ? formatDateLocalized(fixture.date, lang) : formatChineseDate(fixture.date)}
           </span>
           <div className="flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
             <button
@@ -409,7 +421,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 viewMode === '3d' ? 'bg-emerald-600 text-white' : 'text-slate-400'
               }`}
             >
-              <Box className="w-3 h-3" /> 3D实况
+              <Box className="w-3 h-3" /> {tL(lang, '3D实况', '3D Live')}
             </button>
             <button
               onClick={() => setViewMode('2d')}
@@ -417,7 +429,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 viewMode === '2d' ? 'bg-sky-600 text-white' : 'text-slate-400'
               }`}
             >
-              <Layers className="w-3 h-3" /> 2D战术
+              <Layers className="w-3 h-3" /> {tL(lang, '2D战术', '2D Pitch')}
             </button>
           </div>
         </div>
@@ -425,7 +437,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
         <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <ClubBadge club={homeClub} size="sm" />
-            <span className="font-bold text-sm text-white truncate">{homeClub.shortName}</span>
+            <span className="font-bold text-sm text-white truncate">{homeShort}</span>
           </div>
 
           <div className="flex flex-col items-center shrink-0 px-3">
@@ -435,21 +447,25 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
             <span className="text-[11px] font-bold text-amber-400 mt-0.5">
               {phaseText}
               {match.penaltiesResult
-                ? ` (点球 ${match.penaltiesResult.home}-${match.penaltiesResult.away})`
+                ? tL(
+                    lang,
+                    ` (点球 ${match.penaltiesResult.home}-${match.penaltiesResult.away})`,
+                    ` (Pens ${match.penaltiesResult.home}-${match.penaltiesResult.away})`
+                  )
                 : ''}
             </span>
           </div>
 
           <div className="flex items-center justify-end gap-2 min-w-0 flex-1">
             <span className="font-bold text-sm text-white truncate text-right">
-              {awayClub.shortName}
+              {awayShort}
             </span>
             <ClubBadge club={awayClub} size="sm" />
           </div>
         </div>
         {/* Real-time Match Momentum HUD */}
         <div className="max-w-2xl mx-auto mt-1.5 flex items-center gap-2 text-[9.5px] text-slate-400">
-          <span className="shrink-0">势能</span>
+          <span className="shrink-0">{tL(lang, '势能', 'Momentum')}</span>
           <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden flex">
             <div
               className="h-full transition-all duration-300"
@@ -466,7 +482,11 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
             />
           </div>
           <span className="shrink-0 font-bold text-slate-300">
-            {Math.abs(match.momentum ?? 0) < 8 ? '均势' : (match.momentum ?? 0) > 0 ? `${homeClub.shortName}占优` : `${awayClub.shortName}占优`}
+            {Math.abs(match.momentum ?? 0) < 8
+              ? tL(lang, '均势', 'Even')
+              : (match.momentum ?? 0) > 0
+                ? tL(lang, `${homeShort}占优`, `${homeShort} on top`)
+                : tL(lang, `${awayShort}占优`, `${awayShort} on top`)}
           </span>
         </div>
       </div>
@@ -484,21 +504,21 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
               onClick={handleKickoff}
               className="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-1.5"
             >
-              <Play className="w-4 h-4" /> 确认首发并开球（3D直播）
+              <Play className="w-4 h-4" /> {tL(lang, '确认首发并开球（3D直播）', 'Confirm XI & Kick Off')}
             </button>
           ) : match.phase === 'halftime' ? (
             <button
               onClick={handleResumeSecondHalf}
               className="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5"
             >
-              <Play className="w-4 h-4" /> 开始下半场
+              <Play className="w-4 h-4" /> {tL(lang, '开始下半场', 'Start Second Half')}
             </button>
           ) : match.phase === 'fulltime' ? (
             <button
               onClick={() => onCompleteMatch(match)}
               className="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm"
             >
-              确认赛果并返回日历
+              {tL(lang, '确认赛果并返回日历', 'Confirm Result & Continue')}
             </button>
           ) : (
             <>
@@ -512,7 +532,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                   }`}
                 >
                   {speed === 0 ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-                  {speed === 0 ? '继续' : '暂停'}
+                  {speed === 0 ? tL(lang, '继续', 'Resume') : tL(lang, '暂停', 'Pause')}
                 </button>
                 {([0.5, 1, 2, 4] as const).map((s) => (
                   <button
@@ -532,7 +552,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 onClick={handleSkipToFulltime}
                 className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1"
               >
-                <SkipForward className="w-3.5 h-3.5" /> 跳过剩余
+                <SkipForward className="w-3.5 h-3.5" /> {tL(lang, '跳过剩余', 'Skip to FT')}
               </button>
             </>
           )}
@@ -545,8 +565,8 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
               <span className="font-bold text-amber-300 flex items-center gap-1.5">
                 <Megaphone className="w-4 h-4" />
                 {match.phase === 'pre_match'
-                  ? '赛前更衣室动员（鼓舞士气，直面即将打响的对决）'
-                  : '中场更衣室部署（针对上半场表现激励或敲打全队）'}
+                  ? tL(lang, '赛前更衣室动员（鼓舞士气，直面即将打响的对决）', 'Pre-Match Team Talk')
+                  : tL(lang, '中场更衣室部署（针对上半场表现激励或敲打全队）', 'Half-Time Team Talk')}
               </span>
             </div>
 
@@ -588,10 +608,10 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
         <div className="grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
           {(
             [
-              ['commentary', '实况解说'],
-              ['stats', '技术统计'],
-              ['subs', `换人 (${userSubsUsed}/5)`],
-              ['tactics', '临场战术']
+              ['commentary', tL(lang, '实况解说', 'Commentary')],
+              ['stats', tL(lang, '技术统计', 'Stats')],
+              ['subs', tL(lang, `换人 (${userSubsUsed}/5)`, `Subs (${userSubsUsed}/5)`)],
+              ['tactics', tL(lang, '临场战术', 'Tactics')]
             ] as const
           ).map(([key, label]) => (
             <button
@@ -617,15 +637,15 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 isGoal
                   ? { label: 'GOAL', cls: 'bg-emerald-500 text-slate-950' }
                   : evt.type === 'red'
-                    ? { label: '红牌', cls: 'bg-rose-500 text-white' }
+                    ? { label: tL(lang, '红牌', 'RED'), cls: 'bg-rose-500 text-white' }
                     : evt.type === 'yellow'
-                      ? { label: '黄牌', cls: 'bg-amber-400 text-slate-950' }
+                      ? { label: tL(lang, '黄牌', 'YEL'), cls: 'bg-amber-400 text-slate-950' }
                       : evt.type === 'woodwork'
-                        ? { label: '中框', cls: 'bg-orange-500 text-white' }
+                        ? { label: tL(lang, '中框', 'POST'), cls: 'bg-orange-500 text-white' }
                         : evt.type === 'offside'
                           ? { label: 'VAR', cls: 'bg-sky-500 text-slate-950' }
                           : evt.type === 'shot_saved'
-                            ? { label: '扑救', cls: 'bg-indigo-500/80 text-white' }
+                            ? { label: tL(lang, '扑救', 'SAVE'), cls: 'bg-indigo-500/80 text-white' }
                             : null;
               return (
                 <div
@@ -680,25 +700,27 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
             <div className="flex items-center justify-between text-xs text-slate-300">
               <span>
                 {selectedSwap?.group === 'pitch'
-                  ? '已选中场上球员：点击另一名首发直接互换位置，或点击替补/大名单球员换人'
+                  ? tL(lang, '已选中场上球员：点击另一名首发直接互换位置，或点击替补/大名单球员换人', 'Starter selected: tap another starter to swap, or a sub/reserve to replace')
                   : selectedSwap?.group === 'bench'
-                    ? '已选中替补球员：点击场上首发直接换人，或点击大名单外球员调整替补席'
+                    ? tL(lang, '已选中替补球员：点击场上首发直接换人，或点击大名单外球员调整替补席', 'Sub selected: tap a starter to substitute, or a reserve to swap bench')
                     : selectedSwap?.group === 'reserve'
-                      ? '已选中大名单外球员：点击首发或替补席任意人选即可加入本场阵容'
-                      : `支持首发直接互换位置 / 先选替补或大名单外球员再换入（已换 ${userSubsUsed}/5）`}
+                      ? tL(lang, '已选中大名单外球员：点击首发或替补席任意人选即可加入本场阵容', 'Reserve selected: tap any starter or sub to call up')
+                      : tL(lang, `支持首发直接互换位置 / 先选替补或大名单外球员再换入（已换 ${userSubsUsed}/5）`, `Tap players to swap positions or make subs (${userSubsUsed}/5 used)`)}
               </span>
               {selectedSwap && (
                 <button
                   onClick={() => setSelectedSwap(null)}
                   className="text-amber-400 font-semibold shrink-0 ml-2"
                 >
-                  取消选择
+                  {tL(lang, '取消选择', 'Cancel')}
                 </button>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold text-slate-400">场上阵容（点击可选中/互换/换下）</div>
+              <div className="text-[11px] font-bold text-slate-400">
+                {tL(lang, '场上阵容（点击可选中/互换/换下）', 'On Pitch (Tap to select / swap / sub off)')}
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {userPitchPlayers.map((mp) => {
                   const selected = selectedSwap?.group === 'pitch' && selectedSwap.id === mp.playerId;
@@ -708,6 +730,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                     !mp.redCard &&
                     match.phase !== 'fulltime' &&
                     (selectedSwap.group === 'pitch' || match.phase === 'pre_match' || userSubsUsed < 5);
+                  const livePlayerObj = players[mp.playerId];
                   return (
                     <button
                       key={mp.playerId}
@@ -727,17 +750,23 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                             mp.position
                           )}`}
                         >
-                          {mp.detailedRole ? getDetailedRoleLabel(mp.detailedRole) : positionLabel(mp.position)}
+                          {lang === 'en'
+                            ? mp.detailedRole
+                              ? ROLE_EN[mp.detailedRole]
+                              : POSITION_EN[mp.position]
+                            : mp.detailedRole
+                              ? getDetailedRoleLabel(mp.detailedRole)
+                              : positionLabel(mp.position)}
                         </span>
                         <span className="truncate font-medium">
-                          #{mp.number} {mp.name}
+                          #{mp.number} {livePlayerObj ? displayPlayerName(livePlayerObj, lang) : displayPlayerName({ name: mp.name }, lang)}
                         </span>
-                        {players[mp.playerId] && getDetailedRoleFit(players[mp.playerId], mp.detailedRole) < 0.85 && (
-                          <span className="text-[9px] text-rose-400 font-bold">错位</span>
+                        {livePlayerObj && getDetailedRoleFit(livePlayerObj, mp.detailedRole) < 0.85 && (
+                          <span className="text-[9px] text-rose-400 font-bold">{tL(lang, '错位', 'OOP')}</span>
                         )}
-                        {players[mp.playerId] && (
-                          <span className={`text-[10px] font-black ${getConditionArrowMeta(players[mp.playerId].conditionArrow).colorClass}`}>
-                            {getConditionArrowMeta(players[mp.playerId].conditionArrow).symbol}
+                        {livePlayerObj && (
+                          <span className={`text-[10px] font-black ${getConditionArrowMeta(livePlayerObj.conditionArrow).colorClass}`}>
+                            {getConditionArrowMeta(livePlayerObj.conditionArrow).symbol}
                           </span>
                         )}
                         {mp.goals > 0 && <span className="text-emerald-400">⚽{mp.goals}</span>}
@@ -766,7 +795,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
 
             <div className="space-y-1.5">
               <div className="text-[11px] font-bold text-slate-400">
-                替补席（点击可直接选中或替换场上首发）
+                {tL(lang, '替补席（点击可直接选中或替换场上首发）', 'Bench (Tap to select or sub on)')}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {userBenchIds.map((bid) => {
@@ -797,9 +826,15 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                             p.position
                           )}`}
                         >
-                          {p.primaryRole ? getDetailedRoleLabel(p.primaryRole) : positionLabel(p.position)}
+                          {lang === 'en'
+                            ? p.primaryRole
+                              ? ROLE_EN[p.primaryRole]
+                              : POSITION_EN[p.position]
+                            : p.primaryRole
+                              ? getDetailedRoleLabel(p.primaryRole)
+                              : positionLabel(p.position)}
                         </span>
-                        <span className="truncate font-medium">{p.name}</span>
+                        <span className="truncate font-medium">{displayPlayerName(p, lang)}</span>
                         <span className={`text-[10px] font-black shrink-0 ${cond.colorClass}`}>
                           {cond.symbol}
                         </span>
@@ -831,7 +866,11 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                           </div>
                         </div>
                         <span className="text-emerald-400 font-bold">
-                          {shouldHideCA() ? formatCALabel(p.ca, { compact: true }) : `CA ${p.ca}`}
+                          {shouldHideCA()
+                            ? lang === 'en'
+                              ? caGradeEn(p.ca)
+                              : formatCALabel(p.ca, { compact: true })
+                            : `CA ${p.ca}`}
                         </span>
                         {(isSwapReady || isBenchSelected) && <ArrowLeftRight className="w-3.5 h-3.5 text-emerald-300" />}
                       </div>
@@ -844,7 +883,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
             {match.phase === 'pre_match' && preMatchReserves.length > 0 && (
               <div className="space-y-1.5 pt-2 border-t border-slate-800/80">
                 <div className="text-[11px] font-bold text-sky-300">
-                  大名单外其他一线队可用球员（开球前可点击换入替补席或首发）
+                  {tL(lang, '大名单外其他一线队可用球员（开球前可点击换入替补席或首发）', 'Reserves (Tap to add to matchday squad)')}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-0.5">
                   {preMatchReserves.map((p) => {
@@ -869,9 +908,15 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                               p.position
                             )}`}
                           >
-                            {p.primaryRole ? getDetailedRoleLabel(p.primaryRole) : positionLabel(p.position)}
+                            {lang === 'en'
+                              ? p.primaryRole
+                                ? ROLE_EN[p.primaryRole]
+                                : POSITION_EN[p.position]
+                              : p.primaryRole
+                                ? getDetailedRoleLabel(p.primaryRole)
+                                : positionLabel(p.position)}
                           </span>
-                          <span className="truncate font-medium">{p.name}</span>
+                          <span className="truncate font-medium">{displayPlayerName(p, lang)}</span>
                           <span className={`text-[10px] font-black shrink-0 ${cond.colorClass}`}>
                             {cond.symbol}
                           </span>
@@ -903,7 +948,11 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                             </div>
                           </div>
                           <span className="text-sky-300 font-bold">
-                            {shouldHideCA() ? formatCALabel(p.ca, { compact: true }) : `CA ${p.ca}`}
+                            {shouldHideCA()
+                              ? lang === 'en'
+                                ? caGradeEn(p.ca)
+                                : formatCALabel(p.ca, { compact: true })
+                              : `CA ${p.ca}`}
                           </span>
                           {(isSwapReady || isResSelected) && <ArrowLeftRight className="w-3.5 h-3.5 text-sky-300" />}
                         </div>
@@ -920,10 +969,12 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
           <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-3 space-y-3 text-xs">
             <div className="flex items-center gap-1.5 text-slate-300 font-semibold">
               <Sliders className="w-4 h-4 text-emerald-400" />
-              {match.phase === 'pre_match' ? '赛前阵型与战术调整' : '临场指挥（即时生效）'}
+              {match.phase === 'pre_match'
+                ? tL(lang, '赛前阵型与战术调整', 'Pre-Match Shape & Tactics')
+                : tL(lang, '临场指挥（即时生效）', 'Touchline Instructions (Live)')}
             </div>
             <div>
-              <div className="text-slate-400 mb-1.5">阵型选择</div>
+              <div className="text-slate-400 mb-1.5">{tL(lang, '阵型选择', 'Formation')}</div>
               <div className="grid grid-cols-6 gap-1">
                 {(Object.keys(FORMATIONS) as FormationId[]).map((fid) => (
                   <button
@@ -954,14 +1005,14 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-slate-400 mb-1.5">球队心态</div>
+              <div className="text-slate-400 mb-1.5">{tL(lang, '球队心态', 'Mentality')}</div>
               <div className="grid grid-cols-4 gap-1.5">
                 {(
                   [
-                    ['defensive', '稳守反击'],
-                    ['balanced', '攻守平衡'],
-                    ['attacking', '全力进攻'],
-                    ['gegenpress', '高位逼抢']
+                    ['defensive', tL(lang, '稳守反击', MENTALITY_EN.defensive)],
+                    ['balanced', tL(lang, '攻守平衡', MENTALITY_EN.balanced)],
+                    ['attacking', tL(lang, '全力进攻', MENTALITY_EN.attacking)],
+                    ['gegenpress', tL(lang, '高位逼抢', MENTALITY_EN.gegenpress)]
                   ] as [Mentality, string][]
                 ).map(([m, label]) => (
                   <button
@@ -980,13 +1031,13 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <div className="text-slate-400 mb-1.5">传球风格</div>
+                <div className="text-slate-400 mb-1.5">{tL(lang, '传球风格', 'Passing')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(
                     [
-                      ['short', '短传'],
-                      ['mixed', '混合'],
-                      ['direct', '长传']
+                      ['short', tL(lang, '短传', 'Short')],
+                      ['mixed', tL(lang, '混合', 'Mixed')],
+                      ['direct', tL(lang, '长传', 'Direct')]
                     ] as const
                   ).map(([val, label]) => (
                     <button
@@ -1004,13 +1055,13 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-slate-400 mb-1.5">比赛节奏</div>
+                <div className="text-slate-400 mb-1.5">{tL(lang, '比赛节奏', 'Tempo')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(
                     [
-                      ['slow', '慢速'],
-                      ['normal', '正常'],
-                      ['fast', '高速']
+                      ['slow', tL(lang, '慢速', 'Slow')],
+                      ['normal', tL(lang, '正常', 'Normal')],
+                      ['fast', tL(lang, '高速', 'Fast')]
                     ] as const
                   ).map(([val, label]) => (
                     <button

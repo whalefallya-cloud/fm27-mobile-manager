@@ -20,6 +20,7 @@ import {
 import type { GameState } from '../types/game';
 import { exportSaveToJson, getActiveSlotId, importSaveFromJson } from '../engine/saveStorage';
 import { pushBackHandler, type DisplaySettings } from '../utils/nativeDisplay';
+import { useLang, tL } from '../i18n';
 import { InGameEditorModal } from './InGameEditorModal';
 import {
   loadUserPreferences,
@@ -61,6 +62,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
   onReturnToMenu,
   onClose
 }) => {
+  const lang = useLang();
   const [editorOpen, setEditorOpen] = useState(false);
 
   useEffect(
@@ -88,19 +90,19 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
   };
 
   const themeOptions: { id: ThemeMode; label: string; desc: string }[] = [
-    { id: 'light', label: '浅色模式 (日间)', desc: '明亮高对比白底护眼办公/室外阅读' },
-    { id: 'dark', label: '深色模式 (夜场)', desc: '经典战术板深夜低蓝光配色' },
-    { id: 'oled', label: 'OLED 纯黑', desc: '极致暗黑省电与纯粹聚焦对比' },
-    { id: 'system', label: '跟随系统', desc: '随手机/电脑昼夜模式自动切换' }
+    { id: 'light', label: tL(lang, '浅色模式 (日间)', 'Light Mode'), desc: tL(lang, '明亮高对比白底护眼办公/室外阅读', 'Bright high-contrast daytime theme') },
+    { id: 'dark', label: tL(lang, '深色模式 (夜场)', 'Dark Mode'), desc: tL(lang, '经典战术板深夜低蓝光配色', 'Classic low-glare tactical dark theme') },
+    { id: 'oled', label: tL(lang, 'OLED 纯黑', 'OLED Black'), desc: tL(lang, '极致暗黑省电与纯粹聚焦对比', 'True black high-contrast surface') },
+    { id: 'system', label: tL(lang, '跟随系统', 'System'), desc: tL(lang, '随手机/电脑昼夜模式自动切换', 'Follows device light/dark mode') }
   ];
 
   const accentOptions: { id: AccentTheme; label: string; dot: string }[] = [
-    { id: 'emerald', label: '翡翠绿茵', dot: '#10b981' },
-    { id: 'sky', label: '欧冠深空蓝', dot: '#0ea5e9' },
-    { id: 'amber', label: '冠军荣耀金', dot: '#f59e0b' },
-    { id: 'rose', label: '红魔炙焰红', dot: '#f43f5e' },
-    { id: 'violet', label: '战术紫罗兰', dot: '#8b5cf6' },
-    { id: 'club', label: '跟随主队配色', dot: clubColors?.primary ?? '#10b981' }
+    { id: 'emerald', label: tL(lang, '翡翠绿茵', 'Pitch Emerald'), dot: '#10b981' },
+    { id: 'sky', label: tL(lang, '欧冠深空蓝', 'UCL Sky'), dot: '#0ea5e9' },
+    { id: 'amber', label: tL(lang, '冠军荣耀金', 'Trophy Gold'), dot: '#f59e0b' },
+    { id: 'rose', label: tL(lang, '红魔炙焰红', 'Crimson Red'), dot: '#f43f5e' },
+    { id: 'violet', label: tL(lang, '战术紫罗兰', 'Tactical Violet'), dot: '#8b5cf6' },
+    { id: 'club', label: tL(lang, '跟随主队配色', 'Club Colors'), dot: clubColors?.primary ?? '#10b981' }
   ];
 
   return (
@@ -109,12 +111,12 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
         <div className="max-w-xl mx-auto flex items-center justify-between">
           <div>
             <div className="text-[11px] font-bold text-emerald-400">PREFERENCES</div>
-            <h2 className="text-lg font-black text-white">主题外观、显示与赛程设置</h2>
+            <h2 className="text-lg font-black text-white">{tL(lang, '主题外观、显示与赛程设置', 'Language, Theme & Settings')}</h2>
           </div>
           <button
             onClick={onClose}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10"
-            aria-label="关闭设置"
+            aria-label={tL(lang, '关闭设置', 'Close Settings')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -131,7 +133,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
           <div className="grid grid-cols-2 gap-2" data-no-i18n="true">
             {([
               { id: 'zh' as const, label: '简体中文', desc: '完整原版中文界面与赛事解说' },
-              { id: 'en' as const, label: 'English (Beta)', desc: 'Core UI, Clubs & Players · News bodies stay ZH for now' }
+              { id: 'en' as const, label: 'English', desc: 'Native bilingual UI, Clubs & Players' }
             ]).map((opt) => {
               const active = (prefs.language ?? 'zh') === opt.id;
               return (
@@ -165,22 +167,26 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-black text-amber-300">
               <Wrench className="w-4 h-4 text-amber-400" />
-              <span>内置实时游戏编辑器（自定义数值修改器）</span>
+              <span>{tL(lang, '内置实时游戏编辑器（自定义数值修改器）', 'Built-in Live Editor')}</span>
             </div>
           </div>
           <p className="text-xs text-slate-300 leading-relaxed">
-            可随时自定义修改全库任意球员的 CA/PA、25 项细分属性、年龄、身价周薪、球探探索度、转会归属，以及俱乐部预算声望与主帅档案，保存即刻生效。
+            {tL(
+              lang,
+              '可随时自定义修改全库任意球员的 CA/PA、25 项细分属性、年龄、身价周薪、球探探索度、转会归属，以及俱乐部预算声望与主帅档案，保存即刻生效。',
+              "Edit any player's CA/PA, 25 attributes, age, value, wage, scouting progress, club transfer, plus club finances and manager profile in real time."
+            )}
           </p>
           {gameState && onCommitState ? (
             <button
               onClick={() => setEditorOpen(true)}
               className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 shadow"
             >
-              <Wrench className="w-4 h-4" /> 打开内置实时编辑器
+              <Wrench className="w-4 h-4" /> {tL(lang, '打开内置实时编辑器', 'Open Live Editor')}
             </button>
           ) : (
             <div className="text-[11px] text-slate-400 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
-              载入或开启执教存档后，即可在设置中启用实时编辑器。
+              {tL(lang, '载入或开启执教存档后，即可在设置中启用实时编辑器。', 'Load or start a career save to unlock the live editor.')}
             </div>
           )}
         </div>
@@ -189,7 +195,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3.5">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
             <Sun className="w-4 h-4 text-amber-400" />
-            <span>1. 主题皮肤（浅色/深色/纯黑）与俱乐部主色调</span>
+            <span>{tL(lang, '1. 主题皮肤（浅色/深色/纯黑）与俱乐部主色调', '1. Theme Mode & Accent Color')}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -218,7 +224,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
           <div>
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300 mb-2">
               <Palette className="w-3.5 h-3.5 text-emerald-400" />
-              <span>全局交互强调色皮肤</span>
+              <span>{tL(lang, '全局交互强调色皮肤', 'Accent Color')}</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {accentOptions.map((ac) => {
@@ -246,13 +252,13 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
 
           <div className="grid grid-cols-2 gap-2.5 pt-1">
             <div>
-              <div className="text-[11px] font-bold text-slate-400 mb-1.5">字体比例</div>
+              <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tL(lang, '字体比例', 'Font Scale')}</div>
               <div className="grid grid-cols-3 gap-1">
                 {(
                   [
-                    ['compact', '紧凑'],
-                    ['standard', '标准'],
-                    ['large', '大字']
+                    ['compact', tL(lang, '紧凑', 'Small')],
+                    ['standard', tL(lang, '标准', 'Normal')],
+                    ['large', tL(lang, '大字', 'Large')]
                   ] as [FontScaleMode, string][]
                 ).map(([id, lbl]) => (
                   <button
@@ -271,12 +277,12 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
             </div>
 
             <div>
-              <div className="text-[11px] font-bold text-slate-400 mb-1.5">信息密度</div>
+              <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tL(lang, '信息密度', 'Layout Density')}</div>
               <div className="grid grid-cols-2 gap-1">
                 {(
                   [
-                    ['compact', '紧凑清单'],
-                    ['comfortable', '舒展间距']
+                    ['compact', tL(lang, '紧凑清单', 'Compact')],
+                    ['comfortable', tL(lang, '舒展间距', 'Spacious')]
                   ] as [DensityMode, string][]
                 ).map(([id, lbl]) => (
                   <button
@@ -300,18 +306,18 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
             <Coins className="w-4 h-4 text-emerald-400" />
-            <span>2. 币种单位、数字读写习惯与能力分级配色</span>
+            <span>{tL(lang, '2. 币种单位、数字读写习惯与能力分级配色', '2. Currency, Numbers & Attribute Colors')}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <div className="text-[11px] font-bold text-slate-400 mb-1.5">显示币种</div>
+              <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tL(lang, '显示币种', 'Currency')}</div>
               <div className="grid grid-cols-3 gap-1">
                 {(
                   [
-                    ['EUR', '€ 欧元'],
-                    ['GBP', '£ 英镑'],
-                    ['USD', '$ 美元']
+                    ['EUR', tL(lang, '€ 欧元', '€ EUR')],
+                    ['GBP', tL(lang, '£ 英镑', '£ GBP')],
+                    ['USD', tL(lang, '$ 美元', '$ USD')]
                   ] as [CurrencyCode, string][]
                 ).map(([c, lbl]) => (
                   <button
@@ -330,12 +336,12 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
             </div>
 
             <div>
-              <div className="text-[11px] font-bold text-slate-400 mb-1.5">金额缩写格式</div>
+              <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tL(lang, '金额缩写格式', 'Number Format')}</div>
               <div className="grid grid-cols-2 gap-1">
                 {(
                   [
-                    ['cn', '中文亿/万'],
-                    ['intl', '国际 M / K']
+                    ['cn', tL(lang, '中文亿/万', 'CN (亿/万)')],
+                    ['intl', tL(lang, '国际 M / K', 'Intl M / K')]
                   ] as [NumberFormatMode, string][]
                 ).map(([id, lbl]) => (
                   <button
@@ -357,14 +363,14 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
           <div>
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 mb-1.5">
               <Eye className="w-3.5 h-3.5 text-sky-400" />
-              <span>球员能力属性配色方案</span>
+              <span>{tL(lang, '球员能力属性配色方案', 'Attribute Color Palette')}</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {(
                 [
-                  ['standard', '现代绿蓝灰'],
-                  ['fm_classic', '经典分级配色'],
-                  ['colorblind', '色盲高对比']
+                  ['standard', tL(lang, '现代绿蓝灰', 'Modern')],
+                  ['fm_classic', tL(lang, '经典分级配色', 'Classic FM')],
+                  ['colorblind', tL(lang, '色盲高对比', 'Colorblind')]
                 ] as [AttrColorMode, string][]
               ).map(([id, lbl]) => (
                 <button
@@ -385,14 +391,14 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
           <div>
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 mb-1.5">
               <Eye className="w-3.5 h-3.5 text-amber-400" />
-              <span>能力与潜力数值展示设置</span>
+              <span>{tL(lang, '能力与潜力数值展示设置', 'CA / PA Visibility')}</span>
             </div>
             <div className="grid grid-cols-3 gap-1.5">
               {(
                 [
-                  ['show', '常规展示 (受球探等级影响)'],
-                  ['hide_pa', '仅隐藏潜力 PA'],
-                  ['hide_all', '全隐 CA & PA']
+                  ['show', tL(lang, '常规展示 (受球探等级影响)', 'Standard')],
+                  ['hide_pa', tL(lang, '仅隐藏潜力 PA', 'Hide PA')],
+                  ['hide_all', tL(lang, '全隐 CA & PA', 'Hide Both')]
                 ] as [CAPAVisibilityMode, string][]
               ).map(([id, lbl]) => (
                 <button
@@ -415,12 +421,12 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
             <SlidersHorizontal className="w-4 h-4 text-sky-400" />
-            <span>3. 比赛节奏与手机显示交互设置</span>
+            <span>{tL(lang, '3. 比赛节奏与手机显示交互设置', '3. Match Speed & Display Controls')}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <div className="text-[11px] font-bold text-slate-400 mb-1.5">3D 比赛默认倍速</div>
+              <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tL(lang, '3D 比赛默认倍速', 'Default Match Speed')}</div>
               <div className="grid grid-cols-2 gap-1">
                 {([1, 2] as const).map((spd) => (
                   <button
@@ -432,14 +438,14 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
                         : 'bg-slate-950/60 border-slate-800 text-slate-400'
                     }`}
                   >
-                    {spd}x {spd === 1 ? '沉浸默认' : '快速'}
+                    {spd}x {spd === 1 ? tL(lang, '沉浸默认', 'Default') : tL(lang, '快速', 'Fast')}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <div className="text-[11px] font-bold text-slate-400 mb-1.5">赛前新闻发布会托管</div>
+              <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tL(lang, '赛前新闻发布会托管', 'Pre-Match Press')}</div>
               <button
                 onClick={() => patchPrefs({ autoDelegatePrePress: !prefs.autoDelegatePrePress })}
                 className={`w-full py-1.5 rounded-lg border text-xs font-bold ${
@@ -448,7 +454,9 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
                     : 'bg-slate-950/60 border-slate-800 text-slate-400'
                 }`}
               >
-                {prefs.autoDelegatePrePress ? '自动委托助教出席' : '亲自回答媒体提问'}
+                {prefs.autoDelegatePrePress
+                  ? tL(lang, '自动委托助教出席', 'Auto-Delegate Asst.')
+                  : tL(lang, '亲自回答媒体提问', 'Attend Personally')}
               </button>
             </div>
           </div>
@@ -467,11 +475,11 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
             >
               <div className="flex items-center justify-between mb-0.5">
                 <span className="text-xs font-black flex items-center gap-1">
-                  <Smartphone className="w-3.5 h-3.5" /> 全屏沉浸模式
+                  <Smartphone className="w-3.5 h-3.5" /> {tL(lang, '全屏沉浸模式', 'Fullscreen Mode')}
                 </span>
                 {settings.fullscreen && <Check className="w-3.5 h-3.5 text-emerald-400" />}
               </div>
-              <div className="text-[10px] opacity-80">隐藏安卓顶部状态栏</div>
+              <div className="text-[10px] opacity-80">{tL(lang, '隐藏安卓顶部状态栏', 'Hide system status bar')}</div>
             </button>
 
             <button
@@ -486,17 +494,17 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
               }`}
             >
               <div className="flex items-center justify-between mb-0.5">
-                <span className="text-xs font-black">显示顶部状态栏</span>
+                <span className="text-xs font-black">{tL(lang, '显示顶部状态栏', 'Show Status Bar')}</span>
                 {!settings.fullscreen && <Check className="w-3.5 h-3.5 text-emerald-400" />}
               </div>
-              <div className="text-[10px] opacity-80">安全区避让顶部按钮</div>
+              <div className="text-[10px] opacity-80">{tL(lang, '安全区避让顶部按钮', 'Keep safe-area padding')}</div>
             </button>
           </div>
 
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2 text-xs font-bold text-white">
               <Hand className="w-4 h-4 text-sky-400" />
-              <span>边缘左/右滑手势返回</span>
+              <span>{tL(lang, '边缘左/右滑手势返回', 'Edge Swipe Back Gesture')}</span>
             </div>
             <button
               onClick={() =>
@@ -508,7 +516,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
                   : 'bg-slate-800 border-slate-700 text-slate-400'
               }`}
             >
-              {settings.swipeBackEnabled ? '已开启' : '已关闭'}
+              {settings.swipeBackEnabled ? tL(lang, '已开启', 'On') : tL(lang, '已关闭', 'Off')}
             </button>
           </div>
         </div>
@@ -518,10 +526,14 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-sm font-bold text-white">
               <Download className="w-4 h-4 text-emerald-400" />
-              <span>存档备份与恢复（防丢档 / 跨设备迁移）</span>
+              <span>{tL(lang, '存档备份与恢复（防丢档 / 跨设备迁移）', 'Save Backup & Restore (JSON)')}</span>
             </div>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              同签名覆盖安装会自动保留本地存档；如更换设备、重签证书或清理缓存，可通过导出/导入 `.json` 备份文件无损恢复。
+              {tL(
+                lang,
+                '同签名覆盖安装会自动保留本地存档；如更换设备、重签证书或清理缓存，可通过导出/导入 .json 备份文件无损恢复。',
+                'Export/import a .json backup anytime to move saves across devices or keep progress safe across reinstalls.'
+              )}
             </p>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -539,10 +551,10 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
                 }}
                 className="py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5"
               >
-                <Download className="w-3.5 h-3.5" /> 导出备份文件
+                <Download className="w-3.5 h-3.5" /> {tL(lang, '导出备份文件', 'Export JSON')}
               </button>
               <label className="py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                <Upload className="w-3.5 h-3.5" /> 导入恢复存档
+                <Upload className="w-3.5 h-3.5" /> {tL(lang, '导入恢复存档', 'Import JSON')}
                 <input
                   type="file"
                   accept="application/json,.json"
@@ -571,10 +583,14 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
             <Monitor className="w-4 h-4 text-amber-400" />
-            <span>版本信息</span>
+            <span>{tL(lang, '版本信息', 'About')}</span>
           </div>
           <div className="text-xs text-slate-400 leading-relaxed">
-            绿茵传奇足球经理 2027 · V2.3 真实生涯典藏版（核心球星真实历史生涯数据 · 覆盖安装无损保档与JSON导出导入）
+            {tL(
+              lang,
+              '绿茵传奇足球经理 2027 · v2.4.0 开源版（Transfermarkt 真实生涯数据 · 3D/2D 实况比赛 · 覆盖安装无损保档与 JSON 备份）',
+              'Football Manager Mobile 2027 · v2.4.0 Open-Source Edition (Real Career Data · 3D/2D Match Engine · JSON Backups)'
+            )}
           </div>
           {onOpenGuide && (
             <button
@@ -584,7 +600,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
               }}
               className="w-full py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5"
             >
-              <Sparkles className="w-4 h-4" /> 查看新手上任五大板块功能引导
+              <Sparkles className="w-4 h-4" /> {tL(lang, '查看新手上任五大板块功能引导', 'Open Quick-Start Tour')}
             </button>
           )}
           {onReturnToMenu && (
@@ -595,7 +611,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
               }}
               className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5"
             >
-              <RotateCcw className="w-4 h-4" /> 返回主封面 / 读档切换界面
+              <RotateCcw className="w-4 h-4" /> {tL(lang, '返回主封面 / 读档切换界面', 'Return to Main Menu')}
             </button>
           )}
         </div>

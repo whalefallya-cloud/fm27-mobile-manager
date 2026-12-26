@@ -50,6 +50,63 @@ import {
 } from '../utils/userPreferences';
 import { PlayerAvatar } from './PlayerAvatar';
 import { TransferNegotiationModal } from './TransferNegotiationModal';
+import { useLang, tL, displayClubName, displayPlayerName, displayClubString, type LanguageCode } from '../i18n';
+import { displayCountry, displayLeague, POSITION_EN } from '../i18n/gameLabels';
+
+const SCOUT_REGION_EN: Record<ScoutDiscoveryRegion, string> = {
+  ALL: 'All Europe',
+  ENG: 'England (EPL / Champ.)',
+  ESP: 'Spain (La Liga / Seg.)',
+  ITA: 'Italy (Serie A / B)',
+  GER: 'Germany (Bundesliga / 2.)',
+  FRA: 'France (Ligue 1 / 2)',
+  NED_POR: 'Netherlands & Portugal',
+  OTHER_EURO: 'Emerging Euro Leagues'
+};
+
+const SCOUT_PROFILE_EN: Record<ScoutDiscoveryProfile, string> = {
+  all: 'Balanced Search',
+  prime: 'Ready-Made Core (22–29y)',
+  wonderkid: 'Wonderkids (≤22y)',
+  bargain: 'Value / Expiring Contracts',
+  loan: 'Loan Targets'
+};
+
+function getVerbalGradeEn(ca: number): string {
+  if (ca >= 180) return 'World Class';
+  if (ca >= 165) return 'European Elite';
+  if (ca >= 150) return 'Top Starter';
+  if (ca >= 135) return 'Top-5 League';
+  if (ca >= 120) return 'Squad Rotation';
+  if (ca >= 100) return 'Backup Depth';
+  return 'Youth / Reserve';
+}
+
+function displayCAInline(ca: number, lang: LanguageCode, hideCA: boolean): string {
+  if (!hideCA) return `CA ${ca}`;
+  return lang === 'en' ? getVerbalGradeEn(ca) : formatCALabel(ca, { compact: true });
+}
+
+function displayCAShort(
+  caDisp: ReturnType<typeof getCADisplay>,
+  playerCa: number,
+  hideCA: boolean,
+  lang: LanguageCode
+): string {
+  if (lang !== 'en') {
+    if (hideCA) return caDisp.unlockedExact ? formatCALabel(playerCa, { compact: true }) : caDisp.shortLabel;
+    return caDisp.shortLabel;
+  }
+  if (!caDisp.unlockedExact) return caDisp.range ? `${caDisp.range[0]}-${caDisp.range[1]}` : 'Unscouted';
+  return hideCA ? getVerbalGradeEn(playerCa) : `${caDisp.exact ?? playerCa}`;
+}
+
+function displayPALabel(paInfo: ReturnType<typeof getPADisplay>, lang: LanguageCode): string {
+  if (lang !== 'en') return paInfo.label;
+  if (paInfo.label === 'PA 已隐藏') return 'Hidden';
+  if (paInfo.label === '未探明') return 'Unscouted';
+  return paInfo.label;
+}
 
 interface TransfersTabProps {
   state: GameState;
@@ -83,6 +140,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
   onComparePlayer,
   onPreferencesChange
 }) => {
+  const lang = useLang();
   const [subTab, setSubTab] = useState<'market' | 'shortlist' | 'agent' | 'free' | 'scouting' | 'offers' | 'chronicle'>('market');
   const [chronicleLeagueFilter, setChronicleLeagueFilter] = useState<string>('ALL');
   const [query, setQuery] = useState('');
@@ -297,22 +355,22 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                     p.position
                   )}`}
                 >
-                  {positionLabel(p.position)}
+                  {lang === 'en' ? POSITION_EN[p.position] : positionLabel(p.position)}
                 </span>
-                <span className="truncate">{p.name}</span>
+                <span className="truncate">{displayPlayerName(p, lang)}</span>
                 {p.transferListed && (
                   <span className="text-[10px] px-1 rounded bg-emerald-500/20 text-emerald-300 shrink-0">
-                    挂牌
+                    {tL(lang, '挂牌', 'Listed')}
                   </span>
                 )}
                 {isRival && (
                   <span className="text-[10px] px-1 rounded bg-rose-500/20 border border-rose-500/35 text-rose-300 inline-flex items-center gap-0.5 shrink-0">
-                    <ShieldAlert className="w-2.5 h-2.5" /> 死敌禁转
+                    <ShieldAlert className="w-2.5 h-2.5" /> {tL(lang, '死敌禁转', 'Rival Block')}
                   </span>
                 )}
               </div>
               <div className="text-[11px] text-slate-400 flex items-center gap-1 flex-wrap mt-0.5">
-                <span>{p.age}岁</span>
+                <span>{tL(lang, `${p.age}岁`, `${p.age}y`)}</span>
                 <span>·</span>
                 {club ? (
                   <span
@@ -323,26 +381,26 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                     }}
                     className="text-sky-400 hover:underline font-semibold"
                   >
-                    {club.shortName}
+                    {displayClubName(club, true, lang)}
                   </span>
                 ) : (
-                  <span>自由球员</span>
+                  <span>{tL(lang, '自由球员', 'Free Agent')}</span>
                 )}
-                <span>· {p.nationality} · {formatWage(p.wage)}</span>
+                <span>· {displayCountry(p.nationality, lang)} · {formatWage(p.wage)}</span>
               </div>
             </div>
           </button>
 
           <div className="text-right shrink-0">
             <div className="text-xs font-bold text-emerald-400">
-              {isFree ? '免签' : formatMoney(p.marketValue)}
+              {isFree ? tL(lang, '免签', 'Free') : formatMoney(p.marketValue)}
             </div>
             <div className={`text-[10px] ${caDisp.unlockedExact ? caColorClass(p.ca) : 'text-slate-300'}`}>
               {hideCA
-                ? `${caDisp.unlockedExact ? formatCALabel(p.ca, { compact: true }) : caDisp.shortLabel}${hidePA ? '' : ` · PA ${paInfo.label}`}`
+                ? `${displayCAShort(caDisp, p.ca, hideCA, lang)}${hidePA ? '' : ` · PA ${displayPALabel(paInfo, lang)}`}`
                 : hidePA
-                  ? caDisp.shortLabel
-                  : `${caDisp.shortLabel} · PA ${paInfo.label}${!scouted && p.scoutProgress > 0 ? ` (${p.scoutProgress}%)` : ''}`}
+                  ? `${lang === 'en' && caDisp.unlockedExact ? 'CA ' : ''}${displayCAShort(caDisp, p.ca, hideCA, lang)}`
+                  : `${lang === 'en' && caDisp.unlockedExact ? 'CA ' : ''}${displayCAShort(caDisp, p.ca, hideCA, lang)} · PA ${displayPALabel(paInfo, lang)}${!scouted && p.scoutProgress > 0 ? ` (${p.scoutProgress}%)` : ''}`}
             </div>
           </div>
         </div>
@@ -356,8 +414,8 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                   ? 'bg-amber-500/20 border-amber-400 text-amber-300'
                   : 'bg-slate-800 border-slate-700 text-slate-400'
               }`}
-              aria-label="加入转会关注"
-              title="加入/移出转会关注列表"
+              aria-label={tL(lang, '加入转会关注', 'Toggle shortlist')}
+              title={tL(lang, '加入/移出转会关注列表', 'Add or remove from shortlist')}
             >
               <Star className={`w-3.5 h-3.5 ${inShortlist ? 'fill-amber-400' : ''}`} />
             </button>
@@ -366,9 +424,9 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
             <button
               onClick={() => onComparePlayer(p)}
               className="px-2 py-1.5 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold flex items-center gap-0.5"
-              title="双人对比"
+              title={tL(lang, '双人对比', 'Compare players')}
             >
-              <ArrowLeftRight className="w-3 h-3" /> 对比
+              <ArrowLeftRight className="w-3 h-3" /> {tL(lang, '对比', 'Compare')}
             </button>
           )}
           {!scouted && (
@@ -381,7 +439,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                   : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
               }`}
             >
-              <Binoculars className="w-3 h-3" /> {isScouting ? '考察中' : '考察'}
+              <Binoculars className="w-3 h-3" /> {isScouting ? tL(lang, '考察中', 'Scouting') : tL(lang, '考察', 'Scout')}
             </button>
           )}
           {!isRival && (
@@ -389,7 +447,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
               onClick={() => setNegotiatingPlayerId(p.id)}
               className="px-2 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold shrink-0"
             >
-              {isFree ? '免签' : '报价'}
+              {isFree ? tL(lang, '免签', 'Sign Free') : tL(lang, '报价', 'Bid')}
             </button>
           )}
         </div>
@@ -401,21 +459,29 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
     <div className="space-y-4">
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
         <div>
-          <div className="text-slate-400">可用转会预算</div>
+          <div className="text-slate-400">{tL(lang, '可用转会预算', 'Transfer Budget')}</div>
           <div className="text-base font-black text-emerald-400">
             {formatMoney(userClub.transferBudget)}
           </div>
           <div className="text-[10px] text-slate-400">
-            账户现金：{formatMoney(userClub.balance)} · 售出留成 {userClub.budgetPools?.transferSharePct ?? 75}%
+            {tL(
+              lang,
+              `账户现金：${formatMoney(userClub.balance)} · 售出留成 ${userClub.budgetPools?.transferSharePct ?? 75}%`,
+              `Cash: ${formatMoney(userClub.balance)} · Sales retained ${userClub.budgetPools?.transferSharePct ?? 75}%`
+            )}
           </div>
         </div>
         <button
           onClick={cycleCaPaMode}
           className="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 flex items-center gap-1 shrink-0"
-          title="快速切换 CA / PA 隐藏模式"
+          title={tL(lang, '快速切换 CA / PA 隐藏模式', 'Cycle CA/PA visibility mode')}
         >
           <EyeOff className="w-3.5 h-3.5 text-amber-400" />
-          {caPaMode === 'show' ? 'CA/PA 正常' : caPaMode === 'hide_pa' ? '已隐藏 PA' : '全隐 CA/PA'}
+          {caPaMode === 'show'
+            ? tL(lang, 'CA/PA 正常', 'CA/PA Shown')
+            : caPaMode === 'hide_pa'
+              ? tL(lang, '已隐藏 PA', 'PA Hidden')
+              : tL(lang, '全隐 CA/PA', 'CA/PA Hidden')}
         </button>
         <div className="text-right">
           <div
@@ -423,9 +489,15 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
               state.transferWindowOpen ? 'text-emerald-400' : 'text-amber-400'
             }`}
           >
-            {state.transferWindowOpen ? '转会窗口开启中' : '转会窗口已关闭'}
+            {state.transferWindowOpen ? tL(lang, '转会窗口开启中', 'Window Open') : tL(lang, '转会窗口已关闭', 'Window Closed')}
           </div>
-          <div className="text-[11px] text-slate-400">夏窗 7-9/2 · 冬窗 1-2/2（球探 Lv.{userClub.facilities.scoutingLevel}）</div>
+          <div className="text-[11px] text-slate-400">
+            {tL(
+              lang,
+              `夏窗 7-9/2 · 冬窗 1-2/2（球探 Lv.${userClub.facilities.scoutingLevel}）`,
+              `Summer Jul–Sep 2 · Winter Jan–Feb 2 (Scouting Lv.${userClub.facilities.scoutingLevel})`
+            )}
+          </div>
         </div>
       </div>
 
@@ -436,20 +508,24 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
             <>
               <div className="text-xs font-black text-amber-300 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4" />
-                {state.deadlineDay.windowLabel} 已经到来！是否亲自加入压哨按小时推进谈判？
+                {tL(
+                  lang,
+                  `${state.deadlineDay.windowLabel} 已经到来！是否亲自加入压哨按小时推进谈判？`,
+                  `${state.deadlineDay.windowLabel} has arrived! Enter the live hourly lounge?`
+                )}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => onDecideDeadlineDay?.(true)}
                   className="py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs"
                 >
-                  进入截止日大厅 (09:00起按小时)
+                  {tL(lang, '进入截止日大厅 (09:00起按小时)', 'Enter Lounge (09:00 Hourly)')}
                 </button>
                 <button
                   onClick={() => onDecideDeadlineDay?.(false)}
                   className="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700"
                 >
-                  跳过截止日
+                  {tL(lang, '跳过截止日', 'Skip Deadline Day')}
                 </button>
               </div>
             </>
@@ -464,7 +540,11 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                   onClick={() => onAdvanceDeadlineHour?.()}
                   className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow"
                 >
-                  ⚡ 推进 1 小时（至 {String(Math.min(23, state.deadlineDay.currentHour + 1)).padStart(2, '0')}:00）
+                  {tL(
+                    lang,
+                    `⚡ 推进 1 小时（至 ${String(Math.min(23, state.deadlineDay.currentHour + 1)).padStart(2, '0')}:00）`,
+                    `⚡ Advance 1h (to ${String(Math.min(23, state.deadlineDay.currentHour + 1)).padStart(2, '0')}:00)`
+                  )}
                 </button>
               </div>
               <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
@@ -482,7 +562,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                             onClick={() => onSelectPlayer(feedPlayer)}
                             className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 shrink-0"
                           >
-                            考察/报价
+                            {tL(lang, '考察/报价', 'Scout / Bid')}
                           </button>
                         )}
                       </div>
@@ -494,7 +574,11 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
             </>
           ) : (
             <div className="text-xs text-slate-300 font-semibold">
-              ✅ {state.deadlineDay.windowLabel}流程已结束（共记录 {state.deadlineDay.feed.length} 条压哨转会动态）。
+              {tL(
+                lang,
+                `✅ ${state.deadlineDay.windowLabel}流程已结束（共记录 ${state.deadlineDay.feed.length} 条压哨转会动态）。`,
+                `✅ ${state.deadlineDay.windowLabel} has ended (${state.deadlineDay.feed.length} deadline updates logged).`
+              )}
             </div>
           )}
         </div>
@@ -504,21 +588,22 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
       {activePendingDeals.length > 0 && (
         <div className="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-3.5 space-y-2.5">
           <div className="text-xs font-black text-emerald-300 flex items-center gap-1.5">
-            <Hourglass className="w-4 h-4" /> 进行中的多阶段引援/租借流程（{activePendingDeals.length} 笔）
+            <Hourglass className="w-4 h-4" />{' '}
+            {tL(lang, `进行中的多阶段引援/租借流程（${activePendingDeals.length} 笔）`, `Active Transfer & Loan Negotiations (${activePendingDeals.length})`)}
           </div>
           <div className="space-y-2">
             {activePendingDeals.map((deal) => {
               const p = state.players[deal.playerId];
               if (!p) return null;
               const stageMap: Record<typeof deal.stage, { label: string; cls: string }> = {
-                club_review: { label: '俱乐部审核中', cls: 'bg-slate-800 text-slate-300' },
-                club_counter: { label: '对方已还价·需回应', cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/40' },
-                agent_negotiation: { label: '报价获批·谈个人合同', cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' },
-                agent_review: { label: '经纪人评估中', cls: 'bg-sky-500/20 text-sky-300' },
-                agent_counter: { label: '经纪人还价·需回应', cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/40' },
-                medical: { label: '个人签字·体检官宣中', cls: 'bg-purple-500/20 text-purple-300 border border-purple-500/40' },
-                completed: { label: '已完成', cls: 'bg-emerald-600 text-white' },
-                collapsed: { label: '已破裂', cls: 'bg-rose-600/30 text-rose-300' }
+                club_review: { label: tL(lang, '俱乐部审核中', 'Club Reviewing'), cls: 'bg-slate-800 text-slate-300' },
+                club_counter: { label: tL(lang, '对方已还价·需回应', 'Club Countered'), cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/40' },
+                agent_negotiation: { label: tL(lang, '报价获批·谈个人合同', 'Bid Accepted · Agent Talks'), cls: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' },
+                agent_review: { label: tL(lang, '经纪人评估中', 'Agent Reviewing'), cls: 'bg-sky-500/20 text-sky-300' },
+                agent_counter: { label: tL(lang, '经纪人还价·需回应', 'Agent Countered'), cls: 'bg-amber-500/20 text-amber-300 border border-amber-500/40' },
+                medical: { label: tL(lang, '个人签字·体检官宣中', 'Medical & Signing'), cls: 'bg-purple-500/20 text-purple-300 border border-purple-500/40' },
+                completed: { label: tL(lang, '已完成', 'Completed'), cls: 'bg-emerald-600 text-white' },
+                collapsed: { label: tL(lang, '已破裂', 'Collapsed'), cls: 'bg-rose-600/30 text-rose-300' }
               };
               const stMeta = stageMap[deal.stage];
               return (
@@ -528,7 +613,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-bold text-white">{p.name}</span>
+                      <span className="text-xs font-bold text-white">{displayPlayerName(p, lang)}</span>
                       <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${stMeta.cls}`}>
                         {stMeta.label}
                       </span>
@@ -539,7 +624,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                     onClick={() => setNegotiatingPlayerId(p.id)}
                     className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0"
                   >
-                    谈判桌 →
+                    {tL(lang, '谈判桌 →', 'Negotiate →')}
                   </button>
                 </div>
               );
@@ -551,13 +636,13 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
       <div className="grid grid-cols-4 sm:grid-cols-7 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
         {(
           [
-            ['market', '转会市场'],
-            ['shortlist', `关注(${shortlistPlayers.length})`],
-            ['agent', `推销(${agentPitches.length})`],
-            ['free', `自由(${freeAgents.length})`],
-            ['scouting', `球探(${sortedScoutReports.length})`],
-            ['offers', `报价(${pendingOffers.length})`],
-            ['chronicle', '专栏']
+            ['market', tL(lang, '转会市场', 'Market')],
+            ['shortlist', `${tL(lang, '关注', 'Shortlist')}(${shortlistPlayers.length})`],
+            ['agent', `${tL(lang, '推销', 'Agents')}(${agentPitches.length})`],
+            ['free', `${tL(lang, '自由', 'Free')}(${freeAgents.length})`],
+            ['scouting', `${tL(lang, '球探', 'Scouting')}(${sortedScoutReports.length})`],
+            ['offers', `${tL(lang, '报价', 'Offers')}(${pendingOffers.length})`],
+            ['chronicle', tL(lang, '专栏', 'Deals')]
           ] as const
         ).map(([key, label]) => (
           <button
@@ -576,13 +661,17 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-bold text-white flex items-center gap-1.5">
-              <Star className="w-4 h-4 text-amber-400 fill-amber-400" /> 我的转会关注列表 (Shortlist)
+              <Star className="w-4 h-4 text-amber-400 fill-amber-400" /> {tL(lang, '我的转会关注列表 (Shortlist)', 'Transfer Shortlist')}
             </span>
-            <span className="text-slate-400">共收藏 {shortlistPlayers.length} 名目标</span>
+            <span className="text-slate-400">{tL(lang, `共收藏 ${shortlistPlayers.length} 名目标`, `${shortlistPlayers.length} targets`)}</span>
           </div>
           {shortlistPlayers.length === 0 ? (
             <div className="text-xs text-slate-400 py-6 text-center">
-              关注列表为空。点击市场、球探或球员详情页中的星标 ★，即可将重点心仪目标纳入追踪清单并快速发起对比或报价。
+              {tL(
+                lang,
+                '关注列表为空。点击市场、球探或球员详情页中的星标 ★，即可将重点心仪目标纳入追踪清单并快速发起对比或报价。',
+                'Your shortlist is empty. Tap the star icon ★ in Market, Scouting, or a player profile to track targets and bid quickly.'
+              )}
             </div>
           ) : (
             <div className="divide-y divide-slate-800/80 max-h-[60vh] overflow-y-auto">
@@ -596,13 +685,17 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-bold text-white flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4 text-emerald-400" /> 超级经纪人主动推销名录
+              <Briefcase className="w-4 h-4 text-emerald-400" /> {tL(lang, '超级经纪人主动推销名录', 'Agent Offers')}
             </span>
-            <span className="text-[11px] text-slate-400">含约定中介佣金 · 死敌球员已自动屏蔽</span>
+            <span className="text-[11px] text-slate-400">{tL(lang, '含约定中介佣金 · 死敌球员已自动屏蔽', 'Includes agent commission · Rivals filtered')}</span>
           </div>
           {agentPitches.length === 0 ? (
             <div className="text-xs text-slate-400 py-6 text-center">
-              当前暂无经纪人主动推荐报价，随着日程推进或转会窗开启会有更多经纪团队前来接洽。
+              {tL(
+                lang,
+                '当前暂无经纪人主动推荐报价，随着日程推进或转会窗开启会有更多经纪团队前来接洽。',
+                'No agent pitches right now. More players will be offered as the calendar advances or during open transfer windows.'
+              )}
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -632,26 +725,31 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                         />
                         <div className="min-w-0">
                           <div className="font-bold text-white flex items-center gap-1.5 truncate">
-                            <span>{p.name}</span>
+                            <span>{displayPlayerName(p, lang)}</span>
                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
-                              推销折价参考
+                              {tL(lang, '推销折价参考', 'Offered')}
                             </span>
                           </div>
                           <div className="text-[10px] text-slate-400">
-                            {p.age}岁 · {positionLabel(p.position)} · {seller?.name ?? '自由身'} ·{' '}
-                            {formatCALabel(p.ca, { compact: true })}
+                            {tL(lang, `${p.age}岁`, `${p.age}y`)} · {lang === 'en' ? POSITION_EN[p.position] : positionLabel(p.position)} ·{' '}
+                            {seller ? displayClubName(seller, false, lang) : tL(lang, '自由身', 'Free Agent')} ·{' '}
+                            {displayCAInline(p.ca, lang, hideCA)}
                           </div>
                         </div>
                       </button>
                       <div className="text-right shrink-0">
                         <div className="text-emerald-400 font-black">{formatMoney(pitch.askingFee)}</div>
-                        <div className="text-[10px] text-slate-400">估值 {formatMoney(p.marketValue)}</div>
+                        <div className="text-[10px] text-slate-400">{tL(lang, `估值 ${formatMoney(p.marketValue)}`, `Val ${formatMoney(p.marketValue)}`)}</div>
                       </div>
                     </div>
                     <div className="text-[11px] text-slate-300 leading-relaxed bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
                       <div>「{pitch.reason}」</div>
                       <div className="text-amber-400 font-semibold mt-0.5">
-                        经纪抽成约定：{pitch.commissionPct}%（3年期预估抽成 {formatMoney(estCut)}） · 有效至 {pitch.expiresOnDate}
+                        {tL(
+                          lang,
+                          `经纪抽成约定：${pitch.commissionPct}%（3年期预估抽成 ${formatMoney(estCut)}） · 有效至 ${pitch.expiresOnDate}`,
+                          `Agent fee: ${pitch.commissionPct}% (est. ${formatMoney(estCut)} on 3y deal) · Valid until ${pitch.expiresOnDate}`
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center justify-end gap-2">
@@ -661,7 +759,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                           className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-amber-300 font-bold flex items-center gap-1"
                         >
                           <Star className={`w-3.5 h-3.5 ${shortlistSet.has(p.id) ? 'fill-amber-400' : ''}`} />
-                          {shortlistSet.has(p.id) ? '已关注' : '加关注'}
+                          {shortlistSet.has(p.id) ? tL(lang, '已关注', 'Shortlisted') : tL(lang, '加关注', 'Shortlist')}
                         </button>
                       )}
                       {onComparePlayer && (
@@ -669,14 +767,14 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                           onClick={() => onComparePlayer(p)}
                           className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold flex items-center gap-1"
                         >
-                          <ArrowLeftRight className="w-3.5 h-3.5" /> 对比
+                          <ArrowLeftRight className="w-3.5 h-3.5" /> {tL(lang, '对比', 'Compare')}
                         </button>
                       )}
                       <button
                         onClick={() => setNegotiatingPlayerId(p.id)}
                         className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold flex items-center gap-1"
                       >
-                        <Handshake className="w-3.5 h-3.5" /> 立即洽谈
+                        <Handshake className="w-3.5 h-3.5" /> {tL(lang, '立即洽谈', 'Open Talks')}
                       </button>
                     </div>
                   </div>
@@ -696,7 +794,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="搜索球员姓名、俱乐部名称..."
+                placeholder={tL(lang, '搜索球员姓名、俱乐部名称...', 'Search player name or club...')}
                 className="bg-transparent text-xs text-white outline-none w-full"
               />
             </div>
@@ -711,7 +809,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  {pos === 'ALL' ? '全部' : positionLabel(pos)}
+                  {pos === 'ALL' ? tL(lang, '全部', 'All') : lang === 'en' ? POSITION_EN[pos] : positionLabel(pos)}
                 </button>
               ))}
             </div>
@@ -726,10 +824,10 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                   onChange={(e) => setLeagueFilter(e.target.value)}
                   className="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-200 font-semibold outline-none"
                 >
-                  <option value="ALL">全部联赛赛区</option>
+                  <option value="ALL">{tL(lang, '全部联赛赛区', 'All Leagues')}</option>
                   {Object.values(state.leagues).map((lg) => (
                     <option key={lg.id} value={lg.id}>
-                      {lg.name}
+                      {displayLeague(lg, lang)}
                     </option>
                   ))}
                 </select>
@@ -743,12 +841,12 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                 }
                 className="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-200 font-semibold outline-none"
               >
-                <option value="ALL">全部球员状态</option>
-                <option value="listed">挂牌出售/关注</option>
-                <option value="expiring">合同临期 (≤1年)</option>
-                <option value="u22">U22 高潜新星</option>
-                <option value="scouted">已彻底探明</option>
-                <option value="unscouted">待球探考察</option>
+                <option value="ALL">{tL(lang, '全部球员状态', 'All Statuses')}</option>
+                <option value="listed">{tL(lang, '挂牌出售/关注', 'Transfer Listed')}</option>
+                <option value="expiring">{tL(lang, '合同临期 (≤1年)', 'Expiring (≤1y)')}</option>
+                <option value="u22">{tL(lang, 'U22 高潜新星', 'U22 Prospects')}</option>
+                <option value="scouted">{tL(lang, '已彻底探明', 'Fully Scouted')}</option>
+                <option value="unscouted">{tL(lang, '待球探考察', 'Unscouted')}</option>
               </select>
               <select
                 value={ageBandFilter}
@@ -757,11 +855,11 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                 }
                 className="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-200 font-semibold outline-none"
               >
-                <option value="ALL">全部年龄段</option>
-                <option value="u21">≤21岁 (新星)</option>
-                <option value="prime">22-25岁 (成长期)</option>
-                <option value="peak">26-29岁 (黄金巅峰)</option>
-                <option value="vet">≥30岁 (经验老将)</option>
+                <option value="ALL">{tL(lang, '全部年龄段', 'All Ages')}</option>
+                <option value="u21">{tL(lang, '≤21岁 (新星)', '≤21y (Wonderkid)')}</option>
+                <option value="prime">{tL(lang, '22-25岁 (成长期)', '22–25y (Developing)')}</option>
+                <option value="peak">{tL(lang, '26-29岁 (黄金巅峰)', '26–29y (Peak)')}</option>
+                <option value="vet">{tL(lang, '≥30岁 (经验老将)', '≥30y (Veteran)')}</option>
               </select>
               {subTab === 'market' && (
                 <select
@@ -769,10 +867,10 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                   onChange={(e) => setMaxValueFilter(Number(e.target.value))}
                   className="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1.5 text-slate-200 font-semibold outline-none"
                 >
-                  <option value={0}>身价上限：不限</option>
-                  <option value={10000000}>≤ €1000万</option>
-                  <option value={30000000}>≤ €3000万</option>
-                  <option value={60000000}>≤ €6000万</option>
+                  <option value={0}>{tL(lang, '身价上限：不限', 'Max Value: Any')}</option>
+                  <option value={10000000}>{tL(lang, '≤ €1000万', '≤ €10M')}</option>
+                  <option value={30000000}>{tL(lang, '≤ €3000万', '≤ €30M')}</option>
+                  <option value={60000000}>{tL(lang, '≤ €6000万', '≤ €60M')}</option>
                 </select>
               )}
             </div>
@@ -784,7 +882,11 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
               query.trim() !== '') && (
               <div className="flex items-center justify-between text-[10px] text-slate-400">
                 <span>
-                  当前筛选结果：{subTab === 'market' ? marketPlayers.length : freeAgents.length} 名球员
+                  {tL(
+                    lang,
+                    `当前筛选结果：${subTab === 'market' ? marketPlayers.length : freeAgents.length} 名球员`,
+                    `Showing ${subTab === 'market' ? marketPlayers.length : freeAgents.length} players`
+                  )}
                 </span>
                 <button
                   onClick={() => {
@@ -797,23 +899,23 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                   }}
                   className="text-amber-300 hover:text-amber-200 font-bold"
                 >
-                  一键重置筛选
+                  {tL(lang, '一键重置筛选', 'Reset Filters')}
                 </button>
               </div>
             )}
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
-            <span className="text-slate-400">排序:</span>
+            <span className="text-slate-400">{tL(lang, '排序:', 'Sort:')}</span>
             {(
               [
-                ['value', '身价'],
-                ['ca', '战力'],
-                ['goals', '进球'],
-                ['assists', '助攻'],
-                ['rating', '均分'],
-                ['wage', '周薪'],
-                ['age', '年龄']
+                ['value', tL(lang, '身价', 'Value')],
+                ['ca', tL(lang, '战力', 'Ability')],
+                ['goals', tL(lang, '进球', 'Goals')],
+                ['assists', tL(lang, '助攻', 'Assists')],
+                ['rating', tL(lang, '均分', 'Rating')],
+                ['wage', tL(lang, '周薪', 'Wage')],
+                ['age', tL(lang, '年龄', 'Age')]
               ] as const
             ).map(([k, lbl]) => (
               <button
@@ -834,10 +936,10 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
             {subTab === 'market'
               ? marketPlayers.length > 0
                 ? marketPlayers.map((p) => renderPlayerRow(p, false))
-                : <div className="text-xs text-slate-400 py-8 text-center">暂无符合筛选条件的球员，请尝试放宽条件或重置筛选。</div>
+                : <div className="text-xs text-slate-400 py-8 text-center">{tL(lang, '暂无符合筛选条件的球员，请尝试放宽条件或重置筛选。', 'No players match the current filters. Try loosening or resetting them.')}</div>
               : freeAgents.length > 0
                 ? freeAgents.map((p) => renderPlayerRow(p, true))
-                : <div className="text-xs text-slate-400 py-8 text-center">暂无符合筛选条件的自由球员。</div>}
+                : <div className="text-xs text-slate-400 py-8 text-center">{tL(lang, '暂无符合筛选条件的自由球员。', 'No free agents match the current filters.')}</div>}
           </div>
         </>
       )}
@@ -848,10 +950,14 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
           <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-black text-white flex items-center gap-1.5">
-                <Globe className="w-4 h-4 text-emerald-400" /> 派遣球探小组专项挖掘
+                <Globe className="w-4 h-4 text-emerald-400" /> {tL(lang, '派遣球探小组专项挖掘', 'Scout Assignments')}
               </span>
               <span className="text-slate-400">
-                球探网络 Lv.{userClub.facilities.scoutingLevel}/5 · 经费池 {formatMoney(userClub.budgetPools?.scoutingFund ?? 0)}
+                {tL(
+                  lang,
+                  `球探网络 Lv.${userClub.facilities.scoutingLevel}/5 · 经费池 ${formatMoney(userClub.budgetPools?.scoutingFund ?? 0)}`,
+                  `Scouting Lv.${userClub.facilities.scoutingLevel}/5 · Fund ${formatMoney(userClub.budgetPools?.scoutingFund ?? 0)}`
+                )}
               </span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
@@ -862,7 +968,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
               >
                 {(Object.keys(SCOUT_REGION_LABELS) as ScoutDiscoveryRegion[]).map((rk) => (
                   <option key={rk} value={rk}>
-                    {SCOUT_REGION_LABELS[rk]}
+                    {lang === 'en' ? SCOUT_REGION_EN[rk] : SCOUT_REGION_LABELS[rk]}
                   </option>
                 ))}
               </select>
@@ -871,11 +977,11 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                 onChange={(e) => setDiscPosition(e.target.value as 'ALL' | Position)}
                 className="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-white font-semibold outline-none"
               >
-                <option value="ALL">全部位置</option>
-                <option value="GK">门将</option>
-                <option value="DEF">后卫</option>
-                <option value="MID">中场</option>
-                <option value="FWD">前锋</option>
+                <option value="ALL">{tL(lang, '全部位置', 'All Positions')}</option>
+                <option value="GK">{tL(lang, '门将', 'GK')}</option>
+                <option value="DEF">{tL(lang, '后卫', 'DEF')}</option>
+                <option value="MID">{tL(lang, '中场', 'MID')}</option>
+                <option value="FWD">{tL(lang, '前锋', 'FWD')}</option>
               </select>
               <select
                 value={discProfile}
@@ -884,7 +990,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
               >
                 {(Object.keys(SCOUT_PROFILE_LABELS) as ScoutDiscoveryProfile[]).map((pk) => (
                   <option key={pk} value={pk}>
-                    {SCOUT_PROFILE_LABELS[pk]}
+                    {lang === 'en' ? SCOUT_PROFILE_EN[pk] : SCOUT_PROFILE_LABELS[pk]}
                   </option>
                 ))}
               </select>
@@ -893,16 +999,20 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                 onChange={(e) => setDiscBudget(Number(e.target.value))}
                 className="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-white font-semibold outline-none"
               >
-                <option value={10000000}>预算 ≤ €1000万</option>
-                <option value={30000000}>预算 ≤ €3000万</option>
-                <option value={60000000}>预算 ≤ €6000万</option>
-                <option value={100000000}>预算 ≤ €1亿</option>
-                <option value={0}>不设价格上限</option>
+                <option value={10000000}>{tL(lang, '预算 ≤ €1000万', 'Budget ≤ €10M')}</option>
+                <option value={30000000}>{tL(lang, '预算 ≤ €3000万', 'Budget ≤ €30M')}</option>
+                <option value={60000000}>{tL(lang, '预算 ≤ €6000万', 'Budget ≤ €60M')}</option>
+                <option value={100000000}>{tL(lang, '预算 ≤ €1亿', 'Budget ≤ €100M')}</option>
+                <option value={0}>{tL(lang, '不设价格上限', 'No Budget Cap')}</option>
               </select>
             </div>
             <div className="flex items-center justify-between gap-2 pt-1">
               <span className="text-[11px] text-slate-400">
-                外出组数：{activeDiscoveryTasks.length}/{1 + Math.floor(userClub.facilities.scoutingLevel / 2)} · 回报后自动锁定 3 名候选并送达评估简报
+                {tL(
+                  lang,
+                  `外出组数：${activeDiscoveryTasks.length}/${1 + Math.floor(userClub.facilities.scoutingLevel / 2)} · 回报后自动锁定 3 名候选并送达评估简报`,
+                  `Active trips: ${activeDiscoveryTasks.length}/${1 + Math.floor(userClub.facilities.scoutingLevel / 2)} · Returns 3 vetted targets with reports`
+                )}
               </span>
               <button
                 onClick={() =>
@@ -919,7 +1029,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                 }
                 className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shrink-0"
               >
-                + 派遣挖掘小组
+                {tL(lang, '+ 派遣挖掘小组', '+ Send Scouts')}
               </button>
             </div>
 
@@ -931,10 +1041,11 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                     <div key={t.id} className="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-bold text-amber-300">
-                          🧭 {SCOUT_REGION_LABELS[t.region]} · {SCOUT_PROFILE_LABELS[t.profile]}
+                          🧭 {lang === 'en' ? SCOUT_REGION_EN[t.region] : SCOUT_REGION_LABELS[t.region]} ·{' '}
+                          {lang === 'en' ? SCOUT_PROFILE_EN[t.profile] : SCOUT_PROFILE_LABELS[t.profile]}
                         </span>
                         <span className="text-[11px] text-emerald-400 font-bold">
-                          剩余 {t.daysRemaining} 天回报
+                          {tL(lang, `剩余 ${t.daysRemaining} 天回报`, `${t.daysRemaining}d remaining`)}
                         </span>
                       </div>
                       <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
@@ -951,13 +1062,17 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-white flex items-center gap-1.5">
-                <Binoculars className="w-4 h-4 text-amber-400" /> 单人跟踪考察队列 ({scoutQueue.length})
+                <Binoculars className="w-4 h-4 text-amber-400" /> {tL(lang, `单人跟踪考察队列 (${scoutQueue.length})`, `Individual Scouting Queue (${scoutQueue.length})`)}
               </span>
-              <span className="text-slate-400">满级球探解锁精准 PA</span>
+              <span className="text-slate-400">{tL(lang, '满级球探解锁精准 PA', 'Lv.5 Scouting reveals exact PA')}</span>
             </div>
             {scoutQueue.length === 0 ? (
               <div className="text-xs text-slate-400 py-4 text-center">
-                暂无单人考察任务。可在转会市场或俱乐部页面点击「考察」派遣专员持续跟踪。
+                {tL(
+                  lang,
+                  '暂无单人考察任务。可在转会市场或俱乐部页面点击「考察」派遣专员持续跟踪。',
+                  'No active player scouting tasks. Click "Scout" on any player in Market or a club page to begin tracking.'
+                )}
               </div>
             ) : (
               <div className="space-y-2">
@@ -968,13 +1083,14 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                     className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/70 flex items-center justify-between cursor-pointer"
                   >
                     <div>
-                      <div className="text-xs font-bold text-white">{player.name}</div>
+                      <div className="text-xs font-bold text-white">{displayPlayerName(player, lang)}</div>
                       <div className="text-[11px] text-slate-400">
-                        {positionLabel(player.position)} · {player.age}岁 · 进度 {player.scoutProgress}%
+                        {lang === 'en' ? POSITION_EN[player.position] : positionLabel(player.position)} ·{' '}
+                        {tL(lang, `${player.age}岁`, `${player.age}y`)} · {tL(lang, `进度 ${player.scoutProgress}%`, `${player.scoutProgress}% complete`)}
                       </div>
                     </div>
                     <span className="text-xs text-amber-400 font-semibold">
-                      预计 {job.daysRemaining} 天完成
+                      {tL(lang, `预计 ${job.daysRemaining} 天完成`, `${job.daysRemaining}d left`)}
                     </span>
                   </div>
                 ))}
@@ -986,7 +1102,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
           <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-black text-white flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-400" /> 球探重点推荐档案 ({sortedScoutReports.length})
+                <Sparkles className="w-4 h-4 text-amber-400" /> {tL(lang, `球探重点推荐档案 (${sortedScoutReports.length})`, `Scout Reports (${sortedScoutReports.length})`)}
               </span>
               <div className="flex gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
                 <button
@@ -995,7 +1111,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                     reportGradeFilter === 'ALL' ? 'bg-emerald-600 text-white' : 'text-slate-400'
                   }`}
                 >
-                  全部
+                  {tL(lang, '全部', 'All')}
                 </button>
                 <button
                   onClick={() => setReportGradeFilter('TOP')}
@@ -1003,14 +1119,18 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                     reportGradeFilter === 'TOP' ? 'bg-amber-600 text-white' : 'text-slate-400'
                   }`}
                 >
-                  S/A 级优先
+                  {tL(lang, 'S/A 级优先', 'S/A Priority')}
                 </button>
               </div>
             </div>
 
             {sortedScoutReports.length === 0 ? (
               <div className="text-xs text-slate-400 py-6 text-center">
-                暂无球探评估报告。点击上方「派遣挖掘小组」或考察目标球员后即可解锁优先推荐与深度分析。
+                {tL(
+                  lang,
+                  '暂无球探评估报告。点击上方「派遣挖掘小组」或考察目标球员后即可解锁优先推荐与深度分析。',
+                  'No scout reports yet. Launch a scouting assignment above or scout individual targets to unlock recommendations.'
+                )}
               </div>
             ) : (
               <div className="space-y-3">
@@ -1046,11 +1166,12 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span className={`text-[10px] font-black px-1.5 py-0.5 rounded border ${gradeBadge}`}>
-                                {rep.grade}级 · {rep.priorityScore}分
+                                {tL(lang, `${rep.grade}级 · ${rep.priorityScore}分`, `Grade ${rep.grade} · ${rep.priorityScore}`)}
                               </span>
-                              <span className="font-black text-white">{p.name}</span>
+                              <span className="font-black text-white">{displayPlayerName(p, lang)}</span>
                               <span className="text-[10px] text-slate-400">
-                                {positionLabel(p.position)} · {p.age}岁 · {c?.shortName ?? '自由身'}
+                                {lang === 'en' ? POSITION_EN[p.position] : positionLabel(p.position)} · {tL(lang, `${p.age}岁`, `${p.age}y`)} ·{' '}
+                                {c ? displayClubName(c, true, lang) : tL(lang, '自由身', 'Free Agent')}
                               </span>
                             </div>
                             <div className="text-[11px] font-semibold text-emerald-300 mt-0.5">
@@ -1059,8 +1180,8 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                           </div>
                         </button>
                         <div className="text-right shrink-0">
-                          <div className="text-emerald-400 font-black">{caDisp.shortLabel}</div>
-                          <div className="text-[10px] text-slate-400">估值 {formatMoney(p.marketValue)}</div>
+                          <div className="text-emerald-400 font-black">{displayCAShort(caDisp, p.ca, hideCA, lang)}</div>
+                          <div className="text-[10px] text-slate-400">{tL(lang, `估值 ${formatMoney(p.marketValue)}`, `Val ${formatMoney(p.marketValue)}`)}</div>
                         </div>
                       </div>
 
@@ -1070,13 +1191,13 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                         <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-2 space-y-0.5">
-                          <div className="font-bold text-emerald-300">推荐亮点</div>
+                          <div className="font-bold text-emerald-300">{tL(lang, '推荐亮点', 'Strengths')}</div>
                           {rep.strengths.map((s, idx) => (
                             <div key={idx} className="text-slate-300">• {s}</div>
                           ))}
                         </div>
                         <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 space-y-0.5">
-                          <div className="font-bold text-amber-300">风险评估</div>
+                          <div className="font-bold text-amber-300">{tL(lang, '风险评估', 'Concerns')}</div>
                           {rep.concerns.map((cn, idx) => (
                             <div key={idx} className="text-slate-300">• {cn}</div>
                           ))}
@@ -1085,7 +1206,11 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
 
                       <div className="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
                         <span className="text-[11px] text-sky-300 font-semibold">
-                          {rep.scoutName} · 建议报价上限 {formatMoney(rep.recommendedMaxBid)} · {rep.date}
+                          {tL(
+                            lang,
+                            `${rep.scoutName} · 建议报价上限 ${formatMoney(rep.recommendedMaxBid)} · ${rep.date}`,
+                            `${rep.scoutName} · Max bid ${formatMoney(rep.recommendedMaxBid)} · ${rep.date}`
+                          )}
                         </span>
                         <div className="flex items-center gap-1.5">
                           {onToggleShortlist && (
@@ -1094,7 +1219,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                               className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-amber-300 font-bold text-[11px] flex items-center gap-1"
                             >
                               <Star className={`w-3 h-3 ${shortlistSet.has(p.id) ? 'fill-amber-400' : ''}`} />
-                              {shortlistSet.has(p.id) ? '已关注' : '加关注'}
+                              {shortlistSet.has(p.id) ? tL(lang, '已关注', 'Shortlisted') : tL(lang, '加关注', 'Shortlist')}
                             </button>
                           )}
                           {onComparePlayer && (
@@ -1102,14 +1227,14 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                               onClick={() => onComparePlayer(p)}
                               className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold text-[11px]"
                             >
-                              双人对比
+                              {tL(lang, '双人对比', 'Compare')}
                             </button>
                           )}
                           <button
                             onClick={() => setNegotiatingPlayerId(p.id)}
                             className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]"
                           >
-                            发起报价
+                            {tL(lang, '发起报价', 'Make Bid')}
                           </button>
                         </div>
                       </div>
@@ -1125,12 +1250,16 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
       {subTab === 'offers' && (
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div className="text-sm font-bold text-white flex items-center gap-2">
-            <Inbox className="w-4 h-4 text-emerald-400" /> 收到的转会与租借报价
+            <Inbox className="w-4 h-4 text-emerald-400" /> {tL(lang, '收到的转会与租借报价', 'Incoming Transfer & Loan Offers')}
           </div>
           {state.transferOffers.length === 0 ? (
             <div className="text-xs text-slate-500 py-8 text-center flex flex-col items-center gap-2">
               <UserPlus className="w-6 h-6 text-slate-600" />
-              暂无其他俱乐部报价。您可以在球员详情页「挂牌出售」或「挂牌外租练级」。
+              {tL(
+                lang,
+                '暂无其他俱乐部报价。您可以在球员详情页「挂牌出售」或「挂牌外租练级」。',
+                'No incoming offers yet. List players for sale or loan from their profile page.'
+              )}
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -1152,33 +1281,35 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                               : 'bg-emerald-500/20 text-emerald-300'
                           }`}
                         >
-                          {offer.kind === 'loan' ? '租借' : '转会'}
+                          {offer.kind === 'loan' ? tL(lang, '租借', 'Loan') : tL(lang, '转会', 'Transfer')}
                         </span>
                         <button
                           onClick={() => onSelectClub(buyer.id)}
                           className="text-sky-300 hover:underline font-bold"
                         >
-                          {buyer.name}
+                          {displayClubName(buyer, false, lang)}
                         </button>
-                        <span className="text-slate-400 font-normal">求购</span>
+                        <span className="text-slate-400 font-normal">{tL(lang, '求购', 'bid for')}</span>
                         <button
                           onClick={() => onSelectPlayer(p)}
                           className="text-white hover:text-emerald-300 underline-offset-2 hover:underline font-bold"
                         >
-                          {p.name}
+                          {displayPlayerName(p, lang)}
                         </button>
                       </span>
                       <span className="font-black text-emerald-400 shrink-0">
                         {offer.kind === 'loan'
-                          ? `承担 ${offer.wagePct ?? 80}% 周薪`
+                          ? tL(lang, `承担 ${offer.wagePct ?? 80}% 周薪`, `${offer.wagePct ?? 80}% wage share`)
                           : formatMoney(offer.fee)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-[11px] text-slate-400">
                       <span>
-                        球员身价 {formatMoney(p.marketValue)} ·{' '}
-                        {hideCA ? formatCALabel(p.ca, { compact: true }) : `CA ${p.ca}`} · 第{' '}
-                        {offer.round ?? 1} 轮
+                        {tL(
+                          lang,
+                          `球员身价 ${formatMoney(p.marketValue)} · ${hideCA ? formatCALabel(p.ca, { compact: true }) : `CA ${p.ca}`} · 第 ${offer.round ?? 1} 轮`,
+                          `Value ${formatMoney(p.marketValue)} · ${displayCAInline(p.ca, lang, hideCA)} · Round ${offer.round ?? 1}`
+                        )}
                       </span>
                       <span>{offer.date}</span>
                     </div>
@@ -1193,24 +1324,28 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                           onClick={() => onRespondOffer(offer.id, true, offer.kind)}
                           className="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1"
                         >
-                          <Check className="w-3.5 h-3.5" /> 接受
+                          <Check className="w-3.5 h-3.5" /> {tL(lang, '接受', 'Accept')}
                         </button>
                         <button
                           onClick={() => setNegotiatingOffer(offer)}
                           className="py-2 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/50 text-amber-300 font-bold text-xs flex items-center justify-center gap-1"
                         >
-                          <Handshake className="w-3.5 h-3.5" /> {offer.kind === 'loan' ? '租借谈判' : '还价谈判'}
+                          <Handshake className="w-3.5 h-3.5" /> {offer.kind === 'loan' ? tL(lang, '租借谈判', 'Negotiate') : tL(lang, '还价谈判', 'Counter')}
                         </button>
                         <button
                           onClick={() => onRespondOffer(offer.id, false, offer.kind)}
                           className="py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center justify-center gap-1"
                         >
-                          <X className="w-3.5 h-3.5" /> 拒绝
+                          <X className="w-3.5 h-3.5" /> {tL(lang, '拒绝', 'Reject')}
                         </button>
                       </div>
                     ) : (
                       <div className="text-xs font-semibold text-slate-400">
-                        状态：{offer.status === 'accepted' ? '已接受成交' : '已拒绝并冷却 14 天'}
+                        {tL(
+                          lang,
+                          `状态：${offer.status === 'accepted' ? '已接受成交' : '已拒绝并冷却 14 天'}`,
+                          `Status: ${offer.status === 'accepted' ? 'Accepted' : 'Rejected (14d cooldown)'}`
+                        )}
                       </div>
                     )}
                   </div>
@@ -1225,10 +1360,10 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="text-sm font-bold text-white flex items-center gap-2">
-              <Globe className="w-4 h-4 text-emerald-400" /> 足坛转会专栏（全欧洲 14 级联赛实时成交）
+              <Globe className="w-4 h-4 text-emerald-400" /> {tL(lang, '足坛转会专栏（全欧洲 14 级联赛实时成交）', 'Completed Deals (All 14 European Leagues)')}
             </div>
             <span className="text-[11px] text-slate-400">
-              累计 {(state.globalTransfers ?? []).length} 笔官宣记录
+              {tL(lang, `累计 ${(state.globalTransfers ?? []).length} 笔官宣记录`, `${(state.globalTransfers ?? []).length} confirmed deals`)}
             </span>
           </div>
 
@@ -1241,7 +1376,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                   : 'bg-slate-950 border-slate-800 text-slate-400'
               }`}
             >
-              全部联赛
+              {tL(lang, '全部联赛', 'All Leagues')}
             </button>
             {Object.values(state.leagues)
               .filter((l) => l.tier === 1)
@@ -1255,7 +1390,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                       : 'bg-slate-950 border-slate-800 text-slate-400'
                   }`}
                 >
-                  {lg.name}
+                  {displayLeague(lg, lang)}
                 </button>
               ))}
           </div>
@@ -1264,7 +1399,11 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
             (g) => chronicleLeagueFilter === 'ALL' || g.leagueId === chronicleLeagueFilter
           ).length === 0 ? (
             <div className="py-8 text-center text-xs text-slate-500">
-              当前筛选联赛尚无官宣转会记录，开启转会窗推进日程后各大联赛将陆续爆出官方交易！
+              {tL(
+                lang,
+                '当前筛选联赛尚无官宣转会记录，开启转会窗推进日程后各大联赛将陆续爆出官方交易！',
+                'No confirmed transfers for this league yet. Advance the calendar during an open window to see deals roll in.'
+              )}
             </div>
           ) : (
             <div className="space-y-2 max-h-[58vh] overflow-y-auto pr-1">
@@ -1272,13 +1411,18 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                 .filter((g) => chronicleLeagueFilter === 'ALL' || g.leagueId === chronicleLeagueFilter)
                 .map((g) => {
                   const pObj = state.players[g.playerId];
+                  const playerName = pObj ? displayPlayerName(pObj, lang) : displayPlayerName({ name: g.playerName }, lang);
+                  const fromName = displayClubString(g.fromClubName, lang);
+                  const toName = displayClubString(g.toClubName, lang);
                   return (
                     <div
                       key={g.id}
                       className="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1.5 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-bold text-emerald-300">{g.storyHeadline}</span>
+                        <span className="font-bold text-emerald-300">
+                          {lang === 'en' ? `${playerName}: ${fromName} → ${toName}` : g.storyHeadline}
+                        </span>
                         <span className="text-[10px] text-slate-400 shrink-0">{g.date}</span>
                       </div>
                       <div className="flex items-center justify-between text-[11px] text-slate-300 flex-wrap gap-1.5">
@@ -1287,23 +1431,23 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                             onClick={() => g.fromClubId !== 'free' && onSelectClub(g.fromClubId)}
                             className="text-sky-300 hover:underline font-semibold"
                           >
-                            {g.fromClubName}
+                            {fromName}
                           </button>
                           <span className="text-slate-500">→</span>
                           <button
                             onClick={() => onSelectClub(g.toClubId)}
                             className="text-amber-300 hover:underline font-semibold"
                           >
-                            {g.toClubName}
+                            {toName}
                           </button>
-                          <span className="text-slate-500">· {g.leagueName}</span>
+                          <span className="text-slate-500">· {displayLeague({ id: g.leagueId, name: g.leagueName }, lang)}</span>
                         </span>
                         {pObj && (
                           <button
                             onClick={() => onSelectPlayer(pObj)}
                             className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-bold"
                           >
-                            {g.playerName} {hideCA ? `(${formatCALabel(g.ca, { compact: true })})` : `(CA ${g.ca})`}
+                            {playerName} ({displayCAInline(g.ca, lang, hideCA)})
                           </button>
                         )}
                       </div>

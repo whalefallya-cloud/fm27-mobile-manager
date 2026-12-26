@@ -9,6 +9,8 @@ import {
 } from '../engine/managerEngine';
 import { formatMoney, formatWage } from '../engine/utils';
 import { pushBackHandler } from '../utils/nativeDisplay';
+import { displayClubName, tL, useLang } from '../i18n';
+import { displayCountry, displayLeague } from '../i18n/gameLabels';
 import { ClubBadge } from './ClubBadge';
 
 interface JobInterviewModalProps {
@@ -26,6 +28,7 @@ export const JobInterviewModal: React.FC<JobInterviewModalProps> = ({
   onCompleteInterview,
   onClose
 }) => {
+  const lang = useLang();
   const questions = useMemo(() => buildJobInterviewQuestions(state, club.id), [state, club.id]);
   const [answers, setAnswers] = useState<number[]>(() => questions.map(() => 0));
   const [result, setResult] = useState<{ passed: boolean; score: number; message: string; salary: number } | null>(
@@ -36,6 +39,7 @@ export const JobInterviewModal: React.FC<JobInterviewModalProps> = ({
   const m = state.manager;
   const estSalary = Math.round((club.reputation * 980 + m.level * 1250) / 500) * 500;
   const switchCooldown = getJobSwitchCooldownRemaining(state);
+  const clubLabel = displayClubName(club, false, lang);
 
   useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
 
@@ -55,17 +59,19 @@ export const JobInterviewModal: React.FC<JobInterviewModalProps> = ({
           <div>
             <div className="font-black text-sm text-white flex items-center gap-1.5">
               <Briefcase className="w-4 h-4 text-emerald-400" />
-              {club.name} 主教练上任董事会面试
+              {tL(lang, `${club.name} 主教练上任董事会面试`, `${clubLabel} — Board Interview`)}
             </div>
             <div className="text-[11px] text-slate-400">
-              {league?.name ?? club.country} · 声望 {club.reputation} · 预算 {formatMoney(club.transferBudget)} · 参考周薪 {formatWage(estSalary)}
+              {league ? displayLeague(league, lang) : displayCountry(club.country, lang)} ·{' '}
+              {tL(lang, '声望', 'Rep')} {club.reputation} · {tL(lang, '预算', 'Budget')} {formatMoney(club.transferBudget)} ·{' '}
+              {tL(lang, '参考周薪', 'Est. Wage')} {formatWage(estSalary)}
             </div>
           </div>
         </div>
         <button
           onClick={onClose}
           className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10"
-          aria-label="关闭面试界面"
+          aria-label={tL(lang, '关闭面试界面', 'Close interview')}
         >
           <X className="w-5 h-5" />
         </button>
@@ -74,17 +80,33 @@ export const JobInterviewModal: React.FC<JobInterviewModalProps> = ({
       <div className="flex-1 overflow-y-auto p-4 max-w-2xl w-full mx-auto space-y-4">
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1">
           <div className="font-bold text-amber-300">
-            面试资格评估（你的当前声望：{m.reputation} vs 俱乐部声望：{club.reputation}）
+            {tL(
+              lang,
+              `面试资格评估（你的当前声望：${m.reputation} vs 俱乐部声望：${club.reputation}）`,
+              `Profile Check (Your Rep: ${m.reputation} vs Club Rep: ${club.reputation})`
+            )}
           </div>
           {switchCooldown > 0 ? (
             <div className="text-rose-300 font-bold">
-              ⏳ 跳槽冷却期中：刚履新不久，合同规定需执教满 {JOB_SWITCH_COOLDOWN_DAYS} 天后方可再次跳槽（尚余 {switchCooldown} 天）。
+              {tL(
+                lang,
+                `⏳ 跳槽冷却期中：刚履新不久，合同规定需执教满 ${JOB_SWITCH_COOLDOWN_DAYS} 天后方可再次跳槽（尚余 ${switchCooldown} 天）。`,
+                `⏳ Job-switch cooldown active: stay at least ${JOB_SWITCH_COOLDOWN_DAYS} days before moving again (${switchCooldown}d remaining).`
+              )}
             </div>
           ) : (
             <div>
               {club.aiManager?.isVacant
-                ? '✅ 该俱乐部主帅席位处于空缺状态，董事会将重点考察您的战术哲学与财政配合度。'
-                : '📌 目标俱乐部并非空缺状态，你需要以突出的声望、执教胜率与高度契合的理念打动董事局。'}
+                ? tL(
+                    lang,
+                    '✅ 该俱乐部主帅席位处于空缺状态，董事会将重点考察您的战术哲学与财政配合度。',
+                    '✅ The managerial seat is vacant. The board will focus on your tactical vision and budget alignment.'
+                  )
+                : tL(
+                    lang,
+                    '📌 目标俱乐部并非空缺状态，你需要以突出的声望、执教胜率与高度契合的理念打动董事局。',
+                    '📌 This role is currently filled. You will need strong reputation, win rate, and vision to convince the board.'
+                  )}
             </div>
           )}
         </div>
@@ -103,14 +125,16 @@ export const JobInterviewModal: React.FC<JobInterviewModalProps> = ({
               <ShieldAlert className="w-10 h-10 text-rose-400 mx-auto" />
             )}
             <div className="text-base font-black text-white">
-              {result.passed ? '🎉 面试通过 · 正式签约入主！' : '❌ 应聘失败 · 董事会拒绝任命'}
+              {result.passed
+                ? tL(lang, '🎉 面试通过 · 正式签约入主！', '🎉 Interview Passed · Appointed Manager!')
+                : tL(lang, '❌ 应聘失败 · 董事会拒绝任命', '❌ Unsuccessful · Board Declined Appointment')}
             </div>
             <div className="text-xs text-slate-200 leading-relaxed">{result.message}</div>
             <button
               onClick={onClose}
               className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold"
             >
-              返回游戏
+              {tL(lang, '返回游戏', 'Return to Game')}
             </button>
           </div>
         ) : (
@@ -121,7 +145,7 @@ export const JobInterviewModal: React.FC<JobInterviewModalProps> = ({
                 className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5"
               >
                 <div className="text-[11px] font-bold text-emerald-400">
-                  面试环节 {qIdx + 1}/3 · {q.topic}
+                  {tL(lang, `面试环节 ${qIdx + 1}/3 · ${q.topic}`, `Question ${qIdx + 1}/3 · ${q.topic}`)}
                 </div>
                 <div className="text-sm font-bold text-white leading-relaxed">{q.question}</div>
                 <div className="space-y-2">
@@ -151,7 +175,7 @@ export const JobInterviewModal: React.FC<JobInterviewModalProps> = ({
               onClick={handleSubmit}
               className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow-lg"
             >
-              提交董事会面试答卷并等待决议
+              {tL(lang, '提交董事会面试答卷并等待决议', 'Submit Answers & Await Decision')}
             </button>
           </>
         )}

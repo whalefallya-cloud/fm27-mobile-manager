@@ -6,6 +6,13 @@ import {
   updateUserPreferences,
   type LanguageCode
 } from '../utils/userPreferences';
+import { tL, displayClubString } from '../i18n';
+import { displayCity, displayCountry, displayLeague, displayStadium } from '../i18n/gameLabels';
+import {
+  COACHING_STYLE_EN,
+  LICENSE_EN,
+  PLAYING_EXP_EN
+} from '../i18n/managerTranslations';
 import {
   ArrowLeft,
   Award,
@@ -58,14 +65,14 @@ interface NewGameScreenProps {
 const COUNTRIES = ['英格兰', '西班牙', '意大利', '德国', '法国', '荷兰', '葡萄牙'] as const;
 const NATIONALITIES = ['中国', '英格兰', '西班牙', '德国', '法国', '意大利', '荷兰', '葡萄牙', '阿根廷', '巴西'];
 
-const ATTR_LABELS: { key: keyof ManagerAttributes; label: string }[] = [
-  { key: 'tactical', label: '战术造诣' },
-  { key: 'manManagement', label: '球员管理' },
-  { key: 'negotiation', label: '谈判口才' },
-  { key: 'youthAssessment', label: '青训眼光' },
-  { key: 'fitnessCoaching', label: '体能训练' },
-  { key: 'mediaHandling', label: '媒体公关' },
-  { key: 'financialAcumen', label: '财政商业' }
+const ATTR_LABELS: { key: keyof ManagerAttributes; label: string; labelEn: string }[] = [
+  { key: 'tactical', label: '战术造诣', labelEn: 'Tactical' },
+  { key: 'manManagement', label: '球员管理', labelEn: 'Man Management' },
+  { key: 'negotiation', label: '谈判口才', labelEn: 'Negotiation' },
+  { key: 'youthAssessment', label: '青训眼光', labelEn: 'Youth Assessment' },
+  { key: 'fitnessCoaching', label: '体能训练', labelEn: 'Fitness Coaching' },
+  { key: 'mediaHandling', label: '媒体公关', labelEn: 'Media Handling' },
+  { key: 'financialAcumen', label: '财政商业', labelEn: 'Financial Acumen' }
 ];
 
 export const NewGameScreen: React.FC<NewGameScreenProps> = ({
@@ -81,7 +88,9 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
     () => subscribeUserPreferences((prefs) => setLang(prefs.language ?? 'zh')),
     []
   );
-  const [managerName, setManagerName] = useState('林教练');
+  const [managerName, setManagerName] = useState(() =>
+    loadUserPreferences().language === 'en' ? 'Coach Lin' : '林教练'
+  );
   const [ageInput, setAgeInput] = useState('34');
   const [nationality, setNationality] = useState('中国');
   const [licenseLevel, setLicenseLevel] = useState<LicenseLevel>('国家B级');
@@ -139,20 +148,20 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
   const euroBadge = (comp?: 'ucl' | 'uel' | 'uecl') => {
     if (comp === 'ucl')
       return (
-        <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 border border-indigo-400/40">
-          欧冠
+        <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300 border border-indigo-400/40 shrink-0">
+          {tL(lang, '欧冠', 'UCL')}
         </span>
       );
     if (comp === 'uel')
       return (
-        <span className="text-[10px] px-1.5 py-0.5 rounded bg-orange-500/25 text-orange-300 border border-orange-400/40">
-          欧联
+        <span className="text-[10px] px-1.5 py-0.5 rounded bg-orange-500/25 text-orange-300 border border-orange-400/40 shrink-0">
+          {tL(lang, '欧联', 'UEL')}
         </span>
       );
     if (comp === 'uecl')
       return (
-        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">
-          欧协联
+        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 shrink-0">
+          {tL(lang, '欧协联', 'UECL')}
         </span>
       );
     return null;
@@ -164,32 +173,31 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
       <div className="fm-preserve-dark min-h-screen bg-[#070b14] text-slate-100 flex flex-col justify-between relative overflow-hidden safe-bottom">
         <img
           src={assetUrl('/assets/stadium-hero.jpg')}
-          alt="绿茵传奇足球经理 2027 封面"
+          alt={tL(lang, '绿茵传奇足球经理 2027 封面', 'Football Manager Mobile 2027 Cover')}
           className="absolute inset-0 w-full h-full object-cover opacity-45"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070b14] via-[#070b14]/70 to-[#070b14]/85" />
 
         <div className="relative z-10 px-4 pt-3 safe-modal-top flex items-center justify-between max-w-3xl w-full mx-auto">
-          <div
-            data-no-i18n="true"
-            className="inline-flex items-center rounded-xl bg-slate-900/85 border border-white/15 p-1 backdrop-blur"
-          >
+          <div className="inline-flex items-center rounded-xl bg-slate-900/85 border border-white/15 p-1 backdrop-blur">
             {(['zh', 'en'] as LanguageCode[]).map((code) => {
               const active = lang === code;
               return (
                 <button
                   key={code}
-                  onClick={() =>
+                  onClick={() => {
                     updateUserPreferences({
                       language: code,
                       numberFormat: code === 'en' ? 'intl' : 'cn'
-                    })
-                  }
+                    });
+                    if (managerName === '林教练' && code === 'en') setManagerName('Coach Lin');
+                    if (managerName === 'Coach Lin' && code === 'zh') setManagerName('林教练');
+                  }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-black transition ${
                     active ? 'bg-emerald-500 text-slate-950 shadow' : 'text-slate-300 hover:text-white'
                   }`}
                 >
-                  {code === 'zh' ? '中文' : 'EN (Beta)'}
+                  {code === 'zh' ? '中文' : 'English'}
                 </button>
               );
             })}
@@ -198,14 +206,14 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             onClick={onOpenSettings}
             className="min-w-[44px] min-h-[44px] px-3 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5 backdrop-blur"
           >
-            <Settings className="w-4 h-4 text-emerald-400" /> 游戏设置
+            <Settings className="w-4 h-4 text-emerald-400" /> {tL(lang, '游戏设置', 'Settings')}
           </button>
         </div>
 
         <div className="relative z-10 px-5 max-w-2xl w-full mx-auto text-center space-y-6 my-auto">
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow-lg leading-tight">
-            绿茵传奇足球经理
-            <span className="block text-emerald-400 mt-1">欧洲足坛 2027</span>
+            {tL(lang, '绿茵传奇足球经理', 'Football Manager Mobile')}
+            <span className="block text-emerald-400 mt-1">{tL(lang, '欧洲足坛 2027', 'European Football 2027')}</span>
           </h1>
 
           <div className="pt-2 max-w-sm mx-auto">
@@ -213,7 +221,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
               onClick={() => onChangeStage('menu')}
               className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-base shadow-xl shadow-emerald-600/30 flex items-center justify-center gap-2 transition transform active:scale-[0.98]"
             >
-              <Play className="w-5 h-5 fill-slate-950" /> 确认进入游戏
+              <Play className="w-5 h-5 fill-slate-950" /> {tL(lang, '确认进入游戏', 'Play')}
             </button>
           </div>
         </div>
@@ -232,13 +240,13 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             onClick={() => onChangeStage('cover')}
             className="min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1.5"
           >
-            <ArrowLeft className="w-4 h-4" /> 返回封面
+            <ArrowLeft className="w-4 h-4" /> {tL(lang, '返回封面', 'Cover')}
           </button>
-          <span className="text-sm font-black text-white">主控大厅 · 存档与新生涯</span>
+          <span className="text-sm font-black text-white">{tL(lang, '主控大厅 · 存档与新生涯', 'Main Menu · Saves & New Career')}</span>
           <button
             onClick={onOpenSettings}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-200"
-            aria-label="设置"
+            aria-label={tL(lang, '设置', 'Settings')}
           >
             <Settings className="w-4 h-4 text-emerald-400" />
           </button>
@@ -253,9 +261,13 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
               <div className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-300">
                 <Sparkles className="w-4 h-4" /> NEW CAREER
               </div>
-              <div className="text-lg font-black text-white">开始全新执教生涯</div>
+              <div className="text-lg font-black text-white">{tL(lang, '开始全新执教生涯', 'Start New Career')}</div>
               <div className="text-xs text-slate-300">
-                先设定主教练背景（教练证等级、球员履历、战术流派与加点），再挑选中意球队上任
+                {tL(
+                  lang,
+                  '先设定主教练背景（教练证等级、球员履历、战术流派与加点），再挑选中意球队上任',
+                  'Set your coaching licence, playing background, tactical style & points, then pick your club.'
+                )}
               </div>
             </div>
             <ChevronRight className="w-6 h-6 text-emerald-400 shrink-0" />
@@ -264,13 +276,13 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
           <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-bold text-white flex items-center gap-2">
-                <FolderOpen className="w-4 h-4 text-amber-400" /> 读取本地存档（支持 20 槽位）
+                <FolderOpen className="w-4 h-4 text-amber-400" /> {tL(lang, '读取本地存档（支持 20 槽位）', 'Load Local Save (20 Slots)')}
               </span>
-              <span className="text-[11px] text-slate-400">{saves.length} / 20 个已用槽位</span>
+              <span className="text-[11px] text-slate-400">{tL(lang, `${saves.length} / 20 个已用槽位`, `${saves.length} / 20 used`)}</span>
             </div>
             {saves.length === 0 ? (
               <div className="py-10 text-center text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">
-                暂无本地执教存档，请点击上方「开始全新执教生涯」创建您的第一份经理履历！
+                {tL(lang, '暂无本地执教存档，请点击上方「开始全新执教生涯」创建您的第一份经理履历！', 'No local saves yet. Tap "Start New Career" above to begin!')}
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[55vh] overflow-y-auto pr-1">
@@ -281,12 +293,12 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                     className="text-left p-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 transition flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0">
-                      <div className="font-bold text-sm text-white truncate">{s.clubName}</div>
+                      <div className="font-bold text-sm text-white truncate">{displayClubString(s.clubName, lang)}</div>
                       <div className="text-xs text-slate-300 mt-0.5 truncate">
-                        主帅 {s.managerName} · 第 {s.season} 赛季 ({s.currentDate})
+                        {tL(lang, `主帅 ${s.managerName} · 第 ${s.season} 赛季 (${s.currentDate})`, `Manager ${s.managerName === '林教练' ? 'Coach Lin' : s.managerName} · Season ${s.season} (${s.currentDate})`)}
                       </div>
                       <div className="text-[11px] text-emerald-400 mt-0.5">
-                        保存于 {formatSaveTimestamp(s.savedAt)}
+                        {tL(lang, `保存于 ${formatSaveTimestamp(s.savedAt)}`, `Saved ${formatSaveTimestamp(s.savedAt)}`)}
                       </div>
                     </div>
                     <ChevronRight className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -309,13 +321,13 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             onClick={() => onChangeStage('menu')}
             className="min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1.5"
           >
-            <ArrowLeft className="w-4 h-4" /> 返回大厅
+            <ArrowLeft className="w-4 h-4" /> {tL(lang, '返回大厅', 'Menu')}
           </button>
-          <span className="text-sm font-black text-white">步骤 1/2 · 创建主教练档案</span>
+          <span className="text-sm font-black text-white">{tL(lang, '步骤 1/2 · 创建主教练档案', 'Step 1/2 · Create Manager')}</span>
           <button
             onClick={onOpenSettings}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-200"
-            aria-label="设置"
+            aria-label={tL(lang, '设置', 'Settings')}
           >
             <Settings className="w-4 h-4 text-emerald-400" />
           </button>
@@ -325,22 +337,22 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
           {/* Basic Profile */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="text-xs font-black text-emerald-400 flex items-center gap-1.5">
-              <UserCheck className="w-4 h-4" /> 主教练基础身份
+              <UserCheck className="w-4 h-4" /> {tL(lang, '主教练基础身份', 'Manager Identity')}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <label className="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block mb-1">教练姓名</span>
+                <span className="text-slate-400 block mb-1">{tL(lang, '教练姓名', 'Name')}</span>
                 <input
                   type="text"
                   value={managerName}
                   maxLength={16}
                   onChange={(e) => setManagerName(e.target.value)}
                   className="w-full bg-transparent text-white font-bold outline-none"
-                  placeholder="请输入姓名"
+                  placeholder={tL(lang, '请输入姓名', 'Enter name')}
                 />
               </label>
               <label className="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block mb-1">国籍</span>
+                <span className="text-slate-400 block mb-1">{tL(lang, '国籍', 'Nationality')}</span>
                 <select
                   value={nationality}
                   onChange={(e) => setNationality(e.target.value)}
@@ -348,13 +360,13 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                 >
                   {NATIONALITIES.map((n) => (
                     <option key={n} value={n}>
-                      {n}
+                      {displayCountry(n, lang)}
                     </option>
                   ))}
                 </select>
               </label>
               <label className="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block mb-1">年龄（24 - 68岁）</span>
+                <span className="text-slate-400 block mb-1">{tL(lang, '年龄（24 - 68岁）', 'Age (24–68)')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -369,11 +381,12 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
           {/* Coaching Badge Level */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
             <div className="text-xs font-black text-amber-300 flex items-center gap-1.5">
-              <Award className="w-4 h-4" /> 执教证书等级（直接决定初始能力基础盘）
+              <Award className="w-4 h-4" /> {tL(lang, '执教证书等级（直接决定初始能力基础盘）', 'Coaching Licence (Sets Starting Base Attributes)')}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {LICENSE_ORDER.map((lic) => {
                 const active = licenseLevel === lic.level;
+                const licEn = LICENSE_EN[lic.level];
                 return (
                   <button
                     key={lic.level}
@@ -385,10 +398,10 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs font-black">
-                      <span>{lic.level}</span>
-                      <span className="text-emerald-400">全属性基底 {lic.baseAttr}</span>
+                      <span>{lang === 'en' ? licEn?.label || lic.level : lic.level}</span>
+                      <span className="text-emerald-400">{tL(lang, `全属性基底 ${lic.baseAttr}`, `Base ${lic.baseAttr}`)}</span>
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-1">{lic.summary}</div>
+                    <div className="text-[11px] text-slate-400 mt-1">{lang === 'en' ? licEn?.summary || lic.summary : lic.summary}</div>
                   </button>
                 );
               })}
@@ -398,11 +411,12 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
           {/* Past Playing Experience */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
             <div className="text-xs font-black text-sky-300 flex items-center gap-1.5">
-              <Trophy className="w-4 h-4" /> 过往球员时代履历（影响初始声望与自由属性点）
+              <Trophy className="w-4 h-4" /> {tL(lang, '过往球员时代履历（影响初始声望与自由属性点）', 'Playing Experience (Rep & Bonus Points)')}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {PLAYING_EXPERIENCE_PRESETS.map((exp) => {
                 const active = playingExperience === exp.id;
+                const expEn = PLAYING_EXP_EN[exp.id];
                 return (
                   <button
                     key={exp.id}
@@ -414,12 +428,16 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between text-xs font-black">
-                      <span>{exp.label}</span>
+                      <span>{lang === 'en' ? expEn?.label || exp.label : exp.label}</span>
                       <span className="text-amber-300">
-                        声望 {exp.repDelta >= 0 ? `+${exp.repDelta}` : exp.repDelta} · 天赋 +{exp.bonusPoints}点
+                        {tL(
+                          lang,
+                          `声望 ${exp.repDelta >= 0 ? `+${exp.repDelta}` : exp.repDelta} · 天赋 +${exp.bonusPoints}点`,
+                          `Rep ${exp.repDelta >= 0 ? `+${exp.repDelta}` : exp.repDelta} · +${exp.bonusPoints} pts`
+                        )}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-1">{exp.subtitle}</div>
+                    <div className="text-[11px] text-slate-400 mt-1">{lang === 'en' ? expEn?.subtitle || exp.subtitle : exp.subtitle}</div>
                   </button>
                 );
               })}
@@ -428,10 +446,11 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
 
           {/* Coaching Style + Live Attribute Allocation */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div className="text-xs font-black text-purple-300">执教流派专精与属性微调</div>
+            <div className="text-xs font-black text-purple-300">{tL(lang, '执教流派专精与属性微调', 'Coaching Style & Attribute Tuning')}</div>
             <div className="grid grid-cols-2 gap-2">
               {COACHING_STYLE_PRESETS.map((st) => {
                 const active = coachingStyle === st.id;
+                const stEn = COACHING_STYLE_EN[st.id];
                 return (
                   <button
                     key={st.id}
@@ -442,8 +461,8 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                         : 'bg-slate-950/70 border-slate-800 text-slate-300'
                     }`}
                   >
-                    <div className="text-xs font-black">{st.label}</div>
-                    <div className="text-[10px] text-slate-400 mt-0.5 leading-snug">{st.desc}</div>
+                    <div className="text-xs font-black">{lang === 'en' ? stEn?.label || st.label : st.label}</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5 leading-snug">{lang === 'en' ? stEn?.desc || st.desc : st.desc}</div>
                   </button>
                 );
               })}
@@ -451,11 +470,11 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
 
             <div className="pt-2 border-t border-slate-800 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-200">自由属性点分配（上限 20）</span>
-                <span className="font-black text-emerald-400">剩余可用点数：{remainingBonus}</span>
+                <span className="font-bold text-slate-200">{tL(lang, '自由属性点分配（上限 20）', 'Bonus Attribute Points (Cap 20)')}</span>
+                <span className="font-black text-emerald-400">{tL(lang, `剩余可用点数：${remainingBonus}`, `Points Left: ${remainingBonus}`)}</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {ATTR_LABELS.map(({ key, label }) => {
+                {ATTR_LABELS.map(({ key, label, labelEn }) => {
                   const val = previewStats.attributes[key];
                   const added = bonusAttributes[key] ?? 0;
                   return (
@@ -463,7 +482,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                       key={key}
                       className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-xs"
                     >
-                      <span className="text-slate-300 font-semibold">{label}</span>
+                      <span className="text-slate-300 font-semibold">{lang === 'en' ? labelEn : label}</span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => adjustBonusAttr(key, -1)}
@@ -492,7 +511,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             onClick={() => onChangeStage('club')}
             className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-lg flex items-center justify-center gap-2"
           >
-            <span>下一步：挑选执教俱乐部（14大联赛 272队）</span>
+            <span>{tL(lang, '下一步：挑选执教俱乐部（14大联赛 272队）', 'Next: Choose Club (14 Leagues · 272 Clubs)')}</span>
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -508,13 +527,13 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
           onClick={() => onChangeStage('coach')}
           className="min-h-[44px] px-3 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 flex items-center gap-1.5"
         >
-          <ArrowLeft className="w-4 h-4" /> 返回改教练
+          <ArrowLeft className="w-4 h-4" /> {tL(lang, '返回改教练', 'Edit Coach')}
         </button>
-        <span className="text-sm font-black text-white">步骤 2/2 · 选择俱乐部</span>
+        <span className="text-sm font-black text-white">{tL(lang, '步骤 2/2 · 选择俱乐部', 'Step 2/2 · Select Club')}</span>
         <button
           onClick={onOpenSettings}
           className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-slate-900 border border-slate-800 text-slate-200"
-          aria-label="设置"
+          aria-label={tL(lang, '设置', 'Settings')}
         >
           <Settings className="w-4 h-4 text-emerald-400" />
         </button>
@@ -524,10 +543,10 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
         <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="text-sm font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-400" /> 选择联赛与执教俱乐部（14大联赛共272队）
+              <Sparkles className="w-4 h-4 text-amber-400" /> {tL(lang, '选择联赛与执教俱乐部（14大联赛共272队）', 'Choose League & Club (14 Leagues · 272 Clubs)')}
             </div>
             <div className="text-[11px] text-emerald-300 font-bold">
-              {coachConfig.name} · {licenseLevel} · 预计初始声望 {previewStats.reputation}
+              {coachConfig.name} · {lang === 'en' ? LICENSE_EN[licenseLevel]?.label || licenseLevel : licenseLevel} · {tL(lang, `预计初始声望 ${previewStats.reputation}`, `Est. Rep ${previewStats.reputation}`)}
             </div>
           </div>
 
@@ -547,7 +566,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
                 }`}
               >
-                {c}
+                {displayCountry(c, lang)}
               </button>
             ))}
           </div>
@@ -569,7 +588,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                     }`}
                   >
                     <LeagueBadge leagueId={t1Lg?.id} size="xs" />
-                    <span>{t1Lg?.name}（顶级）</span>
+                    <span>{t1Lg ? `${displayLeague(t1Lg, lang)}${tL(lang, '（顶级）', ' (Tier 1)')}` : ''}</span>
                   </button>
                   <button
                     onClick={() => {
@@ -581,7 +600,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                     }`}
                   >
                     <LeagueBadge leagueId={t2Lg?.id} size="xs" />
-                    <span>{t2Lg?.name}（二级）</span>
+                    <span>{t2Lg ? `${displayLeague(t2Lg, lang)}${tL(lang, '（二级）', ' (Tier 2)')}` : ''}</span>
                   </button>
                 </>
               );
@@ -606,18 +625,18 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-1.5">
                       <span className="font-bold text-sm text-white truncate flex items-center gap-1.5">
-                        {c.name}
+                        <span className="truncate">{displayClubString(c.name, lang)}</span>
                         {euroBadge(c.europeanComp)}
                       </span>
                       <span className="text-[11px] font-bold text-amber-400 shrink-0">
-                        声望 {c.reputation}
+                        {tL(lang, `声望 ${c.reputation}`, `Rep ${c.reputation}`)}
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-400 mt-0.5 truncate">
-                      {c.stadiumName} · {c.stadiumCapacity.toLocaleString('zh-CN')}人
+                      {displayStadium(c.stadiumName, lang)} · {c.stadiumCapacity.toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN')}{tL(lang, '人', '')}
                     </div>
                     <div className="text-[10px] text-emerald-400 font-semibold mt-0.5">
-                      转会预算 {formatMoney(c.transferBudget)} · 建队 {c.foundedYear}年
+                      {tL(lang, `转会预算 ${formatMoney(c.transferBudget)} · 建队 ${c.foundedYear}年`, `Budget ${formatMoney(c.transferBudget)} · Est. ${c.foundedYear}`)}
                     </div>
                   </div>
                 </button>
@@ -630,26 +649,34 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
               <div className="font-bold text-white flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5 text-emerald-400" />
-                {selectedSeed.name} 俱乐部简介（{selectedSeed.city} · 建于{selectedSeed.foundedYear}年）
+                {tL(
+                  lang,
+                  `${selectedSeed.name} 俱乐部简介（${selectedSeed.city} · 建于${selectedSeed.foundedYear}年）`,
+                  `${displayClubString(selectedSeed.name, lang)} (${displayCity(selectedSeed.city, lang)} · Est. ${selectedSeed.foundedYear})`
+                )}
               </div>
-              <p className="text-slate-400 leading-relaxed">{selectedSeed.historySummary}</p>
+              <p className="text-slate-400 leading-relaxed">
+                {lang === 'en'
+                  ? `${displayStadium(selectedSeed.stadiumName, lang)} (${selectedSeed.stadiumCapacity.toLocaleString('en-US')} capacity) · Reputation ${selectedSeed.reputation} · Starting transfer budget ${formatMoney(selectedSeed.transferBudget)}.`
+                  : selectedSeed.historySummary}
+              </p>
             </div>
           )}
 
           {/* Sandbox / Difficulty Modifiers */}
           <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-3 space-y-2.5 text-xs">
-            <div className="font-bold text-emerald-300">开档环境偏好设置</div>
+            <div className="font-bold text-emerald-300">{tL(lang, '开档环境偏好设置', 'World Setup Options')}</div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div>
-                <div className="text-[10px] text-slate-400 mb-1">俱乐部起始资金</div>
+                <div className="text-[10px] text-slate-400 mb-1">{tL(lang, '俱乐部起始资金', 'Starting Budgets')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {[
-                    [0.5, '0.5x 严苛'],
-                    [1, '1x 标准'],
-                    [2, '2x 充裕']
+                    [0.5, tL(lang, '0.5x 严苛', '0.5x')],
+                    [1, tL(lang, '1x 标准', '1x')],
+                    [2, tL(lang, '2x 充裕', '2x')]
                   ].map(([m, lbl]) => (
                     <button
-                      key={lbl}
+                      key={String(m)}
                       onClick={() => setBudgetMultiplier(m as number)}
                       className={`py-1.5 rounded-lg border text-[10px] font-bold ${
                         budgetMultiplier === m
@@ -664,13 +691,13 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
               </div>
 
               <div>
-                <div className="text-[10px] text-slate-400 mb-1">转会市场谈判难度</div>
+                <div className="text-[10px] text-slate-400 mb-1">{tL(lang, '转会市场谈判难度', 'Market Difficulty')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(
                     [
-                      ['easy', '友好'],
-                      ['normal', '写实'],
-                      ['hardcore', '强硬']
+                      ['easy', tL(lang, '友好', 'Easy')],
+                      ['normal', tL(lang, '写实', 'Real')],
+                      ['hardcore', tL(lang, '强硬', 'Hard')]
                     ] as const
                   ).map(([id, lbl]) => (
                     <button
@@ -689,7 +716,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
               </div>
 
               <div>
-                <div className="text-[10px] text-slate-400 mb-1">球探潜力保密深度</div>
+                <div className="text-[10px] text-slate-400 mb-1">{tL(lang, '球探潜力保密深度', 'Scouting Fog of War')}</div>
                 <button
                   onClick={() => setDisablePAFog((v) => !v)}
                   className={`w-full py-1.5 rounded-lg border text-[10px] font-bold ${
@@ -698,7 +725,9 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                       : 'bg-slate-900 border-slate-800 text-slate-300'
                   }`}
                 >
-                  {disablePAFog ? '直接展示全部潜力' : '按真实球探体系逐步考察 (推荐)'}
+                  {disablePAFog
+                    ? tL(lang, '直接展示全部潜力', 'Reveal All PA')
+                    : tL(lang, '按真实球探体系逐步考察 (推荐)', 'Realistic Fog (Rec.)')}
                 </button>
               </div>
             </div>
@@ -714,7 +743,8 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             }
             className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2"
           >
-            <Shield className="w-5 h-5" /> 签约执教 {selectedSeed.name}，开启主帅生涯
+            <Shield className="w-5 h-5" />
+            <span>{tL(lang, `签约执教 ${selectedSeed.name}，开启主帅生涯`, `Manage ${displayClubString(selectedSeed.name, lang)}`)}</span>
           </button>
         </div>
       </div>

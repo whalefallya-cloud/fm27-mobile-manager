@@ -18,6 +18,8 @@ import { pushBackHandler } from '../utils/nativeDisplay';
 import { ClubBadge, LeagueBadge } from './ClubBadge';
 import { MatchReportVisual } from './MatchReportVisual';
 import { PlayerAvatar } from './PlayerAvatar';
+import { useLang, tL, displayClubName, displayPlayerName, displayClubString, type LanguageCode } from '../i18n';
+import { displayCountry, displayLeague } from '../i18n/gameLabels';
 
 interface CompetitionsTabProps {
   state: GameState;
@@ -30,14 +32,54 @@ interface CompetitionsTabProps {
 }
 
 const SHORT_COUNTRIES = [
-  { country: '英格兰', t1: '英超', t2: '英冠' },
-  { country: '西班牙', t1: '西甲', t2: '西乙' },
-  { country: '意大利', t1: '意甲', t2: '意乙' },
-  { country: '德国', t1: '德甲', t2: '德乙' },
-  { country: '法国', t1: '法甲', t2: '法乙' },
-  { country: '荷兰', t1: '荷甲', t2: '荷乙' },
-  { country: '葡萄牙', t1: '葡超', t2: '葡甲' }
+  { country: '英格兰', t1: '英超', t2: '英冠', t1En: 'EPL', t2En: 'Champ' },
+  { country: '西班牙', t1: '西甲', t2: '西乙', t1En: 'La Liga', t2En: 'Seg.' },
+  { country: '意大利', t1: '意甲', t2: '意乙', t1En: 'Serie A', t2En: 'Serie B' },
+  { country: '德国', t1: '德甲', t2: '德乙', t1En: 'Bundes.', t2En: '2. Bund.' },
+  { country: '法国', t1: '法甲', t2: '法乙', t1En: 'Ligue 1', t2En: 'Ligue 2' },
+  { country: '荷兰', t1: '荷甲', t2: '荷乙', t1En: 'Ered.', t2En: 'Eerste' },
+  { country: '葡萄牙', t1: '葡超', t2: '葡甲', t1En: 'Liga PT', t2En: 'PT2' }
 ] as const;
+
+const ROUND_NAME_EN: Record<string, string> = {
+  '32强': 'Round of 32',
+  '16强': 'Round of 16',
+  '1/4决赛': 'Quarter-Finals',
+  '半决赛': 'Semi-Finals',
+  '决赛': 'Final',
+  '第一轮': 'Round 1',
+  '第二轮': 'Round 2',
+  '第三轮': 'Round 3',
+  '第四轮': 'Round 4',
+  '第五轮': 'Round 5',
+  '附加赛': 'Play-offs',
+};
+
+function displayRoundName(roundName: string, lang: LanguageCode): string {
+  if (lang !== 'en') return roundName;
+  if (ROUND_NAME_EN[roundName]) return ROUND_NAME_EN[roundName];
+  const m = /^第(\d+)轮$/.exec(roundName);
+  if (m) return `Round ${m[1]}`;
+  return roundName;
+}
+
+const AWARD_NAME_EN: Record<string, string> = {
+  '金球奖': "Ballon d'Or",
+  '欧洲金靴': 'European Golden Boot',
+  '雅辛奖': 'Yashin Trophy',
+  '赛季最佳球员': 'Player of the Season',
+  '赛季最佳年轻球员': 'Young Player of the Season',
+  '赛季最佳教练': 'Manager of the Season',
+  '最佳主帅': 'Manager of the Season',
+  '月度最佳球员': 'Player of the Month',
+  '月度最佳教练': 'Manager of the Month',
+  '周最佳球员': 'Player of the Week',
+};
+
+function displayAwardName(name: string, lang: LanguageCode): string {
+  if (lang !== 'en') return name;
+  return AWARD_NAME_EN[name] || name;
+}
 
 type PlayerStatMetric =
   | 'goals'
@@ -72,6 +114,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
   onOpenDrawModal,
   onOpenCupDraw
 }) => {
+  const lang = useLang();
   const userClub = state.clubs[state.userClubId];
   const userLeagueCfg = LEAGUE_CONFIGS.find((l) => l.id === userClub.leagueId);
 
@@ -152,7 +195,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">
         {state.history.length > 0 && (
           <div className="px-3.5 py-2 border-b border-slate-800 bg-slate-950/60 flex items-center gap-1.5 overflow-x-auto text-[11px]">
-            <span className="text-slate-400 font-bold shrink-0">赛季切换:</span>
+            <span className="text-slate-400 font-bold shrink-0">{tL(lang, '赛季切换:', 'Season:')}</span>
             <button
               onClick={() => setHistorySeasonYear(null)}
               className={`px-2 py-0.5 rounded-md font-bold shrink-0 ${
@@ -161,7 +204,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                   : 'bg-slate-800 text-slate-300'
               }`}
             >
-              本季 {state.season}/{String(state.season + 1).slice(-2)}
+              {tL(lang, `本季 ${state.season}/${String(state.season + 1).slice(-2)}`, `Current ${state.season}/${String(state.season + 1).slice(-2)}`)}
             </button>
             {state.history.map((h) => (
               <button
@@ -180,16 +223,30 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
         )}
         <div className="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between text-[11px]">
           <span className="font-bold text-slate-200 flex items-center gap-1.5">
-            <LeagueBadge leagueId={activeLeague.id} name={activeLeague.name} size="xs" />
+            <LeagueBadge leagueId={activeLeague.id} name={displayLeague(activeLeague, lang)} size="xs" />
             <span>
-              {activeLeague.name}{' '}
-              {activeArchive ? `(${activeArchive.season}/${String(activeArchive.season + 1).slice(-2)}历史积分榜)` : '积分榜'}
+              {displayLeague(activeLeague, lang)}{' '}
+              {activeArchive
+                ? tL(
+                    lang,
+                    `(${activeArchive.season}/${String(activeArchive.season + 1).slice(-2)}历史积分榜)`,
+                    `(${activeArchive.season}/${String(activeArchive.season + 1).slice(-2)} Archive)`
+                  )
+                : tL(lang, '积分榜', 'Standings')}
             </span>
           </span>
           <span className="text-slate-400">
             {activeLeague.tier === 1
-              ? `1-${uclEnd}欧冠区 · ${uclEnd + 1}-${uelEnd}欧战区 · 末${activeLeague.relegationSpots}降级`
-              : `前${activeLeague.promotionSpots}名升级`}
+              ? tL(
+                  lang,
+                  `1-${uclEnd}欧冠区 · ${uclEnd + 1}-${uelEnd}欧战区 · 末${activeLeague.relegationSpots}降级`,
+                  `Top ${uclEnd} UCL · ${uclEnd + 1}-${uelEnd} Europe · Bottom ${activeLeague.relegationSpots} Rel.`
+                )
+              : tL(
+                  lang,
+                  `前${activeLeague.promotionSpots}名升级`,
+                  `Top ${activeLeague.promotionSpots} Promoted`
+                )}
           </span>
         </div>
         <div className="overflow-x-auto">
@@ -197,13 +254,13 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
             <thead>
               <tr className="text-slate-400 border-b border-slate-800 bg-slate-950/70">
                 <th className="py-2 pl-3 text-left">#</th>
-                <th className="py-2 text-left">球队</th>
-                <th className="py-2 text-center">赛</th>
-                <th className="py-2 text-center">胜</th>
-                <th className="py-2 text-center">平</th>
-                <th className="py-2 text-center">负</th>
-                <th className="py-2 text-center">进/失</th>
-                <th className="py-2 pr-3 text-right">积分</th>
+                <th className="py-2 text-left">{tL(lang, '球队', 'Club')}</th>
+                <th className="py-2 text-center">{tL(lang, '赛', 'P')}</th>
+                <th className="py-2 text-center">{tL(lang, '胜', 'W')}</th>
+                <th className="py-2 text-center">{tL(lang, '平', 'D')}</th>
+                <th className="py-2 text-center">{tL(lang, '负', 'L')}</th>
+                <th className="py-2 text-center">{tL(lang, '进/失', 'GF/GA')}</th>
+                <th className="py-2 pr-3 text-right">{tL(lang, '积分', 'Pts')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50">
@@ -237,11 +294,11 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                       >
                         <ClubBadge club={c} size="xs" />
                         <span className={isUser ? 'text-amber-300 font-black hover:underline' : 'text-white font-medium hover:text-sky-300 hover:underline'}>
-                          {c.name}
+                          {displayClubName(c, false, lang)}
                         </span>
                         {idx === 0 && isUCL && (
                           <span className="text-[9px] px-1 rounded bg-emerald-500/30 text-emerald-200 hidden sm:inline">
-                            欧冠区
+                            {tL(lang, '欧冠区', 'UCL')}
                           </span>
                         )}
                       </button>
@@ -272,17 +329,17 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
     );
 
     const metrics: { key: PlayerStatMetric; label: string; colTitle: string }[] = [
-      { key: 'goals', label: '射手榜', colTitle: '进球(点球)' },
-      { key: 'assists', label: '助攻榜', colTitle: '助攻' },
-      { key: 'rating', label: '评分榜', colTitle: '场均评分' },
-      { key: 'xg', label: '预期进球', colTitle: 'xG' },
-      { key: 'shots', label: '射门', colTitle: '射门数' },
-      { key: 'shotsOnTarget', label: '射正', colTitle: '射正数' },
-      { key: 'keyPasses', label: '关键传球', colTitle: '关键传球' },
-      { key: 'tackles', label: '抢断', colTitle: '抢断数' },
-      { key: 'cleansheets', label: '门将零封', colTitle: '零封场次' },
-      { key: 'yellows', label: '黄牌', colTitle: '黄牌' },
-      { key: 'reds', label: '红牌', colTitle: '红牌' }
+      { key: 'goals', label: tL(lang, '射手榜', 'Goals'), colTitle: tL(lang, '进球(点球)', 'Goals (Pen)') },
+      { key: 'assists', label: tL(lang, '助攻榜', 'Assists'), colTitle: tL(lang, '助攻', 'Assists') },
+      { key: 'rating', label: tL(lang, '评分榜', 'Rating'), colTitle: tL(lang, '场均评分', 'Avg Rating') },
+      { key: 'xg', label: tL(lang, '预期进球', 'xG'), colTitle: 'xG' },
+      { key: 'shots', label: tL(lang, '射门', 'Shots'), colTitle: tL(lang, '射门数', 'Shots') },
+      { key: 'shotsOnTarget', label: tL(lang, '射正', 'On Target'), colTitle: tL(lang, '射正数', 'Shots OT') },
+      { key: 'keyPasses', label: tL(lang, '关键传球', 'Key Pass'), colTitle: tL(lang, '关键传球', 'Key Passes') },
+      { key: 'tackles', label: tL(lang, '抢断', 'Tackles'), colTitle: tL(lang, '抢断数', 'Tackles') },
+      { key: 'cleansheets', label: tL(lang, '门将零封', 'Clean Sht'), colTitle: tL(lang, '零封场次', 'Clean Sheets') },
+      { key: 'yellows', label: tL(lang, '黄牌', 'Yellows'), colTitle: tL(lang, '黄牌', 'Yellows') },
+      { key: 'reds', label: tL(lang, '红牌', 'Reds'), colTitle: tL(lang, '红牌', 'Reds') }
     ];
 
     const getVal = (p: Player): number => {
@@ -342,11 +399,13 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
         {/* Right Ranked Player Table */}
         <div className="flex-1 overflow-x-auto">
           <div className="px-3 py-2 bg-slate-950/50 border-b border-slate-800 flex justify-between text-[11px] font-bold text-slate-400">
-            <span>球员 / 球队</span>
+            <span>{tL(lang, '球员 / 球队', 'Player / Club')}</span>
             <span>{activeMeta.colTitle}</span>
           </div>
           {sorted.length === 0 ? (
-            <div className="p-8 text-center text-xs text-slate-500">本赛季联赛暂无统计数据，推进赛程后更新</div>
+            <div className="p-8 text-center text-xs text-slate-500">
+              {tL(lang, '本赛季联赛暂无统计数据，推进赛程后更新', 'No league player stats recorded yet. Advance fixtures to populate.')}
+            </div>
           ) : (
             <div className="divide-y divide-slate-800/60">
               {sorted.map((p, idx) => {
@@ -378,8 +437,8 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <div className="font-bold text-white truncate">{p.name}</div>
-                        <div className="text-[10px] text-slate-400 truncate">{c?.name}</div>
+                        <div className="font-bold text-white truncate">{displayPlayerName(p, lang)}</div>
+                        <div className="text-[10px] text-slate-400 truncate">{displayClubName(c, false, lang)}</div>
                       </div>
                     </div>
                     <span className="font-black text-white shrink-0">{display}</span>
@@ -397,15 +456,15 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
   const renderLeagueTeamStats = () => {
     const tableRows = Object.values(state.standings[activeLeagueCfg.id] ?? {});
     const metrics: { key: TeamStatMetric; label: string; colTitle: string; asc?: boolean }[] = [
-      { key: 'goalsFor', label: '进球', colTitle: '进球数' },
-      { key: 'goalsAgainst', label: '失球(少)', colTitle: '失球数', asc: true },
-      { key: 'gd', label: '净胜球', colTitle: '净胜球' },
-      { key: 'shots', label: '射门', colTitle: '总射门' },
-      { key: 'shotsOnTarget', label: '射正', colTitle: '射正数' },
-      { key: 'possession', label: '场均控球', colTitle: '控球率' },
-      { key: 'yellows', label: '黄牌', colTitle: '黄牌数' },
-      { key: 'reds', label: '红牌', colTitle: '红牌数' },
-      { key: 'clubValue', label: '全队身价', colTitle: '总身价' }
+      { key: 'goalsFor', label: tL(lang, '进球', 'Goals For'), colTitle: tL(lang, '进球数', 'GF') },
+      { key: 'goalsAgainst', label: tL(lang, '失球(少)', 'Fewest GA'), colTitle: tL(lang, '失球数', 'GA'), asc: true },
+      { key: 'gd', label: tL(lang, '净胜球', 'Goal Diff'), colTitle: tL(lang, '净胜球', 'GD') },
+      { key: 'shots', label: tL(lang, '射门', 'Shots'), colTitle: tL(lang, '总射门', 'Shots') },
+      { key: 'shotsOnTarget', label: tL(lang, '射正', 'On Target'), colTitle: tL(lang, '射正数', 'Shots OT') },
+      { key: 'possession', label: tL(lang, '场均控球', 'Possession'), colTitle: tL(lang, '控球率', 'Poss. %') },
+      { key: 'yellows', label: tL(lang, '黄牌', 'Yellows'), colTitle: tL(lang, '黄牌数', 'Yellows') },
+      { key: 'reds', label: tL(lang, '红牌', 'Reds'), colTitle: tL(lang, '红牌数', 'Reds') },
+      { key: 'clubValue', label: tL(lang, '全队身价', 'Squad Val'), colTitle: tL(lang, '总身价', 'Total Value') }
     ];
 
     const clubValuesMap: Record<string, number> = {};
@@ -463,7 +522,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
 
         <div className="flex-1 overflow-x-auto">
           <div className="px-3 py-2 bg-slate-950/50 border-b border-slate-800 flex justify-between text-[11px] font-bold text-slate-400">
-            <span>球队</span>
+            <span>{tL(lang, '球队', 'Club')}</span>
             <span>{meta.colTitle}</span>
           </div>
           <div className="divide-y divide-slate-800/60">
@@ -492,7 +551,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                       {idx + 1}
                     </span>
                     <ClubBadge club={c} size="xs" />
-                    <span className="font-semibold text-white truncate hover:text-sky-300 hover:underline">{c.name}</span>
+                    <span className="font-semibold text-white truncate hover:text-sky-300 hover:underline">{displayClubName(c, false, lang)}</span>
                   </button>
                   <span className="font-black text-emerald-300 shrink-0">{valStr}</span>
                 </div>
@@ -515,15 +574,17 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
             onClick={() => setSelectedRound(Math.max(1, activeRound - 1))}
             className="flex items-center gap-1 text-slate-300 hover:text-white disabled:opacity-40"
           >
-            <ChevronLeft className="w-4 h-4" /> 上一轮
+            <ChevronLeft className="w-4 h-4" /> {tL(lang, '上一轮', 'Prev')}
           </button>
-          <span className="text-emerald-300">第 {activeRound} 轮 / 共 {maxRound} 轮</span>
+          <span className="text-emerald-300">
+            {tL(lang, `第 ${activeRound} 轮 / 共 ${maxRound} 轮`, `MD ${activeRound} / ${maxRound}`)}
+          </span>
           <button
             disabled={activeRound >= maxRound}
             onClick={() => setSelectedRound(Math.min(maxRound, activeRound + 1))}
             className="flex items-center gap-1 text-slate-300 hover:text-white disabled:opacity-40"
           >
-            下一轮 <ChevronRight className="w-4 h-4" />
+            {tL(lang, '下一轮', 'Next')} <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
@@ -544,7 +605,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                 <span className="text-[10px] text-slate-400 w-20 shrink-0">{f.date.slice(5)}</span>
                 <div className="flex-1 flex items-center justify-end gap-1.5 min-w-0">
                   <span className={`truncate ${h.id === userClub.id ? 'text-amber-300 font-bold' : 'text-white'}`}>
-                    {h.name}
+                    {displayClubName(h, false, lang)}
                   </span>
                   <ClubBadge club={h} size="xs" />
                 </div>
@@ -554,7 +615,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                 <div className="flex-1 flex items-center gap-1.5 min-w-0">
                   <ClubBadge club={a} size="xs" />
                   <span className={`truncate ${a.id === userClub.id ? 'text-amber-300 font-bold' : 'text-white'}`}>
-                    {a.name}
+                    {displayClubName(a, false, lang)}
                   </span>
                 </div>
               </button>
@@ -562,7 +623,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
           })}
         </div>
         <div className="px-3 py-2 text-[10px] text-slate-500 border-t border-slate-800 text-center">
-          点击任意已完赛赛果即可查看该场技术统计与进程战报
+          {tL(lang, '点击任意已完赛赛果即可查看该场技术统计与进程战报', 'Tap any completed match to view full stats and timeline report.')}
         </div>
       </div>
     );
@@ -578,7 +639,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="text-sm font-bold text-white flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-amber-400" /> 历届赛季全维度数据档案
+            <Trophy className="w-4 h-4 text-amber-400" /> {tL(lang, '历届赛季全维度数据档案', 'All-Time Season Archive')}
           </div>
           {state.history.length > 0 && (
             <div className="flex gap-1 overflow-x-auto">
@@ -602,35 +663,55 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
 
         {!selectedArchive ? (
           <div className="text-xs text-slate-400 py-4 text-center">
-            当前为执教首个赛季（{state.season}/{String(state.season + 1).slice(-2)}），完赛跨季后将永久归档14国联赛完整积分榜、射手/助攻榜、国内杯与个人大奖！
+            {tL(
+              lang,
+              `当前为执教首个赛季（${state.season}/${String(state.season + 1).slice(-2)}），完赛跨季后将永久归档14国联赛完整积分榜、射手/助攻榜、国内杯与个人大奖！`,
+              `This is your debut season (${state.season}/${String(state.season + 1).slice(-2)}). Full standings for all 14 leagues, scoring/assist charts, domestic cups, and awards will be archived after season end.`
+            )}
           </div>
         ) : (
           <div className="space-y-3">
             <div className="p-3 rounded-xl bg-slate-800/50 border border-slate-800 text-xs space-y-1.5">
               <div className="font-bold text-amber-300">
-                {selectedArchive.season}/{String(selectedArchive.season + 1).slice(-2)} 赛季 · 执教战绩：{selectedArchive.leagueName} 第{selectedArchive.position}名（{selectedArchive.points}分）
+                {tL(
+                  lang,
+                  `${selectedArchive.season}/${String(selectedArchive.season + 1).slice(-2)} 赛季 · 执教战绩：${selectedArchive.leagueName} 第${selectedArchive.position}名（${selectedArchive.points}分）`,
+                  `${selectedArchive.season}/${String(selectedArchive.season + 1).slice(-2)} · Manager Record: ${displayLeague(selectedArchive.leagueName, lang)} #${selectedArchive.position} (${selectedArchive.points} pts)`
+                )}
               </div>
               <div className="text-slate-300">
-                欧冠：{selectedArchive.uclWinnerName} · 欧联：{selectedArchive.uelWinnerName} · 欧协：{selectedArchive.ueclWinnerName} · 本国杯：{selectedArchive.domesticCupWinnerName}
+                {tL(
+                  lang,
+                  `欧冠：${selectedArchive.uclWinnerName} · 欧联：${selectedArchive.uelWinnerName} · 欧协：${selectedArchive.ueclWinnerName} · 本国杯：${selectedArchive.domesticCupWinnerName}`,
+                  `UCL: ${displayClubString(selectedArchive.uclWinnerName, lang)} · UEL: ${displayClubString(selectedArchive.uelWinnerName, lang)} · UECL: ${displayClubString(selectedArchive.ueclWinnerName, lang)} · Cup: ${displayClubString(selectedArchive.domesticCupWinnerName, lang)}`
+                )}
               </div>
               <div className="text-slate-400">
-                全欧射手王：{selectedArchive.topScorerName} ({selectedArchive.topScorerGoals}球)
+                {tL(
+                  lang,
+                  `全欧射手王：${selectedArchive.topScorerName} (${selectedArchive.topScorerGoals}球)`,
+                  `European Golden Boot: ${displayPlayerName({ name: selectedArchive.topScorerName }, lang)} (${selectedArchive.topScorerGoals} goals)`
+                )}
               </div>
             </div>
 
             {archivedRows && archivedRows.length > 0 && activeLeague && (
               <div className="rounded-xl border border-slate-800 overflow-hidden bg-slate-950/60">
                 <div className="px-3 py-2 border-b border-slate-800 text-[11px] font-bold text-emerald-300">
-                  {activeLeague.name} · {selectedArchive.season}/{String(selectedArchive.season + 1).slice(-2)} 最终排名（上方切换国家/级别可查全部14级联赛）
+                  {tL(
+                    lang,
+                    `${activeLeague.name} · ${selectedArchive.season}/${String(selectedArchive.season + 1).slice(-2)} 最终排名（上方切换国家/级别可查全部14级联赛）`,
+                    `${displayLeague(activeLeague, lang)} · ${selectedArchive.season}/${String(selectedArchive.season + 1).slice(-2)} Final Standings (switch country/tier above for all 14 leagues)`
+                  )}
                 </div>
                 <table className="w-full text-[11px]">
                   <thead>
                     <tr className="text-slate-400 border-b border-slate-800">
                       <th className="py-1.5 pl-2.5 text-left">#</th>
-                      <th className="py-1.5 text-left">球队</th>
-                      <th className="py-1.5 text-center">胜/平/负</th>
-                      <th className="py-1.5 text-center">净胜球</th>
-                      <th className="py-1.5 pr-2.5 text-right">积分</th>
+                      <th className="py-1.5 text-left">{tL(lang, '球队', 'Club')}</th>
+                      <th className="py-1.5 text-center">{tL(lang, '胜/平/负', 'W/D/L')}</th>
+                      <th className="py-1.5 text-center">{tL(lang, '净胜球', 'GD')}</th>
+                      <th className="py-1.5 pr-2.5 text-right">{tL(lang, '积分', 'Pts')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/50">
@@ -642,7 +723,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                           <td className="py-1.5 text-white flex items-center gap-1.5">
                             {c && <ClubBadge club={c} size="xs" />}
                             <button onClick={() => c && onSelectClub(c.id)} className="hover:underline truncate">
-                              {c?.name ?? r.clubId}
+                              {c ? displayClubName(c, false, lang) : r.clubId}
                             </button>
                           </td>
                           <td className="py-1.5 text-center text-slate-300">{r.won}/{r.drawn}/{r.lost}</td>
@@ -659,22 +740,26 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               {selectedArchive.topScorers && selectedArchive.topScorers.length > 0 && (
                 <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
-                  <div className="font-bold text-amber-300">当季欧洲金靴榜 Top 5</div>
+                  <div className="font-bold text-amber-300">{tL(lang, '当季欧洲金靴榜 Top 5', 'Top 5 Goalscorers')}</div>
                   {selectedArchive.topScorers.slice(0, 5).map((s, idx) => (
                     <div key={s.playerId} className="flex justify-between text-[11px]">
-                      <span className="text-slate-200">{idx + 1}. {s.playerName}（{s.clubShort}）</span>
-                      <span className="font-bold text-emerald-400">{s.goals}球</span>
+                      <span className="text-slate-200">
+                        {idx + 1}. {displayPlayerName({ name: s.playerName }, lang)} ({displayClubString(s.clubShort, lang)})
+                      </span>
+                      <span className="font-bold text-emerald-400">{s.goals}{tL(lang, '球', ' gls')}</span>
                     </div>
                   ))}
                 </div>
               )}
               {selectedArchive.topAssisters && selectedArchive.topAssisters.length > 0 && (
                 <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5">
-                  <div className="font-bold text-sky-300">当季助攻王榜单 Top 5</div>
+                  <div className="font-bold text-sky-300">{tL(lang, '当季助攻王榜单 Top 5', 'Top 5 Playmakers')}</div>
                   {selectedArchive.topAssisters.slice(0, 5).map((s, idx) => (
                     <div key={s.playerId} className="flex justify-between text-[11px]">
-                      <span className="text-slate-200">{idx + 1}. {s.playerName}（{s.clubShort}）</span>
-                      <span className="font-bold text-sky-400">{s.assists}助</span>
+                      <span className="text-slate-200">
+                        {idx + 1}. {displayPlayerName({ name: s.playerName }, lang)} ({displayClubString(s.clubShort, lang)})
+                      </span>
+                      <span className="font-bold text-sky-400">{s.assists}{tL(lang, '助', ' ast')}</span>
                     </div>
                   ))}
                 </div>
@@ -683,11 +768,11 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
 
             {selectedArchive.awards && selectedArchive.awards.length > 0 && (
               <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5 text-xs">
-                <div className="font-bold text-purple-300">当季重大个人与教练奖项归档</div>
+                <div className="font-bold text-purple-300">{tL(lang, '当季重大个人与教练奖项归档', 'Major Individual & Manager Awards')}</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {selectedArchive.awards.map((a, idx) => (
                     <div key={idx} className="text-[11px] text-slate-300 truncate">
-                      🏆 <span className="text-white font-bold">{a.awardName}</span>：{a.winnerName}（{a.clubName}）
+                      🏆 <span className="text-white font-bold">{displayAwardName(a.awardName, lang)}</span>: {displayPlayerName({ name: a.winnerName }, lang)} ({displayClubString(a.clubName, lang)})
                     </div>
                   ))}
                 </div>
@@ -704,17 +789,17 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
     const rows = sortSwissStandings(Object.values(comp.standings));
 
     const stageLabels: Record<string, string> = {
-      league_phase: `瑞士轮联赛阶段（${comp.leaguePhaseMatches}轮）`,
-      playoff_draw: '淘汰赛附加赛抽签待进行',
-      playoffs: '淘汰赛附加赛（9-24名）',
-      r16_draw: '16强抽签待进行',
-      r16: '16强淘汰赛',
-      qf_draw: '1/4决赛抽签待进行',
-      qf: '1/4决赛',
-      sf_draw: '半决赛抽签待进行',
-      sf: '半决赛',
-      final: '决赛',
-      finished: '本届赛事已结束'
+      league_phase: tL(lang, `瑞士轮联赛阶段（${comp.leaguePhaseMatches}轮）`, `League Phase (${comp.leaguePhaseMatches} rounds)`),
+      playoff_draw: tL(lang, '淘汰赛附加赛抽签待进行', 'Knockout Play-off Draw Pending'),
+      playoffs: tL(lang, '淘汰赛附加赛（9-24名）', 'Knockout Play-offs (9th–24th)'),
+      r16_draw: tL(lang, '16强抽签待进行', 'Round of 16 Draw Pending'),
+      r16: tL(lang, '16强淘汰赛', 'Round of 16'),
+      qf_draw: tL(lang, '1/4决赛抽签待进行', 'Quarter-Final Draw Pending'),
+      qf: tL(lang, '1/4决赛', 'Quarter-Finals'),
+      sf_draw: tL(lang, '半决赛抽签待进行', 'Semi-Final Draw Pending'),
+      sf: tL(lang, '半决赛', 'Semi-Finals'),
+      final: tL(lang, '决赛', 'Final'),
+      finished: tL(lang, '本届赛事已结束', 'Competition Completed')
     };
 
     return (
@@ -722,9 +807,9 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
         <div className="grid grid-cols-3 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
           {(
             [
-              ['ucl', '欧冠 (36队)'],
-              ['uel', '欧联 (36队)'],
-              ['uecl', '欧协联 (36队)']
+              ['ucl', tL(lang, '欧冠 (36队)', 'UCL (36)')],
+              ['uel', tL(lang, '欧联 (36队)', 'UEL (36)')],
+              ['uecl', tL(lang, '欧协联 (36队)', 'UECL (36)')]
             ] as const
           ).map(([id, label]) => (
             <button
@@ -742,14 +827,14 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
         <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between text-xs">
           <div>
             <div className="font-bold text-white flex items-center gap-2">
-              <LeagueBadge leagueId={euroComp} name={comp.name} size="sm" />
-              <span>{comp.name}</span>
+              <LeagueBadge leagueId={euroComp} name={displayLeague({ id: euroComp, name: comp.name }, lang)} size="sm" />
+              <span>{displayLeague({ id: euroComp, name: comp.name }, lang)}</span>
             </div>
             <div className="text-[11px] text-indigo-300 mt-0.5">{stageLabels[comp.stage]}</div>
           </div>
           {comp.championId && (
             <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-300 font-bold">
-              🏆 {state.clubs[comp.championId]?.name}
+              🏆 {displayClubName(state.clubs[comp.championId], false, lang)}
             </span>
           )}
         </div>
@@ -757,14 +842,14 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
         {comp.ties.length > 0 && (
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-bold text-white">淘汰赛上下半区对阵图</div>
-              <span className="text-[10px] text-slate-400">2024-27 欧足联对称半区赛制</span>
+              <div className="text-xs font-bold text-white">{tL(lang, '淘汰赛上下半区对阵图', 'Knockout Bracket')}</div>
+              <span className="text-[10px] text-slate-400">{tL(lang, '2024-27 欧足联对称半区赛制', '2024–27 UEFA Paired Bracket Format')}</span>
             </div>
             {(
               [
-                ['upper', '🥈 银色上半区 (Upper Path)', 'border-slate-500/40 bg-slate-800/35'],
-                ['lower', '💠 蓝色下半区 (Lower Path)', 'border-sky-500/40 bg-sky-950/20'],
-                ['final', '🏆 决赛殿堂 (Final)', 'border-amber-500/40 bg-amber-950/20']
+                ['upper', tL(lang, '🥈 银色上半区 (Upper Path)', '🥈 Upper Path (Silver)'), 'border-slate-500/40 bg-slate-800/35'],
+                ['lower', tL(lang, '💠 蓝色下半区 (Lower Path)', '💠 Lower Path (Blue)'), 'border-sky-500/40 bg-sky-950/20'],
+                ['final', tL(lang, '🏆 决赛殿堂 (Final)', '🏆 Final'), 'border-amber-500/40 bg-amber-950/20']
               ] as const
             ).map(([halfKey, title, boxCls]) => {
               const halfTies =
@@ -794,7 +879,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                             onClick={() => onSelectClub(h.id)}
                             className={`hover:underline ${t.winnerId === h.id ? 'text-emerald-300 font-bold' : 'text-slate-200'}`}
                           >
-                            {h.name}
+                            {displayClubName(h, false, lang)}
                           </button>
                           <span className="px-2 py-0.5 rounded bg-slate-950 text-white font-black">
                             {aggH !== null ? `${aggH} - ${aggA}` : 'VS'}
@@ -803,7 +888,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                             onClick={() => onSelectClub(a.id)}
                             className={`hover:underline ${t.winnerId === a.id ? 'text-emerald-300 font-bold' : 'text-slate-200'}`}
                           >
-                            {a.name}
+                            {displayClubName(a, false, lang)}
                           </button>
                         </div>
                       </div>
@@ -817,19 +902,19 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
 
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
           <div className="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-            <span className="font-bold text-white text-xs">36强瑞士轮积分榜</span>
-            <span>1-8直通16强 · 9-24附加赛 · 25-36出局</span>
+            <span className="font-bold text-white text-xs">{tL(lang, '36强瑞士轮积分榜', '36-Team League Phase Table')}</span>
+            <span>{tL(lang, '1-8直通16强 · 9-24附加赛 · 25-36出局', '1–8 R16 · 9–24 Play-offs · 25–36 Eliminated')}</span>
           </div>
           <div className="overflow-x-auto max-h-[55vh] overflow-y-auto">
             <table className="w-full text-xs">
               <thead className="sticky top-0 bg-slate-950">
                 <tr className="text-slate-400 border-b border-slate-800">
                   <th className="py-2 pl-3 text-left">#</th>
-                  <th className="py-2 text-left">俱乐部</th>
-                  <th className="py-2 text-center">赛</th>
-                  <th className="py-2 text-center">胜/平/负</th>
-                  <th className="py-2 text-center">净胜</th>
-                  <th className="py-2 pr-3 text-right">积分</th>
+                  <th className="py-2 text-left">{tL(lang, '俱乐部', 'Club')}</th>
+                  <th className="py-2 text-center">{tL(lang, '赛', 'P')}</th>
+                  <th className="py-2 text-center">{tL(lang, '胜/平/负', 'W/D/L')}</th>
+                  <th className="py-2 text-center">{tL(lang, '净胜', 'GD')}</th>
+                  <th className="py-2 pr-3 text-right">{tL(lang, '积分', 'Pts')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60">
@@ -859,7 +944,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                           className="flex items-center gap-2 text-left hover:opacity-85"
                         >
                           <ClubBadge club={c} size="xs" />
-                          <span className={isUser ? 'text-indigo-300 hover:underline' : 'text-slate-200 hover:text-sky-300 hover:underline'}>{c.name}</span>
+                          <span className={isUser ? 'text-indigo-300 hover:underline' : 'text-slate-200 hover:text-sky-300 hover:underline'}>{displayClubName(c, false, lang)}</span>
                         </button>
                       </td>
                       <td className="py-2 text-center text-slate-300">{row.played}</td>
@@ -881,10 +966,14 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
     <div className="space-y-4">
       <div className="bg-gradient-to-br from-indigo-950/70 via-slate-900 to-slate-900 border border-indigo-500/40 rounded-2xl p-4 space-y-2">
         <div className="text-sm font-bold text-white flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-amber-400" /> 欧足联尼翁总部 · 现场抽签仪式大厅
+          <Sparkles className="w-4 h-4 text-amber-400" /> {tL(lang, '欧足联尼翁总部 · 现场抽签仪式大厅', 'UEFA Nyon HQ · Live Draw Hall')}
         </div>
         <p className="text-xs text-slate-300">
-          严格遵循真实欧战瑞士轮后上下半区落位法则（第1/2名分落不同半区、第9-16名种子队对第17-24名非种子队），支持现场逐组揭晓对阵！
+          {tL(
+            lang,
+            '严格遵循真实欧战瑞士轮后上下半区落位法则（第1/2名分落不同半区、第9-16名种子队对第17-24名非种子队），支持现场逐组揭晓对阵！',
+            'Follows the real UEFA Swiss-to-knockout paired bracket rules (1st & 2nd seeded into opposite halves; 9th–16th seeded vs 17th–24th unseeded). Reveal pairings live one by one!'
+          )}
         </p>
       </div>
       {(['ucl', 'uel', 'uecl'] as const).map((id) => {
@@ -895,9 +984,15 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
           <div key={id} className="bg-slate-900/90 border border-indigo-500/40 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <div className="font-bold text-sm text-white">{comp.name} · 淘汰赛抽签仪式</div>
+                <div className="font-bold text-sm text-white">
+                  {displayLeague({ id, name: comp.name }, lang)} · {tL(lang, '淘汰赛抽签仪式', 'Knockout Draw')}
+                </div>
                 <div className="text-[11px] text-indigo-300 mt-0.5">
-                  剩余待抽：{pending.seededIds.length} 对 · 进入现场仪式逐对抽取银/蓝半区对阵
+                  {tL(
+                    lang,
+                    `剩余待抽：${pending.seededIds.length} 对 · 进入现场仪式逐对抽取银/蓝半区对阵`,
+                    `${pending.seededIds.length} ties left to draw · Open the live ceremony to pair each tie.`
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -906,14 +1001,14 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                     onClick={() => onOpenDrawModal(id)}
                     className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black shadow-lg"
                   >
-                    🏆 进入现场抽签仪式
+                    {tL(lang, '🏆 进入现场抽签仪式', '🏆 Open Live Draw')}
                   </button>
                 )}
                 <button
                   onClick={() => onRunEuroDraw(id)}
                   className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
                 >
-                  全部自动抽出
+                  {tL(lang, '全部自动抽出', 'Auto-Draw All')}
                 </button>
               </div>
             </div>
@@ -924,10 +1019,14 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
         <div key={cd.cupId} className="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4 flex items-center justify-between gap-2 flex-wrap">
           <div>
             <div className="font-bold text-sm text-white">
-              {cd.cupName} · {cd.roundName} 淘汰赛抽签
+              {displayLeague({ id: cd.cupId, name: cd.cupName }, lang)} · {displayRoundName(cd.roundName, lang)} {tL(lang, '淘汰赛抽签', 'Draw')}
             </div>
             <div className="text-[11px] text-amber-300 mt-0.5">
-              剩余待抽取球队：{cd.remainingTeams.length} 支（{cd.country} · 开战日 {cd.matchDate}）
+              {tL(
+                lang,
+                `剩余待抽取球队：${cd.remainingTeams.length} 支（${cd.country} · 开战日 ${cd.matchDate}）`,
+                `${cd.remainingTeams.length} teams remaining (${displayCountry(cd.country, lang)} · Matchday ${cd.matchDate})`
+              )}
             </div>
           </div>
           {onOpenCupDraw && (
@@ -935,14 +1034,18 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
               onClick={() => onOpenCupDraw(cd.cupId)}
               className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black shadow-lg"
             >
-              🎱 进入杯赛抽签仪式
+              {tL(lang, '🎱 进入杯赛抽签仪式', '🎱 Open Cup Draw')}
             </button>
           )}
         </div>
       ))}
       {pendingDraws.length === 0 && pendingCupDraws.length === 0 && (
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">
-          当前日期暂无待抽取的淘汰赛签位。各轮杯赛完赛后或1月底欧战瑞士轮收官时开启现场抽签！
+          {tL(
+            lang,
+            '当前日期暂无待抽取的淘汰赛签位。各轮杯赛完赛后或1月底欧战瑞士轮收官时开启现场抽签！',
+            'No draws pending right now. Live draws open after cup rounds conclude and when the UEFA League Phase ends in late January.'
+          )}
         </div>
       )}
     </div>
@@ -974,12 +1077,12 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
         <div className="flex gap-1.5 overflow-x-auto bg-slate-900 p-1.5 rounded-xl border border-slate-800">
           {(
             [
-              ['goals', '全欧射手王'],
-              ['assists', '全欧助攻王'],
-              ['rating', '综合评分榜'],
-              ['xg', '预期进球 xG'],
-              ['cleansheets', '金手套零封'],
-              ['clubvalue', '全欧身价榜']
+              ['goals', tL(lang, '全欧射手王', 'Top Scorers')],
+              ['assists', tL(lang, '全欧助攻王', 'Top Assists')],
+              ['rating', tL(lang, '综合评分榜', 'Avg Rating')],
+              ['xg', tL(lang, '预期进球 xG', 'Expected Goals')],
+              ['cleansheets', tL(lang, '金手套零封', 'Clean Sheets')],
+              ['clubvalue', tL(lang, '全欧身价榜', 'Club Value')]
             ] as const
           ).map(([k, label]) => (
             <button
@@ -996,7 +1099,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
 
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2">
           <div className="text-sm font-bold text-white flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-emerald-400" /> 全欧跨联赛综合风云榜
+            <BarChart3 className="w-4 h-4 text-emerald-400" /> {tL(lang, '全欧跨联赛综合风云榜', 'All-Europe Cross-League Leaders')}
           </div>
           {globalLeaderTab === 'clubvalue' ? (
             <div className="divide-y divide-slate-800/80">
@@ -1010,14 +1113,16 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                   <div className="flex items-center gap-2">
                     <span className="w-5 text-slate-400 font-bold">{idx + 1}</span>
                     <ClubBadge club={item.club} size="xs" />
-                    <span className="font-semibold text-white hover:text-sky-300">{item.club.name}</span>
+                    <span className="font-semibold text-white hover:text-sky-300">{displayClubName(item.club, false, lang)}</span>
                   </div>
                   <span className="font-black text-emerald-400">{formatMoney(item.totalValue)}</span>
                 </button>
               ))}
             </div>
           ) : list.length === 0 ? (
-            <div className="py-6 text-center text-xs text-slate-500">推进比赛日后自动汇总全欧数据</div>
+            <div className="py-6 text-center text-xs text-slate-500">
+              {tL(lang, '推进比赛日后自动汇总全欧数据', 'Advance matchdays to compile Europe-wide stats.')}
+            </div>
           ) : (
             <div className="divide-y divide-slate-800/80">
               {list.map((p, idx) => {
@@ -1031,19 +1136,19 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="w-5 text-slate-400 font-bold">{idx + 1}</span>
                       <PlayerAvatar avatar={p.avatar} primaryColor={pc?.primaryColor} secondaryColor={pc?.secondaryColor} size="sm" />
-                      <span className="font-semibold text-white truncate">{p.name}</span>
-                      <span className="text-[10px] text-slate-400 shrink-0">{pc?.name}</span>
+                      <span className="font-semibold text-white truncate">{displayPlayerName(p, lang)}</span>
+                      <span className="text-[10px] text-slate-400 shrink-0">{displayClubName(pc, false, lang)}</span>
                     </div>
                     <span className="font-black text-emerald-400 shrink-0">
                       {globalLeaderTab === 'goals'
-                        ? `${p.seasonStats.goals}球`
+                        ? `${p.seasonStats.goals}${tL(lang, '球', ' gls')}`
                         : globalLeaderTab === 'assists'
-                          ? `${p.seasonStats.assists}助`
+                          ? `${p.seasonStats.assists}${tL(lang, '助', ' ast')}`
                           : globalLeaderTab === 'rating'
                             ? getAvgRating(p)
                             : globalLeaderTab === 'xg'
                               ? `${p.seasonStats.xgSum.toFixed(2)} xG`
-                              : `${p.seasonStats.cleanSheets}零封`}
+                              : `${p.seasonStats.cleanSheets}${tL(lang, '零封', ' CS')}`}
                     </span>
                   </button>
                 );
@@ -1070,11 +1175,11 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
       <div className="grid grid-cols-5 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
         {(
           [
-            ['leagues', '联赛'],
-            ['europe', '欧冠/欧联'],
-            ['draw', `抽签${totalDrawBadges > 0 ? `(${totalDrawBadges})` : ''}`],
-            ['cup', '杯赛/日程'],
-            ['leaders', '全欧榜']
+            ['leagues', tL(lang, '联赛', 'Leagues')],
+            ['europe', tL(lang, '欧冠/欧联', 'Europe')],
+            ['draw', `${tL(lang, '抽签', 'Draws')}${totalDrawBadges > 0 ? `(${totalDrawBadges})` : ''}`],
+            ['cup', tL(lang, '杯赛/日程', 'Cups')],
+            ['leaders', tL(lang, '全欧榜', 'Leaders')]
           ] as const
         ).map(([key, label]) => (
           <button
@@ -1117,7 +1222,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                     }`}
                   >
                     <LeagueBadge leagueId={matchedLeague?.id} size="xs" />
-                    <span>{selectedTier === 1 ? item.t1 : item.t2}</span>
+                    <span>{selectedTier === 1 ? tL(lang, item.t1, item.t1En) : tL(lang, item.t2, item.t2En)}</span>
                   </button>
                 );
               })}
@@ -1129,7 +1234,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
               }}
               className="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-sky-300 shrink-0"
             >
-              {selectedTier === 1 ? '切二级' : '切顶级'}
+              {selectedTier === 1 ? tL(lang, '切二级', 'Tier 2') : tL(lang, '切顶级', 'Tier 1')}
             </button>
           </div>
 
@@ -1137,11 +1242,11 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
           <div className="grid grid-cols-5 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
             {(
               [
-                ['table', '积分'],
-                ['playerStats', '球员榜'],
-                ['teamStats', '球队榜'],
-                ['fixtures', '赛程'],
-                ['history', '历史']
+                ['table', tL(lang, '积分', 'Table')],
+                ['playerStats', tL(lang, '球员榜', 'Players')],
+                ['teamStats', tL(lang, '球队榜', 'Teams')],
+                ['fixtures', tL(lang, '赛程', 'Fixtures')],
+                ['history', tL(lang, '历史', 'History')]
               ] as const
             ).map(([k, lbl]) => (
               <button
@@ -1175,6 +1280,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
               const cfg = LEAGUE_CONFIGS.find((l) => l.country === item.country && l.tier === 1);
               const act = selectedCupCountry === item.country;
               const hasDraw = Boolean(cfg && state.domesticCupDraws?.[cfg.cupId] && !state.domesticCupDraws[cfg.cupId].completed);
+              const cupLabel = cfg ? displayLeague({ id: cfg.cupId, name: cfg.cupName }, lang) : displayCountry(item.country, lang);
               return (
                 <button
                   key={item.country}
@@ -1185,7 +1291,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                       : 'bg-slate-900 border-slate-800 text-slate-300'
                   }`}
                 >
-                  {cfg?.cupName ?? item.country}{hasDraw ? ' ●' : ''}
+                  {cupLabel}{hasDraw ? ' ●' : ''}
                 </button>
               );
             })}
@@ -1198,21 +1304,29 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
             >
               <div>
                 <div className="text-xs font-black text-amber-300">
-                  🎱 {activeCupDraw.cupName} · {activeCupDraw.roundName} 现场抽签等待主持！
+                  {tL(
+                    lang,
+                    `🎱 ${activeCupDraw.cupName} · ${activeCupDraw.roundName} 现场抽签等待主持！`,
+                    `🎱 ${displayLeague({ id: activeCupDraw.cupId, name: activeCupDraw.cupName }, lang)} · ${displayRoundName(activeCupDraw.roundName, lang)} Live Draw Ready!`
+                  )}
                 </div>
                 <div className="text-[11px] text-slate-300 mt-0.5">
-                  剩余 {activeCupDraw.remainingTeams.length} 支晋级队待配对 · 支持逐队/逐组抽取与上下半区签表
+                  {tL(
+                    lang,
+                    `剩余 ${activeCupDraw.remainingTeams.length} 支晋级队待配对 · 支持逐队/逐组抽取与上下半区签表`,
+                    `${activeCupDraw.remainingTeams.length} teams awaiting draw · Reveal live tie by tie.`
+                  )}
                 </div>
               </div>
               <span className="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-black shrink-0">
-                立即抽签
+                {tL(lang, '立即抽签', 'Start Draw')}
               </span>
             </button>
           )}
 
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
             <div className="text-sm font-bold text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-amber-400" /> {selectedCupCfg.cupName} 淘汰赛
+              <Award className="w-4 h-4 text-amber-400" /> {displayLeague({ id: selectedCupCfg.cupId, name: selectedCupCfg.cupName }, lang)} {tL(lang, '淘汰赛', 'Ties')}
             </div>
             <div className="space-y-1.5 max-h-64 overflow-y-auto">
               {cupFixtures.map((f) => {
@@ -1227,11 +1341,11 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                   >
                     <span className="text-[10px] text-slate-400 w-24 shrink-0">{f.date}</span>
                     <div className="flex items-center gap-2 flex-1 justify-center font-semibold">
-                      <span className={h.id === userClub.id ? 'text-emerald-300' : 'text-slate-200'}>{h.name}</span>
+                      <span className={h.id === userClub.id ? 'text-emerald-300' : 'text-slate-200'}>{displayClubName(h, false, lang)}</span>
                       <span className="px-2 py-0.5 rounded bg-slate-950 text-white font-black">
                         {f.played ? `${f.homeGoals} - ${f.awayGoals}` : 'VS'}
                       </span>
-                      <span className={a.id === userClub.id ? 'text-emerald-300' : 'text-slate-200'}>{a.name}</span>
+                      <span className={a.id === userClub.id ? 'text-emerald-300' : 'text-slate-200'}>{displayClubName(a, false, lang)}</span>
                     </div>
                   </button>
                 );
@@ -1241,7 +1355,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
 
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
             <div className="text-sm font-bold text-white flex items-center gap-2">
-              <CalendarDays className="w-4 h-4 text-emerald-400" /> 本队全赛季赛程
+              <CalendarDays className="w-4 h-4 text-emerald-400" /> {tL(lang, '本队全赛季赛程', 'Club Season Schedule')}
             </div>
             <div className="space-y-1.5 max-h-72 overflow-y-auto">
               {userSchedule.map((f) => {
@@ -1256,14 +1370,14 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                   >
                     <div className="w-36 shrink-0">
                       <div className="font-bold text-slate-300">{f.date}</div>
-                      <div className="text-[10px] text-slate-500 truncate">{f.competitionName}</div>
+                      <div className="text-[10px] text-slate-500 truncate">{displayLeague({ id: f.competitionId, name: f.competitionName }, lang)}</div>
                     </div>
                     <div className="flex items-center gap-2 font-semibold">
-                      <span className={h.id === userClub.id ? 'text-emerald-300' : 'text-slate-200'}>{h.shortName}</span>
+                      <span className={h.id === userClub.id ? 'text-emerald-300' : 'text-slate-200'}>{displayClubName(h, true, lang)}</span>
                       <span className="px-2 py-0.5 rounded bg-slate-950 text-white font-black">
                         {f.played ? `${f.homeGoals} - ${f.awayGoals}` : 'VS'}
                       </span>
-                      <span className={a.id === userClub.id ? 'text-emerald-300' : 'text-slate-200'}>{a.shortName}</span>
+                      <span className={a.id === userClub.id ? 'text-emerald-300' : 'text-slate-200'}>{displayClubName(a, true, lang)}</span>
                     </div>
                   </button>
                 );
@@ -1278,12 +1392,12 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
         <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col overflow-hidden">
           <div className="px-4 pb-3 safe-modal-top border-b border-slate-800 bg-slate-900/95 flex items-center justify-between shrink-0">
             <div className="text-xs font-bold text-emerald-400">
-              {inspectFixture.competitionName} · {inspectFixture.date}
+              {displayLeague({ id: inspectFixture.competitionId, name: inspectFixture.competitionName }, lang)} · {inspectFixture.date}
             </div>
             <button
               onClick={() => setInspectFixture(null)}
               className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-800 text-slate-200 hover:text-white border border-white/10"
-              aria-label="关闭赛报"
+              aria-label={tL(lang, '关闭赛报', 'Close match report')}
             >
               <X className="w-5 h-5" />
             </button>

@@ -19,6 +19,8 @@ import { sortStandings } from '../engine/scheduler';
 import { daysBetween, formatChineseDate, formatMoney, getWeekdayLabel } from '../engine/utils';
 import { ClubBadge, LeagueBadge } from './ClubBadge';
 import { NewsReaderModal } from './NewsReaderModal';
+import { useLang, tL, displayClubName, displayPlayerName, formatDateLocalized } from '../i18n';
+import { displayLeague } from '../i18n/gameLabels';
 
 interface DashboardTabProps {
   state: GameState;
@@ -78,6 +80,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   externalOpenNews,
   onGoToTab
 }) => {
+  const lang = useLang();
   const [newsChannel, setNewsChannel] = useState<'all' | 'inbox' | 'portal'>('inbox');
   const [newsFilter, setNewsFilter] = useState<
     | 'all'
@@ -198,28 +201,38 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
 
   const newsTag = (cat: NewsItem['category']) => {
     const map: Record<NewsItem['category'], { label: string; cls: string }> = {
-      match: { label: '战报', cls: 'bg-emerald-500/20 text-emerald-300' },
-      europe_draw: { label: '欧战抽签', cls: 'bg-indigo-500/20 text-indigo-300' },
-      transfer: { label: '转会', cls: 'bg-sky-500/20 text-sky-300' },
-      loan: { label: '租借', cls: 'bg-cyan-500/20 text-cyan-300' },
-      rumour: { label: '转会流言', cls: 'bg-violet-500/20 text-violet-300' },
-      deadline: { label: '截止日', cls: 'bg-rose-500/25 text-rose-300' },
-      contract: { label: '合约条款', cls: 'bg-amber-500/20 text-amber-300' },
-      scouting: { label: '球探情报', cls: 'bg-lime-500/20 text-lime-300' },
-      training: { label: '训练动态', cls: 'bg-teal-500/20 text-teal-300' },
-      record: { label: '纪录里程碑', cls: 'bg-yellow-500/20 text-yellow-300' },
-      injury: { label: '伤病', cls: 'bg-rose-500/20 text-rose-300' },
-      youth: { label: '青训', cls: 'bg-purple-500/20 text-purple-300' },
-      staff: { label: '职员', cls: 'bg-teal-500/20 text-teal-300' },
-      manager: { label: '主帅', cls: 'bg-amber-500/20 text-amber-300' },
-      board: { label: '董事会', cls: 'bg-slate-700 text-slate-200' },
-      award: { label: '荣誉', cls: 'bg-yellow-500/20 text-yellow-300' },
-      press: { label: '发布会', cls: 'bg-purple-500/20 text-purple-300' },
-      analytics: { label: '分析报告', cls: 'bg-indigo-500/20 text-indigo-300' },
-      finance: { label: '财务商务', cls: 'bg-lime-500/20 text-lime-300' }
+      match: { label: tL(lang, '战报', 'Report'), cls: 'bg-emerald-500/20 text-emerald-300' },
+      europe_draw: { label: tL(lang, '欧战抽签', 'Euro Draw'), cls: 'bg-indigo-500/20 text-indigo-300' },
+      transfer: { label: tL(lang, '转会', 'Transfer'), cls: 'bg-sky-500/20 text-sky-300' },
+      loan: { label: tL(lang, '租借', 'Loan'), cls: 'bg-cyan-500/20 text-cyan-300' },
+      rumour: { label: tL(lang, '转会流言', 'Rumour'), cls: 'bg-violet-500/20 text-violet-300' },
+      deadline: { label: tL(lang, '截止日', 'Deadline'), cls: 'bg-rose-500/25 text-rose-300' },
+      contract: { label: tL(lang, '合约条款', 'Contract'), cls: 'bg-amber-500/20 text-amber-300' },
+      scouting: { label: tL(lang, '球探情报', 'Scouting'), cls: 'bg-lime-500/20 text-lime-300' },
+      training: { label: tL(lang, '训练动态', 'Training'), cls: 'bg-teal-500/20 text-teal-300' },
+      record: { label: tL(lang, '纪录里程碑', 'Record'), cls: 'bg-yellow-500/20 text-yellow-300' },
+      injury: { label: tL(lang, '伤病', 'Injury'), cls: 'bg-rose-500/20 text-rose-300' },
+      youth: { label: tL(lang, '青训', 'Youth'), cls: 'bg-purple-500/20 text-purple-300' },
+      staff: { label: tL(lang, '职员', 'Staff'), cls: 'bg-teal-500/20 text-teal-300' },
+      manager: { label: tL(lang, '主帅', 'Manager'), cls: 'bg-amber-500/20 text-amber-300' },
+      board: { label: tL(lang, '董事会', 'Board'), cls: 'bg-slate-700 text-slate-200' },
+      award: { label: tL(lang, '荣誉', 'Award'), cls: 'bg-yellow-500/20 text-yellow-300' },
+      press: { label: tL(lang, '发布会', 'Press'), cls: 'bg-purple-500/20 text-purple-300' },
+      analytics: { label: tL(lang, '分析报告', 'Analytics'), cls: 'bg-indigo-500/20 text-indigo-300' },
+      finance: { label: tL(lang, '财务商务', 'Finance'), cls: 'bg-lime-500/20 text-lime-300' }
     };
-    const m = map[cat] ?? { label: '动态', cls: 'bg-slate-700 text-slate-200' };
+    const m = map[cat] ?? { label: tL(lang, '动态', 'Update'), cls: 'bg-slate-700 text-slate-200' };
     return <span className={`text-[10px] px-1.5 py-0.5 rounded font-semibold ${m.cls}`}>{m.label}</span>;
+  };
+
+  const deadlineWindowLabel = (label: string) => {
+    if (lang !== 'en') return label;
+    return label
+      .replace('夏窗截止日', 'Summer Deadline Day')
+      .replace('冬窗截止日', 'Winter Deadline Day')
+      .replace('夏季转会窗截止日', 'Summer Deadline Day')
+      .replace('冬季转会窗截止日', 'Winter Deadline Day')
+      .replace('转会截止日', 'Deadline Day');
   };
 
   const pendingBoardMeeting =
@@ -234,29 +247,57 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         >
           <div className="text-xs text-rose-100 font-black flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-rose-300 shrink-0" />
-            <span>必席董事会：{pendingBoardMeeting.title}（未完成出席前无法推进日程）</span>
+            <span>
+              {tL(
+                lang,
+                `必席董事会：${pendingBoardMeeting.title}（未完成出席前无法推进日程）`,
+                `Mandatory Board Meeting: ${pendingBoardMeeting.title} (Attend before advancing)`
+              )}
+            </span>
           </div>
-          <span className="text-xs font-black text-rose-200 shrink-0">立即参会 →</span>
+          <span className="text-xs font-black text-rose-200 shrink-0">{tL(lang, '立即参会 →', 'Attend →')}</span>
         </button>
       )}
       {/* Real Daily Calendar & Matchday / Non-Matchday Card */}
       {state.seasonEnded ? (
         <div className="bg-gradient-to-br from-amber-600/20 via-slate-900 to-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-3">
           <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
-            <Trophy className="w-5 h-5" /> {state.season}/{String(state.season + 1).slice(-2)} 赛季圆满收官！
+            <Trophy className="w-5 h-5" />{' '}
+            {tL(
+              lang,
+              `${state.season}/${String(state.season + 1).slice(-2)} 赛季圆满收官！`,
+              `${state.season}/${String(state.season + 1).slice(-2)} Season Complete!`
+            )}
           </div>
           <p className="text-xs text-slate-300 leading-relaxed">
-            本赛季所有国内与欧战赛事已结束，球队最终位列{' '}
-            <span className="font-bold text-white">
-              {league?.name ?? '联赛'} 第 {rank || '-'} 名
-            </span>
-            （{userRow?.points ?? 0} 分）。立即开启新赛季，体验跨赛季升降级、青训成长与历史归档！
+            {lang === 'en' ? (
+              <>
+                All domestic and European competitions have concluded. You finished{' '}
+                <span className="font-bold text-white">
+                  #{rank || '-'} in {league ? displayLeague(league, lang) : 'the League'}
+                </span>{' '}
+                ({userRow?.points ?? 0} pts). Start the next campaign with promotion, relegation, youth development, and archived records!
+              </>
+            ) : (
+              <>
+                本赛季所有国内与欧战赛事已结束，球队最终位列{' '}
+                <span className="font-bold text-white">
+                  {league?.name ?? '联赛'} 第 {rank || '-'} 名
+                </span>
+                （{userRow?.points ?? 0} 分）。立即开启新赛季，体验跨赛季升降级、青训成长与历史归档！
+              </>
+            )}
           </p>
           <button
             onClick={onStartNextSeason}
             className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-lg"
           >
-            <Sparkles className="w-4 h-4" /> 开启 {state.season + 1}/{String(state.season + 2).slice(-2)} 新赛季
+            <Sparkles className="w-4 h-4" />{' '}
+            {tL(
+              lang,
+              `开启 ${state.season + 1}/${String(state.season + 2).slice(-2)} 新赛季`,
+              `Start ${state.season + 1}/${String(state.season + 2).slice(-2)} Season`
+            )}
           </button>
         </div>
       ) : (
@@ -272,7 +313,9 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           <div className="relative flex items-center justify-between text-xs">
             <span className="text-emerald-300 font-bold flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5" />
-              {formatChineseDate(state.currentDate)} · {getWeekdayLabel(state.currentDate)}
+              {lang === 'en'
+                ? formatDateLocalized(state.currentDate, 'en')
+                : `${formatChineseDate(state.currentDate)} · ${getWeekdayLabel(state.currentDate)}`}
             </span>
             <span
               className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] backdrop-blur-sm ${
@@ -282,10 +325,10 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
               }`}
             >
               {todayUserFixture
-                ? '今天是比赛日！'
+                ? tL(lang, '今天是比赛日！', 'Matchday!')
                 : daysUntilNext !== null
-                  ? `距下场还有 ${daysUntilNext} 天`
-                  : '休赛期训练日'}
+                  ? tL(lang, `距下场还有 ${daysUntilNext} 天`, `Next match in ${daysUntilNext}d`)
+                  : tL(lang, '休赛期训练日', 'Off-season')}
             </span>
           </div>
 
@@ -299,9 +342,9 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                 <ClubBadge club={isHome ? club : oppClub} size="md" />
                 <div className="min-w-0">
                   <div className="font-black text-xs sm:text-sm text-white leading-tight break-words drop-shadow">
-                    {isHome ? club.name : oppClub.name}
+                    {displayClubName(isHome ? club : oppClub, false, lang)}
                   </div>
-                  <div className="text-[9px] text-slate-300 hidden sm:block">主场</div>
+                  <div className="text-[9px] text-slate-300 hidden sm:block">{tL(lang, '主场', 'Home')}</div>
                 </div>
               </button>
 
@@ -310,14 +353,14 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                   {displayFixture.competitionType !== 'friendly' && (
                     <LeagueBadge
                       leagueId={displayFixture.competitionId}
-                      name={displayFixture.competitionName}
+                      name={displayLeague({ id: displayFixture.competitionId, name: displayFixture.competitionName }, lang)}
                       size="xs"
                     />
                   )}
                   <span>
-                    {displayFixture.competitionName}
+                    {displayLeague({ id: displayFixture.competitionId, name: displayFixture.competitionName }, lang)}
                     {displayFixture.round > 0 && displayFixture.competitionType !== 'friendly'
-                      ? ` · 第${displayFixture.round}轮`
+                      ? tL(lang, ` · 第${displayFixture.round}轮`, ` · R${displayFixture.round}`)
                       : ''}
                   </span>
                 </div>
@@ -332,9 +375,9 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
               >
                 <div className="min-w-0 sm:text-right">
                   <div className="font-black text-xs sm:text-sm text-white leading-tight break-words drop-shadow">
-                    {isHome ? oppClub.name : club.name}
+                    {displayClubName(isHome ? oppClub : club, false, lang)}
                   </div>
-                  <div className="text-[9px] text-slate-300 hidden sm:block">客场</div>
+                  <div className="text-[9px] text-slate-300 hidden sm:block">{tL(lang, '客场', 'Away')}</div>
                 </div>
                 <ClubBadge club={isHome ? oppClub : club} size="md" />
               </button>
@@ -347,26 +390,29 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                 onClick={() => onPlayMatch(todayUserFixture)}
                 className="col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20"
               >
-                <Play className="w-4 h-4 fill-white" /> 进入 3D 比赛日
+                <Play className="w-4 h-4 fill-white" /> {tL(lang, '进入 3D 比赛日', 'Play 3D Match')}
               </button>
               <button
                 onClick={() => onQuickSimulateMatch(todayUserFixture)}
                 className="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1 border border-slate-700"
               >
-                <FastForward className="w-3.5 h-3.5" /> 速算本场
+                <FastForward className="w-3.5 h-3.5" /> {tL(lang, '速算本场', 'Quick Sim')}
               </button>
             </div>
           ) : (
             <div className="space-y-2">
               <div className="flex items-center justify-between text-[11px] px-1 text-slate-400">
                 <span className="truncate">
-                  {state.dailyTraining.autoTraining !== false ? '✅ 自动训练托管中' : '训练日手动配置'} · 熟练度 {Math.round(club.tacticalFamiliarity)}%
+                  {state.dailyTraining.autoTraining !== false
+                    ? tL(lang, '✅ 自动训练托管中', '✅ Auto-Training Active')
+                    : tL(lang, '训练日手动配置', 'Manual Training')}{' '}
+                  · {tL(lang, '熟练度', 'Familiarity')} {Math.round(club.tacticalFamiliarity)}%
                 </span>
                 <button
                   onClick={() => onGoToTab('tactics', 'training')}
                   className="text-emerald-400 hover:underline font-bold shrink-0 ml-2"
                 >
-                  配置训练 →
+                  {tL(lang, '配置训练 →', 'Training →')}
                 </button>
               </div>
 
@@ -375,23 +421,31 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                 <div className="bg-gradient-to-r from-rose-600/25 via-amber-600/20 to-slate-900 border border-amber-400/60 rounded-xl p-3 space-y-2.5">
                   <div className="text-xs font-black text-amber-300 flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4" />
-                    今日为 {state.deadlineDay.windowLabel}！是否参与压哨按小时推进谈判？
+                    {tL(
+                      lang,
+                      `今日为 ${state.deadlineDay.windowLabel}！是否参与压哨按小时推进谈判？`,
+                      `Today is ${deadlineWindowLabel(state.deadlineDay.windowLabel)}! Join live hour-by-hour negotiations?`
+                    )}
                   </div>
                   <div className="text-[11px] text-slate-300 leading-relaxed">
-                    加入截止日大厅后，时间将从 09:00 按小时实时流转至 23:00 关窗，所有报价 1 小时内获批，并推送实时转会流与压哨求购传真。
+                    {tL(
+                      lang,
+                      '加入截止日大厅后，时间将从 09:00 按小时实时流转至 23:00 关窗，所有报价 1 小时内获批，并推送实时转会流与压哨求购传真。',
+                      'Step into the Deadline Day Hub: time advances hourly from 09:00 to 23:00, bids resolve within an hour, and live rumours & last-minute offers roll in.'
+                    )}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => onDecideDeadlineDay?.(true)}
                       className="py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs"
                     >
-                      加入截止日大厅 (按小时)
+                      {tL(lang, '加入截止日大厅 (按小时)', 'Join Deadline Hub (Hourly)')}
                     </button>
                     <button
                       onClick={() => onDecideDeadlineDay?.(false)}
                       className="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700"
                     >
-                      跳过截止日 (委托总监)
+                      {tL(lang, '跳过截止日 (委托总监)', 'Skip (Delegate to DoF)')}
                     </button>
                   </div>
                 </div>
@@ -399,10 +453,15 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                 <div className="bg-gradient-to-r from-rose-950/60 via-slate-900 to-amber-950/40 border border-rose-500/50 rounded-xl p-3 space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-black text-rose-300">
-                      ⏰ {state.deadlineDay.windowLabel} · 当前 {String(state.deadlineDay.currentHour).padStart(2, '0')}:00
+                      ⏰ {deadlineWindowLabel(state.deadlineDay.windowLabel)} · {tL(lang, '当前', 'Time')}{' '}
+                      {String(state.deadlineDay.currentHour).padStart(2, '0')}:00
                     </span>
                     <span className="text-[11px] font-bold text-amber-300">
-                      距关窗剩余 {Math.max(0, 23 - state.deadlineDay.currentHour)} 小时
+                      {tL(
+                        lang,
+                        `距关窗剩余 ${Math.max(0, 23 - state.deadlineDay.currentHour)} 小时`,
+                        `${Math.max(0, 23 - state.deadlineDay.currentHour)}h left until close`
+                      )}
                     </span>
                   </div>
                   <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -418,13 +477,17 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                       onClick={() => onAdvanceDeadlineHour?.()}
                       className="col-span-2 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow-lg"
                     >
-                      ⚡ 推进 1 小时（至 {String(Math.min(23, state.deadlineDay.currentHour + 1)).padStart(2, '0')}:00）
+                      {tL(
+                        lang,
+                        `⚡ 推进 1 小时（至 ${String(Math.min(23, state.deadlineDay.currentHour + 1)).padStart(2, '0')}:00）`,
+                        `⚡ Advance 1h (to ${String(Math.min(23, state.deadlineDay.currentHour + 1)).padStart(2, '0')}:00)`
+                      )}
                     </button>
                     <button
                       onClick={() => onGoToTab('transfers')}
                       className="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-amber-500/40"
                     >
-                      压哨谈判室 →
+                      {tL(lang, '压哨谈判室 →', 'Deal Room →')}
                     </button>
                   </div>
                 </div>
@@ -434,13 +497,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                     onClick={onContinueToNextEvent}
                     className="col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg"
                   >
-                    <FastForward className="w-4 h-4" /> 继续（推进至下一比赛/事件）
+                    <FastForward className="w-4 h-4" /> {tL(lang, '继续（推进至下一比赛/事件）', 'Continue to Next Event')}
                   </button>
                   <button
                     onClick={onAdvanceOneDay}
                     className="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1 border border-slate-700"
                   >
-                    <StepForward className="w-3.5 h-3.5" /> 推进1天
+                    <StepForward className="w-3.5 h-3.5" /> {tL(lang, '推进1天', '+1 Day')}
                   </button>
                 </div>
               )}
@@ -457,9 +520,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         >
           <div className="text-xs text-rose-200 font-bold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-            您已被董事会解除主教练职务！请立即前往「俱乐部 → 执教跳槽」应聘空缺帅位！
+            {tL(
+              lang,
+              '您已被董事会解除主教练职务！请立即前往「俱乐部 → 执教跳槽」应聘空缺帅位！',
+              'You have been sacked by the board! Head to Club → Jobs to apply for vacant roles.'
+            )}
           </div>
-          <span className="text-xs font-bold text-rose-300 shrink-0">求职 →</span>
+          <span className="text-xs font-bold text-rose-300 shrink-0">{tL(lang, '求职 →', 'Jobs →')}</span>
         </button>
       )}
 
@@ -475,10 +542,18 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           <div className="text-xs text-amber-100 font-bold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
             {(club.boardWarningLevel ?? 0) >= 2
-              ? '【董事会最后通牒】若近期战绩持续低迷将触发解雇，请立刻调整战术抢分！'
-              : `【执教信心预警】董事会信心滑落至 ${club.boardConfidence}%，请尽快回升战绩。`}
+              ? tL(
+                  lang,
+                  '【董事会最后通牒】若近期战绩持续低迷将触发解雇，请立刻调整战术抢分！',
+                  '[Board Ultimatum] Results must improve immediately or you face the sack!'
+                )
+              : tL(
+                  lang,
+                  `【执教信心预警】董事会信心滑落至 ${club.boardConfidence}%，请尽快回升战绩。`,
+                  `[Job Security Warning] Board confidence has dropped to ${club.boardConfidence}%. Turn form around soon.`
+                )}
           </div>
-          <span className="text-xs font-bold text-amber-300 shrink-0">查看 →</span>
+          <span className="text-xs font-bold text-amber-300 shrink-0">{tL(lang, '查看 →', 'View →')}</span>
         </button>
       )}
 
@@ -489,20 +564,26 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
             className="text-xs text-amber-200 font-bold flex items-center gap-2 text-left flex-1 min-w-0"
           >
             <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
-            <span className="truncate">年度足坛荣誉颁奖盛典：{pendingCeremonies[0].awardName}！点击领奖</span>
+            <span className="truncate">
+              {tL(
+                lang,
+                `年度足坛荣誉颁奖盛典：${pendingCeremonies[0].awardName}！点击领奖`,
+                `Annual Awards Ceremony: ${pendingCeremonies[0].awardName}! Tap to claim`
+              )}
+            </span>
           </button>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => onOpenCeremony?.(pendingCeremonies[0].id)}
               className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-black"
             >
-              领奖
+              {tL(lang, '领奖', 'Claim')}
             </button>
             <button
               onClick={() => onDismissCeremony?.(pendingCeremonies[0].id)}
               className="px-2 py-1 rounded-lg bg-slate-800/80 text-slate-300 text-xs font-bold border border-slate-700"
             >
-              关闭
+              {tL(lang, '关闭', 'Close')}
             </button>
           </div>
         </div>
@@ -513,8 +594,10 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           <div className="text-xs text-purple-200 font-bold flex items-center gap-2">
             <Award className="w-4 h-4 text-purple-300 shrink-0" />
             <span>
-              {pendingPressSessions[0].phase === 'pre_match' ? '赛前新闻发布会' : '赛后新闻发布会'}：
-              {pendingPressSessions[0].title}
+              {pendingPressSessions[0].phase === 'pre_match'
+                ? tL(lang, '赛前新闻发布会', 'Pre-Match Press Conference')
+                : tL(lang, '赛后新闻发布会', 'Post-Match Press Conference')}
+              ：{pendingPressSessions[0].title}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -522,13 +605,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
               onClick={() => onOpenPressSession?.(pendingPressSessions[0].id)}
               className="py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-black"
             >
-              亲自出席 (5题)
+              {tL(lang, '亲自出席 (5题)', 'Attend (5 Qs)')}
             </button>
             <button
               onClick={() => onDelegatePressSession?.(pendingPressSessions[0].id)}
               className="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold"
             >
-              委托助教出席
+              {tL(lang, '委托助教出席', 'Send Assistant')}
             </button>
           </div>
         </div>
@@ -543,9 +626,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         >
           <div className="text-xs text-indigo-200 font-bold flex items-center gap-2">
             <Award className="w-4 h-4 text-indigo-400 shrink-0" />
-            欧战淘汰赛抽签仪式已就绪！点击直接主持现场抽签与上下半区落位
+            {tL(
+              lang,
+              '欧战淘汰赛抽签仪式已就绪！点击直接主持现场抽签与上下半区落位',
+              'European knockout draw is ready! Tap to host the live draw and bracket placement'
+            )}
           </div>
-          <span className="text-xs font-bold text-indigo-300 shrink-0">主持抽签 →</span>
+          <span className="text-xs font-bold text-indigo-300 shrink-0">{tL(lang, '主持抽签 →', 'Host Draw →')}</span>
         </button>
       )}
 
@@ -558,9 +645,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         >
           <div className="text-xs text-amber-200 font-bold flex items-center gap-2">
             <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
-            {pendingCupDraws[0].cupName} {pendingCupDraws[0].roundName} 现场抽签已开启！决定上下半区淘汰对阵
+            {tL(
+              lang,
+              `${pendingCupDraws[0].cupName} ${pendingCupDraws[0].roundName} 现场抽签已开启！决定上下半区淘汰对阵`,
+              `${displayLeague({ id: pendingCupDraws[0].cupId, name: pendingCupDraws[0].cupName }, 'en')} ${pendingCupDraws[0].roundName} live draw is open!`
+            )}
           </div>
-          <span className="text-xs font-bold text-amber-300 shrink-0">主持杯赛抽签 →</span>
+          <span className="text-xs font-bold text-amber-300 shrink-0">{tL(lang, '主持杯赛抽签 →', 'Host Cup Draw →')}</span>
         </button>
       )}
 
@@ -571,9 +662,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         >
           <div className="text-xs text-amber-200 font-bold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
-            租借期满买断条款待裁决（共 {state.pendingLoanDecisions?.length} 名球员）：激活买断或退回原队
+            {tL(
+              lang,
+              `租借期满买断条款待裁决（共 ${state.pendingLoanDecisions?.length} 名球员）：激活买断或退回原队`,
+              `${state.pendingLoanDecisions?.length} loan buyout option(s) pending: trigger or return`
+            )}
           </div>
-          <span className="text-xs font-bold text-amber-300 shrink-0">立即裁决 →</span>
+          <span className="text-xs font-bold text-amber-300 shrink-0">{tL(lang, '立即裁决 →', 'Decide →')}</span>
         </button>
       )}
 
@@ -582,6 +677,10 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           (p) => p.clubId === club.id && Boolean(p.unhappiness)
         );
         if (unhappy.length === 0) return null;
+        const unhappyNames = unhappy
+          .map((u) => displayPlayerName(u, lang))
+          .slice(0, 2)
+          .join(lang === 'en' ? ', ' : '、');
         return (
           <button
             onClick={() => onSelectPlayer(unhappy[0])}
@@ -589,9 +688,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           >
             <div className="text-xs text-rose-200 font-bold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-              更衣室情绪警告：{unhappy.map((u) => u.name).slice(0, 2).join('、')} 对上场时间不满
+              {tL(
+                lang,
+                `更衣室情绪警告：${unhappyNames} 对上场时间不满`,
+                `Dressing-room alert: ${unhappyNames} unhappy with playing time`
+              )}
             </div>
-            <span className="text-xs font-bold text-rose-300 shrink-0">沟通处理 →</span>
+            <span className="text-xs font-bold text-rose-300 shrink-0">{tL(lang, '沟通处理 →', 'Discuss →')}</span>
           </button>
         );
       })()}
@@ -603,9 +706,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         >
           <div className="text-xs text-amber-200 font-bold flex items-center gap-2">
             <Briefcase className="w-4 h-4 text-amber-400" />
-            收到 {pendingJobOffers.length} 份俱乐部高薪执教邀请！点击查看跳槽机会
+            {tL(
+              lang,
+              `收到 ${pendingJobOffers.length} 份俱乐部高薪执教邀请！点击查看跳槽机会`,
+              `${pendingJobOffers.length} managerial job offer(s) waiting! Tap to review`
+            )}
           </div>
-          <span className="text-xs font-bold text-amber-300 shrink-0">查看 →</span>
+          <span className="text-xs font-bold text-amber-300 shrink-0">{tL(lang, '查看 →', 'View →')}</span>
         </button>
       )}
 
@@ -615,9 +722,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           className="w-full bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-3 flex items-center justify-between text-left"
         >
           <div className="text-xs text-emerald-200 font-semibold">
-            您有 {pendingIncomingOffers.length} 份待处理的转会/租借报价！
+            {tL(
+              lang,
+              `您有 ${pendingIncomingOffers.length} 份待处理的转会/租借报价！`,
+              `You have ${pendingIncomingOffers.length} pending transfer/loan offer(s)!`
+            )}
           </div>
-          <span className="text-xs font-bold text-emerald-400">处理 →</span>
+          <span className="text-xs font-bold text-emerald-400">{tL(lang, '处理 →', 'Review →')}</span>
         </button>
       )}
 
@@ -629,15 +740,22 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         >
           <div className="min-w-0">
             <div className="text-[10px] text-slate-400 flex items-center gap-1 truncate">
-              <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" /> {league?.name ?? '联赛排名'}
+              <TrendingUp className="w-3 h-3 text-emerald-400 shrink-0" />{' '}
+              {league ? displayLeague(league, lang) : tL(lang, '联赛排名', 'League Table')}
             </div>
             <div className="text-sm font-black text-white mt-0.5">
-              第 {rank || '-'} 名{' '}
-              <span className="text-[11px] font-semibold text-slate-400">({userRow?.points ?? 0}分)</span>
+              {tL(lang, `第 ${rank || '-'} 名`, `#${rank || '-'}`)}{' '}
+              <span className="text-[11px] font-semibold text-slate-400">
+                {tL(lang, `(${userRow?.points ?? 0}分)`, `(${userRow?.points ?? 0} pts)`)}
+              </span>
             </div>
           </div>
           <span className="text-[10px] text-slate-400 shrink-0">
-            {userRow?.won ?? 0}胜{userRow?.drawn ?? 0}平{userRow?.lost ?? 0}负
+            {tL(
+              lang,
+              `${userRow?.won ?? 0}胜${userRow?.drawn ?? 0}平${userRow?.lost ?? 0}负`,
+              `${userRow?.won ?? 0}W ${userRow?.drawn ?? 0}D ${userRow?.lost ?? 0}L`
+            )}
           </span>
         </button>
 
@@ -647,12 +765,12 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         >
           <div className="min-w-0">
             <div className="text-[10px] text-slate-400 flex items-center gap-1">
-              <Wallet className="w-3 h-3 text-sky-400 shrink-0" /> 资金与预算
+              <Wallet className="w-3 h-3 text-sky-400 shrink-0" /> {tL(lang, '资金与预算', 'Club Finances')}
             </div>
             <div className="text-sm font-black text-white mt-0.5">{formatMoney(club.balance)}</div>
           </div>
           <span className="text-[10px] text-emerald-400 font-bold shrink-0">
-            预算 {formatMoney(club.transferBudget)}
+            {tL(lang, '预算', 'Budget')} {formatMoney(club.transferBudget)}
           </span>
         </button>
       </div>
@@ -662,13 +780,14 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         <div className="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
           <div className="text-sm font-bold text-white flex items-center gap-1.5 min-w-0">
             <Bell className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="truncate">新闻与媒体中心</span>
+            <span className="truncate">{tL(lang, '新闻与媒体中心', 'Inbox & Media Hub')}</span>
           </div>
           <button
             onClick={onMarkAllNewsRead}
             className="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-xs font-bold text-emerald-300"
           >
-            一键全部已读{unreadCount > 0 ? ` (${unreadCount})` : ''}
+            {tL(lang, '一键全部已读', 'Mark All Read')}
+            {unreadCount > 0 ? ` (${unreadCount})` : ''}
           </button>
         </div>
 
@@ -676,9 +795,9 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         <div className="px-3 pt-2.5 pb-1.5 bg-slate-950/55 border-b border-slate-800/70 grid grid-cols-3 gap-1.5">
           {(
             [
-              ['inbox', `收件箱${unreadInboxCount > 0 ? ` (${unreadInboxCount})` : ''}`],
-              ['portal', `足坛资讯${unreadPortalCount > 0 ? ` (${unreadPortalCount})` : ''}`],
-              ['all', `全部 (${unreadCount})`]
+              ['inbox', `${tL(lang, '收件箱', 'Inbox')}${unreadInboxCount > 0 ? ` (${unreadInboxCount})` : ''}`],
+              ['portal', `${tL(lang, '足坛资讯', 'Portal')}${unreadPortalCount > 0 ? ` (${unreadPortalCount})` : ''}`],
+              ['all', `${tL(lang, '全部', 'All')} (${unreadCount})`]
             ] as const
           ).map(([ch, lbl]) => (
             <button
@@ -701,18 +820,18 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         <div className="px-3 py-2 border-b border-slate-800/70 grid grid-cols-4 sm:grid-cols-6 gap-1.5 bg-slate-950/40">
           {(
             [
-              ['all', '全部'],
-              ['unread', `未读(${unreadCount})`],
-              ['match', '战报'],
-              ['transfer', '转会流言'],
-              ['staff', '职员医疗'],
-              ['scouting', '球探训练'],
-              ['analytics', '数据分析'],
-              ['finance', '财务商务'],
-              ['award', '荣誉奖项'],
-              ['europe_draw', '欧战抽签'],
-              ['press', '发布会'],
-              ['manager', '合约管理']
+              ['all', tL(lang, '全部', 'All')],
+              ['unread', `${tL(lang, '未读', 'Unread')}(${unreadCount})`],
+              ['match', tL(lang, '战报', 'Matches')],
+              ['transfer', tL(lang, '转会流言', 'Transfers')],
+              ['staff', tL(lang, '职员医疗', 'Staff/Med')],
+              ['scouting', tL(lang, '球探训练', 'Scouting')],
+              ['analytics', tL(lang, '数据分析', 'Analytics')],
+              ['finance', tL(lang, '财务商务', 'Finance')],
+              ['award', tL(lang, '荣誉奖项', 'Awards')],
+              ['europe_draw', tL(lang, '欧战抽签', 'Euro Draws')],
+              ['press', tL(lang, '发布会', 'Press')],
+              ['manager', tL(lang, '合约管理', 'Admin')]
             ] as const
           ).map(([k, label]) => (
             <button
@@ -731,7 +850,9 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
 
         <div className="divide-y divide-slate-800/80 max-h-[400px] overflow-y-auto">
           {filteredNews.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-500">该分类暂无新闻动态</div>
+            <div className="p-6 text-center text-xs text-slate-500">
+              {tL(lang, '该分类暂无新闻动态', 'No items in this category')}
+            </div>
           ) : (
             filteredNews.map((item) => (
               <button
@@ -755,7 +876,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                     )}
                     {isItemActionRequired(item) && (
                       <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-500 text-white shrink-0">
-                        待处理
+                        {tL(lang, '待处理', 'Action')}
                       </span>
                     )}
                     {newsTag(item.category)}

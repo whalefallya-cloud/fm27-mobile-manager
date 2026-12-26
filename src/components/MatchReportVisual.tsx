@@ -1,6 +1,7 @@
 import React from 'react';
 import { Activity, Award, Clock, Flame, Shield, Sparkles } from 'lucide-react';
 import type { Club, MatchReportData } from '../types/game';
+import { displayClubName, displayPlayerName, tL, useLang } from '../i18n';
 import { ClubBadge } from './ClubBadge';
 
 interface MatchReportVisualProps {
@@ -18,6 +19,7 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
   awayScore,
   report
 }) => {
+  const lang = useLang();
   const awayPoss = 100 - report.homePoss;
 
   const statRows: {
@@ -27,13 +29,13 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
     hPct: number;
   }[] = [
     {
-      label: '控球率 (%)',
+      label: tL(lang, '控球率 (%)', 'Possession (%)'),
       home: `${report.homePoss}%`,
       away: `${awayPoss}%`,
       hPct: report.homePoss
     },
     {
-      label: '预期进球 (xG)',
+      label: tL(lang, '预期进球 (xG)', 'Expected Goals (xG)'),
       home: report.homeXG.toFixed(2),
       away: report.awayXG.toFixed(2),
       hPct:
@@ -42,7 +44,7 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
           : 50
     },
     {
-      label: '射门 / 射正',
+      label: tL(lang, '射门 / 射正', 'Shots (On Target)'),
       home: `${report.homeShots} (${report.homeShotsOnTarget})`,
       away: `${report.awayShots} (${report.awayShotsOnTarget})`,
       hPct:
@@ -51,7 +53,7 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
           : 50
     },
     {
-      label: '绝佳得分机会',
+      label: tL(lang, '绝佳得分机会', 'Big Chances'),
       home: report.homeBigChances,
       away: report.awayBigChances,
       hPct:
@@ -60,7 +62,7 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
           : 50
     },
     {
-      label: '角球数',
+      label: tL(lang, '角球数', 'Corners'),
       home: report.homeCorners,
       away: report.awayCorners,
       hPct:
@@ -69,9 +71,13 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
           : 50
     },
     {
-      label: '犯规 / 黄红牌',
-      home: `${report.homeFouls} (${report.homeYellows}黄${report.homeReds > 0 ? `${report.homeReds}红` : ''})`,
-      away: `${report.awayFouls} (${report.awayYellows}黄${report.awayReds > 0 ? `${report.awayReds}红` : ''})`,
+      label: tL(lang, '犯规 / 黄红牌', 'Fouls (Cards)'),
+      home: lang === 'en'
+        ? `${report.homeFouls} (${report.homeYellows}Y${report.homeReds > 0 ? ` ${report.homeReds}R` : ''})`
+        : `${report.homeFouls} (${report.homeYellows}黄${report.homeReds > 0 ? `${report.homeReds}红` : ''})`,
+      away: lang === 'en'
+        ? `${report.awayFouls} (${report.awayYellows}Y${report.awayReds > 0 ? ` ${report.awayReds}R` : ''})`
+        : `${report.awayFouls} (${report.awayYellows}黄${report.awayReds > 0 ? `${report.awayReds}红` : ''})`,
       hPct:
         report.homeFouls + report.awayFouls > 0
           ? (report.homeFouls / (report.homeFouls + report.awayFouls)) * 100
@@ -85,13 +91,17 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
       <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800/80">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <ClubBadge club={homeClub} size="sm" />
-          <span className="text-xs sm:text-sm font-black text-white truncate">{homeClub.name}</span>
+          <span className="text-xs sm:text-sm font-black text-white truncate">
+            {displayClubName(homeClub, false, lang)}
+          </span>
         </div>
         <div className="px-3 py-1 rounded-xl bg-slate-900 border border-emerald-500/40 text-lg font-black text-white shrink-0">
           {homeScore} : {awayScore}
         </div>
         <div className="flex items-center justify-end gap-2 min-w-0 flex-1">
-          <span className="text-xs sm:text-sm font-black text-white truncate text-right">{awayClub.name}</span>
+          <span className="text-xs sm:text-sm font-black text-white truncate text-right">
+            {displayClubName(awayClub, false, lang)}
+          </span>
           <ClubBadge club={awayClub} size="sm" />
         </div>
       </div>
@@ -100,12 +110,13 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
       <div className="flex items-center justify-between flex-wrap gap-2 text-[11px]">
         {report.matchToneLabel && (
           <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 font-semibold flex items-center gap-1">
-            <Flame className="w-3 h-3" /> 比赛基调：{report.matchToneLabel}
+            <Flame className="w-3 h-3" /> {tL(lang, '比赛基调：', 'Match Story: ')}{report.matchToneLabel}
           </span>
         )}
         {report.mvpName && (
           <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 font-bold flex items-center gap-1">
-            <Award className="w-3 h-3" /> 全场MVP：{report.mvpName} ({report.mvpRating?.toFixed(1)}分)
+            <Award className="w-3 h-3" /> {tL(lang, '全场MVP：', 'POTM: ')}
+            {displayPlayerName({ name: report.mvpName }, lang)} ({report.mvpRating?.toFixed(1)}{tL(lang, '分', '')})
           </span>
         )}
       </div>
@@ -113,7 +124,7 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
       {/* Visual Dual Comparison Bars */}
       <div className="space-y-2.5 pt-1">
         <div className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
-          <Activity className="w-3.5 h-3.5 text-emerald-400" /> 赛后技术统计对比可视化
+          <Activity className="w-3.5 h-3.5 text-emerald-400" /> {tL(lang, '赛后技术统计对比可视化', 'Match Statistics')}
         </div>
         {statRows.map((row) => (
           <div key={row.label} className="space-y-1 text-[11px]">
@@ -139,7 +150,7 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
       {report.narrativeSummary.length > 0 && (
         <div className="space-y-1.5 pt-2 border-t border-slate-800/80">
           <div className="text-[11px] font-bold text-slate-300 flex items-center gap-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" /> 比赛进程战术总结
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" /> {tL(lang, '比赛进程战术总结', 'Tactical Summary')}
           </div>
           <div className="space-y-1.5">
             {report.narrativeSummary.map((line, idx) => (
@@ -158,7 +169,7 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
       {report.timeline.length > 0 && (
         <div className="space-y-1.5 pt-2 border-t border-slate-800/80">
           <div className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
-            <Clock className="w-3.5 h-3.5 text-sky-400" /> 关键事件时间轴 (0’ – 90’)
+            <Clock className="w-3.5 h-3.5 text-sky-400" /> {tL(lang, '关键事件时间轴 (0’ – 90’)', 'Key Event Timeline (0’ – 90’)')}
           </div>
           <div className="relative pl-4 border-l-2 border-slate-700/80 space-y-2 max-h-56 overflow-y-auto pr-1">
             {report.timeline.map((evt, idx) => {
@@ -183,7 +194,7 @@ export const MatchReportVisual: React.FC<MatchReportVisualProps> = ({
       )}
 
       <div className="flex items-center gap-1.5 text-[10px] text-slate-500 pt-1">
-        <Shield className="w-3 h-3" /> 数据由战术分析室实时采样 · 100%还原比赛进程
+        <Shield className="w-3 h-3" /> {tL(lang, '数据由战术分析室实时采样 · 100%还原比赛进程', 'Live tactical analysis telemetry · Full match timeline')}
       </div>
     </div>
   );

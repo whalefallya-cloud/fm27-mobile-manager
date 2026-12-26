@@ -83,6 +83,7 @@ import {
   toggleMedicalLightLoad
 } from './engine/staffBriefingsEngine';
 import { formatChineseDate, formatMoney } from './engine/utils';
+import { displayClubName, formatDateLocalized, tL, useLang } from './i18n';
 import type {
   ClubFacilities,
   Fixture,
@@ -135,6 +136,7 @@ import { TransfersTab } from './components/TransfersTab';
 type MainTab = 'home' | 'tactics' | 'competitions' | 'transfers' | 'club';
 
 export function App() {
+  const lang = useLang();
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [initializing, setInitializing] = useState(true);
   const [entryStage, setEntryStage] = useState<EntryScreenStage>('cover');
@@ -557,7 +559,7 @@ export function App() {
       club.tactics.bench = picked.bench;
       club.tactics.captainId = picked.captainId;
     });
-    showToast('已按当前阵型与球员状态智能排定最佳阵容');
+    showToast(tL(lang, '已按当前阵型与球员状态智能排定最佳阵容', 'Best XI auto-picked by formation & form'));
   };
 
   return (
@@ -568,10 +570,11 @@ export function App() {
           <div className="flex items-center gap-2.5 min-w-0">
             <ClubBadge club={userClub} size="sm" />
             <div className="min-w-0">
-              <div className="font-black text-sm text-white truncate">{userClub.name}</div>
+              <div className="font-black text-sm text-white truncate">{displayClubName(userClub, false, lang)}</div>
               <div className="text-[11px] text-slate-400">
-                {formatChineseDate(gameState.currentDate)} · {gameState.season}/
-                {String(gameState.season + 1).slice(-2)}赛季
+                {lang === 'en'
+                  ? `${formatDateLocalized(gameState.currentDate, lang)} · ${gameState.season}/${String(gameState.season + 1).slice(-2)} Season`
+                  : `${formatChineseDate(gameState.currentDate)} · ${gameState.season}/${String(gameState.season + 1).slice(-2)}赛季`}
               </div>
             </div>
           </div>
@@ -585,24 +588,24 @@ export function App() {
                 {formatMoney(userClub.balance)}
               </div>
               <div className="text-[10px] text-amber-300">
-                {gameState.manager.name} · Lv.{gameState.manager.level}
+                {lang === 'en' && gameState.manager.name === '林教练' ? 'Coach Lin' : gameState.manager.name} · Lv.{gameState.manager.level}
               </div>
             </button>
             <button
               onClick={() => setSettingsOpen(true)}
               className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200"
-              aria-label="显示与系统设置"
+              aria-label={tL(lang, '显示与系统设置', 'Display & Settings')}
             >
               <Settings className="w-4 h-4 text-slate-300" />
             </button>
             <button
               onClick={async () => {
                 await saveGameToSlot(activeSlot, gameState);
-                showToast('已保存至 IndexedDB 大容量存档');
+                showToast(tL(lang, '已保存至 IndexedDB 大容量存档', 'Game saved'));
               }}
               className="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1"
             >
-              <Save className="w-3.5 h-3.5 text-emerald-400" /> 保存
+              <Save className="w-3.5 h-3.5 text-emerald-400" /> {tL(lang, '保存', 'Save')}
             </button>
           </div>
         </div>
@@ -629,7 +632,7 @@ export function App() {
             onQuickSimulateMatch={handleQuickSimulateMatch}
             onAdvanceOneDay={() => {
               if (gameState.pendingBoardMeeting && !gameState.pendingBoardMeeting.attended) {
-                showToast('请先出席本次俱乐部董事会会议并签署决议！', false);
+                showToast(tL(lang, '请先出席本次俱乐部董事会会议并签署决议！', 'Please attend the board meeting first!'), false);
                 return;
               }
               if (
@@ -637,15 +640,15 @@ export function App() {
                 (gameState.deadlineDay.promptPending ||
                   (gameState.deadlineDay.participating && !gameState.deadlineDay.completed))
               ) {
-                showToast('当前为转会截止日，请先选择加入按小时大厅或跳过截止日！', false);
+                showToast(tL(lang, '当前为转会截止日，请先选择加入按小时大厅或跳过截止日！', 'Deadline Day active — join the lobby or skip!'), false);
                 return;
               }
               commitDraftSync((draft) => advanceDay(draft), true, true);
-              showToast('日程已推进 1 天');
+              showToast(tL(lang, '日程已推进 1 天', 'Advanced 1 day'));
             }}
             onContinueToNextEvent={() => {
               if (gameState.pendingBoardMeeting && !gameState.pendingBoardMeeting.attended) {
-                showToast('请先出席本次俱乐部董事会会议并签署决议！', false);
+                showToast(tL(lang, '请先出席本次俱乐部董事会会议并签署决议！', 'Please attend the board meeting first!'), false);
                 return;
               }
               let res = { daysAdvanced: 0, stopReason: '' };
@@ -653,13 +656,13 @@ export function App() {
                 res = continueCalendar(draft, 7);
               }, true, true);
               if (res.stopReason === 'matchday') {
-                showToast(`已推进 ${res.daysAdvanced} 天，今天迎来比赛日！`);
+                showToast(tL(lang, `已推进 ${res.daysAdvanced} 天，今天迎来比赛日！`, `Advanced ${res.daysAdvanced}d — Matchday!`));
               } else if (res.stopReason === 'deadline_day') {
-                showToast('⏰ 今日迎来转会截止日！请选择按小时推进或跳过');
+                showToast(tL(lang, '⏰ 今日迎来转会截止日！请选择按小时推进或跳过', '⏰ Transfer Deadline Day! Join hourly lobby or skip'));
               } else if (res.stopReason === 'draw') {
-                showToast('欧战抽签仪式开启！');
+                showToast(tL(lang, '欧战抽签仪式开启！', 'UEFA Draw ceremony is open!'));
               } else {
-                showToast(`已推进 ${res.daysAdvanced} 天训练日程`);
+                showToast(tL(lang, `已推进 ${res.daysAdvanced} 天训练日程`, `Advanced ${res.daysAdvanced}d of training`));
               }
             }}
             onDecideDeadlineDay={(participate) => {
@@ -767,13 +770,17 @@ export function App() {
                 draft.dailyTraining.focus = focus;
                 draft.dailyTraining.intensity = intensity;
               });
-              showToast('训练计划已更新');
+              showToast(tL(lang, '训练计划已更新', 'Training plan updated'));
             }}
             onToggleAutoTraining={(enabled: boolean) => {
               commitDraftSync((draft) => {
                 draft.dailyTraining.autoTraining = enabled;
               });
-              showToast(enabled ? '已开启每日自动训练托管' : '已切换为手动控制训练');
+              showToast(
+                enabled
+                  ? tL(lang, '已开启每日自动训练托管', 'Auto-training enabled')
+                  : tL(lang, '已切换为手动控制训练', 'Manual training enabled')
+              );
             }}
             onSelectPlayer={(p: Player) => setSelectedPlayerId(p.id)}
             onHireStaff={(staffId: string) => {
@@ -1082,11 +1089,11 @@ export function App() {
         <div className="max-w-3xl mx-auto grid grid-cols-5">
           {(
             [
-              { key: 'home', label: '日程/新闻', icon: Home, badge: unreadNewsCount },
-              { key: 'tactics', label: '球队', icon: Users, badge: 0 },
-              { key: 'competitions', label: '赛事', icon: Trophy, badge: pendingDrawCount },
-              { key: 'transfers', label: '转会/租借', icon: ArrowLeftRight, badge: pendingOffersCount },
-              { key: 'club', label: '俱乐部/生涯', icon: Building2, badge: pendingJobsCount }
+              { key: 'home', label: tL(lang, '日程/新闻', 'Inbox'), icon: Home, badge: unreadNewsCount },
+              { key: 'tactics', label: tL(lang, '球队', 'Squad'), icon: Users, badge: 0 },
+              { key: 'competitions', label: tL(lang, '赛事', 'Comps'), icon: Trophy, badge: pendingDrawCount },
+              { key: 'transfers', label: tL(lang, '转会/租借', 'Transfers'), icon: ArrowLeftRight, badge: pendingOffersCount },
+              { key: 'club', label: tL(lang, '俱乐部/生涯', 'Club'), icon: Building2, badge: pendingJobsCount }
             ] as const
           ).map((item) => {
             const Icon = item.icon;
@@ -1388,7 +1395,7 @@ export function App() {
             commitDraftSync((draft) => {
               executeDomesticCupDraw(draft, cupId);
             });
-            showToast('杯赛对阵已全部抽取完毕！');
+            showToast(tL(lang, '杯赛对阵已全部抽取完毕！', 'Cup draw complete!'));
           }}
           onSelectClub={(cid) => {
             setActiveCupDrawId(null);

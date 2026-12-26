@@ -30,6 +30,8 @@ import {
 } from '../engine/utils';
 import { sortStandings } from '../engine/scheduler';
 import { pushBackHandler } from '../utils/nativeDisplay';
+import { displayClubName, displayClubString, displayPlayerName, formatDateLocalized, tL, useLang } from '../i18n';
+import { displayCountry, displayLeague, displayStadium, POSITION_EN, ROLE_EN } from '../i18n/gameLabels';
 import { ClubBadge } from './ClubBadge';
 import { MatchReportVisual } from './MatchReportVisual';
 import { PlayerAvatar } from './PlayerAvatar';
@@ -55,6 +57,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
   onOpenInterview,
   onOpenNegotiation
 }) => {
+  const lang = useLang();
   const [tab, setTab] = useState<'squad' | 'youth' | 'fixtures' | 'analytics' | 'info' | 'transfers'>('squad');
   const [posFilter, setPosFilter] = useState<'ALL' | Position>('ALL');
   const [sortKey, setSortKey] = useState<'ca' | 'value' | 'goals' | 'assists' | 'rating' | 'wage'>('ca');
@@ -179,6 +182,20 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
   const renderPlayerRow = (p: Player) => {
     const paInfo = getPADisplay(p, userClub.facilities.scoutingLevel, isUserClub);
     const caDisp = getCADisplay(p, isUserClub);
+    const roleText = lang === 'en' ? ROLE_EN[p.primaryRole ?? 'CM'] : getDetailedRoleLabel(p.primaryRole ?? 'CM');
+    const caGradeEn = (ca: number) =>
+      ca >= 180 ? 'World-Class' : ca >= 165 ? 'Elite' : ca >= 150 ? 'Star' : ca >= 135 ? 'Top-Flight' : ca >= 120 ? 'Squad' : ca >= 100 ? 'Backup' : 'Prospect';
+    const caText = shouldHideCA()
+      ? caDisp.unlockedExact
+        ? lang === 'en'
+          ? caGradeEn(p.ca)
+          : formatCALabel(p.ca, { compact: true })
+        : lang === 'en'
+          ? 'Unscouted'
+          : caDisp.shortLabel
+      : caDisp.unlockedExact
+        ? `CA ${p.ca}`
+        : tL(lang, caDisp.shortLabel, 'Unscouted');
     return (
       <div
         key={p.id}
@@ -199,30 +216,29 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                   p.position
                 )}`}
               >
-                {getDetailedRoleLabel(p.primaryRole ?? 'CM')}
+                {roleText}
               </span>
-              <span className="text-xs font-bold text-white">{p.name}</span>
+              <span className="text-xs font-bold text-white">{displayPlayerName(p, lang)}</span>
               <span className="text-[10px] text-slate-400">#{p.squadNumber}</span>
             </div>
             <div className="text-[11px] text-slate-400 mt-0.5">
-              {p.age}岁 · {p.nationality} · {p.seasonStats.appearances}场 {p.seasonStats.goals}球
-              {p.seasonStats.assists}助 · 均分 {getAvgRating(p)} · {formatWage(p.wage)}
+              {tL(
+                lang,
+                `${p.age}岁 · ${p.nationality} · ${p.seasonStats.appearances}场 ${p.seasonStats.goals}球${p.seasonStats.assists}助 · 均分 ${getAvgRating(p)} · ${formatWage(p.wage)}`,
+                `Age ${p.age} · ${displayCountry(p.nationality, lang)} · ${p.seasonStats.appearances}A ${p.seasonStats.goals}G ${p.seasonStats.assists}A · Avg ${getAvgRating(p)} · ${formatWage(p.wage)}`
+              )}
             </div>
           </div>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="text-right">
             <div className={`text-xs font-black ${caDisp.unlockedExact ? caColorClass(p.ca) : 'text-slate-300'}`}>
-              {shouldHideCA()
-                ? caDisp.unlockedExact
-                  ? formatCALabel(p.ca, { compact: true })
-                  : caDisp.shortLabel
-                : caDisp.shortLabel}
+              {caText}
             </div>
             <div className="text-[10px] text-sky-400">
               {shouldHidePA()
                 ? formatMoney(p.marketValue)
-                : `${paInfo.range || paInfo.exact ? `PA ${paInfo.label}` : '未探明'} · ${formatMoney(p.marketValue)}`}
+                : `${paInfo.range || paInfo.exact ? `PA ${paInfo.label}` : tL(lang, '未探明', 'Unknown')} · ${formatMoney(p.marketValue)}`}
             </div>
           </div>
           {!isUserClub && p.scoutProgress < 100 && (
@@ -233,7 +249,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
               }}
               className="px-2 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold flex items-center gap-1"
             >
-              <Binoculars className="w-3 h-3" /> 考察
+              <Binoculars className="w-3 h-3" /> {tL(lang, '考察', 'Scout')}
             </button>
           )}
           {!isUserClub && onOpenNegotiation && (
@@ -244,7 +260,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
               }}
               className="px-2 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold"
             >
-              报价
+              {tL(lang, '报价', 'Bid')}
             </button>
           )}
         </div>
@@ -261,16 +277,19 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
             <ClubBadge club={club} size="md" />
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-black text-white truncate">{club.name}</h2>
+                <h2 className="text-base sm:text-lg font-black text-white truncate">
+                  {displayClubName(club, false, lang)}
+                </h2>
                 {isUserClub && (
                   <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">
-                    我执教球队
+                    {tL(lang, '我执教球队', 'Your Club')}
                   </span>
                 )}
               </div>
               <div className="text-[11px] text-slate-400 mt-0.5">
-                {league?.name ?? club.country} · {club.stadiumName} · 声望 {club.reputation} · 总身价{' '}
-                {formatMoney(squadValue)}
+                {league ? displayLeague(league, lang) : displayCountry(club.country, lang)} ·{' '}
+                {displayStadium(club.stadiumName, lang)} · {tL(lang, '声望', 'Rep')} {club.reputation} ·{' '}
+                {tL(lang, '总身价', 'Squad Value')} {formatMoney(squadValue)}
               </div>
             </div>
           </div>
@@ -286,13 +305,13 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                 }`}
               >
                 <Heart className={`w-3.5 h-3.5 ${isFollowed ? 'fill-rose-400' : ''}`} />
-                {isFollowed ? '已关注' : '关注'}
+                {isFollowed ? tL(lang, '已关注', 'Following') : tL(lang, '关注', 'Follow')}
               </button>
             )}
             <button
               onClick={onClose}
               className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10"
-              aria-label="关闭俱乐部档案"
+              aria-label={tL(lang, '关闭俱乐部档案', 'Close club profile')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -303,12 +322,12 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
         <div className="max-w-3xl mx-auto grid grid-cols-3 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 mt-3 text-[11px]">
           {(
             [
-              ['squad', `一线队 (${firstTeam.length})`],
-              ['youth', `梯队 (${youthTeam.length})`],
-              ['fixtures', `赛程 (${clubFixtures.length})`],
-              ['analytics', '球队数据'],
-              ['info', '资料与主帅'],
-              ['transfers', '历史转会']
+              ['squad', tL(lang, `一线队 (${firstTeam.length})`, `First Team (${firstTeam.length})`)],
+              ['youth', tL(lang, `梯队 (${youthTeam.length})`, `Youth (${youthTeam.length})`)],
+              ['fixtures', tL(lang, `赛程 (${clubFixtures.length})`, `Fixtures (${clubFixtures.length})`)],
+              ['analytics', tL(lang, '球队数据', 'Analytics')],
+              ['info', tL(lang, '资料与主帅', 'Info & Coach')],
+              ['transfers', tL(lang, '历史转会', 'Transfers')]
             ] as const
           ).map(([k, lbl]) => (
             <button
@@ -341,20 +360,30 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                       posFilter === pos ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-slate-400'
                     }`}
                   >
-                    {pos === 'ALL' ? '全部位置' : pos === 'GK' ? '门将' : pos === 'DEF' ? '后卫' : pos === 'MID' ? '中场' : '前锋'}
+                    {pos === 'ALL'
+                      ? tL(lang, '全部位置', 'All')
+                      : lang === 'en'
+                        ? POSITION_EN[pos]
+                        : pos === 'GK'
+                          ? '门将'
+                          : pos === 'DEF'
+                            ? '后卫'
+                            : pos === 'MID'
+                              ? '中场'
+                              : '前锋'}
                   </button>
                 ))}
               </div>
               <div className="flex flex-wrap items-center gap-1">
-                <span className="text-slate-400 mr-1">排序:</span>
+                <span className="text-slate-400 mr-1">{tL(lang, '排序:', 'Sort:')}</span>
                 {(
                   [
-                    ['ca', 'CA能力'],
-                    ['value', '身价'],
-                    ['goals', '进球'],
-                    ['assists', '助攻'],
-                    ['rating', '均分'],
-                    ['wage', '周薪']
+                    ['ca', tL(lang, 'CA能力', 'CA')],
+                    ['value', tL(lang, '身价', 'Value')],
+                    ['goals', tL(lang, '进球', 'Goals')],
+                    ['assists', tL(lang, '助攻', 'Assists')],
+                    ['rating', tL(lang, '均分', 'Rating')],
+                    ['wage', tL(lang, '周薪', 'Wage')]
                   ] as const
                 ).map(([k, lbl]) => (
                   <button
@@ -373,15 +402,23 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
               <div className="px-3.5 py-2 bg-slate-950/70 text-[11px] text-slate-400 flex justify-between">
                 <span>
                   {tab === 'squad'
-                    ? '点击任意球员可查看详情、考察或谈判报价'
-                    : `${club.shortName} U21/U18 青年梯队（青训学院 Lv.${club.facilities.youthLevel}）`}
+                    ? tL(lang, '点击任意球员可查看详情、考察或谈判报价', 'Tap a player to view profile, scout, or bid')
+                    : tL(
+                        lang,
+                        `${club.shortName} U21/U18 青年梯队（青训学院 Lv.${club.facilities.youthLevel}）`,
+                        `${displayClubName(club, true, lang)} U21/U18 Youth Squad (Academy Lv.${club.facilities.youthLevel})`
+                      )}
                 </span>
-                <span className="text-emerald-400 font-bold">预算 {formatMoney(club.transferBudget)}</span>
+                <span className="text-emerald-400 font-bold">
+                  {tL(lang, '预算', 'Budget')} {formatMoney(club.transferBudget)}
+                </span>
               </div>
               {tab === 'squad' ? (
                 firstTeam.map(renderPlayerRow)
               ) : youthTeam.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-500">暂无登记梯队球员</div>
+                <div className="p-6 text-center text-xs text-slate-500">
+                  {tL(lang, '暂无登记梯队球员', 'No registered youth players')}
+                </div>
               ) : (
                 youthTeam.map(renderPlayerRow)
               )}
@@ -398,7 +435,11 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                   onClick={() => setSelectedReportFixture(null)}
                   className="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold"
                 >
-                  ← 返回 {club.shortName} 赛程列表
+                  {tL(
+                    lang,
+                    `← 返回 ${club.shortName} 赛程列表`,
+                    `← Back to ${displayClubName(club, true, lang)} Fixtures`
+                  )}
                 </button>
                 <MatchReportVisual
                   homeClub={state.clubs[selectedReportFixture.homeClubId]}
@@ -417,7 +458,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                       fixtureMode === 'upcoming' ? 'bg-emerald-600 text-white' : 'text-slate-400'
                     }`}
                   >
-                    未来赛程 ({upcomingFixtures.length})
+                    {tL(lang, `未来赛程 (${upcomingFixtures.length})`, `Upcoming (${upcomingFixtures.length})`)}
                   </button>
                   <button
                     onClick={() => setFixtureMode('played')}
@@ -425,13 +466,15 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                       fixtureMode === 'played' ? 'bg-sky-600 text-white' : 'text-slate-400'
                     }`}
                   >
-                    已完赛战果 ({playedFixtures.length})
+                    {tL(lang, `已完赛战果 (${playedFixtures.length})`, `Results (${playedFixtures.length})`)}
                   </button>
                 </div>
 
                 <div className="bg-slate-900/90 border border-slate-800 rounded-2xl divide-y divide-slate-800/70 overflow-hidden">
                   {(fixtureMode === 'upcoming' ? upcomingFixtures.slice(0, 35) : playedFixtures.slice(0, 35)).length === 0 ? (
-                    <div className="p-8 text-center text-xs text-slate-500">暂无对应比赛安排</div>
+                    <div className="p-8 text-center text-xs text-slate-500">
+                      {tL(lang, '暂无对应比赛安排', 'No fixtures scheduled')}
+                    </div>
                   ) : (
                     (fixtureMode === 'upcoming' ? upcomingFixtures.slice(0, 35) : playedFixtures.slice(0, 35)).map((fx) => {
                       const hc = state.clubs[fx.homeClubId];
@@ -442,10 +485,10 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                       const resBadge = !fx.played
                         ? null
                         : myG > oppG
-                          ? { lbl: '胜', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
+                          ? { lbl: tL(lang, '胜', 'W'), cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
                           : myG < oppG
-                            ? { lbl: '负', cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' }
-                            : { lbl: '平', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+                            ? { lbl: tL(lang, '负', 'L'), cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40' }
+                            : { lbl: tL(lang, '平', 'D'), cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
                       return (
                         <div
                           key={fx.id}
@@ -459,19 +502,23 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                           <div className="min-w-0">
                             <div className="text-[10px] text-slate-400 flex items-center gap-1.5">
                               <Calendar className="w-3 h-3 text-emerald-400" />
-                              <span>{formatChineseDate(fx.date)}</span>
+                              <span>{lang === 'en' ? formatDateLocalized(fx.date, lang) : formatChineseDate(fx.date)}</span>
                               <span className="px-1.5 py-0.2 rounded bg-slate-800 text-sky-300 font-semibold">
-                                {fx.competitionName}
+                                {displayLeague({ id: fx.competitionId, name: fx.competitionName }, lang)}
                               </span>
                             </div>
                             <div className="font-bold text-white mt-1 flex items-center gap-1.5 flex-wrap">
                               {hc && <ClubBadge club={hc} size="xs" />}
-                              <span className={hc?.id === club.id ? 'text-emerald-300' : ''}>{hc?.shortName ?? fx.homeClubId}</span>
+                              <span className={hc?.id === club.id ? 'text-emerald-300' : ''}>
+                                {hc ? displayClubName(hc, true, lang) : fx.homeClubId}
+                              </span>
                               <span className="text-amber-300 font-black px-1">
                                 {fx.played ? `${fx.homeGoals ?? 0} - ${fx.awayGoals ?? 0}` : 'VS'}
                               </span>
                               {ac && <ClubBadge club={ac} size="xs" />}
-                              <span className={ac?.id === club.id ? 'text-emerald-300' : ''}>{ac?.shortName ?? fx.awayClubId}</span>
+                              <span className={ac?.id === club.id ? 'text-emerald-300' : ''}>
+                                {ac ? displayClubName(ac, true, lang) : fx.awayClubId}
+                              </span>
                             </div>
                           </div>
                           {resBadge ? (
@@ -479,10 +526,14 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                               <span className={`px-2 py-0.5 rounded border text-[10px] font-black ${resBadge.cls}`}>
                                 {resBadge.lbl}
                               </span>
-                              {fx.statsSummary && <span className="text-[10px] text-sky-400">战报›</span>}
+                              {fx.statsSummary && (
+                                <span className="text-[10px] text-sky-400">{tL(lang, '战报›', 'Report›')}</span>
+                              )}
                             </div>
                           ) : (
-                            <span className="text-[10px] text-slate-400 shrink-0">{isHome ? '主场' : '客场'}</span>
+                            <span className="text-[10px] text-slate-400 shrink-0">
+                              {isHome ? tL(lang, '主场', 'Home') : tL(lang, '客场', 'Away')}
+                            </span>
                           )}
                         </div>
                       );
@@ -500,34 +551,38 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
             <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <BarChart3 className="w-4 h-4 text-emerald-400" /> 本赛季联赛排名与即时走势
+                  <BarChart3 className="w-4 h-4 text-emerald-400" /> {tL(lang, '本赛季联赛排名与即时走势', 'League Standing & Form Trend')}
                 </span>
                 <span className="text-xs font-black text-amber-300">
-                  {clubRank > 0 ? `第 ${clubRank} 名 · ${row?.points ?? 0}分` : '尚未开赛'}
+                  {clubRank > 0
+                    ? tL(lang, `第 ${clubRank} 名 · ${row?.points ?? 0}分`, `#${clubRank} · ${row?.points ?? 0} pts`)
+                    : tL(lang, '尚未开赛', 'Season Pending')}
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-2 text-center text-xs">
                 <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">联赛战绩</div>
+                  <div className="text-[10px] text-slate-400">{tL(lang, '联赛战绩', 'Record')}</div>
                   <div className="font-bold text-white mt-0.5">
-                    {row ? `${row.won}胜${row.drawn}平${row.lost}负` : '0胜0平0负'}
+                    {row
+                      ? tL(lang, `${row.won}胜${row.drawn}平${row.lost}负`, `${row.won}W ${row.drawn}D ${row.lost}L`)
+                      : tL(lang, '0胜0平0负', '0W 0D 0L')}
                   </div>
                 </div>
                 <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">进失球/净胜</div>
+                  <div className="text-[10px] text-slate-400">{tL(lang, '进失球/净胜', 'GF/GA (GD)')}</div>
                   <div className="font-bold text-emerald-300 mt-0.5">
                     {row ? `${row.goalsFor}/${row.goalsAgainst} (${row.goalsFor - row.goalsAgainst >= 0 ? '+' : ''}${row.goalsFor - row.goalsAgainst})` : '0/0'}
                   </div>
                 </div>
                 <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">场均控球</div>
+                  <div className="text-[10px] text-slate-400">{tL(lang, '场均控球', 'Avg Poss.')}</div>
                   <div className="font-bold text-sky-400 mt-0.5">{avgPoss}%</div>
                 </div>
                 <div className="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">近五场状态</div>
+                  <div className="text-[10px] text-slate-400">{tL(lang, '近五场状态', 'Last 5 Form')}</div>
                   <div className="flex items-center justify-center gap-1 mt-1">
                     {(row?.form ?? []).length === 0 ? (
-                      <span className="text-[10px] text-slate-500">暂无</span>
+                      <span className="text-[10px] text-slate-500">{tL(lang, '暂无', 'N/A')}</span>
                     ) : (
                       row!.form.slice(-5).map((f, idx) => (
                         <span
@@ -540,7 +595,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                                 : 'bg-rose-500 text-white'
                           }`}
                         >
-                          {f === 'W' ? '胜' : f === 'D' ? '平' : '负'}
+                          {f === 'W' ? tL(lang, '胜', 'W') : f === 'D' ? tL(lang, '平', 'D') : tL(lang, '负', 'L')}
                         </span>
                       ))
                     )}
@@ -551,7 +606,8 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
               {rankCurvePts.length > 0 && (
                 <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
                   <div className="text-[10px] text-slate-400 flex items-center gap-1 mb-1">
-                    <TrendingUp className="w-3 h-3 text-emerald-400" /> 历年/当季联赛排名曲线（越高代表名次越靠前）
+                    <TrendingUp className="w-3 h-3 text-emerald-400" />{' '}
+                    {tL(lang, '历年/当季联赛排名曲线（越高代表名次越靠前）', 'Historical & Current League Finish (higher is better)')}
                   </div>
                   <svg viewBox="0 0 320 105" className="w-full h-28">
                     {[1, 5, 10, 15, 20].map((r) => (
@@ -588,73 +644,93 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
                 <div className="font-bold text-emerald-400 flex items-center gap-1.5">
-                  <Activity className="w-3.5 h-3.5" /> 进攻端数据表现
+                  <Activity className="w-3.5 h-3.5" /> {tL(lang, '进攻端数据表现', 'Attacking Output')}
                 </div>
                 <div className="flex justify-between text-slate-300">
-                  <span>全队总进球（场均）</span>
+                  <span>{tL(lang, '全队总进球（场均）', 'Goals (Per Game)')}</span>
                   <span className="font-bold text-white">
-                    {squadTotalGoals} 球（{playedCnt > 0 ? (squadTotalGoals / playedCnt).toFixed(2) : '0.00'}）
+                    {tL(
+                      lang,
+                      `${squadTotalGoals} 球（${playedCnt > 0 ? (squadTotalGoals / playedCnt).toFixed(2) : '0.00'}）`,
+                      `${squadTotalGoals} (${playedCnt > 0 ? (squadTotalGoals / playedCnt).toFixed(2) : '0.00'})`
+                    )}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-300">
-                  <span>总射门 / 累计 xG</span>
+                  <span>{tL(lang, '总射门 / 累计 xG', 'Shots / Total xG')}</span>
                   <span className="font-bold text-emerald-300">
-                    {squadTotalShots} 次 / {squadTotalXG.toFixed(1)} xG
+                    {tL(lang, `${squadTotalShots} 次 / ${squadTotalXG.toFixed(1)} xG`, `${squadTotalShots} / ${squadTotalXG.toFixed(1)} xG`)}
                   </span>
                 </div>
               </div>
 
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
-                <div className="font-bold text-sky-400">组织创造数据表现</div>
+                <div className="font-bold text-sky-400">{tL(lang, '组织创造数据表现', 'Chance Creation')}</div>
                 <div className="flex justify-between text-slate-300">
-                  <span>全队助攻 / 关键传球</span>
+                  <span>{tL(lang, '全队助攻 / 关键传球', 'Assists / Key Passes')}</span>
                   <span className="font-bold text-white">
-                    {squadTotalAssists} 助 / {squadTotalKeyPasses} 次
+                    {tL(lang, `${squadTotalAssists} 助 / ${squadTotalKeyPasses} 次`, `${squadTotalAssists} / ${squadTotalKeyPasses}`)}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-300">
-                  <span>平均控球掌控率</span>
+                  <span>{tL(lang, '平均控球掌控率', 'Avg Possession')}</span>
                   <span className="font-bold text-sky-300">{avgPoss}%</span>
                 </div>
               </div>
 
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
-                <div className="font-bold text-amber-400">防守稳健度数据</div>
+                <div className="font-bold text-amber-400">{tL(lang, '防守稳健度数据', 'Defensive Solidity')}</div>
                 <div className="flex justify-between text-slate-300">
-                  <span>联赛失球 / 场均失球</span>
+                  <span>{tL(lang, '联赛失球 / 场均失球', 'Goals Against (Per Game)')}</span>
                   <span className="font-bold text-white">
-                    {row?.goalsAgainst ?? 0} 球（{playedCnt > 0 && row ? (row.goalsAgainst / playedCnt).toFixed(2) : '0.00'}）
+                    {tL(
+                      lang,
+                      `${row?.goalsAgainst ?? 0} 球（${playedCnt > 0 && row ? (row.goalsAgainst / playedCnt).toFixed(2) : '0.00'}）`,
+                      `${row?.goalsAgainst ?? 0} (${playedCnt > 0 && row ? (row.goalsAgainst / playedCnt).toFixed(2) : '0.00'})`
+                    )}
                   </span>
                 </div>
                 <div className="flex justify-between text-slate-300">
-                  <span>成功抢断 / 门将零封</span>
+                  <span>{tL(lang, '成功抢断 / 门将零封', 'Tackles Won / Clean Sheets')}</span>
                   <span className="font-bold text-amber-300">
-                    {squadTotalTackles} 次 / {squadCleanSheets} 场
+                    {tL(lang, `${squadTotalTackles} 次 / ${squadCleanSheets} 场`, `${squadTotalTackles} / ${squadCleanSheets}`)}
                   </span>
                 </div>
               </div>
 
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
-                <div className="font-bold text-rose-400">纪律红黄牌统计</div>
+                <div className="font-bold text-rose-400">{tL(lang, '纪律红黄牌统计', 'Discipline')}</div>
                 <div className="flex justify-between text-slate-300">
-                  <span>黄牌累计</span>
-                  <span className="font-bold text-amber-300">{squadYellows} 张</span>
+                  <span>{tL(lang, '黄牌累计', 'Yellow Cards')}</span>
+                  <span className="font-bold text-amber-300">{tL(lang, `${squadYellows} 张`, String(squadYellows))}</span>
                 </div>
                 <div className="flex justify-between text-slate-300">
-                  <span>红牌罚下累计</span>
-                  <span className="font-bold text-rose-400">{squadReds} 张</span>
+                  <span>{tL(lang, '红牌罚下累计', 'Red Cards')}</span>
+                  <span className="font-bold text-rose-400">{tL(lang, `${squadReds} 张`, String(squadReds))}</span>
                 </div>
               </div>
             </div>
 
             {/* Key Club Leaders */}
             <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs">
-              <div className="font-bold text-white">队内核心关键球员榜单（点击查看档案）</div>
+              <div className="font-bold text-white">{tL(lang, '队内核心关键球员榜单（点击查看档案）', 'Squad Leaders (Tap to view profile)')}</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {[
-                  { title: '队内射手王', pl: topScorer, stat: topScorer ? `${topScorer.seasonStats.goals} 球` : '-' },
-                  { title: '队内助攻王', pl: topAssister, stat: topAssister ? `${topAssister.seasonStats.assists} 助` : '-' },
-                  { title: '场均评分王', pl: topRated, stat: topRated ? `${getAvgRating(topRated)} 分` : '-' }
+                  {
+                    title: tL(lang, '队内射手王', 'Top Scorer'),
+                    pl: topScorer,
+                    stat: topScorer ? tL(lang, `${topScorer.seasonStats.goals} 球`, `${topScorer.seasonStats.goals} Goals`) : '-'
+                  },
+                  {
+                    title: tL(lang, '队内助攻王', 'Most Assists'),
+                    pl: topAssister,
+                    stat: topAssister ? tL(lang, `${topAssister.seasonStats.assists} 助`, `${topAssister.seasonStats.assists} Assists`) : '-'
+                  },
+                  {
+                    title: tL(lang, '场均评分王', 'Highest Rated'),
+                    pl: topRated,
+                    stat: topRated ? tL(lang, `${getAvgRating(topRated)} 分`, `${getAvgRating(topRated)} Avg`) : '-'
+                  }
                 ].map((item, i) => (
                   <button
                     key={i}
@@ -663,7 +739,9 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                     className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-emerald-400/50 text-left transition disabled:opacity-50"
                   >
                     <div className="text-[10px] text-slate-400">{item.title}</div>
-                    <div className="font-bold text-white truncate mt-0.5">{item.pl?.name ?? '暂无'}</div>
+                    <div className="font-bold text-white truncate mt-0.5">
+                      {item.pl ? displayPlayerName(item.pl, lang) : tL(lang, '暂无', 'N/A')}
+                    </div>
                     <div className="text-emerald-400 font-black mt-0.5">{item.stat}</div>
                   </button>
                 ))}
@@ -678,7 +756,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
             <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
-                  <UserCheck className="w-4 h-4" /> 现任主教练与帅位状态
+                  <UserCheck className="w-4 h-4" /> {tL(lang, '现任主教练与帅位状态', 'Manager & Job Security')}
                 </div>
                 {!isUserClub && (
                   <button
@@ -686,7 +764,9 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                     className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black flex items-center gap-1"
                   >
                     <Briefcase className="w-3.5 h-3.5" />
-                    {club.aiManager?.isVacant ? '应聘空缺帅位（面试）' : '递交自荐面试申请'}
+                    {club.aiManager?.isVacant
+                      ? tL(lang, '应聘空缺帅位（面试）', 'Apply for Vacancy')
+                      : tL(lang, '递交自荐面试申请', 'Declare Interest')}
                   </button>
                 )}
               </div>
@@ -694,43 +774,50 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
               {isUserClub ? (
                 <div className="text-xs text-slate-200 space-y-1">
                   <div className="font-black text-sm text-white">
-                    {state.manager.name}（您亲自执教）
+                    {state.manager.name} {tL(lang, '（您亲自执教）', '(You)')}
                   </div>
                   <div>
-                    声望 {state.manager.reputation} · 执教 {state.manager.matchesManaged} 场{' '}
-                    {state.manager.wins} 胜 · 董事会信心 {club.boardConfidence}%
+                    {tL(
+                      lang,
+                      `声望 ${state.manager.reputation} · 执教 ${state.manager.matchesManaged} 场 ${state.manager.wins} 胜 · 董事会信心 ${club.boardConfidence}%`,
+                      `Rep ${state.manager.reputation} · ${state.manager.matchesManaged} Managed (${state.manager.wins} W) · Board Confidence ${club.boardConfidence}%`
+                    )}
                   </div>
                 </div>
               ) : club.aiManager ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-                    <div className="text-[10px] text-slate-400">主教练</div>
+                    <div className="text-[10px] text-slate-400">{tL(lang, '主教练', 'Manager')}</div>
                     <div className="font-bold text-white mt-0.5">
-                      {club.aiManager.isVacant ? '⚠️ 帅位空缺' : club.aiManager.name}
+                      {club.aiManager.isVacant ? tL(lang, '⚠️ 帅位空缺', '⚠️ Vacant') : club.aiManager.name}
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-                    <div className="text-[10px] text-slate-400">声望 / 年龄</div>
+                    <div className="text-[10px] text-slate-400">{tL(lang, '声望 / 年龄', 'Rep / Age')}</div>
                     <div className="font-bold text-amber-300 mt-0.5">
-                      {club.aiManager.reputation} · {club.aiManager.age}岁
+                      {club.aiManager.reputation} · {tL(lang, `${club.aiManager.age}岁`, `${club.aiManager.age}`)}
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-                    <div className="text-[10px] text-slate-400">本季执教胜率</div>
+                    <div className="text-[10px] text-slate-400">{tL(lang, '本季执教胜率', 'Win Rate')}</div>
                     <div className="font-bold text-emerald-400 mt-0.5">
                       {club.aiManager.matches > 0
-                        ? `${Math.round((club.aiManager.wins / club.aiManager.matches) * 100)}% (${club.aiManager.wins}胜)`
-                        : '待开赛'}
+                        ? tL(
+                            lang,
+                            `${Math.round((club.aiManager.wins / club.aiManager.matches) * 100)}% (${club.aiManager.wins}胜)`,
+                            `${Math.round((club.aiManager.wins / club.aiManager.matches) * 100)}% (${club.aiManager.wins}W)`
+                          )
+                        : tL(lang, '待开赛', 'Pending')}
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
-                    <div className="text-[10px] text-slate-400">帅位稳固度</div>
+                    <div className="text-[10px] text-slate-400">{tL(lang, '帅位稳固度', 'Job Security')}</div>
                     <div
                       className={`font-bold mt-0.5 ${
                         club.aiManager.jobSecurity < 40 ? 'text-rose-400' : 'text-sky-300'
                       }`}
                     >
-                      {club.aiManager.isVacant ? '待定聘任' : `${club.aiManager.jobSecurity}%`}
+                      {club.aiManager.isVacant ? tL(lang, '待定聘任', 'Open') : `${club.aiManager.jobSecurity}%`}
                     </div>
                   </div>
                 </div>
@@ -740,24 +827,30 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
             {/* Club Info & Honors */}
             <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5 text-xs">
               <div className="font-bold text-white flex items-center gap-1.5">
-                <Building2 className="w-4 h-4 text-sky-400" /> 俱乐部档案与建队底蕴
+                <Building2 className="w-4 h-4 text-sky-400" /> {tL(lang, '俱乐部档案与建队底蕴', 'Club Profile & History')}
               </div>
               <div className="text-slate-300 leading-relaxed">{club.historySummary}</div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                 <div className="p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">建队年份</div>
+                  <div className="text-[10px] text-slate-400">{tL(lang, '建队年份', 'Founded')}</div>
                   <div className="font-bold text-white">{club.foundedYear}</div>
                 </div>
                 <div className="p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">主场容量</div>
-                  <div className="font-bold text-white">{club.stadiumCapacity.toLocaleString('zh-CN')}人</div>
+                  <div className="text-[10px] text-slate-400">{tL(lang, '主场容量', 'Capacity')}</div>
+                  <div className="font-bold text-white">
+                    {tL(
+                      lang,
+                      `${club.stadiumCapacity.toLocaleString('zh-CN')}人`,
+                      club.stadiumCapacity.toLocaleString('en-US')
+                    )}
+                  </div>
                 </div>
                 <div className="p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">商业影响力</div>
+                  <div className="text-[10px] text-slate-400">{tL(lang, '商业影响力', 'Commercial')}</div>
                   <div className="font-bold text-amber-300">{club.influence ?? club.reputation}</div>
                 </div>
                 <div className="p-2 rounded-lg bg-slate-950/60 border border-slate-800">
-                  <div className="text-[10px] text-slate-400">训练/青训/球探</div>
+                  <div className="text-[10px] text-slate-400">{tL(lang, '训练/青训/球探', 'Train/Youth/Scout')}</div>
                   <div className="font-bold text-emerald-400">
                     Lv.{club.facilities.trainingLevel}/{club.facilities.youthLevel}/{club.facilities.scoutingLevel}
                   </div>
@@ -769,14 +862,17 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
             {(club.takeoverHistory?.length ?? 0) > 0 && (
               <div className="bg-slate-900/90 border border-amber-500/35 rounded-2xl p-4 space-y-2 text-xs">
                 <div className="font-bold text-amber-300 flex items-center gap-1.5">
-                  <TrendingUp className="w-4 h-4" /> 俱乐部股权变动与财团收购档案
+                  <TrendingUp className="w-4 h-4" /> {tL(lang, '俱乐部股权变动与财团收购档案', 'Ownership & Takeover History')}
                 </div>
                 {club.takeoverHistory!.map((tk) => (
                   <div key={tk.id} className="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1">
                     <div className="flex items-center justify-between font-bold text-white">
                       <span>{tk.consortiumName}</span>
                       <span className={tk.status === 'completed' ? 'text-emerald-400' : 'text-rose-400'}>
-                        {tk.status === 'completed' ? '收购完成' : '洽谈告吹'} · {tk.startDate}
+                        {tk.status === 'completed'
+                          ? tL(lang, '收购完成', 'Completed')
+                          : tL(lang, '洽谈告吹', 'Collapsed')}{' '}
+                        · {tk.startDate}
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-300 leading-relaxed">{tk.summaryNote}</div>
@@ -789,7 +885,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
             {(club.trophiesList?.length ?? 0) > 0 && (
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2">
                 <div className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                  <Trophy className="w-4 h-4" /> 荣誉室奖杯陈列
+                  <Trophy className="w-4 h-4" /> {tL(lang, '荣誉室奖杯陈列', 'Trophy Cabinet')}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {club.trophiesList!.map((tg) => (
@@ -798,7 +894,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                       className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800"
                     >
                       <div className="font-bold text-white">
-                        🏆 {tg.competitionName} × {tg.totalCount ?? tg.years.length}
+                        🏆 {displayLeague(tg.competitionName, lang)} × {tg.totalCount ?? tg.years.length}
                       </div>
                       <div className="text-[10px] text-slate-400 mt-0.5 truncate">
                         {tg.years.slice(0, 6).join(' · ')}
@@ -815,7 +911,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                <History className="w-4 h-4 text-emerald-400" /> 历年转会窗口流水档案
+                <History className="w-4 h-4 text-emerald-400" /> {tL(lang, '历年转会窗口流水档案', 'Transfer History')}
               </span>
               <div className="flex gap-1 text-[11px]">
                 <button
@@ -824,7 +920,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                     transferKind === 'in' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'
                   }`}
                 >
-                  转入
+                  {tL(lang, '转入', 'In')}
                 </button>
                 <button
                   onClick={() => setTransferKind('out')}
@@ -832,7 +928,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                     transferKind === 'out' ? 'bg-rose-600 text-white' : 'bg-slate-800 text-slate-400'
                   }`}
                 >
-                  转出
+                  {tL(lang, '转出', 'Out')}
                 </button>
               </div>
             </div>
@@ -845,7 +941,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                   transferSeasonFilter === 'ALL' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-400'
                 }`}
               >
-                全部年份
+                {tL(lang, '全部年份', 'All Years')}
               </button>
               {availableYears.map((yr) => (
                 <button
@@ -855,7 +951,7 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                     transferSeasonFilter === yr ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-400'
                   }`}
                 >
-                  {yr}年
+                  {tL(lang, `${yr}年`, yr)}
                 </button>
               ))}
               {(['ALL', '夏窗', '冬窗'] as const).map((w) => (
@@ -866,26 +962,38 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                     transferWindowFilter === w ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-400'
                   }`}
                 >
-                  {w === 'ALL' ? '夏+冬窗' : w}
+                  {w === 'ALL'
+                    ? tL(lang, '夏+冬窗', 'Both Windows')
+                    : w === '夏窗'
+                      ? tL(lang, '夏窗', 'Summer')
+                      : tL(lang, '冬窗', 'Winter')}
                 </button>
               ))}
             </div>
 
             {filteredTransfers.length === 0 ? (
-              <div className="text-xs text-slate-500 py-8 text-center">该年份/转会窗暂无记录</div>
+              <div className="text-xs text-slate-500 py-8 text-center">
+                {tL(lang, '该年份/转会窗暂无记录', 'No transfers recorded for this filter')}
+              </div>
             ) : (
               <div className="divide-y divide-slate-800/70">
                 {filteredTransfers.map((tr) => (
                   <div key={tr.id} className="py-2.5 flex items-center justify-between text-xs">
                     <div>
                       <div className="font-bold text-white">
-                        {tr.playerName}
+                        {displayPlayerName({ name: tr.playerName }, lang)}
                         <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">
-                          {tr.windowLabel}
+                          {lang === 'en'
+                            ? tr.windowLabel.replace('夏窗', 'Summer').replace('冬窗', 'Winter')
+                            : tr.windowLabel}
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-400 mt-0.5">
-                        {tr.age}岁 · {tr.posLabel} · {tr.kind === 'out' ? '前往' : '来自'} {tr.otherClubName}
+                        {tL(
+                          lang,
+                          `${tr.age}岁 · ${tr.posLabel} · ${tr.kind === 'out' ? '前往' : '来自'} ${tr.otherClubName}`,
+                          `Age ${tr.age} · ${tr.posLabel} · ${tr.kind === 'out' ? 'To' : 'From'} ${displayClubString(tr.otherClubName, lang)}`
+                        )}
                       </div>
                     </div>
                     <span

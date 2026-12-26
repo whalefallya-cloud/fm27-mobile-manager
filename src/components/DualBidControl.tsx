@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { clamp } from '../engine/utils';
+import { tL, useLang } from '../i18n';
 
 interface DualBidPreset {
   label: string;
@@ -36,6 +37,7 @@ export const DualBidControl: React.FC<DualBidControlProps> = ({
   disabled = false,
   unitHint
 }) => {
+  const lang = useLang();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(String(Math.round(value)));
 
@@ -81,7 +83,7 @@ export const DualBidControl: React.FC<DualBidControlProps> = ({
           type="button"
           disabled={disabled || value <= min}
           onClick={() => commitValue(value - step)}
-          aria-label={`减少${label}`}
+          aria-label={tL(lang, `减少${label}`, `Decrease ${label}`)}
           className="w-7 h-7 shrink-0 rounded-lg bg-slate-800/90 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95 disabled:opacity-40"
         >
           <Minus className="w-3.5 h-3.5" />
@@ -96,7 +98,7 @@ export const DualBidControl: React.FC<DualBidControlProps> = ({
             step={step}
             value={clampedSliderVal}
             onChange={(e) => commitValue(Number(e.target.value))}
-            aria-label={`${label}滑动调节`}
+            aria-label={tL(lang, `${label}滑动调节`, `${label} slider`)}
             style={{
               background: `linear-gradient(to right, var(--fm-accent, #10b981) ${progressPct}%, rgba(100,116,139,0.28) ${progressPct}%)`
             }}
@@ -108,7 +110,7 @@ export const DualBidControl: React.FC<DualBidControlProps> = ({
           type="button"
           disabled={disabled || (strictMax && value >= max)}
           onClick={() => commitValue(value + step)}
-          aria-label={`增加${label}`}
+          aria-label={tL(lang, `增加${label}`, `Increase ${label}`)}
           className="w-7 h-7 shrink-0 rounded-lg bg-slate-800/90 border border-slate-700 flex items-center justify-center text-slate-300 active:scale-95 disabled:opacity-40"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -118,13 +120,13 @@ export const DualBidControl: React.FC<DualBidControlProps> = ({
       {/* Mode 2: Unrestricted direct manual numeric editing + quick chips */}
       <div className="flex flex-wrap items-center gap-1.5">
         <div className="flex-1 min-w-[140px] flex items-center rounded-xl border border-slate-700 bg-slate-950/85 px-2.5 py-1.5 focus-within:border-emerald-500 transition-colors">
-          <span className="text-[10px] font-bold text-slate-400 mr-1.5 shrink-0">自主填写</span>
+          <span className="text-[10px] font-bold text-slate-400 mr-1.5 shrink-0">{tL(lang, '自主填写', 'Custom')}</span>
           <input
             type="text"
             inputMode="numeric"
             disabled={disabled}
             value={draft}
-            aria-label={`${label}手动输入`}
+            aria-label={tL(lang, `${label}手动输入`, `${label} manual input`)}
             onFocus={(e) => {
               setEditing(true);
               e.currentTarget.select();

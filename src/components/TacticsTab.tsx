@@ -81,9 +81,158 @@ import {
 import { sortStandings } from '../engine/scheduler';
 import { YOUTH_SCOUT_REGIONS } from '../engine/seasonEngine';
 import { getSquadTier } from '../engine/utils';
+import {
+  useLang,
+  tL,
+  displayClubName,
+  displayPlayerName,
+  formatDateLocalized
+} from '../i18n';
+import {
+  displayCountry,
+  displayLeague,
+  displayStaffRole,
+  ROLE_EN,
+  POSITION_EN,
+  TRAINING_FOCUS_EN,
+  TRAINING_INTENSITY_EN,
+  MENTALITY_EN,
+  FORMATION_DESC_EN
+} from '../i18n/gameLabels';
+import type { StaffRole } from '../types/game';
 import { ClubBadge } from './ClubBadge';
 import { PitchPositionMatrix } from './PitchPositionMatrix';
 import { PlayerAvatar } from './PlayerAvatar';
+
+const COND_ARROW_EN: Record<number, string> = {
+  5: 'Peak Form',
+  4: 'Good Form',
+  3: 'Average Form',
+  2: 'Poor Form',
+  1: 'Terrible Form'
+};
+
+const getCAVerbalGradeEn = (ca: number): string => {
+  if (ca >= 180) return 'World Class';
+  if (ca >= 165) return 'European Elite';
+  if (ca >= 150) return 'Top Starter';
+  if (ca >= 135) return 'Top-5 League';
+  if (ca >= 120) return 'Squad Player';
+  if (ca >= 100) return 'Backup Depth';
+  return 'Youth / Reserve';
+};
+
+const STAFF_ROLE_DESC_EN: Record<StaffRole, string> = {
+  director_of_football: 'Leads transfer talks, renewals, pre-negotiations & squad clear-outs',
+  assistant: 'Manages tactical familiarity, team talks, press duties & daily training',
+  coach: 'Runs technical, tactical & positional retraining sessions',
+  chief_scout: 'Oversees scouting network, daily recommendations & PA accuracy',
+  scout: 'Expands scouting coverage, report speed & youth discovery rate',
+  fitness_coach: 'Speeds post-match recovery & eases congested fixture fatigue',
+  gk_coach: 'Develops goalkeeper reflexes, positioning & handling',
+  youth_head: 'Directs academy strategy & boosts U18/U21 intake PA ceilings',
+  youth_coach: 'Coaches U21/U18 squads & accelerates youth CA growth',
+  head_physio: 'Runs medical center, injury-risk warnings & rehab protocols',
+  physio: 'Supports daily physio care & reduces injury absence days',
+  analyst: 'Delivers opponent weakness briefings & tactical tweaks'
+};
+
+const YOUTH_SCOUT_REGION_EN: Record<string, { label: string; desc: string }> = {
+  domestic: {
+    label: 'Domestic Academies',
+    desc: 'Local school & youth talents; technically sound and quick to adapt'
+  },
+  south_america: {
+    label: 'South America Network',
+    desc: 'Creative street-football prospects with elite attacking ceilings'
+  },
+  iberian: {
+    label: 'Iberian Possession Camp',
+    desc: 'High-vision midfield prospects built for quick combination play'
+  },
+  west_africa: {
+    label: 'West Africa Athletic Camp',
+    desc: 'Explosive pace & stamina prospects; ideal wingers & center-backs'
+  },
+  central_europe: {
+    label: 'Nordic & Balkan Camp',
+    desc: 'Disciplined, high-decision prospects rich in GKs & box-to-box mids'
+  }
+};
+
+const SPONSOR_TEMPLATE_EN: Record<string, { sponsorName: string; desc: string }> = {
+  sp_sleeve_local: {
+    sponsorName: 'EuroPower Battery Partner',
+    desc: 'Steady industrial sleeve deal with low threshold and win bonuses.'
+  },
+  sp_sleeve_fintech: {
+    sponsorName: 'SkyBridge Digital Pay',
+    desc: 'Fintech sleeve sponsor for high-influence clubs boosting cashflow.'
+  },
+  sp_sleeve_ai: {
+    sponsorName: 'DeepFlow Sports AI',
+    desc: 'Elite digital sleeve deal for clubs with Influence ≥ 78.'
+  },
+  sp_stadium_drink: {
+    sponsorName: 'Nordic Sport Drinks',
+    desc: 'Training center hydration & pitchside LED signage partnership.'
+  },
+  sp_stadium_auto: {
+    sponsorName: 'Vortex Luxury EV',
+    desc: 'Major European automaker official stadium mobility partner.'
+  },
+  sp_stadium_airline: {
+    sponsorName: 'Emirates Horizon Airways',
+    desc: 'Flagship global airline stadium naming deal for world elites.'
+  },
+  sp_shirt_elite: {
+    sponsorName: 'Apex Global Front-of-Shirt',
+    desc: 'Replaces base shirt sponsor to elevate revenue (Influence ≥ 74).'
+  },
+  sp_shirt_legend: {
+    sponsorName: 'Titan Sovereign Main Deal',
+    desc: 'Football’s richest front-of-shirt sponsorship (Influence ≥ 88).'
+  }
+};
+
+const COMMERCIAL_CAMPAIGN_EN: Record<string, { name: string; desc: string }> = {
+  digital_media: {
+    name: 'Global Social & Doc Series',
+    desc: 'Spend €600K on behind-the-scenes content for steady +4 Influence.'
+  },
+  youth_brand_doc: {
+    name: 'Academy Story IP Campaign',
+    desc: 'Showcase club youth culture globally to gain +5 Influence.'
+  },
+  vip_hospitality: {
+    name: 'VIP Boxes & Legends Night',
+    desc: 'Invest €1.4M upgrading sponsor hospitality for +7 Influence.'
+  },
+  legends_match: {
+    name: 'Global Legends Charity Match',
+    desc: 'Televised alumni showcase boosting commercial prestige & fans.'
+  },
+  global_ecommerce: {
+    name: 'Cross-Border Merch Expansion',
+    desc: 'Direct kit shipping to Asia/Americas for +10 Influence.'
+  },
+  asian_tour: {
+    name: 'International Brand Pop-Up Tour',
+    desc: 'Invest €2.8M abroad to surge club Influence by +12.'
+  }
+};
+
+const STADIUM_PLAN_EN: Record<string, string> = {
+  small: 'Local Stand Expansion',
+  medium: 'Double-Tier New Stand',
+  major: 'Flagship Stadium Renovation'
+};
+
+const MERCH_TIER_EN: Record<number, string> = {
+  1: 'Lv.1 Official Stadium Store',
+  2: 'Lv.2 Euro Flagship Retail',
+  3: 'Lv.3 Global E-Commerce Empire'
+};
 
 interface TacticsTabProps {
   state: GameState;
@@ -146,7 +295,69 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
   onToggleMedicalLightLoad,
   onResolveStaffAction
 }) => {
+  const lang = useLang();
   const hideCA = shouldHideCA();
+  const roleTag = (p: Player): string =>
+    lang === 'en'
+      ? p.primaryRole
+        ? ROLE_EN[p.primaryRole] ?? p.primaryRole
+        : POSITION_EN[p.position]
+      : p.primaryRole
+        ? getDetailedRoleLabel(p.primaryRole)
+        : positionLabel(p.position);
+  const staffRoleLabel = (role: StaffRole): string =>
+    lang === 'en'
+      ? role === 'youth_head'
+        ? 'Head of Youth Dev.'
+        : displayStaffRole(role, STAFF_ROLE_LABELS[role], lang)
+      : STAFF_ROLE_LABELS[role];
+  const staffRoleDesc = (role: StaffRole): string =>
+    lang === 'en' ? STAFF_ROLE_DESC_EN[role] : STAFF_ROLE_DESC[role];
+  const caLabel = (ca: number, compact = false): string => {
+    if (!hideCA || lang !== 'en') return formatCALabel(ca, { compact });
+    if (compact) return getCAVerbalGradeEn(ca);
+    return `${starRating(ca).toFixed(1)}★ (${getCAVerbalGradeEn(ca)})`;
+  };
+  const paLabel = (p: Player): string => {
+    const raw = getPADisplay(p, club.facilities.scoutingLevel, true).label;
+    if (lang !== 'en') return raw;
+    if (raw === 'PA 已隐藏') return 'Hidden';
+    if (raw === '未探明') return 'Unscouted';
+    return raw;
+  };
+  const regSummary = (): string => {
+    if (lang !== 'en') return regAudit.rule.summary;
+    const { rule } = regAudit;
+    if (regComp === 'europe') {
+      return `Max ${rule.maxSenior} A-list (min ${rule.minGK} GK, ${rule.minHG} HG incl. ${rule.minClubTrained} club-trained). U21 B-list exempt.`;
+    }
+    const nonEuPart = rule.maxNonEU < 25 ? ` Max ${rule.maxNonEU} non-EU.` : '';
+    const hgPart = rule.minHG > 0 ? ` Min ${rule.minHG} HG.` : '';
+    return `Max ${rule.maxSenior} senior players (min ${rule.minGK} GK).${hgPart}${nonEuPart} U21 exempt.`;
+  };
+  const regErrors = (): string[] => {
+    if (lang !== 'en') return regAudit.errors;
+    const errs: string[] = [];
+    if (regAudit.regCount > regAudit.rule.maxSenior) {
+      errs.push(`Too many registered: ${regAudit.regCount}/${regAudit.rule.maxSenior}`);
+    }
+    if (regAudit.gkCount < regAudit.rule.minGK) {
+      errs.push(`Need at least ${regAudit.rule.minGK} GK`);
+    }
+    if (regAudit.rule.maxNonEU < 25 && regAudit.nonEuCount > regAudit.rule.maxNonEU) {
+      errs.push(`Non-EU limit exceeded: ${regAudit.nonEuCount}/${regAudit.rule.maxNonEU}`);
+    }
+    const maxNonHG = regAudit.rule.maxSenior - regAudit.rule.minHG;
+    if (regAudit.rule.minHG > 0 && regAudit.regCount - regAudit.hgCount > maxNonHG) {
+      errs.push(`Too many non-HG players: ${regAudit.regCount - regAudit.hgCount}/${maxNonHG}`);
+    }
+    if (regAudit.rule.minClubTrained > 0 && regAudit.regCount - regAudit.clubTrainedCount > regAudit.rule.maxSenior - regAudit.rule.minClubTrained) {
+      errs.push(`Need at least ${regAudit.rule.minClubTrained} club-trained slots`);
+    }
+    return errs;
+  };
+  const merchTierLabel = (tier: number, zhLabel: string): string =>
+    lang === 'en' ? MERCH_TIER_EN[tier] ?? zhLabel : zhLabel;
   // MUST default to 一线队 (squad), NOT 战术板 (board)!
   const [subTab, setSubTab] = useState<
     'squad' | 'board' | 'matrix' | 'training' | 'medical' | 'staff' | 'youth' | 'finance'
@@ -396,10 +607,10 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
         <div className="grid grid-cols-4 gap-1">
           {(
             [
-              ['squad', `一线队(${firstTeamPlayers.length})`, Users],
-              ['board', '战术板', Move],
-              ['matrix', '位置分布', Layers],
-              ['training', '训练', Dumbbell]
+              ['squad', tL(lang, `一线队(${firstTeamPlayers.length})`, `First Team (${firstTeamPlayers.length})`), Users],
+              ['board', tL(lang, '战术板', 'Tactics'), Move],
+              ['matrix', tL(lang, '位置分布', 'Pos Map'), Layers],
+              ['training', tL(lang, '训练', 'Training'), Dumbbell]
             ] as const
           ).map(([key, label, Icon]) => (
             <button
@@ -419,10 +630,10 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
         <div className="grid grid-cols-4 gap-1">
           {(
             [
-              ['medical', `医学(${clubInjuredPlayers.length})`, HeartPulse],
-              ['staff', `职员(${clubStaff.length})`, Briefcase],
-              ['youth', `青训(${youthPlayers.length})`, GraduationCap],
-              ['finance', '财务商务', Landmark]
+              ['medical', tL(lang, `医学(${clubInjuredPlayers.length})`, `Medical (${clubInjuredPlayers.length})`), HeartPulse],
+              ['staff', tL(lang, `职员(${clubStaff.length})`, `Staff (${clubStaff.length})`), Briefcase],
+              ['youth', tL(lang, `青训(${youthPlayers.length})`, `Youth (${youthPlayers.length})`), GraduationCap],
+              ['finance', tL(lang, '财务商务', 'Finance'), Landmark]
             ] as const
           ).map(([key, label, Icon]) => (
             <button
@@ -451,7 +662,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           <div className="px-4 py-3 border-b border-slate-800 space-y-2.5">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-sm font-bold text-white flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-400" /> {club.name} · 一线队 ({firstTeamBase.length})
+                <Users className="w-4 h-4 text-emerald-400" /> {displayClubName(club, false, lang)} · {tL(lang, '一线队', 'First Team')} ({firstTeamBase.length})
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -464,20 +675,20 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                   }`}
                 >
-                  参赛注册 ({regAudit.regCount}/25)
+                  {tL(lang, '参赛注册', 'Registration')} ({regAudit.regCount}/25)
                 </button>
                 <button
                   onClick={() => setSubTab('matrix')}
                   className="text-[11px] text-emerald-400 hover:underline font-semibold flex items-center gap-1"
                 >
-                  <Layers className="w-3.5 h-3.5" /> 位置分布图
+                  <Layers className="w-3.5 h-3.5" /> {tL(lang, '位置分布图', 'Pos Map')}
                 </button>
                 {onComparePlayer && firstTeamPlayers[0] && (
                   <button
                     onClick={() => onComparePlayer(firstTeamPlayers[0])}
                     className="px-2 py-1 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold flex items-center gap-1"
                   >
-                    <ArrowLeftRight className="w-3 h-3" /> 双人对比
+                    <ArrowLeftRight className="w-3 h-3" /> {tL(lang, '双人对比', 'Compare')}
                   </button>
                 )}
               </div>
@@ -501,18 +712,18 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               return (
                 <div className="grid grid-cols-3 gap-2 text-[11px]">
                   <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
-                    <span className="text-slate-400">一线队周薪</span>
+                    <span className="text-slate-400">{tL(lang, '一线队周薪', 'Weekly Wages')}</span>
                     <span className="font-black text-amber-300">{formatWage(totalWage)}</span>
                   </div>
                   <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
-                    <span className="text-slate-400">1年内到期</span>
+                    <span className="text-slate-400">{tL(lang, '1年内到期', 'Expiring ≤1y')}</span>
                     <span className={`font-black ${expiringSoon > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
-                      {expiringSoon} 人
+                      {tL(lang, `${expiringSoon} 人`, `${expiringSoon}`)}
                     </span>
                   </div>
                   <div className="rounded-lg bg-slate-950/60 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
-                    <span className="text-slate-400">平均合同期</span>
-                    <span className="font-black text-sky-300">{avgYears} 年</span>
+                    <span className="text-slate-400">{tL(lang, '平均合同期', 'Avg Contract')}</span>
+                    <span className="font-black text-sky-300">{tL(lang, `${avgYears} 年`, `${avgYears}y`)}</span>
                   </div>
                 </div>
               );
@@ -522,13 +733,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
             <div className="flex flex-wrap gap-1 text-[11px]">
               {(
                 [
-                  ['ALL', '全部'],
-                  ['GK', '门将'],
-                  ['DEF', '后卫'],
-                  ['MID', '中场'],
-                  ['FWD', '前锋'],
-                  ['INJURED', '伤停'],
-                  ['UNREG', '未注册']
+                  ['ALL', tL(lang, '全部', 'All')],
+                  ['GK', tL(lang, '门将', 'GK')],
+                  ['DEF', tL(lang, '后卫', 'DEF')],
+                  ['MID', tL(lang, '中场', 'MID')],
+                  ['FWD', tL(lang, '前锋', 'FWD')],
+                  ['INJURED', tL(lang, '伤停', 'Injured')],
+                  ['UNREG', tL(lang, '未注册', 'Unreg.')]
                 ] as const
               ).map(([k, lbl]) => (
                 <button
@@ -543,16 +754,16 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-1 text-[11px]">
-              <span className="text-slate-400 mr-1">排序:</span>
+              <span className="text-slate-400 mr-1">{tL(lang, '排序:', 'Sort:')}</span>
               {(
                 [
                   ['ca', 'CA'],
-                  ['value', '身价'],
-                  ['goals', '进球'],
-                  ['assists', '助攻'],
-                  ['rating', '均分'],
-                  ['wage', '周薪'],
-                  ['age', '年龄']
+                  ['value', tL(lang, '身价', 'Value')],
+                  ['goals', tL(lang, '进球', 'Goals')],
+                  ['assists', tL(lang, '助攻', 'Assists')],
+                  ['rating', tL(lang, '均分', 'Rating')],
+                  ['wage', tL(lang, '周薪', 'Wage')],
+                  ['age', tL(lang, '年龄', 'Age')]
                 ] as const
               ).map(([k, lbl]) => (
                 <button
@@ -579,7 +790,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         regComp === 'league' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'
                       }`}
                     >
-                      国内联赛名单
+                      {tL(lang, '国内联赛名单', 'Domestic League')}
                     </button>
                     <button
                       onClick={() => setRegComp('europe')}
@@ -587,39 +798,39 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         regComp === 'europe' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400'
                       }`}
                     >
-                      欧战 A/B 名单
+                      {tL(lang, '欧战 A/B 名单', 'UEFA A/B List')}
                     </button>
                   </div>
                   <button
                     onClick={() => onAutoRegister(regComp)}
                     className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black text-[11px]"
                   >
-                    一键自动合规注册
+                    {tL(lang, '一键自动合规注册', 'Auto-Register')}
                   </button>
                 </div>
-                <div className="text-[11px] text-slate-300">{regAudit.rule.summary}</div>
+                <div className="text-[11px] text-slate-300">{regSummary()}</div>
                 <div className="flex flex-wrap gap-2 text-[11px]">
                   <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-white">
-                    注册人数: <b>{regAudit.regCount}/25</b>
+                    {tL(lang, '注册人数', 'Registered')}: <b>{regAudit.regCount}/25</b>
                   </span>
                   <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300">
-                    门将: <b>{regAudit.gkCount}/{regAudit.rule.minGK}</b>
+                    {tL(lang, '门将', 'GK')}: <b>{regAudit.gkCount}/{regAudit.rule.minGK}</b>
                   </span>
                   <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-300">
-                    本土青训: <b>{regAudit.hgCount}/{regAudit.rule.minHG}</b>
+                    {tL(lang, '本土青训', 'Homegrown')}: <b>{regAudit.hgCount}/{regAudit.rule.minHG}</b>
                   </span>
                   <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-sky-300">
-                    U21豁免: <b>{regAudit.exemptIds.length}人</b>
+                    {tL(lang, 'U21豁免', 'U21 Exempt')}: <b>{tL(lang, `${regAudit.exemptIds.length}人`, `${regAudit.exemptIds.length}`)}</b>
                   </span>
                   {regAudit.rule.maxNonEU < 25 && (
                     <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-rose-300">
-                      非欧盟: <b>{regAudit.nonEuCount}/{regAudit.rule.maxNonEU}</b>
+                      {tL(lang, '非欧盟', 'Non-EU')}: <b>{regAudit.nonEuCount}/{regAudit.rule.maxNonEU}</b>
                     </span>
                   )}
                 </div>
                 {regAudit.errors.length > 0 && (
                   <div className="text-[11px] text-rose-400 font-semibold">
-                    ⚠️ 合规提醒：{regAudit.errors.join('；')}
+                    {tL(lang, '⚠️ 合规提醒：', '⚠️ Compliance: ')}{regErrors().join(tL(lang, '；', '; '))}
                   </div>
                 )}
               </div>
@@ -628,11 +839,12 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           <div className="divide-y divide-slate-800/80">
             {firstTeamPlayers.map((p) => {
               const roleBadge = lineupSet.has(p.id)
-                ? '首发'
+                ? 'starter'
                 : validBenchSet.has(p.id)
-                  ? '替补'
-                  : '预备';
+                  ? 'sub'
+                  : 'res';
               const arrow = getConditionArrowMeta(p.conditionArrow);
+              const arrowLabel = lang === 'en' ? COND_ARROW_EN[p.conditionArrow ?? 3] ?? arrow.label : arrow.label;
               const attrUps = Object.values(p.attrDeltas ?? {}).filter((d) => (d ?? 0) > 0).length;
               const attrDowns = Object.values(p.attrDeltas ?? {}).filter((d) => (d ?? 0) < 0).length;
               const isExempt = isPlayerU21Exempt(p);
@@ -657,46 +869,58 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                             p.position
                           )}`}
                         >
-                          {p.primaryRole ? getDetailedRoleLabel(p.primaryRole) : positionLabel(p.position)}
+                          {roleTag(p)}
                         </span>
-                        <span className="font-bold text-white">{p.name}</span>
+                        <span className="font-bold text-white">{displayPlayerName(p, lang)}</span>
                         <span
-                          title={arrow.label}
+                          title={arrowLabel}
                           className={`text-[10px] font-black px-1 py-0.2 rounded border ${arrow.badgeClass}`}
                         >
                           {arrow.symbol}
                         </span>
                         <span
                           className={`text-[10px] font-semibold px-1.5 rounded ${
-                            roleBadge === '首发'
+                            roleBadge === 'starter'
                               ? 'bg-emerald-500/20 text-emerald-300'
-                              : roleBadge === '替补'
+                              : roleBadge === 'sub'
                                 ? 'bg-sky-500/20 text-sky-300'
                                 : 'bg-slate-800 text-slate-400'
                           }`}
                         >
-                          {roleBadge}
+                          {roleBadge === 'starter'
+                            ? tL(lang, '首发', 'Starter')
+                            : roleBadge === 'sub'
+                              ? tL(lang, '替补', 'Sub')
+                              : tL(lang, '预备', 'Res')}
                         </span>
                         {isPlayerHomegrown(p, club.country) && (
                           <span className="text-[9px] px-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                            {p.clubTrained ? '本队HG' : '本土'}
+                            {p.clubTrained ? tL(lang, '本队HG', 'Club HG') : tL(lang, '本土', 'HG')}
                           </span>
                         )}
                         {isPlayerNonEU(p) && club.country === '西班牙' && (
-                          <span className="text-[9px] px-1 rounded bg-rose-500/15 text-rose-300">非欧</span>
+                          <span className="text-[9px] px-1 rounded bg-rose-500/15 text-rose-300">
+                            {tL(lang, '非欧', 'Non-EU')}
+                          </span>
                         )}
                         {attrUps > 0 && (
-                          <span className="text-[10px] text-emerald-400 font-bold">▲{attrUps}项</span>
+                          <span className="text-[10px] text-emerald-400 font-bold">
+                            {tL(lang, `▲${attrUps}项`, `▲${attrUps}`)}
+                          </span>
                         )}
                         {attrDowns > 0 && (
-                          <span className="text-[10px] text-rose-400 font-bold">▼{attrDowns}项</span>
+                          <span className="text-[10px] text-rose-400 font-bold">
+                            {tL(lang, `▼${attrDowns}项`, `▼${attrDowns}`)}
+                          </span>
                         )}
                         {p.injuryDays > 0 && (
-                          <span className="text-[10px] text-rose-400">伤{p.injuryDays}天</span>
+                          <span className="text-[10px] text-rose-400">
+                            {tL(lang, `伤${p.injuryDays}天`, `Inj ${p.injuryDays}d`)}
+                          </span>
                         )}
                       </div>
                       <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                        <span>#{p.squadNumber} · {p.age}岁</span>
+                        <span>{tL(lang, `#${p.squadNumber} · ${p.age}岁`, `#${p.squadNumber} · Age ${p.age}`)}</span>
                         <span className="text-amber-300 font-semibold">{formatWage(p.wage)}</span>
                         <span
                           className={`text-[10px] font-bold px-1.5 py-0.2 rounded border ${
@@ -707,11 +931,18 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                                 : 'bg-emerald-500/12 text-emerald-300 border-emerald-500/30'
                           }`}
                         >
-                          合同至{p.contractEndSeason} ({Math.max(0, p.contractEndSeason - state.season)}年)
+                          {tL(
+                            lang,
+                            `合同至${p.contractEndSeason} (${Math.max(0, p.contractEndSeason - state.season)}年)`,
+                            `Contract ${p.contractEndSeason} (${Math.max(0, p.contractEndSeason - state.season)}y)`
+                          )}
                         </span>
                         <span>
-                          {p.seasonStats.appearances}场 {p.seasonStats.goals}球 {p.seasonStats.assists}助 · 均分{' '}
-                          {getAvgRating(p)} · {formatMoney(p.marketValue)}
+                          {tL(
+                            lang,
+                            `${p.seasonStats.appearances}场 ${p.seasonStats.goals}球 ${p.seasonStats.assists}助 · 均分 ${getAvgRating(p)} · ${formatMoney(p.marketValue)}`,
+                            `${p.seasonStats.appearances} apps ${p.seasonStats.goals}G ${p.seasonStats.assists}A · Avg ${getAvgRating(p)} · ${formatMoney(p.marketValue)}`
+                          )}
                         </span>
                         {typeof p.valueDelta === 'number' && p.valueDelta !== 0 && (
                           <span className={`font-bold ${p.valueDelta > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
@@ -736,12 +967,12 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                               : 'bg-slate-800 border-slate-700 text-slate-400'
                         }`}
                       >
-                        {isExempt ? 'U21免注' : isReg ? '已注册' : '未注册'}
+                        {isExempt ? tL(lang, 'U21免注', 'U21 Exempt') : isReg ? tL(lang, '已注册', 'Registered') : tL(lang, '未注册', 'Unreg.')}
                       </button>
                     )}
                     <div className="text-right">
                       <div className={`text-xs font-black ${caColorClass(p.ca)} flex items-center justify-end gap-1`}>
-                        <span>{hideCA ? formatCALabel(p.ca, { compact: true }) : `CA ${p.ca}`}</span>
+                        <span>{hideCA ? caLabel(p.ca, true) : `CA ${p.ca}`}</span>
                         {!hideCA && typeof p.caDelta === 'number' && p.caDelta !== 0 && (
                           <span className={`text-[10px] ${p.caDelta > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                             {p.caDelta > 0 ? `▲+${p.caDelta}` : `▼${p.caDelta}`}
@@ -749,7 +980,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         )}
                       </div>
                       <div className="text-[10px] text-sky-400">
-                        PA {getPADisplay(p, club.facilities.scoutingLevel, true).label}
+                        PA {paLabel(p)}
                       </div>
                     </div>
                   </div>
@@ -784,7 +1015,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 onClick={onAutoPickLineup}
                 className="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold flex items-center gap-1 shrink-0"
               >
-                <Wand2 className="w-3.5 h-3.5" /> 智能排兵
+                <Wand2 className="w-3.5 h-3.5" /> {tL(lang, '智能排兵', 'Auto Pick')}
               </button>
             </div>
 
@@ -798,7 +1029,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       : 'bg-slate-800 border-slate-700 text-slate-300'
                   }`}
                 >
-                  拖拽 / 点击换人
+                  {tL(lang, '拖拽 / 点击换人', 'Drag / Tap Swap')}
                 </button>
                 <button
                   onClick={() => {
@@ -811,7 +1042,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       : 'bg-slate-800 border-slate-700 text-slate-300'
                   }`}
                 >
-                  <Move className="w-3 h-3" /> 自由拖动站位
+                  <Move className="w-3 h-3" /> {tL(lang, '自由拖动站位', 'Free Position')}
                 </button>
               </div>
               {club.tactics.customPositions && (
@@ -819,14 +1050,20 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                   onClick={handleResetCustomPositions}
                   className="text-[11px] text-amber-400 flex items-center gap-1 font-semibold"
                 >
-                  <RotateCcw className="w-3 h-3" /> 恢复默认站位
+                  <RotateCcw className="w-3 h-3" /> {tL(lang, '恢复默认站位', 'Reset Positions')}
                 </button>
               )}
             </div>
             <p className="text-[11px] text-slate-400">
               {dragMode === 'reposition'
-                ? '按住场上球员圆点即可自由拖动微调场内站位，比赛引擎将实时遵循你的站位布置！'
-                : `${FORMATION_DESCRIPTIONS[club.tactics.formation]} · 支持拖拽球员卡片至场上或点击互换`}
+                ? tL(
+                    lang,
+                    '按住场上球员圆点即可自由拖动微调场内站位，比赛引擎将实时遵循你的站位布置！',
+                    'Hold & drag player dots to fine-tune positions; the match engine uses them live.'
+                  )
+                : lang === 'en'
+                  ? `${FORMATION_DESC_EN[club.tactics.formation]} · Drag cards onto the pitch or tap to swap.`
+                  : `${FORMATION_DESCRIPTIONS[club.tactics.formation]} · 支持拖拽球员卡片至场上或点击互换`}
             </p>
           </div>
 
@@ -900,7 +1137,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                   {/* Display FULL player name cleanly without truncating "贝林厄姆 -> 林厄姆"! */}
                   <div className="mt-0.5 px-1.5 py-0.5 rounded bg-slate-950/90 text-[9.5px] font-bold text-white whitespace-nowrap border border-white/15 shadow">
                     <span className="text-emerald-400 mr-0.5">{slot.label}</span>
-                    {p ? p.name : '空缺'}
+                    {p ? displayPlayerName(p, lang) : tL(lang, '空缺', 'Empty')}
                   </div>
                 </div>
               );
@@ -922,15 +1159,15 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               <div className="bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-2.5 flex items-center justify-between gap-2 text-xs">
                 <div className="min-w-0 truncate">
                   <span className="text-emerald-400 font-bold mr-1">[{slotObj?.label}]</span>
-                  <span className="font-bold text-white">{starter?.name ?? '当前位置'}</span>
-                  <span className="text-[10px] text-slate-400 ml-1.5">单兵职责：</span>
+                  <span className="font-bold text-white">{starter ? displayPlayerName(starter, lang) : tL(lang, '当前位置', 'Slot')}</span>
+                  <span className="text-[10px] text-slate-400 ml-1.5">{tL(lang, '单兵职责：', 'Duty:')}</span>
                 </div>
                 <div className="flex gap-1 shrink-0">
                   {(
                     [
-                      ['defense', '防守'],
-                      ['support', '策应'],
-                      ['attack', '进攻']
+                      ['defense', tL(lang, '防守', 'Defend')],
+                      ['support', tL(lang, '策应', 'Support')],
+                      ['attack', tL(lang, '进攻', 'Attack')]
                     ] as [RoleDuty, string][]
                   ).map(([d, lbl]) => (
                     <button
@@ -962,7 +1199,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               }}
             >
               <div className="flex items-center justify-between text-xs font-bold text-slate-300 mb-1.5">
-                <span>替补席 ({validBenchIds.length}/9 · 可拖至场上或直接拖入)</span>
+                <span>
+                  {tL(
+                    lang,
+                    `替补席 (${validBenchIds.length}/9 · 可拖至场上或直接拖入)`,
+                    `Bench (${validBenchIds.length}/9 · Drag or tap to swap)`
+                  )}
+                </span>
                 {selectedSlot?.group === 'reserve' && validBenchIds.length < 9 && (
                   <button
                     onClick={() => {
@@ -971,7 +1214,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     }}
                     className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold"
                   >
-                    + 放入替补席空位
+                    {tL(lang, '+ 放入替补席空位', '+ Move to Bench')}
                   </button>
                 )}
               </div>
@@ -1007,9 +1250,9 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="font-bold truncate">{p.name}</div>
+                        <div className="font-bold truncate">{displayPlayerName(p, lang)}</div>
                         <div className="text-[10px] text-slate-400 truncate">
-                          {p.primaryRole ? getDetailedRoleLabel(p.primaryRole) : positionLabel(p.position)} · 体能 {p.fitness}%
+                          {roleTag(p)} · {tL(lang, '体能', 'Fit')} {p.fitness}%
                         </div>
                       </div>
                       <span className="font-black text-emerald-400 ml-1 shrink-0">
@@ -1041,7 +1284,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     }`}
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>空替补位</span>
+                    <span>{tL(lang, '空替补位', 'Empty Sub')}</span>
                   </div>
                 ))}
               </div>
@@ -1058,7 +1301,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 }}
               >
                 <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-1.5">
-                  <span>未进大名单（可拖入替补空位 / 点击互换）</span>
+                  <span>
+                    {tL(
+                      lang,
+                      '未进大名单（可拖入替补空位 / 点击互换）',
+                      'Reserves (Drag to bench / tap to swap)'
+                    )}
+                  </span>
                   {selectedSlot?.group === 'bench' && (
                     <button
                       onClick={() => {
@@ -1067,7 +1316,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       }}
                       className="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold"
                     >
-                      移出替补席 ↓
+                      {tL(lang, '移出替补席 ↓', 'Send to Reserves ↓')}
                     </button>
                   )}
                 </div>
@@ -1102,9 +1351,9 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         <span
                           className={`text-[10px] px-1 rounded border ${positionColor(p.position)}`}
                         >
-                          {p.primaryRole ? getDetailedRoleLabel(p.primaryRole) : positionLabel(p.position)}
+                          {roleTag(p)}
                         </span>
-                        <span>{p.name}</span>
+                        <span>{displayPlayerName(p, lang)}</span>
                         <span className="text-emerald-400 font-bold">
                           {hideCA ? `${starRating(p.ca).toFixed(1)}★` : p.ca}
                         </span>
@@ -1116,9 +1365,9 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                               addReserveDirectlyToBench(p.id);
                             }}
                             className="ml-0.5 px-1.5 py-0.5 rounded bg-emerald-600/25 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold hover:bg-emerald-600/45"
-                            title="直接放入替补席空位"
+                            title={tL(lang, '直接放入替补席空位', 'Move to open bench slot')}
                           >
-                            +替补
+                            {tL(lang, '+替补', '+Sub')}
                           </button>
                         )}
                       </div>
@@ -1130,16 +1379,16 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           </div>
 
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3 text-xs">
-            <div className="font-bold text-sm text-white">战术指令面板</div>
+            <div className="font-bold text-sm text-white">{tL(lang, '战术指令面板', 'Tactical Instructions')}</div>
             <div>
-              <div className="text-slate-400 mb-1.5">比赛心态</div>
+              <div className="text-slate-400 mb-1.5">{tL(lang, '比赛心态', 'Mentality')}</div>
               <div className="grid grid-cols-4 gap-1.5">
                 {(
                   [
-                    ['defensive', '稳守反击'],
-                    ['balanced', '攻守平衡'],
-                    ['attacking', '全力进攻'],
-                    ['gegenpress', '高位逼抢']
+                    ['defensive', tL(lang, '稳守反击', MENTALITY_EN.defensive)],
+                    ['balanced', tL(lang, '攻守平衡', MENTALITY_EN.balanced)],
+                    ['attacking', tL(lang, '全力进攻', MENTALITY_EN.attacking)],
+                    ['gegenpress', tL(lang, '高位逼抢', MENTALITY_EN.gegenpress)]
                   ] as [Mentality, string][]
                 ).map(([val, label]) => (
                   <button
@@ -1159,13 +1408,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <div className="text-slate-400 mb-1.5">传球风格</div>
+                <div className="text-slate-400 mb-1.5">{tL(lang, '传球风格', 'Passing')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(
                     [
-                      ['short', '短传渗透'],
-                      ['mixed', '混合传球'],
-                      ['direct', '长传冲吊']
+                      ['short', tL(lang, '短传渗透', 'Short')],
+                      ['mixed', tL(lang, '混合传球', 'Mixed')],
+                      ['direct', tL(lang, '长传冲吊', 'Direct')]
                     ] as [PassingStyle, string][]
                   ).map(([val, label]) => (
                     <button
@@ -1183,13 +1432,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-slate-400 mb-1.5">比赛节奏</div>
+                <div className="text-slate-400 mb-1.5">{tL(lang, '比赛节奏', 'Tempo')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(
                     [
-                      ['slow', '控制节奏'],
-                      ['normal', '标准'],
-                      ['fast', '快速推进']
+                      ['slow', tL(lang, '控制节奏', 'Slow')],
+                      ['normal', tL(lang, '标准', 'Standard')],
+                      ['fast', tL(lang, '快速推进', 'Fast')]
                     ] as [Tempo, string][]
                   ).map(([val, label]) => (
                     <button
@@ -1207,13 +1456,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-slate-400 mb-1.5">逼抢强度</div>
+                <div className="text-slate-400 mb-1.5">{tL(lang, '逼抢强度', 'Pressing')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(
                     [
-                      ['low', '低位回收'],
-                      ['medium', '中度逼抢'],
-                      ['high', '全场紧逼']
+                      ['low', tL(lang, '低位回收', 'Low')],
+                      ['medium', tL(lang, '中度逼抢', 'Medium')],
+                      ['high', tL(lang, '全场紧逼', 'High')]
                     ] as [IntensityLevel, string][]
                   ).map(([val, label]) => (
                     <button
@@ -1231,13 +1480,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-slate-400 mb-1.5">防线高度</div>
+                <div className="text-slate-400 mb-1.5">{tL(lang, '防线高度', 'Defensive Line')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(
                     [
-                      ['deep', '低位防线'],
-                      ['standard', '标准防线'],
-                      ['high', '造越位压上']
+                      ['deep', tL(lang, '低位防线', 'Deep')],
+                      ['standard', tL(lang, '标准防线', 'Standard')],
+                      ['high', tL(lang, '造越位压上', 'High')]
                     ] as [DefensiveLine, string][]
                   ).map(([val, label]) => (
                     <button
@@ -1255,13 +1504,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 </div>
               </div>
               <div>
-                <div className="text-slate-400 mb-1.5">进攻展开宽度</div>
+                <div className="text-slate-400 mb-1.5">{tL(lang, '进攻展开宽度', 'Attacking Width')}</div>
                 <div className="grid grid-cols-3 gap-1">
                   {(
                     [
-                      ['narrow', '窄幅肋部渗透'],
-                      ['balanced', '标准宽度'],
-                      ['wide', '拉开边路传中']
+                      ['narrow', tL(lang, '窄幅肋部渗透', 'Narrow')],
+                      ['balanced', tL(lang, '标准宽度', 'Balanced')],
+                      ['wide', tL(lang, '拉开边路传中', 'Wide')]
                     ] as [TeamWidth, string][]
                   ).map(([val, label]) => (
                     <button
@@ -1284,9 +1533,9 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
             <div className="pt-2 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-2">
               {(
                 [
-                  ['penaltyTakerId', '第一点球手'],
-                  ['freeKickTakerId', '直接任意球手'],
-                  ['cornerLeftTakerId', '主罚角球手']
+                  ['penaltyTakerId', tL(lang, '第一点球手', 'Penalties')],
+                  ['freeKickTakerId', tL(lang, '直接任意球手', 'Free Kicks')],
+                  ['cornerLeftTakerId', tL(lang, '主罚角球手', 'Corners')]
                 ] as const
               ).map(([field, title]) => {
                 const takers = club.tactics.lineup
@@ -1308,10 +1557,14 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       }
                       className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-[11px] font-bold outline-none"
                     >
-                      <option value="">自动指派最佳</option>
+                      <option value="">{tL(lang, '自动指派最佳', 'Auto (Best)')}</option>
                       {takers.map((t) => (
                         <option key={t.id} value={t.id}>
-                          #{t.squadNumber} {t.name} (射{t.attributes.finishing}/传{t.attributes.crossing})
+                          {tL(
+                            lang,
+                            `#${t.squadNumber} ${displayPlayerName(t, lang)} (射${t.attributes.finishing}/传${t.attributes.crossing})`,
+                            `#${t.squadNumber} ${displayPlayerName(t, lang)} (Fin ${t.attributes.finishing}/Cro ${t.attributes.crossing})`
+                          )}
                         </option>
                       ))}
                     </select>
@@ -1330,7 +1583,11 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           primaryColor={club.primaryColor}
           secondaryColor={club.secondaryColor}
           onSelectPlayer={onSelectPlayer}
-          title={`${club.shortName} · 全队 15 区域位置专精分布`}
+          title={
+            lang === 'en'
+              ? `${displayClubName(club, true, lang)} · 15-Zone Position Matrix`
+              : `${club.shortName} · 全队 15 区域位置专精分布`
+          }
         />
       )}
 
@@ -1339,18 +1596,22 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
         <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-4">
           <div className="flex items-center justify-between">
             <div className="text-sm font-bold text-white flex items-center gap-2">
-              <Dumbbell className="w-4 h-4 text-emerald-400" /> 球队训练计划与自动托管
+              <Dumbbell className="w-4 h-4 text-emerald-400" /> {tL(lang, '球队训练计划与自动托管', 'Training Plan & Auto-Schedule')}
             </div>
             <span className="text-xs text-amber-400 font-semibold">
-              训练基地 Lv.{club.facilities.trainingLevel}
+              {tL(lang, `训练基地 Lv.${club.facilities.trainingLevel}`, `Facilities Lv.${club.facilities.trainingLevel}`)}
             </span>
           </div>
 
           <div className="bg-slate-950/75 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-xs font-bold text-white">每日自动执行默认训练</div>
+              <div className="text-xs font-bold text-white">{tL(lang, '每日自动执行默认训练', 'Auto-Run Daily Training')}</div>
               <div className="text-[11px] text-slate-400 mt-0.5">
-                开启后推进日程时将按当前所选训练主题与强度自动完成每日训练（无需每天手动点选）
+                {tL(
+                  lang,
+                  '开启后推进日程时将按当前所选训练主题与强度自动完成每日训练（无需每天手动点选）',
+                  'When enabled, advancing days runs the selected focus & intensity automatically.'
+                )}
               </div>
             </div>
             <button
@@ -1361,7 +1622,9 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                   : 'bg-slate-800 border-slate-700 text-slate-400'
               }`}
             >
-              {state.dailyTraining.autoTraining !== false ? '已开启自动训练' : '已关闭（手动）'}
+              {state.dailyTraining.autoTraining !== false
+                ? tL(lang, '已开启自动训练', 'Auto-Training ON')
+                : tL(lang, '已关闭（手动）', 'OFF (Manual)')}
             </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -1374,22 +1637,27 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 ['tactical', '战术跑位', '加深视野、传球与站位意识'],
                 ['recovery', '恢复理疗', '大幅恢复体能，极低受伤风险']
               ] as [TrainingFocus, string, string][]
-            ).map(([key, title, desc]) => (
-              <button
-                key={key}
-                onClick={() => onUpdateTraining(key, club.trainingIntensity)}
-                className={`p-3 rounded-xl border text-left transition ${
-                  club.trainingFocus === key
-                    ? 'bg-emerald-600/20 border-emerald-400 text-white'
-                    : 'bg-slate-800/60 border-slate-800 text-slate-300'
-                }`}
-              >
-                <div className="font-bold text-xs flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> {title}
-                </div>
-                <div className="text-[11px] text-slate-400 mt-1">{desc}</div>
-              </button>
-            ))}
+            ).map(([key, zhTitle, zhDesc]) => {
+              const enItem = TRAINING_FOCUS_EN[key];
+              const title = lang === 'en' ? enItem?.label ?? zhTitle : zhTitle;
+              const desc = lang === 'en' ? enItem?.desc ?? zhDesc : zhDesc;
+              return (
+                <button
+                  key={key}
+                  onClick={() => onUpdateTraining(key, club.trainingIntensity)}
+                  className={`p-3 rounded-xl border text-left transition ${
+                    club.trainingFocus === key
+                      ? 'bg-emerald-600/20 border-emerald-400 text-white'
+                      : 'bg-slate-800/60 border-slate-800 text-slate-300'
+                  }`}
+                >
+                  <div className="font-bold text-xs flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> {title}
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-1">{desc}</div>
+                </button>
+              );
+            })}
           </div>
           <div className="grid grid-cols-3 gap-2">
             {(
@@ -1398,20 +1666,31 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 ['normal', '标准强度', '成长与体能保持平衡'],
                 ['intense', '魔鬼训练', '潜力兑现快，略增伤病率']
               ] as [TrainingIntensity, string, string][]
-            ).map(([key, title, desc]) => (
-              <button
-                key={key}
-                onClick={() => onUpdateTraining(club.trainingFocus, key)}
-                className={`p-2.5 rounded-xl border text-left ${
-                  club.trainingIntensity === key
-                    ? 'bg-sky-600/20 border-sky-400 text-white'
-                    : 'bg-slate-800/60 border-slate-800 text-slate-300'
-                }`}
-              >
-                <div className="font-bold text-xs">{title}</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">{desc}</div>
-              </button>
-            ))}
+            ).map(([key, zhTitle, zhDesc]) => {
+              const enItem = TRAINING_INTENSITY_EN[key];
+              const fallbackEn =
+                key === 'light'
+                  ? { label: 'Light', desc: 'Faster recovery, slower growth' }
+                  : key === 'normal'
+                    ? { label: 'Standard', desc: 'Balanced growth and fitness' }
+                    : { label: 'Intense', desc: 'Faster growth, slightly higher injury risk' };
+              const title = lang === 'en' ? enItem?.label ?? fallbackEn.label : zhTitle;
+              const desc = lang === 'en' ? enItem?.desc ?? fallbackEn.desc : zhDesc;
+              return (
+                <button
+                  key={key}
+                  onClick={() => onUpdateTraining(club.trainingFocus, key)}
+                  className={`p-2.5 rounded-xl border text-left ${
+                    club.trainingIntensity === key
+                      ? 'bg-sky-600/20 border-sky-400 text-white'
+                      : 'bg-slate-800/60 border-slate-800 text-slate-300'
+                  }`}
+                >
+                  <div className="font-bold text-xs">{title}</div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">{desc}</div>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -1422,34 +1701,34 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="text-sm font-black text-white flex items-center gap-2">
-                <Stethoscope className="w-4 h-4 text-rose-400" /> {club.name} · 运动医学与康复中心
+                <Stethoscope className="w-4 h-4 text-rose-400" /> {displayClubName(club, false, lang)} · {tL(lang, '运动医学与康复中心', 'Medical & Rehab Center')}
               </div>
               <span className="text-xs text-emerald-400 font-bold">
-                医疗预算池：{formatMoney(club.budgetPools?.medicalFund ?? 0)}
+                {tL(lang, '医疗预算池：', 'Medical Fund: ')}{formatMoney(club.budgetPools?.medicalFund ?? 0)}
               </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-                <div className="text-[11px] text-slate-400">当前伤病休战</div>
+                <div className="text-[11px] text-slate-400">{tL(lang, '当前伤病休战', 'Currently Injured')}</div>
                 <div className={`text-base font-black mt-0.5 ${clubInjuredPlayers.length > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
-                  {clubInjuredPlayers.length} 人
+                  {tL(lang, `${clubInjuredPlayers.length} 人`, `${clubInjuredPlayers.length}`)}
                 </div>
               </div>
               <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-                <div className="text-[11px] text-slate-400">疲劳/易伤红线</div>
+                <div className="text-[11px] text-slate-400">{tL(lang, '疲劳/易伤红线', 'Injury Risk Watch')}</div>
                 <div className={`text-base font-black mt-0.5 ${medicalRiskPlayers.length > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
-                  {medicalRiskPlayers.length} 人
+                  {tL(lang, `${medicalRiskPlayers.length} 人`, `${medicalRiskPlayers.length}`)}
                 </div>
               </div>
               <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-                <div className="text-[11px] text-slate-400">医疗组减伤率</div>
+                <div className="text-[11px] text-slate-400">{tL(lang, '医疗组减伤率', 'Injury Prevention')}</div>
                 <div className="text-base font-black text-sky-400 mt-0.5">
                   -{Math.round(bonuses.injuryReduction * 100)}%
                 </div>
               </div>
               <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-                <div className="text-[11px] text-slate-400">康复周期提速</div>
+                <div className="text-[11px] text-slate-400">{tL(lang, '康复周期提速', 'Rehab Speed')}</div>
                 <div className="text-base font-black text-emerald-400 mt-0.5">
                   +{Math.round(bonuses.recoverySpeedBonus * 100)}%
                 </div>
@@ -1466,10 +1745,12 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     className="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-slate-800 text-[11px] flex items-center gap-1.5"
                   >
                     <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold text-[10px]">
-                      {STAFF_ROLE_LABELS[s.role]}
+                      {staffRoleLabel(s.role)}
                     </span>
                     <span className="font-bold text-white">{s.name}</span>
-                    <span className="text-emerald-400 font-semibold">医疗 {s.attributes.medical}</span>
+                    <span className="text-emerald-400 font-semibold">
+                      {tL(lang, '医疗', 'Med')} {s.attributes.medical}
+                    </span>
                   </div>
                 ))}
             </div>
@@ -1478,20 +1759,24 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           {/* Injured Rehab Ward */}
           <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="text-xs font-black text-rose-300 flex items-center gap-1.5">
-              <HeartPulse className="w-4 h-4" /> 当前伤病康复名单 ({clubInjuredPlayers.length})
+              <HeartPulse className="w-4 h-4" /> {tL(lang, '当前伤病康复名单', 'Injured Players')} ({clubInjuredPlayers.length})
             </div>
             {clubInjuredPlayers.length === 0 ? (
               <div className="text-xs text-emerald-400/90 py-5 text-center bg-slate-950/50 rounded-xl border border-slate-800">
-                全队目前保持零伤病健康状态，首席队医团队运转良好。
+                {tL(
+                  lang,
+                  '全队目前保持零伤病健康状态，首席队医团队运转良好。',
+                  'The entire squad is fit with zero injuries. Your medical team is doing great.'
+                )}
               </div>
             ) : (
               <div className="space-y-2.5">
                 {clubInjuredPlayers.map((p) => {
                   const sevMap: Record<NonNullable<Player['injurySeverity']>, { label: string; cls: string }> = {
-                    minor: { label: '轻伤碰伤', cls: 'bg-amber-500/20 text-amber-300' },
-                    light: { label: '轻度拉伤', cls: 'bg-orange-500/20 text-orange-300' },
-                    moderate: { label: '中度伤停', cls: 'bg-rose-500/20 text-rose-300' },
-                    severe: { label: '严重伤病', cls: 'bg-rose-600/35 text-rose-200 border border-rose-400/50' }
+                    minor: { label: tL(lang, '轻伤碰伤', 'Minor Knock'), cls: 'bg-amber-500/20 text-amber-300' },
+                    light: { label: tL(lang, '轻度拉伤', 'Light Strain'), cls: 'bg-orange-500/20 text-orange-300' },
+                    moderate: { label: tL(lang, '中度伤停', 'Moderate'), cls: 'bg-rose-500/20 text-rose-300' },
+                    severe: { label: tL(lang, '严重伤病', 'Severe'), cls: 'bg-rose-600/35 text-rose-200 border border-rose-400/50' }
                   };
                   const sm = sevMap[p.injurySeverity ?? 'light'];
                   return (
@@ -1512,19 +1797,19 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                           />
                           <div className="min-w-0">
                             <div className="font-bold text-white flex items-center gap-1.5 flex-wrap">
-                              <span>{p.name}</span>
+                              <span>{displayPlayerName(p, lang)}</span>
                               <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${sm.cls}`}>
                                 {sm.label}
                               </span>
                             </div>
                             <div className="text-[11px] text-slate-400">
-                              伤情：{p.injuryType ?? '运动损伤'} · 预计还需缺阵{' '}
-                              <span className="text-rose-300 font-bold">{p.injuryDays} 天</span>
+                              {tL(lang, '伤情：', '')}{p.injuryType ?? tL(lang, '运动损伤', 'Sports Injury')} · {tL(lang, '预计还需缺阵 ', 'Est. ')}
+                              <span className="text-rose-300 font-bold">{tL(lang, `${p.injuryDays} 天`, `${p.injuryDays}d out`)}</span>
                             </div>
                           </div>
                         </button>
                         <span className="text-[11px] font-bold text-slate-300 shrink-0">
-                          体能 {p.fitness}%
+                          {tL(lang, '体能', 'Fit')} {p.fitness}%
                         </span>
                       </div>
                       <div className="flex items-center justify-end gap-2">
@@ -1534,13 +1819,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                               onClick={() => onApplyMedicalCare(p.id, 'rest_rehab')}
                               className="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-sky-300 font-bold text-[11px]"
                             >
-                              水疗疏导 (€3.5万)
+                              {tL(lang, '水疗疏导 (€3.5万)', 'Hydrotherapy (€35K)')}
                             </button>
                             <button
                               onClick={() => onApplyMedicalCare(p.id, 'physio_care')}
                               className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px]"
                             >
-                              委派首席队医强化理疗 (€8万)
+                              {tL(lang, '委派首席队医强化理疗 (€8万)', 'Head Physio Care (€80K)')}
                             </button>
                           </>
                         )}
@@ -1556,13 +1841,15 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-black text-amber-300 flex items-center gap-1.5">
-                <ShieldAlert className="w-4 h-4" /> 高负荷与易伤体质预防预警 ({medicalRiskPlayers.length})
+                <ShieldAlert className="w-4 h-4" /> {tL(lang, '高负荷与易伤体质预防预警', 'Workload & Injury Risk Watch')} ({medicalRiskPlayers.length})
               </span>
-              <span className="text-[11px] text-slate-400">开启 7 日减负可降 65% 训练伤病率</span>
+              <span className="text-[11px] text-slate-400">
+                {tL(lang, '开启 7 日减负可降 65% 训练伤病率', '7-day light load cuts training risk by 65%')}
+              </span>
             </div>
             {medicalRiskPlayers.length === 0 ? (
               <div className="text-xs text-slate-400 py-4 text-center">
-                当前全队体能充沛且无高负荷红线预警。
+                {tL(lang, '当前全队体能充沛且无高负荷红线预警。', 'Squad fitness is strong with no overload warnings.')}
               </div>
             ) : (
               <div className="divide-y divide-slate-800/80 max-h-[38vh] overflow-y-auto">
@@ -1582,25 +1869,29 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         <Activity className="w-4 h-4 text-amber-400 shrink-0" />
                         <div className="min-w-0">
                           <div className="font-bold text-white flex items-center gap-1.5 flex-wrap">
-                            <span>{p.name}</span>
+                            <span>{displayPlayerName(p, lang)}</span>
                             {p.fitness < 82 && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">
-                                疲劳低体能 {p.fitness}%
+                                {tL(lang, `疲劳低体能 ${p.fitness}%`, `Low Fitness ${p.fitness}%`)}
                               </span>
                             )}
                             {(p.injuryProneness ?? 5) >= 12 && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
-                                易伤体质 ({p.injuryProneness}/20)
+                                {tL(lang, `易伤体质 (${p.injuryProneness}/20)`, `Injury-Prone (${p.injuryProneness}/20)`)}
                               </span>
                             )}
                             {lightActive && (
                               <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">
-                                减负保护至 {p.medicalLightLoadUntil?.slice(5)}
+                                {tL(
+                                  lang,
+                                  `减负保护至 ${p.medicalLightLoadUntil?.slice(5)}`,
+                                  `Light Load thru ${p.medicalLightLoadUntil ? formatDateLocalized(p.medicalLightLoadUntil, lang) : ''}`
+                                )}
                               </span>
                             )}
                           </div>
                           <div className="text-[11px] text-slate-400">
-                            {p.primaryRole ? getDetailedRoleLabel(p.primaryRole) : positionLabel(p.position)} · {p.age}岁 · 士气 {p.morale}%
+                            {roleTag(p)} · {tL(lang, `${p.age}岁`, `Age ${p.age}`)} · {tL(lang, '士气', 'Morale')} {p.morale}%
                           </div>
                         </div>
                       </button>
@@ -1614,7 +1905,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                                 : 'bg-slate-800 border-slate-700 text-amber-300'
                             }`}
                           >
-                            {lightActive ? '解除减负保护' : '7日训练减负'}
+                            {lightActive ? tL(lang, '解除减负保护', 'End Light Load') : tL(lang, '7日训练减负', '7-Day Light Load')}
                           </button>
                         )}
                         {onApplyMedicalCare && (
@@ -1622,7 +1913,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                             onClick={() => onApplyMedicalCare(p.id, 'physio_care')}
                             className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold"
                           >
-                            理疗回血
+                            {tL(lang, '理疗回血', 'Physio Recovery')}
                           </button>
                         )}
                       </div>
@@ -1647,15 +1938,19 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               <div className="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-black text-emerald-300 flex items-center gap-1.5">
-                    <Briefcase className="w-4 h-4" /> 高层核心职责简报与委派台
+                    <Briefcase className="w-4 h-4" /> {tL(lang, '高层核心职责简报与委派台', 'Executive Briefings & Delegation')}
                   </span>
                   <span className="text-[10px] text-slate-400">
-                    总监谈约 · 球探情报 · 队医预警 · 分析简报
+                    {tL(lang, '总监谈约 · 球探情报 · 队医预警 · 分析简报', 'DoF Deals · Scouting · Medical · Analytics')}
                   </span>
                 </div>
                 {staffBriefings.length === 0 ? (
                   <div className="text-xs text-slate-400 py-3 text-center">
-                    随着赛程推进，体育总监、首席球探、首席队医与分析师将主动提交汇报供您委派或亲理。
+                    {tL(
+                      lang,
+                      '随着赛程推进，体育总监、首席球探、首席队医与分析师将主动提交汇报供您委派或亲理。',
+                      'As the season progresses, your DoF, Chief Scout, Head Physio & Analyst will send briefings here.'
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-2">
@@ -1670,7 +1965,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-white truncate">{item.title}</span>
                             <span className="text-[10px] text-slate-400 shrink-0">
-                              {item.senderRole} · {item.date.slice(5)}
+                              {item.senderRole} · {lang === 'en' ? formatDateLocalized(item.date, lang) : item.date.slice(5)}
                             </span>
                           </div>
                           <div className="text-[11px] text-slate-300 leading-relaxed">{item.body}</div>
@@ -1712,27 +2007,31 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
 
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
             <div className="text-xs font-bold text-white flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-emerald-400" /> 教练组与医疗球探综合加成
+              <Users className="w-4 h-4 text-emerald-400" /> {tL(lang, '教练组与医疗球探综合加成', 'Combined Staff Bonuses')}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
               <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block">总监谈约辅助</span>
-                <span className="font-black text-amber-300">+{bonuses.negotiationAssistBonus} 筹码</span>
+                <span className="text-slate-400 block">{tL(lang, '总监谈约辅助', 'DoF Negotiation')}</span>
+                <span className="font-black text-amber-300">
+                  {tL(lang, `+${bonuses.negotiationAssistBonus} 筹码`, `+${bonuses.negotiationAssistBonus}`)}
+                </span>
               </div>
               <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block">训练成长倍率</span>
+                <span className="text-slate-400 block">{tL(lang, '训练成长倍率', 'Training Growth')}</span>
                 <span className="font-black text-emerald-400">x{bonuses.trainingBonus.toFixed(2)}</span>
               </div>
               <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block">球探考察加速</span>
-                <span className="font-black text-sky-400">+{bonuses.scoutingSpeedBonus}%/周</span>
+                <span className="text-slate-400 block">{tL(lang, '球探考察加速', 'Scouting Speed')}</span>
+                <span className="font-black text-sky-400">
+                  {tL(lang, `+${bonuses.scoutingSpeedBonus}%/周`, `+${bonuses.scoutingSpeedBonus}%/wk`)}
+                </span>
               </div>
               <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block">队医减伤比例</span>
+                <span className="text-slate-400 block">{tL(lang, '队医减伤比例', 'Injury Reduction')}</span>
                 <span className="font-black text-rose-400">-{Math.round(bonuses.injuryReduction * 100)}%</span>
               </div>
               <div className="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
-                <span className="text-slate-400 block">青训潜力加成</span>
+                <span className="text-slate-400 block">{tL(lang, '青训潜力加成', 'Youth PA Bonus')}</span>
                 <span className="font-black text-purple-400">+{bonuses.youthPotentialBonus} PA</span>
               </div>
             </div>
@@ -1745,7 +2044,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 staffFilter === 'current' ? 'bg-emerald-600 text-white' : 'text-slate-400'
               }`}
             >
-              在任职能团队 ({clubStaff.length}/{MAX_CLUB_STAFF})
+              {tL(lang, '在任职能团队', 'Current Staff')} ({clubStaff.length}/{MAX_CLUB_STAFF})
             </button>
             <button
               onClick={() => setStaffFilter('market')}
@@ -1753,7 +2052,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 staffFilter === 'market' ? 'bg-sky-600 text-white' : 'text-slate-400'
               }`}
             >
-              自由职员市场 ({freeStaff.length})
+              {tL(lang, '自由职员市场', 'Staff Market')} ({freeStaff.length})
             </button>
           </div>
 
@@ -1771,23 +2070,26 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] mr-1.5">
-                          {STAFF_ROLE_LABELS[s.role]} ({roleCount}/{roleCap})
+                          {staffRoleLabel(s.role)} ({roleCount}/{roleCap})
                         </span>
                         <span className="font-bold text-white">{s.name}</span>
-                        <span className="text-slate-400 ml-1.5">{s.nationality}</span>
+                        <span className="text-slate-400 ml-1.5">{displayCountry(s.nationality, lang)}</span>
                       </div>
                       <button
                         onClick={() => onFireStaff(s.id)}
                         className="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-[10px] font-bold shrink-0"
                       >
-                        解约 (赔{formatMoney(sevFee)})
+                        {tL(lang, `解约 (赔${formatMoney(sevFee)})`, `Release (${formatMoney(sevFee)})`)}
                       </button>
                     </div>
-                    <p className="text-[11px] text-slate-400">{STAFF_ROLE_DESC[s.role]}</p>
+                    <p className="text-[11px] text-slate-400">{staffRoleDesc(s.role)}</p>
                     <div className="flex items-center justify-between text-[11px] text-slate-300">
                       <span>
-                        战术 {s.attributes.tactical} · 指导 {s.attributes.coaching} · 评估 {s.attributes.judging} · 医疗{' '}
-                        {s.attributes.medical}
+                        {tL(
+                          lang,
+                          `战术 ${s.attributes.tactical} · 指导 ${s.attributes.coaching} · 评估 ${s.attributes.judging} · 医疗 ${s.attributes.medical}`,
+                          `Tac ${s.attributes.tactical} · Coa ${s.attributes.coaching} · Jud ${s.attributes.judging} · Med ${s.attributes.medical}`
+                        )}
                       </span>
                       <span className="text-amber-400 font-semibold">{formatWage(s.wage)}</span>
                     </div>
@@ -1805,21 +2107,26 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold text-[10px]">
-                        {STAFF_ROLE_LABELS[s.role]}
+                        {staffRoleLabel(s.role)}
                       </span>
                       <span className="font-bold text-white">{s.name}</span>
-                      <span className="text-[10px] text-amber-400">声望 {s.reputation}</span>
+                      <span className="text-[10px] text-amber-400">
+                        {tL(lang, '声望', 'Rep')} {s.reputation}
+                      </span>
                     </div>
                     <div className="text-[11px] text-slate-400 mt-1">
-                      战术 {s.attributes.tactical} · 指导 {s.attributes.coaching} · 评估 {s.attributes.judging} · 医疗{' '}
-                      {s.attributes.medical} · 周薪 {formatWage(s.wage)}
+                      {tL(
+                        lang,
+                        `战术 ${s.attributes.tactical} · 指导 ${s.attributes.coaching} · 评估 ${s.attributes.judging} · 医疗 ${s.attributes.medical} · 周薪 ${formatWage(s.wage)}`,
+                        `Tac ${s.attributes.tactical} · Coa ${s.attributes.coaching} · Jud ${s.attributes.judging} · Med ${s.attributes.medical} · ${formatWage(s.wage)}`
+                      )}
                     </div>
                   </div>
                   <button
                     onClick={() => onHireStaff(s.id)}
                     className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0 flex items-center gap-1"
                   >
-                    <UserPlus className="w-3.5 h-3.5" /> 聘请
+                    <UserPlus className="w-3.5 h-3.5" /> {tL(lang, '聘请', 'Hire')}
                   </button>
                 </div>
               ))}
@@ -1836,8 +2143,8 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               [
                 ['u21', `U21 (${u21Players.length}/20)`],
                 ['u18', `U18 (${u18Players.length}/20)`],
-                ['recruit', '月度选才'],
-                ['league', '青年联赛']
+                ['recruit', tL(lang, '月度选才', 'Intake')],
+                ['league', tL(lang, '青年联赛', 'Youth League')]
               ] as const
             ).map(([k, lbl]) => (
               <button
@@ -1858,21 +2165,20 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 <div className="bg-purple-950/30 border border-purple-500/40 rounded-2xl overflow-hidden">
                   <div className="px-4 py-3 border-b border-purple-500/30 flex items-center justify-between">
                     <span className="text-sm font-bold text-purple-200 flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-400" /> 年度青训试训日待签新星
+                      <Sparkles className="w-4 h-4 text-amber-400" /> {tL(lang, '年度青训试训日待签新星', 'Annual Youth Intake Candidates')}
                     </span>
                   </div>
                   <div className="divide-y divide-purple-500/20">
                     {state.youthTrial.candidates.map((c) => {
                       const signed = state.youthTrial.signedIds.includes(c.id);
-                      const paInfo = getPADisplay(c, club.facilities.scoutingLevel, true);
                       return (
                         <div key={c.id} className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-2.5">
                             <PlayerAvatar avatar={c.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" />
                             <div>
-                              <div className="font-bold text-white">{c.name}</div>
+                              <div className="font-bold text-white">{displayPlayerName(c, lang)}</div>
                               <div className="text-[11px] text-slate-400">
-                                {c.primaryRole ? getDetailedRoleLabel(c.primaryRole) : positionLabel(c.position)} · {c.age}岁 · CA {c.ca} · PA {paInfo.label}
+                                {roleTag(c)} · {tL(lang, `${c.age}岁`, `Age ${c.age}`)} · CA {c.ca} · PA {paLabel(c)}
                               </div>
                             </div>
                           </div>
@@ -1883,7 +2189,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                               signed ? 'bg-slate-800 text-slate-500' : 'bg-purple-600 hover:bg-purple-500 text-white'
                             }`}
                           >
-                            {signed ? '已签约' : '签入青训'}
+                            {signed ? tL(lang, '已签约', 'Signed') : tL(lang, '签入青训', 'Sign')}
                           </button>
                         </div>
                       );
@@ -1895,18 +2201,17 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-sm font-bold text-white flex items-center gap-2">
-                    <GraduationCap className="w-4 h-4 text-purple-400" /> {youthSection.toUpperCase()} 梯队阵容
+                    <GraduationCap className="w-4 h-4 text-purple-400" /> {youthSection.toUpperCase()} {tL(lang, '梯队阵容', 'Squad')}
                   </span>
                   <button
                     onClick={() => onFillReserveAI(youthSection)}
                     className="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold"
                   >
-                    + 征召补全 {youthSection.toUpperCase()} 梯队
+                    {tL(lang, `+ 征召补全 ${youthSection.toUpperCase()} 梯队`, `+ Fill ${youthSection.toUpperCase()} Squad`)}
                   </button>
                 </div>
                 <div className="divide-y divide-slate-800/80">
                   {(youthSection === 'u21' ? u21Players : u18Players).map((p) => {
-                    const paInfo = getPADisplay(p, club.facilities.scoutingLevel, true);
                     return (
                       <div key={p.id} className="px-3.5 py-3 flex items-center justify-between gap-2 hover:bg-slate-800/40">
                         <button
@@ -1917,9 +2222,9 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-white flex items-center gap-1.5 flex-wrap">
                               <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${positionColor(p.position)}`}>
-                                {p.primaryRole ? getDetailedRoleLabel(p.primaryRole) : positionLabel(p.position)}
+                                {roleTag(p)}
                               </span>
-                              <span>{p.name}</span>
+                              <span>{displayPlayerName(p, lang)}</span>
                               {(() => {
                                 const arr = getConditionArrowMeta(p.conditionArrow);
                                 return (
@@ -1939,12 +2244,15 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                               )}
                             </div>
                             <div className="text-[11px] text-slate-400">
-                              {p.age}岁 · 梯队 {p.seasonStats.appearances}场 {p.seasonStats.goals}球{' '}
-                              {p.seasonStats.assists}助 · 均分 {getAvgRating(p)} ·{' '}
+                              {tL(
+                                lang,
+                                `${p.age}岁 · 梯队 ${p.seasonStats.appearances}场 ${p.seasonStats.goals}球 ${p.seasonStats.assists}助 · 均分 ${getAvgRating(p)} · `,
+                                `Age ${p.age} · ${p.seasonStats.appearances} apps ${p.seasonStats.goals}G ${p.seasonStats.assists}A · Avg ${getAvgRating(p)} · `
+                              )}
                               <span className={caColorClass(p.ca)}>
-                                {hideCA ? formatCALabel(p.ca, { compact: true }) : `CA ${p.ca}`}
+                                {hideCA ? caLabel(p.ca, true) : `CA ${p.ca}`}
                               </span> · PA{' '}
-                              <span className="text-sky-400 font-bold">{paInfo.label}</span>
+                              <span className="text-sky-400 font-bold">{paLabel(p)}</span>
                             </div>
                           </div>
                         </button>
@@ -1953,14 +2261,14 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                             onClick={() => onPromoteYouth(p.id)}
                             className="px-2.5 py-1.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-purple-200 text-[11px] font-bold"
                           >
-                            升一线队
+                            {tL(lang, '升一线队', 'Promote')}
                           </button>
                           {youthSection === 'u21' && p.age <= 19 && (
                             <button
                               onClick={() => onDemotePlayer(p.id, 'u18')}
                               className="px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold"
                             >
-                              调U18
+                              {tL(lang, '调U18', 'To U18')}
                             </button>
                           )}
                           {youthSection === 'u18' && (
@@ -1968,7 +2276,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                               onClick={() => onDemotePlayer(p.id, 'u21')}
                               className="px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-sky-300 text-[10px] font-bold"
                             >
-                              升U21
+                              {tL(lang, '升U21', 'To U21')}
                             </button>
                           )}
                         </div>
@@ -1985,33 +2293,40 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="text-sm font-bold text-white flex items-center gap-2">
-                    <Binoculars className="w-4 h-4 text-emerald-400" /> 月度青训选才营
+                    <Binoculars className="w-4 h-4 text-emerald-400" /> {tL(lang, '月度青训选才营', 'Monthly Youth Scouting')}
                   </div>
                   <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-semibold">
                     {state.youthRecruitment?.lastMonthKey === state.currentDate.slice(0, 7)
-                      ? '本月选才已完成（下月1日刷新）'
-                      : '本月尚未开展选才'}
+                      ? tL(lang, '本月选才已完成（下月1日刷新）', 'Done this month (resets 1st)')
+                      : tL(lang, '本月尚未开展选才', 'Available this month')}
                   </span>
                 </div>
                 <p className="text-xs text-slate-400">
-                  球探团队每月固定发掘一批试训幼苗，其 PA 天花板取决于俱乐部声望（{club.reputation}）、青训设施 Lv.{club.facilities.youthLevel} 及球探/青训职员团队实力（+{bonuses.youthPotentialBonus} PA）。
+                  {tL(
+                    lang,
+                    `球探团队每月固定发掘一批试训幼苗，其 PA 天花板取决于俱乐部声望（${club.reputation}）、青训设施 Lv.${club.facilities.youthLevel} 及球探/青训职员团队实力（+${bonuses.youthPotentialBonus} PA）。`,
+                    `Scouts uncover a monthly batch of trialists. Their PA ceiling depends on Club Rep (${club.reputation}), Youth Facilities Lv.${club.facilities.youthLevel} and staff (+${bonuses.youthPotentialBonus} PA).`
+                  )}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {YOUTH_SCOUT_REGIONS.map((reg) => (
-                    <div key={reg.id} className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 text-xs space-y-2">
-                      <div className="flex items-center justify-between font-bold text-white">
-                        <span>{reg.label}</span>
-                        <span className="text-amber-300">{formatMoney(reg.cost)}</span>
+                  {YOUTH_SCOUT_REGIONS.map((reg) => {
+                    const regEn = YOUTH_SCOUT_REGION_EN[reg.id];
+                    return (
+                      <div key={reg.id} className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/80 text-xs space-y-2">
+                        <div className="flex items-center justify-between font-bold text-white">
+                          <span>{lang === 'en' ? regEn?.label ?? reg.label : reg.label}</span>
+                          <span className="text-amber-300">{formatMoney(reg.cost)}</span>
+                        </div>
+                        <p className="text-[11px] text-slate-400">{lang === 'en' ? regEn?.desc ?? reg.desc : reg.desc}</p>
+                        <button
+                          onClick={() => onScoutYouthRegion(reg.id)}
+                          className="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                        >
+                          {tL(lang, '派遣球探团队寻访', 'Send Scouts')}
+                        </button>
                       </div>
-                      <p className="text-[11px] text-slate-400">{reg.desc}</p>
-                      <button
-                        onClick={() => onScoutYouthRegion(reg.id)}
-                        className="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
-                      >
-                        派遣球探团队寻访
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
@@ -2019,22 +2334,29 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 <div className="bg-slate-900/80 border border-purple-500/40 rounded-2xl overflow-hidden">
                   <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between text-xs">
                     <span className="font-bold text-white">
-                      当前球探选才营名单（{state.youthRecruitment.lastRegion ?? '地区试训'}）
+                      {tL(
+                        lang,
+                        `当前球探选才营名单（${state.youthRecruitment.lastRegion ?? '地区试训'}）`,
+                        `Scouted Trialists (${
+                          Object.values(YOUTH_SCOUT_REGION_EN).find((_, i) => YOUTH_SCOUT_REGIONS[i]?.label === state.youthRecruitment?.lastRegion)?.label ??
+                          state.youthRecruitment.lastRegion ??
+                          'Regional Trial'
+                        })`
+                      )}
                     </span>
-                    <span className="text-purple-300">点选签入梯队</span>
+                    <span className="text-purple-300">{tL(lang, '点选签入梯队', 'Tap to sign')}</span>
                   </div>
                   <div className="divide-y divide-slate-800">
                     {state.youthRecruitment.candidates.map((cand) => {
                       const signed = state.youthRecruitment!.recruitedIds.includes(cand.id);
-                      const paInfo = getPADisplay(cand, club.facilities.scoutingLevel, true);
                       return (
                         <div key={cand.id} className="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <PlayerAvatar avatar={cand.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" />
                             <div>
-                              <div className="font-bold text-white">{cand.name}</div>
+                              <div className="font-bold text-white">{displayPlayerName(cand, lang)}</div>
                               <div className="text-[11px] text-slate-400">
-                                {cand.primaryRole ? getDetailedRoleLabel(cand.primaryRole) : positionLabel(cand.position)} · {cand.age}岁 · {cand.nationality} · CA {cand.ca} · PA {paInfo.label}
+                                {roleTag(cand)} · {tL(lang, `${cand.age}岁`, `Age ${cand.age}`)} · {displayCountry(cand.nationality, lang)} · CA {cand.ca} · PA {paLabel(cand)}
                               </div>
                             </div>
                           </div>
@@ -2045,7 +2367,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                               signed ? 'bg-slate-800 text-slate-500' : 'bg-purple-600 hover:bg-purple-500 text-white'
                             }`}
                           >
-                            {signed ? '已入队' : '签约 U18'}
+                            {signed ? tL(lang, '已入队', 'Signed') : tL(lang, '签约 U18', 'Sign U18')}
                           </button>
                         </div>
                       );
@@ -2056,68 +2378,96 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
             </div>
           )}
 
-          {youthSection === 'league' && activeYouthLeague && (
-            <div className="space-y-4">
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-white flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-amber-400" /> {activeYouthLeague.name}
-                  </span>
-                  <span className="text-xs text-slate-400">第 {activeYouthLeague.nextRound - 1} 轮战罢（每周六开战）</span>
-                </div>
-                <div className="overflow-x-auto max-h-64 overflow-y-auto">
-                  <table className="w-full text-xs">
-                    <thead className="sticky top-0 bg-slate-950 text-slate-400">
-                      <tr className="border-b border-slate-800">
-                        <th className="py-2 pl-2 text-left">#</th>
-                        <th className="py-2 text-left">{club.country}青年梯队</th>
-                        <th className="py-2 text-center">赛</th>
-                        <th className="py-2 text-center">胜/平/负</th>
-                        <th className="py-2 pr-2 text-right">积分</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/60">
-                      {youthStandings.map((row, idx) => {
-                        const c = state.clubs[row.clubId];
-                        if (!c) return null;
-                        const isU = c.id === club.id;
-                        return (
-                          <tr key={row.clubId} className={isU ? 'bg-purple-500/15 font-bold' : ''}>
-                            <td className="py-1.5 pl-2 text-slate-400">{idx + 1}</td>
-                            <td className="py-1.5 flex items-center gap-1.5">
-                              <ClubBadge club={c} size="xs" />
-                              <span className={isU ? 'text-purple-300' : 'text-slate-200'}>{c.name} 青年队</span>
-                            </td>
-                            <td className="py-1.5 text-center text-slate-300">{row.played}</td>
-                            <td className="py-1.5 text-center text-slate-400">
-                              {row.won}/{row.drawn}/{row.lost}
-                            </td>
-                            <td className="py-1.5 pr-2 text-right font-black text-white">{row.points}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-                <div className="text-xs font-bold text-white">我方青年队近期战报（{activeYouthLeague.name}）</div>
-                {activeYouthLeague.recentReports.length === 0 ? (
-                  <div className="text-xs text-slate-500 py-3">进入常规赛季后，每周六将自动踢响 {activeYouthLeague.name}！</div>
-                ) : (
-                  <div className="space-y-1.5">
-                    {activeYouthLeague.recentReports.map((rep) => (
-                      <div key={rep.id} className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-800 text-xs flex items-center justify-between gap-2">
-                        <span className="text-slate-200">{rep.summary}</span>
-                        <span className="text-[10px] text-slate-400 shrink-0">{rep.date}</span>
-                      </div>
-                    ))}
+          {youthSection === 'league' && activeYouthLeague && (() => {
+            const youthLeagueDisplayName =
+              lang === 'en'
+                ? activeYouthLeague.name.includes('青年精英联赛')
+                  ? `${displayCountry(club.country, lang)} U18/U21 Youth Elite League`
+                  : displayLeague(activeYouthLeague.name, lang)
+                : activeYouthLeague.name;
+            return (
+              <div className="space-y-4">
+                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold text-white flex items-center gap-2">
+                      <Trophy className="w-4 h-4 text-amber-400" /> {youthLeagueDisplayName}
+                    </span>
+                    <span className="text-xs text-slate-400">
+                      {tL(
+                        lang,
+                        `第 ${activeYouthLeague.nextRound - 1} 轮战罢（每周六开战）`,
+                        `Round ${activeYouthLeague.nextRound - 1} done (Saturdays)`
+                      )}
+                    </span>
                   </div>
-                )}
+                  <div className="overflow-x-auto max-h-64 overflow-y-auto">
+                    <table className="w-full text-xs">
+                      <thead className="sticky top-0 bg-slate-950 text-slate-400">
+                        <tr className="border-b border-slate-800">
+                          <th className="py-2 pl-2 text-left">#</th>
+                          <th className="py-2 text-left">
+                            {tL(lang, `${club.country}青年梯队`, `${displayCountry(club.country, lang)} Youth`)}
+                          </th>
+                          <th className="py-2 text-center">{tL(lang, '赛', 'P')}</th>
+                          <th className="py-2 text-center">{tL(lang, '胜/平/负', 'W/D/L')}</th>
+                          <th className="py-2 pr-2 text-right">{tL(lang, '积分', 'Pts')}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/60">
+                        {youthStandings.map((row, idx) => {
+                          const c = state.clubs[row.clubId];
+                          if (!c) return null;
+                          const isU = c.id === club.id;
+                          return (
+                            <tr key={row.clubId} className={isU ? 'bg-purple-500/15 font-bold' : ''}>
+                              <td className="py-1.5 pl-2 text-slate-400">{idx + 1}</td>
+                              <td className="py-1.5 flex items-center gap-1.5">
+                                <ClubBadge club={c} size="xs" />
+                                <span className={isU ? 'text-purple-300' : 'text-slate-200'}>
+                                  {displayClubName(c, false, lang)} {tL(lang, '青年队', 'Youth')}
+                                </span>
+                              </td>
+                              <td className="py-1.5 text-center text-slate-300">{row.played}</td>
+                              <td className="py-1.5 text-center text-slate-400">
+                                {row.won}/{row.drawn}/{row.lost}
+                              </td>
+                              <td className="py-1.5 pr-2 text-right font-black text-white">{row.points}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                  <div className="text-xs font-bold text-white">
+                    {tL(lang, `我方青年队近期战报（${youthLeagueDisplayName}）`, `Recent Youth Reports (${youthLeagueDisplayName})`)}
+                  </div>
+                  {activeYouthLeague.recentReports.length === 0 ? (
+                    <div className="text-xs text-slate-500 py-3">
+                      {tL(
+                        lang,
+                        `进入常规赛季后，每周六将自动踢响 ${youthLeagueDisplayName}！`,
+                        `Once the regular season starts, ${youthLeagueDisplayName} plays every Saturday.`
+                      )}
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      {activeYouthLeague.recentReports.map((rep) => (
+                        <div key={rep.id} className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-800 text-xs flex items-center justify-between gap-2">
+                          <span className="text-slate-200">{rep.summary}</span>
+                          <span className="text-[10px] text-slate-400 shrink-0">
+                            {lang === 'en' ? formatDateLocalized(rep.date, lang) : rep.date}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </div>
       )}
 
@@ -2126,20 +2476,22 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
-              <div className="text-[11px] text-slate-400">俱乐部现金余额</div>
+              <div className="text-[11px] text-slate-400">{tL(lang, '俱乐部现金余额', 'Cash Balance')}</div>
               <div className="text-base font-black text-emerald-400 mt-0.5">{formatMoney(club.balance)}</div>
             </div>
             <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
-              <div className="text-[11px] text-slate-400">周薪支出 / 预算</div>
+              <div className="text-[11px] text-slate-400">{tL(lang, '周薪支出 / 预算', 'Wages / Budget')}</div>
               <div className="text-xs font-bold text-white mt-1">{formatWage(weeklyWages)}</div>
-              <div className="text-[10px] text-slate-400">上限 {formatWage(club.wageBudget)}</div>
+              <div className="text-[10px] text-slate-400">
+                {tL(lang, '上限', 'Cap')} {formatWage(club.wageBudget)}
+              </div>
             </div>
             <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
-              <div className="text-[11px] text-slate-400">可用转会预算</div>
+              <div className="text-[11px] text-slate-400">{tL(lang, '可用转会预算', 'Transfer Budget')}</div>
               <div className="text-base font-black text-sky-400 mt-0.5">{formatMoney(club.transferBudget)}</div>
             </div>
             <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
-              <div className="text-[11px] text-slate-400">商业影响力指数</div>
+              <div className="text-[11px] text-slate-400">{tL(lang, '商业影响力指数', 'Commercial Influence')}</div>
               <div className="text-base font-black text-amber-400 mt-0.5">
                 {club.influence ?? club.reputation} <span className="text-[10px] text-slate-500 font-normal">/ 100</span>
               </div>
@@ -2154,11 +2506,15 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left"
             >
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Briefcase className="w-4 h-4 text-sky-400" /> 俱乐部预算池与专项运营基金调拨
+                <Briefcase className="w-4 h-4 text-sky-400" /> {tL(lang, '俱乐部预算池与专项运营基金调拨', 'Budget Pools & Fund Allocation')}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="text-[10px] text-slate-400">
-                  留成 {club.budgetPools?.transferSharePct ?? 75}% · 转会 {formatMoney(club.transferBudget)}
+                  {tL(
+                    lang,
+                    `留成 ${club.budgetPools?.transferSharePct ?? 75}% · 转会 ${formatMoney(club.transferBudget)}`,
+                    `Retain ${club.budgetPools?.transferSharePct ?? 75}% · Transfer ${formatMoney(club.transferBudget)}`
+                  )}
                 </span>
                 {openFinanceSections.budget ? (
                   <ChevronUp className="w-4 h-4 text-slate-400" />
@@ -2172,9 +2528,16 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
             <div className="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 text-xs">
               <div className="min-w-0">
                 <div className="font-bold text-slate-200">
-                  出售球员收益留成比例：<span className="text-emerald-400">{club.budgetPools?.transferSharePct ?? 75}%</span>
+                  {tL(lang, '出售球员收益留成比例：', 'Transfer Revenue Retention: ')}
+                  <span className="text-emerald-400">{club.budgetPools?.transferSharePct ?? 75}%</span>
                 </div>
-                <div className="text-[10px] text-slate-400">决定卖人转会费实际划入引援预算池的比例（25%~90%，默认 75%）</div>
+                <div className="text-[10px] text-slate-400">
+                  {tL(
+                    lang,
+                    '决定卖人转会费实际划入引援预算池的比例（25%~90%，默认 75%）',
+                    'Percentage of player sales reinvested into the transfer budget (25%–90%, default 75%)'
+                  )}
+                </div>
               </div>
               <input
                 type="range"
@@ -2192,34 +2555,34 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 [
                   {
                     pool: 'transfer' as const,
-                    label: '转会引援预算池',
+                    label: tL(lang, '转会引援预算池', 'Transfer Budget Pool'),
                     current: club.transferBudget,
                     amount: 5_000_000,
-                    desc: '直接用于求购球员、支付签字费与浮动条款',
+                    desc: tL(lang, '直接用于求购球员、支付签字费与浮动条款', 'Funds transfer fees, signing bonuses & add-ons'),
                     color: 'text-sky-400'
                   },
                   {
                     pool: 'youth' as const,
-                    label: '青训专项基金',
+                    label: tL(lang, '青训专项基金', 'Youth Academy Fund'),
                     current: club.budgetPools?.youthFund ?? 1_500_000,
                     amount: 2_000_000,
-                    desc: '自动承担青训球探地区选才并加速 U18 CA 兑现',
+                    desc: tL(lang, '自动承担青训球探地区选才并加速 U18 CA 兑现', 'Covers regional youth scouting & speeds U18 growth'),
                     color: 'text-purple-400'
                   },
                   {
                     pool: 'medical' as const,
-                    label: '医疗康复经费',
+                    label: tL(lang, '医疗康复经费', 'Medical Rehab Fund'),
                     current: club.budgetPools?.medicalFund ?? 1_000_000,
                     amount: 1_500_000,
-                    desc: '减少训练及比赛意外伤病风险，缩短康复周期',
+                    desc: tL(lang, '减少训练及比赛意外伤病风险，缩短康复周期', 'Lowers injury risk & shortens recovery time'),
                     color: 'text-rose-400'
                   },
                   {
                     pool: 'scouting' as const,
-                    label: '球探全球考察池',
+                    label: tL(lang, '球探全球考察池', 'Global Scouting Pool'),
                     current: club.budgetPools?.scoutingFund ?? 1_200_000,
                     amount: 1_500_000,
-                    desc: '保障多线并行球探报告出炉速度与高阶 PA 勘探',
+                    desc: tL(lang, '保障多线并行球探报告出炉速度与高阶 PA 勘探', 'Supports parallel scouting reports & PA discovery'),
                     color: 'text-amber-400'
                   }
                 ]
@@ -2239,7 +2602,11 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     onClick={() => onAllocateBudget(item.pool, item.amount)}
                     className="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-500/50 text-emerald-300 font-bold text-[11px] transition"
                   >
-                    从账面盈利拨付 +{formatMoney(item.amount)}
+                    {tL(
+                      lang,
+                      `从账面盈利拨付 +${formatMoney(item.amount)}`,
+                      `Allocate +${formatMoney(item.amount)} from Balance`
+                    )}
                   </button>
                 </div>
               ))}
@@ -2262,11 +2629,15 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                   className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left"
                 >
                   <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <Landmark className="w-4 h-4 text-emerald-400" /> 球场扩建与票价 / 球衣定价
+                    <Landmark className="w-4 h-4 text-emerald-400" /> {tL(lang, '球场扩建与票价 / 球衣定价', 'Stadium Expansion & Pricing')}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-[10px] text-slate-400">
-                      上座率 {Math.round(comRev.attendanceRate * 100)}% · 票€{com.ticketPriceEur} · 衣€{com.jerseyPriceEur}
+                      {tL(
+                        lang,
+                        `上座率 ${Math.round(comRev.attendanceRate * 100)}% · 票€${com.ticketPriceEur} · 衣€${com.jerseyPriceEur}`,
+                        `Att. ${Math.round(comRev.attendanceRate * 100)}% · Tkt €${com.ticketPriceEur} · Kit €${com.jerseyPriceEur}`
+                      )}
                     </span>
                     {openFinanceSections.stadium ? (
                       <ChevronUp className="w-4 h-4 text-slate-400" />
@@ -2279,32 +2650,38 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                   <div className="px-4 pb-4 space-y-3 border-t border-slate-800/70 pt-3 text-xs">
                     <div className="grid grid-cols-3 gap-2">
                       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
-                        <div className="text-[10px] text-slate-400">预计上座率</div>
+                        <div className="text-[10px] text-slate-400">{tL(lang, '预计上座率', 'Est. Attendance')}</div>
                         <div className="text-sm font-black text-emerald-400 mt-0.5">
                           {Math.round(comRev.attendanceRate * 100)}%
                         </div>
-                        <div className="text-[10px] text-slate-500 truncate">{club.stadiumCapacity.toLocaleString('zh-CN')}座</div>
+                        <div className="text-[10px] text-slate-500 truncate">
+                          {club.stadiumCapacity.toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN')} {tL(lang, '座', 'seats')}
+                        </div>
                       </div>
                       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
-                        <div className="text-[10px] text-slate-400">周门票 / 周边</div>
+                        <div className="text-[10px] text-slate-400">{tL(lang, '周门票 / 周边', 'Weekly Matchday')}</div>
                         <div className="text-xs font-black text-sky-400 mt-1">
                           {formatMoney(comRev.ticketIncome + comRev.merchIncome)}
                         </div>
-                        <div className="text-[10px] text-slate-500">票 {formatMoney(comRev.ticketIncome)}</div>
+                        <div className="text-[10px] text-slate-500">
+                          {tL(lang, '票', 'Tkt')} {formatMoney(comRev.ticketIncome)}
+                        </div>
                       </div>
                       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
-                        <div className="text-[10px] text-slate-400">球迷满意度</div>
+                        <div className="text-[10px] text-slate-400">{tL(lang, '球迷满意度', 'Fan Satisfaction')}</div>
                         <div className={`text-sm font-black mt-0.5 ${com.fanSatisfaction >= 70 ? 'text-emerald-400' : com.fanSatisfaction >= 50 ? 'text-amber-400' : 'text-rose-400'}`}>
                           {com.fanSatisfaction}%
                         </div>
-                        <div className="text-[10px] text-slate-500">{curMerch.label.split(' ')[0]}</div>
+                        <div className="text-[10px] text-slate-500 truncate">
+                          {lang === 'en' ? `Lv.${curMerch.tier} Merch` : curMerch.label.split(' ')[0]}
+                        </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-200">主场球票定价</span>
+                          <span className="font-bold text-slate-200">{tL(lang, '主场球票定价', 'Match Ticket Price')}</span>
                           <span className="font-black text-emerald-400">€{com.ticketPriceEur}</span>
                         </div>
                         <input
@@ -2317,12 +2694,16 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                           className="w-full accent-emerald-500"
                         />
                         <div className="text-[10px] text-slate-400">
-                          低价提升上座率与球迷满意度；高价提高单客收入但压低上座率
+                          {tL(
+                            lang,
+                            '低价提升上座率与球迷满意度；高价提高单客收入但压低上座率',
+                            'Lower prices boost attendance & satisfaction; higher prices raise per-ticket yield.'
+                          )}
                         </div>
                       </div>
                       <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-200">官方球衣定价</span>
+                          <span className="font-bold text-slate-200">{tL(lang, '官方球衣定价', 'Official Jersey Price')}</span>
                           <span className="font-black text-amber-400">€{com.jerseyPriceEur}</span>
                         </div>
                         <input
@@ -2335,14 +2716,26 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                           className="w-full accent-amber-500"
                         />
                         <div className="text-[10px] text-slate-400">
-                          与全球影响力及周边电商等级联动，决定每周球衣销量营收
+                          {tL(
+                            lang,
+                            '与全球影响力及周边电商等级联动，决定每周球衣销量营收',
+                            'Scales with global influence & merch tier to set weekly jersey revenue.'
+                          )}
                         </div>
                       </div>
                     </div>
 
                     {com.stadiumExpansion ? (
                       <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/40 text-amber-200 text-xs">
-                        🏗️ 正在施工扩建：{com.stadiumExpansion.label}（+{com.stadiumExpansion.addSeats.toLocaleString('zh-CN')} 座），预计 {com.stadiumExpansion.finishDate} 竣工
+                        {tL(
+                          lang,
+                          `🏗️ 正在施工扩建：${com.stadiumExpansion.label}（+${com.stadiumExpansion.addSeats.toLocaleString('zh-CN')} 座），预计 ${com.stadiumExpansion.finishDate} 竣工`,
+                          `🏗️ Under construction: ${
+                            STADIUM_EXPANSION_PLANS.find((pl) => pl.label === com.stadiumExpansion?.label)
+                              ? STADIUM_PLAN_EN[STADIUM_EXPANSION_PLANS.find((pl) => pl.label === com.stadiumExpansion?.label)!.id]
+                              : com.stadiumExpansion.label
+                          } (+${com.stadiumExpansion.addSeats.toLocaleString('en-US')} seats), est. completion ${formatDateLocalized(com.stadiumExpansion.finishDate, lang)}`
+                        )}
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -2352,9 +2745,15 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                             onClick={() => onStartStadiumExpansion?.(plan.id)}
                             className="p-2.5 rounded-xl bg-slate-950/60 hover:bg-emerald-600/20 border border-slate-800 hover:border-emerald-500/40 text-left space-y-1 transition"
                           >
-                            <div className="font-bold text-white text-[11px]">{plan.label}</div>
-                            <div className="text-[10px] text-emerald-400">+{plan.addSeats.toLocaleString('zh-CN')} 座 · {plan.days}天完工</div>
-                            <div className="text-[10px] text-amber-300 font-bold">造价 {formatMoney(plan.cost)}</div>
+                            <div className="font-bold text-white text-[11px]">
+                              {lang === 'en' ? STADIUM_PLAN_EN[plan.id] ?? plan.label : plan.label}
+                            </div>
+                            <div className="text-[10px] text-emerald-400">
+                              +{plan.addSeats.toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN')} {tL(lang, `座 · ${plan.days}天完工`, `seats · ${plan.days}d`)}
+                            </div>
+                            <div className="text-[10px] text-amber-300 font-bold">
+                              {tL(lang, '造价', 'Cost')} {formatMoney(plan.cost)}
+                            </div>
                           </button>
                         ))}
                       </div>
@@ -2365,11 +2764,19 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         onClick={() => onUpgradeMerchandise?.()}
                         className="w-full py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/40 text-sky-200 font-bold text-xs"
                       >
-                        升级商业版图：{nextMerch.label}（{formatMoney(nextMerch.cost)} · 周边收入 {nextMerch.mult}x · 影响力 +5）
+                        {tL(
+                          lang,
+                          `升级商业版图：${nextMerch.label}（${formatMoney(nextMerch.cost)} · 周边收入 ${nextMerch.mult}x · 影响力 +5）`,
+                          `Upgrade Merch Empire: ${merchTierLabel(nextMerch.tier, nextMerch.label)} (${formatMoney(nextMerch.cost)} · ${nextMerch.mult}x Merch · +5 Inf)`
+                        )}
                       </button>
                     ) : (
                       <div className="text-[11px] text-emerald-400 font-bold text-center py-1">
-                        已解锁最高商业版图：{curMerch.label}（{curMerch.mult}x 收益）
+                        {tL(
+                          lang,
+                          `已解锁最高商业版图：${curMerch.label}（${curMerch.mult}x 收益）`,
+                          `Max Merch Tier Unlocked: ${merchTierLabel(curMerch.tier, curMerch.label)} (${curMerch.mult}x)`
+                        )}
                       </div>
                     )}
                   </div>
@@ -2386,11 +2793,15 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left"
             >
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Megaphone className="w-4 h-4 text-amber-400" /> 全球商业推广（提升影响力解锁顶级赞助）
+                <Megaphone className="w-4 h-4 text-amber-400" /> {tL(lang, '全球商业推广（提升影响力解锁顶级赞助）', 'Global Marketing Campaigns')}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="text-[10px] text-slate-400">
-                  影响力 {club.influence ?? club.reputation}/100 · {COMMERCIAL_CAMPAIGNS.length}项
+                  {tL(
+                    lang,
+                    `影响力 ${club.influence ?? club.reputation}/100 · ${COMMERCIAL_CAMPAIGNS.length}项`,
+                    `Inf ${club.influence ?? club.reputation}/100 · ${COMMERCIAL_CAMPAIGNS.length} campaigns`
+                  )}
                 </span>
                 {openFinanceSections.campaigns ? (
                   <ChevronUp className="w-4 h-4 text-slate-400" />
@@ -2402,26 +2813,33 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
             {openFinanceSections.campaigns && (
               <div className="px-4 pb-4 border-t border-slate-800/70 pt-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {COMMERCIAL_CAMPAIGNS.map((camp) => (
-                <div
-                  key={camp.id}
-                  className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2 text-xs"
-                >
-                  <div>
-                    <div className="font-bold text-white">{camp.name}</div>
-                    <div className="text-[10px] text-amber-300 mt-0.5">
-                      影响力 +{camp.influenceGain} · 声望 +{camp.repGain}
-                    </div>
-                    <p className="text-[10px] text-slate-400 mt-1">{camp.desc}</p>
-                  </div>
-                  <button
-                    onClick={() => onRunCampaign(camp.id)}
-                    className="w-full py-1.5 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/40 text-amber-200 font-bold text-[11px]"
+              {COMMERCIAL_CAMPAIGNS.map((camp) => {
+                const enCamp = COMMERCIAL_CAMPAIGN_EN[camp.id];
+                return (
+                  <div
+                    key={camp.id}
+                    className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2 text-xs"
                   >
-                    投入 {formatMoney(camp.cost)} 推广
-                  </button>
-                </div>
-              ))}
+                    <div>
+                      <div className="font-bold text-white">{lang === 'en' ? enCamp?.name ?? camp.name : camp.name}</div>
+                      <div className="text-[10px] text-amber-300 mt-0.5">
+                        {tL(
+                          lang,
+                          `影响力 +${camp.influenceGain} · 声望 +${camp.repGain}`,
+                          `Influence +${camp.influenceGain} · Rep +${camp.repGain}`
+                        )}
+                      </div>
+                      <p className="text-[10px] text-slate-400 mt-1">{lang === 'en' ? enCamp?.desc ?? camp.desc : camp.desc}</p>
+                    </div>
+                    <button
+                      onClick={() => onRunCampaign(camp.id)}
+                      className="w-full py-1.5 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/40 text-amber-200 font-bold text-[11px]"
+                    >
+                      {tL(lang, `投入 ${formatMoney(camp.cost)} 推广`, `Invest ${formatMoney(camp.cost)}`)}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
               </div>
             )}
@@ -2435,11 +2853,15 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left"
             >
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Landmark className="w-4 h-4 text-emerald-400" /> 在执行赞助合约 & 商务招商大厅
+                <Landmark className="w-4 h-4 text-emerald-400" /> {tL(lang, '在执行赞助合约 & 商务招商大厅', 'Active Sponsors & Offers')}
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="text-[10px] text-slate-400">
-                  已签 {(club.sponsorships ?? []).length} 份 · {formatMoney((club.sponsorships ?? []).reduce((s, d) => s + d.weeklyIncome, 0))}/周
+                  {tL(
+                    lang,
+                    `已签 ${(club.sponsorships ?? []).length} 份 · ${formatMoney((club.sponsorships ?? []).reduce((s, d) => s + d.weeklyIncome, 0))}/周`,
+                    `${(club.sponsorships ?? []).length} active · ${formatMoney((club.sponsorships ?? []).reduce((s, d) => s + d.weeklyIncome, 0))}/wk`
+                  )}
                 </span>
                 {openFinanceSections.sponsors ? (
                   <ChevronUp className="w-4 h-4 text-slate-400" />
@@ -2459,11 +2881,19 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     className="bg-emerald-950/30 border border-emerald-500/35 rounded-xl p-2.5 text-xs"
                   >
                     <div className="text-[10px] text-emerald-300 uppercase font-bold">
-                      {sp.slot === 'shirt' ? '胸前主赞助' : sp.slot === 'sleeve' ? '衣袖广告' : '球场冠名'}
+                      {sp.slot === 'shirt'
+                        ? tL(lang, '胸前主赞助', 'Shirt Main')
+                        : sp.slot === 'sleeve'
+                          ? tL(lang, '衣袖广告', 'Sleeve')
+                          : tL(lang, '球场冠名', 'Stadium')}
                     </div>
                     <div className="font-bold text-white truncate">{sp.sponsorName}</div>
                     <div className="text-[10px] text-slate-300 mt-1">
-                      {formatMoney(sp.weeklyIncome)}/周 · 赢球奖金 {formatMoney(sp.winBonus)} · 至 {sp.endSeason}赛季
+                      {tL(
+                        lang,
+                        `${formatMoney(sp.weeklyIncome)}/周 · 赢球奖金 ${formatMoney(sp.winBonus)} · 至 ${sp.endSeason}赛季`,
+                        `${formatMoney(sp.weeklyIncome)}/wk · Win ${formatMoney(sp.winBonus)} · Thru ${sp.endSeason}`
+                      )}
                     </div>
                   </div>
                 ))}
@@ -2476,6 +2906,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 const unlocked = influence >= tpl.minInfluence;
                 const existing = (club.sponsorships ?? []).find((d) => d.slot === tpl.slot);
                 const alreadyHigher = existing && existing.weeklyIncome >= tpl.baseWeeklyIncome;
+                const enTpl = SPONSOR_TEMPLATE_EN[tpl.id];
                 return (
                   <div
                     key={tpl.id}
@@ -2484,20 +2915,32 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">
-                          {tpl.slot === 'shirt' ? '胸前' : tpl.slot === 'sleeve' ? '衣袖' : '球场'}
+                          {tpl.slot === 'shirt'
+                            ? tL(lang, '胸前', 'Shirt')
+                            : tpl.slot === 'sleeve'
+                              ? tL(lang, '衣袖', 'Sleeve')
+                              : tL(lang, '球场', 'Stadium')}
                         </span>
-                        <span className="font-bold text-white">{tpl.sponsorName}</span>
+                        <span className="font-bold text-white">
+                          {lang === 'en' ? enTpl?.sponsorName ?? tpl.sponsorName : tpl.sponsorName}
+                        </span>
                         <span
                           className={`text-[10px] font-bold ${
                             unlocked ? 'text-emerald-400' : 'text-rose-400'
                           }`}
                         >
-                          需影响力 {tpl.minInfluence}
+                          {tL(lang, `需影响力 ${tpl.minInfluence}`, `Req. Inf ${tpl.minInfluence}`)}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-1">{tpl.desc}</p>
+                      <p className="text-[10px] text-slate-400 mt-1">
+                        {lang === 'en' ? enTpl?.desc ?? tpl.desc : tpl.desc}
+                      </p>
                       <div className="text-[10px] text-amber-300 mt-0.5">
-                        基础周入 {formatMoney(tpl.baseWeeklyIncome)} · 赢球 +{formatMoney(tpl.winBonus)} · 签约 {tpl.years} 年
+                        {tL(
+                          lang,
+                          `基础周入 ${formatMoney(tpl.baseWeeklyIncome)} · 赢球 +${formatMoney(tpl.winBonus)} · 签约 ${tpl.years} 年`,
+                          `Base ${formatMoney(tpl.baseWeeklyIncome)}/wk · Win +${formatMoney(tpl.winBonus)} · ${tpl.years}y`
+                        )}
                       </div>
                     </div>
                     <button
@@ -2509,7 +2952,11 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                           : 'bg-emerald-600 hover:bg-emerald-500 text-white'
                       }`}
                     >
-                      {alreadyHigher ? '已有更优合约' : unlocked ? '签约升级' : '影响力不足'}
+                      {alreadyHigher
+                        ? tL(lang, '已有更优合约', 'Better Active')
+                        : unlocked
+                          ? tL(lang, '签约升级', 'Sign Deal')
+                          : tL(lang, '影响力不足', 'Low Influence')}
                     </button>
                   </div>
                 );
@@ -2525,8 +2972,10 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           ) && (
             <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
               <div className="px-4 py-2.5 border-b border-slate-800 text-xs font-bold text-amber-300 flex items-center justify-between">
-                <span>转会分期账本与附加分成条款</span>
-                <span className="text-[10px] text-slate-400">每月1日/触发条件自动兑现</span>
+                <span>{tL(lang, '转会分期账本与附加分成条款', 'Transfer Installments & Clauses')}</span>
+                <span className="text-[10px] text-slate-400">
+                  {tL(lang, '每月1日/触发条件自动兑现', 'Auto-settled monthly / on trigger')}
+                </span>
               </div>
               <div className="divide-y divide-slate-800/70 max-h-56 overflow-y-auto">
                 {(state.transferObligations ?? [])
@@ -2535,20 +2984,26 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     const isPayable = ob.payerClubId === club.id;
                     const typeLbl =
                       ob.type === 'installment'
-                        ? `12月分期（余 ${ob.remainingMonths ?? 0} 期）`
+                        ? tL(lang, `12月分期（余 ${ob.remainingMonths ?? 0} 期）`, `12m Installment (${ob.remainingMonths ?? 0} left)`)
                         : ob.type === 'appearance_addon'
-                          ? `满${ob.triggerAppearances ?? 25}场里程碑浮动`
+                          ? tL(lang, `满${ob.triggerAppearances ?? 25}场里程碑浮动`, `${ob.triggerAppearances ?? 25} Apps Add-on`)
                           : ob.type === 'sell_on_clause'
-                            ? `二次转会分成条款 (${ob.sellOnPct ?? 0}%)`
-                            : `进球奖励条款 (${formatMoney(ob.perGoalAmount ?? 0)}/球)`;
+                            ? tL(lang, `二次转会分成条款 (${ob.sellOnPct ?? 0}%)`, `Sell-On Clause (${ob.sellOnPct ?? 0}%)`)
+                            : tL(lang, `进球奖励条款 (${formatMoney(ob.perGoalAmount ?? 0)}/球)`, `Goal Bonus (${formatMoney(ob.perGoalAmount ?? 0)}/goal)`);
+                    const otherClub = state.clubs[isPayable ? ob.payeeClubId : ob.payerClubId];
+                    const otherName = otherClub
+                      ? displayClubName(otherClub, true, lang)
+                      : isPayable
+                        ? tL(lang, '球员方', 'Player')
+                        : '';
                     return (
                       <div key={ob.id} className="px-3.5 py-2 flex items-center justify-between text-xs">
                         <div>
                           <div className="font-bold text-slate-200">
-                            {ob.playerName} · <span className="text-[11px] font-normal text-slate-400">{typeLbl}</span>
+                            {displayPlayerName({ name: ob.playerName }, lang)} · <span className="text-[11px] font-normal text-slate-400">{typeLbl}</span>
                           </div>
                           <div className="text-[10px] text-slate-500">
-                            {isPayable ? `待支付 -> ${state.clubs[ob.payeeClubId]?.shortName ?? '球员方'}` : `待收取 <- ${state.clubs[ob.payerClubId]?.shortName ?? ''}`}
+                            {isPayable ? tL(lang, `待支付 -> ${otherName}`, `Payable → ${otherName}`) : tL(lang, `待收取 <- ${otherName}`, `Receivable ← ${otherName}`)}
                           </div>
                         </div>
                         <span className={`font-black ${isPayable ? 'text-rose-400' : 'text-emerald-400'}`}>
@@ -2565,19 +3020,25 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
 
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-800 text-sm font-bold text-white flex items-center gap-2">
-              <Landmark className="w-4 h-4 text-emerald-400" /> 俱乐部近期收支流水
+              <Landmark className="w-4 h-4 text-emerald-400" /> {tL(lang, '俱乐部近期收支流水', 'Recent Financial Ledger')}
             </div>
             <div className="divide-y divide-slate-800/80 max-h-80 overflow-y-auto">
               {club.financeHistory.length === 0 ? (
                 <div className="p-6 text-center text-xs text-slate-500">
-                  每周一与主场比赛日后自动结算门票、赞助分成、医疗青训与薪资账单。
+                  {tL(
+                    lang,
+                    '每周一与主场比赛日后自动结算门票、赞助分成、医疗青训与薪资账单。',
+                    'Matchday revenue, sponsorship income, medical/youth ops & wages settle automatically every Monday.'
+                  )}
                 </div>
               ) : (
                 club.financeHistory.map((entry) => (
                   <div key={entry.id} className="px-3.5 py-2.5 flex items-center justify-between text-xs">
                     <div>
                       <div className="text-slate-200 font-medium">{entry.description}</div>
-                      <div className="text-[10px] text-slate-500">{entry.date}</div>
+                      <div className="text-[10px] text-slate-500">
+                        {lang === 'en' ? formatDateLocalized(entry.date, lang) : entry.date}
+                      </div>
                     </div>
                     <span className={`font-bold ${entry.amount >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                       {entry.amount >= 0 ? '+' : ''}
