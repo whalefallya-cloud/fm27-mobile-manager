@@ -189,7 +189,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                     active ? 'bg-emerald-500 text-slate-950 shadow' : 'text-slate-300 hover:text-white'
                   }`}
                 >
-                  {code === 'zh' ? '中文' : 'EN'}
+                  {code === 'zh' ? '中文' : 'EN (Beta)'}
                 </button>
               );
             })}

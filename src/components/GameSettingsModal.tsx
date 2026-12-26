@@ -131,7 +131,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
           <div className="grid grid-cols-2 gap-2" data-no-i18n="true">
             {([
               { id: 'zh' as const, label: '简体中文', desc: '完整原版中文界面与赛事解说' },
-              { id: 'en' as const, label: 'English', desc: 'Full English UI, Clubs & Players' }
+              { id: 'en' as const, label: 'English (Beta)', desc: 'Core UI, Clubs & Players · News bodies stay ZH for now' }
             ]).map((opt) => {
               const active = (prefs.language ?? 'zh') === opt.id;
               return (

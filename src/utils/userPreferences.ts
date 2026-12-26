@@ -147,14 +147,9 @@ export function loadUserPreferences(): UserPreferences {
   } catch {
     // Ignore storage parse failure
   }
-  const detectedLang: LanguageCode =
-    typeof navigator !== 'undefined' && typeof navigator.language === 'string' && !navigator.language.toLowerCase().startsWith('zh')
-      ? 'en'
-      : 'zh';
   cachedPrefs = {
     ...DEFAULT_USER_PREFERENCES,
-    language: detectedLang,
-    numberFormat: detectedLang === 'en' ? 'intl' : DEFAULT_USER_PREFERENCES.numberFormat,
+    language: 'zh',
     pushCategories: { ...DEFAULT_USER_PREFERENCES.pushCategories },
   };
   return cachedPrefs;

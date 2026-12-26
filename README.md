@@ -10,14 +10,14 @@
 
 [![Live Demo](https://img.shields.io/badge/🎮_在线试玩-点击即玩-10b981?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
 [![Version](https://img.shields.io/badge/版本-v2.4.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.4.0)
-[![Language](https://img.shields.io/badge/语言-中文%20%7C%20English-6366f1?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
+[![Language](https://img.shields.io/badge/语言-中文%20%7C%20EN%20Beta-6366f1?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
 [![Solo Dev](https://img.shields.io/badge/开发模式-个人独立开发-8b5cf6?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
 [![Discussions](https://img.shields.io/badge/社区-GitHub%20Discussions-ec4899?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
 [![License](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](#-开源协议与声明)
 
 ### 👉 **[打开浏览器立即试玩 · Play Live Demo](https://whalefallya-cloud.github.io/football-manager-mobile/)** 👈
 
-<sub>免安装 · 支持 <b>中文 / English</b> 一键切换（根据浏览器语言自动识别） · 手机/电脑打开即玩</sub>
+<sub>免安装 · 默认中文，内置 <b>EN (Beta)</b> 英文界面切换（核心界面/俱乐部/球员已英文化，长篇新闻正文仍在完善中）</sub>
 
 **[🎮 在线试玩](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 下载 APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.4.0) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [🧭 核心板块详解](#-游戏核心板块与玩法内容) · [💬 参与讨论](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
 
@@ -157,7 +157,7 @@
 | **生涯、新闻、奖项与存档** | 🟢 成熟可玩 | 执照考核、Lv.99 成长、解雇/面试、双频道收件箱、赛前/赛后发布会、16+ 项奖项、20 槽位存档、核武编辑器 |
 | **3D / 2D 实时比赛** | 🟡 持续打磨 | 已有 3D 碗形球场、4 机位、21 动作库、GPU 球衣着色器、双快照球轨迹与 60fps 2D 视角；**但距离实况/FIFA 级的动作细腻度和比赛演出仍有明显差距** |
 | **更多杯赛与二级联赛数据** | 🟡 持续打磨 | 德/西/意/法超级杯与更多杯赛赛制、二级联赛球员深度真实履历仍有扩充空间 |
-| **声音演出 / 云存档** | 🔴 暂未实现 | 目前**无音效/现场助威声/解说配音**，存档仅限**本地存储**（支持手动 JSON 备份）；已内置 **中文 / English** 双语切换 |
+| **声音演出 / 完整英文正文 / 云存档** | 🔴 持续补全中 | 目前**无音效/现场助威声**，存档仅限**本地存储**（支持 JSON 备份）；已内置 **EN (Beta)** 英文切换，但长篇动态新闻/发布会正文仍保持中文以避免机翻杂糅 |
 
 ---
 
