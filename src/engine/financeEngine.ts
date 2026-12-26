@@ -1,6 +1,5 @@
 import type { Club, ClubCommercialState, ClubSponsorshipDeal, GameState } from '../types/game';
 import { addDays, clamp, formatMoney, uid } from './utils';
-import { t } from '../i18n';
 
 export interface AvailableSponsorTemplate {
   id: string;
@@ -17,82 +16,82 @@ export const SPONSOR_TEMPLATES: AvailableSponsorTemplate[] = [
   {
     id: 'sp_sleeve_local',
     slot: 'sleeve',
-    sponsorName: 'EuroEnergy Battery Partner',
+    sponsorName: '欧陆能源电池伙伴',
     minInfluence: 30,
     baseWeeklyIncome: 110_000,
     winBonus: 25_000,
     years: 2,
-    desc: 'Stable industrial sleeve sponsor. Low threshold, win bonuses.'
+    desc: '稳健工业品牌衣袖广告合约，门槛低、胜场额外发奖金。'
   },
   {
     id: 'sp_sleeve_fintech',
     slot: 'sleeve',
-    sponsorName: 'SkyBridge Global Payments',
+    sponsorName: 'SkyBridge 全球数字支付',
     minInfluence: 60,
     baseWeeklyIncome: 240_000,
     winBonus: 55_000,
     years: 2,
-    desc: 'High-influence club fintech sleeve deal.'
+    desc: '高影响力俱乐部专属金融赞助，极大充盈日常运营基金。'
   },
   {
     id: 'sp_sleeve_ai',
     slot: 'sleeve',
-    sponsorName: 'DeepFlow Sports AI',
+    sponsorName: 'DeepFlow 运动智能科技',
     minInfluence: 78,
     baseWeeklyIncome: 380_000,
     winBonus: 85_000,
     years: 3,
-    desc: 'Elite digital sleeve sponsor. Requires influence ≥ 78.'
+    desc: '顶级豪门高额数字衣袖主赞助，商业影响力 ≥ 78 可谈判签约。'
   },
   {
     id: 'sp_stadium_drink',
     slot: 'stadium',
-    sponsorName: 'Nordic Sport Drinks',
+    sponsorName: 'Nordic Sport 运动饮料',
     minInfluence: 38,
     baseWeeklyIncome: 145_000,
     winBonus: 30_000,
     years: 2,
-    desc: 'Training ground and LED board partnership.'
+    desc: '覆盖训练基地饮水与赛场边栏 LED 看板合作。'
   },
   {
     id: 'sp_stadium_auto',
     slot: 'stadium',
-    sponsorName: 'Vortex Luxury EVs',
+    sponsorName: 'Vortex 豪华电动超跑',
     minInfluence: 68,
     baseWeeklyIncome: 310_000,
     winBonus: 70_000,
     years: 3,
-    desc: 'Official stadium vehicle partner.'
+    desc: '欧洲汽车巨头球场官方座驾合作伙伴。'
   },
   {
     id: 'sp_stadium_airline',
     slot: 'stadium',
-    sponsorName: 'Emirates Horizon Airlines',
+    sponsorName: 'Emirates Horizon 国际航空',
     minInfluence: 84,
     baseWeeklyIncome: 520_000,
     winBonus: 120_000,
     years: 3,
-    desc: 'Flagship global airline naming rights. Elite clubs only.'
+    desc: '全球超级航空旗舰冠名赞助，仅限世界级豪门解锁！'
   },
   {
     id: 'sp_shirt_elite',
     slot: 'shirt',
-    sponsorName: 'Apex Global Shirt Sponsor',
+    sponsorName: 'Apex Global 全球主胸前赞助',
     minInfluence: 74,
     baseWeeklyIncome: 680_000,
     winBonus: 140_000,
     years: 3,
-    desc: 'Upgrade main shirt sponsor. Requires influence ≥ 74.'
+    desc: '替代现有基础胸前广告，跃升商业版图（要求商业影响力 ≥ 74）。'
   },
   {
     id: 'sp_shirt_legend',
     slot: 'shirt',
-    sponsorName: 'Titan Sovereign Legend Sponsor',
+    sponsorName: 'Titan Sovereign 传奇主赞助',
     minInfluence: 88,
     baseWeeklyIncome: 1_150_000,
     winBonus: 240_000,
     years: 4,
-    desc: 'Top-tier shirt sponsor. Requires influence ≥ 88.'
+    desc: '足坛最顶级的胸前金主合约（要求影响力 ≥ 88），彻底拉开财政代差！'
   }
 ];
 
@@ -106,64 +105,64 @@ export const COMMERCIAL_CAMPAIGNS: {
 }[] = [
   {
     id: 'digital_media',
-    name: 'Global Social Media & Documentary',
+    name: '全球社媒矩阵与球星纪录片营销',
     cost: 600_000,
     influenceGain: 4,
     repGain: 1,
-    desc: 'Behind-the-scenes content. +4 influence.'
+    desc: '花费 €60万打造幕后花絮，稳定提升俱乐部国际影响力 +4。'
   },
   {
     id: 'youth_brand_doc',
-    name: 'Youth Academy Documentary IP',
+    name: '青训造星纪实 IP 联合宣发',
     cost: 850_000,
     influenceGain: 5,
     repGain: 1,
-    desc: 'Build youth brand. +5 influence.'
+    desc: '打造俱乐部青训文化名片，吸引全球年轻球迷关注并提升影响力 +5。'
   },
   {
     id: 'vip_hospitality',
-    name: 'VIP Hospitality & Legends Night',
+    name: '主场 VIP 商务包厢与名宿之夜',
     cost: 1_400_000,
     influenceGain: 7,
     repGain: 1,
-    desc: 'Upgrade corporate boxes. +7 influence.'
+    desc: '投入 €140万升级包厢招待赞助商，快速拔高商业影响力 +7。'
   },
   {
     id: 'legends_match',
-    name: 'International Legends Charity Match',
+    name: '国际元老传奇慈善邀请赛',
     cost: 1_900_000,
     influenceGain: 8,
     repGain: 1,
-    desc: 'Global broadcast legends match. Big commercial boost.'
+    desc: '集结俱乐部历史名宿举办全球转播纪念赛，大幅提振商业声望与球迷凝聚力。'
   },
   {
     id: 'global_ecommerce',
-    name: 'Global Fan Shop Expansion',
+    name: '多语种跨境球迷商城出海计划',
     cost: 2_300_000,
     influenceGain: 10,
     repGain: 1,
-    desc: 'Multi-language direct-to-fan shop. +10 influence.'
+    desc: '布局亚洲/北美/拉美直邮球衣渠道，长期夯实俱乐部全球影响力 +10。'
   },
   {
     id: 'asian_tour',
-    name: 'International Commercial Tour',
+    name: '国际商业巡回品牌快闪活动',
     cost: 2_800_000,
     influenceGain: 12,
     repGain: 2,
-    desc: 'Overseas brand activation. +12 influence.'
+    desc: '斥资 €280万开拓海外商业市场，俱乐部影响力暴涨 +12！'
   }
 ];
 
 export const STADIUM_EXPANSION_PLANS = [
-  { id: 'small' as const, label: 'Stand Extension', addSeats: 5_000, cost: 18_000_000, days: 45 },
-  { id: 'medium' as const, label: 'New Two-Tier Stand', addSeats: 10_000, cost: 34_000_000, days: 75 },
-  { id: 'major' as const, label: 'Full Stadium Redevelopment', addSeats: 18_000, cost: 58_000_000, days: 105 }
+  { id: 'small' as const, label: '看台局部加座扩容', addSeats: 5_000, cost: 18_000_000, days: 45 },
+  { id: 'medium' as const, label: '双层新看台扩建工程', addSeats: 10_000, cost: 34_000_000, days: 75 },
+  { id: 'major' as const, label: '旗舰级全封闭球场翻新', addSeats: 18_000, cost: 58_000_000, days: 105 }
 ];
 
 export const MERCHANDISE_TIERS = [
-  { tier: 1, label: 'Lv.1 Official Store', cost: 0, mult: 1.0 },
-  { tier: 2, label: 'Lv.2 European Flagship Network', cost: 6_500_000, mult: 1.45 },
-  { tier: 3, label: 'Lv.3 Global E-commerce Empire', cost: 15_000_000, mult: 2.0 }
+  { tier: 1, label: 'Lv.1 主场实体官方店', cost: 0, mult: 1.0 },
+  { tier: 2, label: 'Lv.2 欧陆联名旗舰矩阵', cost: 6_500_000, mult: 1.45 },
+  { tier: 3, label: 'Lv.3 全球跨境电商帝国', cost: 15_000_000, mult: 2.0 }
 ];
 
 export function getFairTicketPrice(leagueId: string): number {
@@ -197,6 +196,7 @@ export function computeAttendanceRate(club: Club): number {
   const com = ensureClubCommercial(club);
   const fair = getFairTicketPrice(club.leagueId);
   const priceRatio = com.ticketPriceEur / Math.max(10, fair);
+  // Elasticity: fair price ~1.0 -> normal demand; high price hurts attendance steeply
   const priceImpact = priceRatio <= 1 ? (1 - priceRatio) * 0.22 : -(priceRatio - 1) * 0.48;
   const repBase = clamp(0.68 + (club.reputation - 60) * 0.006, 0.55, 0.96);
   const fanImpact = (com.fanSatisfaction - 70) * 0.004;
@@ -210,13 +210,14 @@ export function computeWeeklyCommercialRevenue(club: Club): {
 } {
   const com = ensureClubCommercial(club);
   const attendanceRate = computeAttendanceRate(club);
+  // Amortized weekly matchday ticket revenue (~1 home match every 2 weeks)
   const ticketIncome =
     Math.round((club.stadiumCapacity * attendanceRate * com.ticketPriceEur * 0.45) / 1000) * 1000;
 
   const influence = club.influence ?? club.reputation;
   const jerseyRatio = com.jerseyPriceEur / 85;
   const merchDemand = jerseyRatio <= 1 ? 1 + (1 - jerseyRatio) * 0.35 : Math.max(0.32, 1 - (jerseyRatio - 1) * 0.72);
-  const tierInfo = MERCHANDISE_TIERS.find((tt) => tt.tier === com.merchandiseTier) ?? MERCHANDISE_TIERS[0];
+  const tierInfo = MERCHANDISE_TIERS.find((t) => t.tier === com.merchandiseTier) ?? MERCHANDISE_TIERS[0];
   const merchIncome =
     Math.round((influence * 2_200 * merchDemand * tierInfo.mult * jerseyRatio) / 1000) * 1000;
 
@@ -246,10 +247,7 @@ export function setClubCommercialPricing(
   const rev = computeWeeklyCommercialRevenue(club);
   return {
     ok: true,
-    message: t(
-      `定价已生效：球票 €${com.ticketPriceEur}（预计上座率 ${Math.round(rev.attendanceRate * 100)}%）、球衣 €${com.jerseyPriceEur}，预计周商业门票收入 ${formatMoney(rev.ticketIncome + rev.merchIncome)}。`,
-      `Pricing updated: tickets €${com.ticketPriceEur} (est. attendance ${Math.round(rev.attendanceRate * 100)}%), jerseys €${com.jerseyPriceEur}. Est. weekly commercial income ${formatMoney(rev.ticketIncome + rev.merchIncome)}.`
-    )
+    message: `定价已生效：球票 €${com.ticketPriceEur}（预计上座率 ${Math.round(rev.attendanceRate * 100)}%）、球衣 €${com.jerseyPriceEur}，预计周商业门票收入 ${formatMoney(rev.ticketIncome + rev.merchIncome)}。`
   };
 }
 
@@ -262,16 +260,13 @@ export function startStadiumExpansion(
   if (com.stadiumExpansion) {
     return {
       ok: false,
-      message: t(
-        `球场正在施工扩建中（+${com.stadiumExpansion.addSeats.toLocaleString()} 座，预计 ${com.stadiumExpansion.finishDate} 竣工）。`,
-        `Stadium expansion already in progress (+${com.stadiumExpansion.addSeats.toLocaleString()} seats, finish ${com.stadiumExpansion.finishDate}).`
-      )
+      message: `球场正在施工扩建中（+${com.stadiumExpansion.addSeats.toLocaleString('zh-CN')} 座，预计 ${com.stadiumExpansion.finishDate} 竣工）。`
     };
   }
   const plan = STADIUM_EXPANSION_PLANS.find((p) => p.id === planId);
-  if (!plan) return { ok: false, message: t('无效扩建方案。', 'Invalid expansion plan.') };
+  if (!plan) return { ok: false, message: '无效扩建方案。' };
   if (club.balance < plan.cost) {
-    return { ok: false, message: t(`俱乐部现金余额不足，需要 ${formatMoney(plan.cost)} 启动扩建。`, `Insufficient funds. ${formatMoney(plan.cost)} required to start expansion.`) };
+    return { ok: false, message: `俱乐部现金余额不足，需要 ${formatMoney(plan.cost)} 启动扩建。` };
   }
 
   club.balance -= plan.cost;
@@ -287,7 +282,7 @@ export function startStadiumExpansion(
     date: state.currentDate,
     season: state.season,
     category: 'facility',
-    description: t(`启动球场扩建：${plan.label} (+${plan.addSeats.toLocaleString()}座)`, `Stadium expansion started: ${plan.label} (+${plan.addSeats.toLocaleString()} seats)`),
+    description: `启动球场扩建：${plan.label} (+${plan.addSeats.toLocaleString('zh-CN')}座)`,
     amount: -plan.cost
   });
 
@@ -295,33 +290,30 @@ export function startStadiumExpansion(
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: t(`🏗️ 球场扩建动工：${club.stadiumName} 新增 ${plan.addSeats.toLocaleString()} 座`, `🏗️ Stadium expansion started: ${club.stadiumName} +${plan.addSeats.toLocaleString()} seats`),
-    subtitle: t(`预计 ${finishDate} 竣工启用`, `Expected completion ${finishDate}`),
-    senderName: t(`${club.shortName} 基础设施委员会`, `${club.shortName} Infrastructure`),
-    senderRole: t('场馆扩建简报', 'Stadium Expansion Brief'),
-    body: t(
-      `${club.name} 已斥资 ${formatMoney(plan.cost)} 启动「${plan.label}」工程。竣工后主场容量将永久增至 ${(club.stadiumCapacity + plan.addSeats).toLocaleString()} 人。`,
-      `${club.name} have invested ${formatMoney(plan.cost)} in the "${plan.label}" project. Capacity will permanently rise to ${(club.stadiumCapacity + plan.addSeats).toLocaleString()}.`
-    ),
+    title: `🏗️ 球场扩建动工：${club.stadiumName} 新增 ${plan.addSeats.toLocaleString('zh-CN')} 座`,
+    subtitle: `预计 ${finishDate} 竣工启用`,
+    senderName: `${club.shortName} 基础设施委员会`,
+    senderRole: '场馆扩建简报',
+    body: `${club.name} 已斥资 ${formatMoney(plan.cost)} 启动「${plan.label}」工程。竣工后主场容量将永久增至 ${(club.stadiumCapacity + plan.addSeats).toLocaleString('zh-CN')} 人，并显著拉高每轮比赛日门票收入上限！`,
     relatedClubIds: [club.id],
     category: 'finance',
     importance: 'breaking',
     read: false,
     actionTab: 'tactics',
     actionSubTab: 'finance',
-    actionLabel: t('查看球场与商业进度', 'View Stadium & Commercial')
+    actionLabel: '查看球场与商业进度'
   });
 
-  return { ok: true, message: t(`球场扩建已动工！预计 ${finishDate} 竣工扩容 +${plan.addSeats.toLocaleString()} 座。`, `Expansion started. Expected completion ${finishDate} (+${plan.addSeats.toLocaleString()} seats).`) };
+  return { ok: true, message: `球场扩建已动工！预计 ${finishDate} 竣工扩容 +${plan.addSeats.toLocaleString('zh-CN')} 座。` };
 }
 
 export function upgradeMerchandiseEmpire(state: GameState): { ok: boolean; message: string } {
   const club = state.clubs[state.userClubId];
   const com = ensureClubCommercial(club);
-  const nextTier = MERCHANDISE_TIERS.find((tt) => tt.tier === com.merchandiseTier + 1);
-  if (!nextTier) return { ok: false, message: t('俱乐部周边电商体系已达最高 Lv.3 满级！', 'Merchandise system is already at max Lv.3!') };
+  const nextTier = MERCHANDISE_TIERS.find((t) => t.tier === com.merchandiseTier + 1);
+  if (!nextTier) return { ok: false, message: '俱乐部周边电商体系已达最高 Lv.3 满级！' };
   if (club.balance < nextTier.cost) {
-    return { ok: false, message: t(`现金余额不足，升级「${nextTier.label}」需 ${formatMoney(nextTier.cost)}。`, `Insufficient funds. Upgrading to "${nextTier.label}" requires ${formatMoney(nextTier.cost)}.`) };
+    return { ok: false, message: `现金余额不足，升级「${nextTier.label}」需 ${formatMoney(nextTier.cost)}。` };
   }
 
   club.balance -= nextTier.cost;
@@ -332,12 +324,12 @@ export function upgradeMerchandiseEmpire(state: GameState): { ok: boolean; messa
     date: state.currentDate,
     season: state.season,
     category: 'sponsor',
-    description: t(`商业版图升级：${nextTier.label}`, `Commercial upgrade: ${nextTier.label}`),
+    description: `商业版图升级：${nextTier.label}`,
     amount: -nextTier.cost
   });
   return {
     ok: true,
-    message: t(`商业版图已升级至「${nextTier.label}」！球衣周边收入倍率提升至 ${nextTier.mult}x，全球影响力 +5！`, `Commercial empire upgraded to "${nextTier.label}"! Merch multiplier now ${nextTier.mult}x, influence +5!`)
+    message: `商业版图已升级至「${nextTier.label}」！球衣周边收入倍率提升至 ${nextTier.mult}x，全球影响力 +5！`
   };
 }
 
@@ -357,14 +349,11 @@ export function resolveStadiumExpansions(state: GameState): void {
         id: uid('news'),
         date: state.currentDate,
         season: state.season,
-        title: t(`🎉 主场扩建竣工：${club.stadiumName} 容量突破 ${club.stadiumCapacity.toLocaleString()} 人！`, `🎉 Stadium expansion complete: ${club.stadiumName} now ${club.stadiumCapacity.toLocaleString()} capacity!`),
-        subtitle: t(`新增 ${exp.addSeats.toLocaleString()} 个座位 · 全球影响力 +3`, `+${exp.addSeats.toLocaleString()} seats · Influence +3`),
-        senderName: t(`${club.shortName} 俱乐部官方`, `${club.shortName} Official`),
-        senderRole: t('场馆竣工公告', 'Stadium Completion Notice'),
-        body: t(
-          `历时数周施工，${club.stadiumName} 扩建工程正式交付使用！主场容量现已达 ${club.stadiumCapacity.toLocaleString()} 座。`,
-          `After weeks of work, the ${club.stadiumName} expansion is complete. Capacity is now ${club.stadiumCapacity.toLocaleString()}.`
-        ),
+        title: `🎉 主场扩建竣工：${club.stadiumName} 容量突破 ${club.stadiumCapacity.toLocaleString('zh-CN')} 人！`,
+        subtitle: `新增 ${exp.addSeats.toLocaleString('zh-CN')} 个座位 · 全球影响力 +3`,
+        senderName: `${club.shortName} 俱乐部官方`,
+        senderRole: '场馆竣工公告',
+        body: `历时数周施工，${club.stadiumName} 扩建工程正式交付使用！主场容量现已达 ${club.stadiumCapacity.toLocaleString('zh-CN')} 座，球迷满意度与比赛日票房天花板全面跃升！`,
         relatedClubIds: [club.id],
         category: 'finance',
         importance: 'breaking',
@@ -413,16 +402,13 @@ export function signClubSponsorDeal(
 ): { ok: boolean; message: string } {
   const club = state.clubs[state.userClubId];
   const tpl = SPONSOR_TEMPLATES.find((s) => s.id === templateId);
-  if (!tpl) return { ok: false, message: t('未找到该赞助合约模板。', 'Sponsor template not found.') };
+  if (!tpl) return { ok: false, message: '未找到该赞助合约模板。' };
 
   const influence = club.influence ?? club.reputation;
   if (influence < tpl.minInfluence) {
     return {
       ok: false,
-      message: t(
-        `${tpl.sponsorName} 要求俱乐部商业影响力达到 ${tpl.minInfluence}（当前 ${influence}），请通过赢球或商业推广提升！`,
-        `${tpl.sponsorName} requires influence of ${tpl.minInfluence} (current ${influence}). Improve via results or commercial campaigns.`
-      )
+      message: `${tpl.sponsorName} 要求俱乐部商业影响力达到 ${tpl.minInfluence}（当前 ${influence}），请通过赢球或商业推广提升！`
     };
   }
 
@@ -440,7 +426,7 @@ export function signClubSponsorDeal(
   club.sponsorships ??= [];
   const existingIdx = club.sponsorships.findIndex((d) => d.slot === tpl.slot);
   if (existingIdx !== -1 && club.sponsorships[existingIdx].weeklyIncome >= finalWeekly) {
-    return { ok: false, message: t('当前同位置赞助商回报已高于或等于该报价。', 'Existing sponsor in this slot already pays equal or more.') };
+    return { ok: false, message: '当前同位置赞助商回报已高于或等于该报价。' };
   }
 
   const deal: ClubSponsorshipDeal = {
@@ -459,16 +445,15 @@ export function signClubSponsorDeal(
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: t(`商业签约：${club.shortName} 与 ${tpl.sponsorName} 达成合作`, `Commercial deal: ${club.shortName} partner with ${tpl.sponsorName}`),
-    subtitle: t(`每周保底商业赞助 ${formatMoney(finalWeekly)} · 赢球奖金 ${formatMoney(finalWinBonus)}`, `Weekly base ${formatMoney(finalWeekly)} · Win bonus ${formatMoney(finalWinBonus)}`),
-    senderName: t(`${club.shortName} 商务总监`, `${club.shortName} Commercial Director`),
-    senderRole: t('商务开发部', 'Commercial Department'),
-    body: t(
-      `${club.name} 正式宣布与 ${tpl.sponsorName} 签署为期 ${tpl.years} 年的赞助合约，每年将为球队注入超过 ${formatMoney(finalWeekly * 52)} 的稳健现金流！`,
-      `${club.name} have signed a ${tpl.years}-year deal with ${tpl.sponsorName}, bringing over ${formatMoney(finalWeekly * 52)} per year.`
-    ),
+    title: `商业签约：${club.shortName} 与 ${tpl.sponsorName} 达成合作`,
+    subtitle: `每周保底商业赞助 ${formatMoney(finalWeekly)} · 赢球奖金 ${formatMoney(finalWinBonus)}`,
+    senderName: `${club.shortName} 商务总监`,
+    senderRole: '商务开发部',
+    body: `${club.name} 正式宣布与 ${tpl.sponsorName} 签署为期 ${tpl.years} 年的赞助合约，每年将为球队注入超过 ${formatMoney(
+      finalWeekly * 52
+    )} 的稳健现金流！`,
     paragraphs: [
-      t('这笔商业收入可在「球队 → 财务运营」界面分配至转会预算池、一线队薪资或青训/医疗/球探专项基金。', 'This income can be allocated to transfer, wage, youth, medical or scouting budgets in the Finance screen.')
+      `这笔商业收入可在「球队 → 财务运营」界面分配至转会预算池、一线队薪资或青训/医疗/球探专项基金。`
     ],
     relatedClubIds: [club.id],
     category: 'finance',
@@ -476,10 +461,10 @@ export function signClubSponsorDeal(
     read: false,
     actionTab: 'tactics',
     actionSubTab: 'finance',
-    actionLabel: t('前往分配预算资金', 'Allocate Budget')
+    actionLabel: '前往分配预算资金'
   });
 
-  return { ok: true, message: t(`签约成功！每周赞助入账提升至 ${formatMoney(finalWeekly)}！`, `Deal signed! Weekly sponsorship now ${formatMoney(finalWeekly)}.`) };
+  return { ok: true, message: `签约成功！每周赞助入账提升至 ${formatMoney(finalWeekly)}！` };
 }
 
 export function launchCommercialCampaign(
@@ -488,7 +473,7 @@ export function launchCommercialCampaign(
 ): { ok: boolean; message: string } {
   const club = state.clubs[state.userClubId];
   const camp = COMMERCIAL_CAMPAIGNS.find((c) => c.id === campaignId);
-  if (!camp) return { ok: false, message: t('无效商业活动。', 'Invalid campaign.') };
+  if (!camp) return { ok: false, message: '无效商业活动。' };
 
   club.budgetPools ??= {
     transferSharePct: 75,
@@ -504,10 +489,7 @@ export function launchCommercialCampaign(
     if (elapsed < CAMPAIGN_COOLDOWN_DAYS) {
       return {
         ok: false,
-        message: t(
-          `「${camp.name}」仍在冷却期中，需等待 ${CAMPAIGN_COOLDOWN_DAYS - elapsed} 天后才可再次筹办。`,
-          `"${camp.name}" is on cooldown. Wait ${CAMPAIGN_COOLDOWN_DAYS - elapsed} more days.`
-        )
+        message: `「${camp.name}」仍在冷却期中，需等待 ${CAMPAIGN_COOLDOWN_DAYS - elapsed} 天后才可再次筹办。`
       };
     }
   }
@@ -515,7 +497,7 @@ export function launchCommercialCampaign(
   const leagueMult = getLeagueCommercialMultiplier(club.leagueId);
   const scaledCost = Math.max(200_000, Math.round((camp.cost * Math.max(0.45, leagueMult)) / 50_000) * 50_000);
   if (club.balance < scaledCost) {
-    return { ok: false, message: t(`俱乐部现金流不足，需 ${formatMoney(scaledCost)}。`, `Insufficient cash. ${formatMoney(scaledCost)} required.`) };
+    return { ok: false, message: `俱乐部现金流不足，需 ${formatMoney(scaledCost)}。` };
   }
 
   club.balance -= scaledCost;
@@ -528,16 +510,13 @@ export function launchCommercialCampaign(
     date: state.currentDate,
     season: state.season,
     category: 'sponsor',
-    description: t(`商业品牌推广：${camp.name}`, `Commercial campaign: ${camp.name}`),
+    description: `商业品牌推广：${camp.name}`,
     amount: -scaledCost
   });
 
   return {
     ok: true,
-    message: t(
-      `推广活动落地！花费 ${formatMoney(scaledCost)}，商业影响力 +${camp.influenceGain}（当前 ${club.influence}），该活动进入 ${CAMPAIGN_COOLDOWN_DAYS} 天冷却期。`,
-      `Campaign launched! Cost ${formatMoney(scaledCost)}, influence +${camp.influenceGain} (now ${club.influence}). ${CAMPAIGN_COOLDOWN_DAYS}-day cooldown started.`
-    )
+    message: `推广活动落地！花费 ${formatMoney(scaledCost)}，商业影响力 +${camp.influenceGain}（当前 ${club.influence}），该活动进入 ${CAMPAIGN_COOLDOWN_DAYS} 天冷却期。`
   };
 }
 
@@ -547,7 +526,13 @@ export function allocateBudgetFund(
   amount: number
 ): { ok: boolean; message: string } {
   const club = state.clubs[state.userClubId];
-  if (!club) return { ok: false, message: t('俱乐部不存在', 'Club not found') };
+  if (amount <= 0) return { ok: false, message: '调拨金额需大于 0。' };
+  if (club.balance < 0) {
+    return { ok: false, message: `俱乐部当前处于赤字状态（${formatMoney(club.balance)}），董事会已冻结额外预算调拨！` };
+  }
+  if (club.balance < amount * 1.15) {
+    return { ok: false, message: `现金流安全储备不足！划拨 ${formatMoney(amount)} 预算要求账面余额不少于 ${formatMoney(Math.round(amount * 1.15))}。` };
+  }
   club.budgetPools ??= {
     transferSharePct: 75,
     wagePool: club.wageBudget,
@@ -555,37 +540,64 @@ export function allocateBudgetFund(
     medicalFund: 800_000,
     scoutingFund: 900_000
   };
-  const amt = Math.max(0, Math.round(amount));
-  if (club.balance < amt) return { ok: false, message: t('现金不足', 'Insufficient funds') };
-  club.balance -= amt;
-  if (targetPool === 'transfer') club.transferBudget += amt;
-  else if (targetPool === 'youth') club.budgetPools.youthFund += amt;
-  else if (targetPool === 'medical') club.budgetPools.medicalFund += amt;
-  else if (targetPool === 'scouting') club.budgetPools.scoutingFund += amt;
+
+  if (targetPool === 'transfer') {
+    const cap = getSeasonalTransferAllocationCap(club);
+    const used = club.budgetPools.transferAllocatedThisSeason ?? 0;
+    if (used + amount > cap) {
+      const remaining = Math.max(0, cap - used);
+      return {
+        ok: false,
+        message: `超出本赛季董事会允许的额外转会预算调拨上限（${formatMoney(cap)}），本赛季剩余可调拨额度：${formatMoney(remaining)}。`
+      };
+    }
+    club.budgetPools.transferAllocatedThisSeason = used + amount;
+  }
+
+  club.balance -= amount;
+  if (targetPool === 'transfer') {
+    club.transferBudget += amount;
+  } else if (targetPool === 'youth') {
+    club.budgetPools.youthFund += amount;
+  } else if (targetPool === 'medical') {
+    club.budgetPools.medicalFund += amount;
+  } else {
+    club.budgetPools.scoutingFund += amount;
+  }
+
+  const labelMap = {
+    transfer: '转会引援预算',
+    youth: '青训专项基金',
+    medical: '医疗康复经费',
+    scouting: '球探考察专项经费'
+  };
   club.financeHistory.unshift({
     id: uid('fin'),
     date: state.currentDate,
     season: state.season,
-    category: 'other',
-    description: t(`分配预算到 ${targetPool}`, `Allocated budget to ${targetPool}`),
-    amount: -amt
+    category: targetPool === 'youth' ? 'youth_ops' : targetPool === 'medical' ? 'medical_ops' : 'transfer',
+    description: `预算调拨：划入${labelMap[targetPool]}`,
+    amount: -amount
   });
-  return { ok: true, message: t(`已分配 ${formatMoney(amt)} 到 ${targetPool} 池`, `Allocated ${formatMoney(amt)} to ${targetPool} pool`) };
+
+  return { ok: true, message: `已从账面盈利拨付 ${formatMoney(amount)} 至「${labelMap[targetPool]}」！` };
 }
 
-export function setTransferSharePct(state: GameState, pct: number): { ok: boolean; message: string } {
+export function updateClubTransferSharePct(
+  state: GameState,
+  pct: number
+): { ok: boolean; message: string } {
   const club = state.clubs[state.userClubId];
-  if (!club) return { ok: false, message: t('俱乐部不存在', 'Club not found') };
+  const clamped = Math.max(25, Math.min(90, Math.round(pct)));
   club.budgetPools ??= {
-    transferSharePct: 75,
+    transferSharePct: clamped,
     wagePool: club.wageBudget,
     youthFund: 1_000_000,
     medicalFund: 800_000,
     scoutingFund: 900_000
   };
-  const clamped = clamp(Math.round(pct), 40, 95);
   club.budgetPools.transferSharePct = clamped;
-  return { ok: true, message: t(`转会出售收益留成已调整为 ${clamped}%。`, `Transfer sale proceeds retention set to ${clamped}%.`) };
+  return { ok: true, message: `转会出售收益留成已调整为 ${clamped}%。` };
 }
 
 export function cleanupExpiredSponsorships(state: GameState): void {
@@ -599,20 +611,17 @@ export function cleanupExpiredSponsorships(state: GameState): void {
         id: uid('news'),
         date: state.currentDate,
         season: state.season,
-        title: t(`赞助合约到期提醒：${expired.map((e) => e.sponsorName).join('、')}`, `Sponsorship expired: ${expired.map((e) => e.sponsorName).join(', ')}`),
-        senderName: t(`${club.shortName} 商务开发部`, `${club.shortName} Commercial`),
-        senderRole: t('商业营收简报', 'Commercial Revenue Brief'),
-        body: t(
-          `部分商业赞助合约（${expired.map((e) => e.sponsorName).join('、')}）已在本赛季正式期满，请及时前往「球队 → 财务」洽谈新周期高额赞助！`,
-          `Some sponsorship deals (${expired.map((e) => e.sponsorName).join(', ')}) have expired this season. Visit Finance to negotiate new ones.`
-        ),
+        title: `赞助合约到期提醒：${expired.map((e) => e.sponsorName).join('、')}`,
+        senderName: `${club.shortName} 商务开发部`,
+        senderRole: '商业营收简报',
+        body: `部分商业赞助合约（${expired.map((e) => e.sponsorName).join('、')}）已在本赛季正式期满，请及时前往「球队 → 财务」洽谈新周期高额赞助！`,
         relatedClubIds: [club.id],
         category: 'finance',
         importance: 'normal',
         read: false,
         actionTab: 'tactics',
         actionSubTab: 'finance',
-        actionLabel: t('续签新商业赞助', 'Renew Sponsorships')
+        actionLabel: '续签新商业赞助'
       });
     }
   }

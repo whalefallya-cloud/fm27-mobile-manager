@@ -92,7 +92,7 @@ const STAFF_NAMES_EN = [
   'Steve Holland', 'Giuseppe Baresi', 'Marcel Brands', 'Thomas Grønnemark',
   'David Webb', 'Eric Ramsay', 'Pep Lijnders', 'André Boas',
   'Chris Davies', 'John Heitinga', 'Albert Stuivenberg', 'Mike Phelan',
-  'Gary O'Driscoll', 'Antonio Pintus', 'Iñigo Dominguez', 'Marco Neppe',
+  "Gary O'Driscoll", 'Antonio Pintus', 'Iñigo Dominguez', 'Marco Neppe',
   'Davide Ancelotti', 'Juan Carlos Unzué', 'Graham Jones', 'Peter Krawietz',
   'René Marić', 'Marco Rossi', 'Francesco Calzona', 'Paolo Salvador',
   'João Tralhão', 'Vítor Bruno', 'Tiago Mendes', 'Luís Menezes',
@@ -329,10 +329,6 @@ export function getStaffTerminationFee(member: StaffMember, currentSeason: numbe
 
 function displayStaffName(member: StaffMember): string {
   return isEnglish() ? (member.englishName || member.name) : member.name;
-}
-
-function displayStaffRole(role: StaffRole): string {
-  return isEnglish() ? STAFF_ROLE_LABELS_EN[role] : STAFF_ROLE_LABELS[role];
 }
 
 export function hireStaffMember(

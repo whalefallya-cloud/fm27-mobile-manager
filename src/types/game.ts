@@ -446,6 +446,7 @@ export interface StaffAttributes {
 export interface StaffMember {
   id: string;
   name: string;
+  englishName?: string;
   age: number;
   nationality: string;
   role: StaffRole;
