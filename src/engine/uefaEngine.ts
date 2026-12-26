@@ -4,6 +4,8 @@ import type {
   Fixture,
   StandingsRow
 } from '../types/game';
+import { t } from '../i18n';
+import { displayLeague } from '../i18n/gameLabels';
 import { uid } from './utils';
 
 export function getUclLeagueDates(seasonStartYear: number): string[] {
@@ -127,7 +129,10 @@ export function generateSwissLeagueFixtures(
         id: uid(compId),
         competitionType: compId,
         competitionId: compId,
-        competitionName: `${compName} 瑞士轮 第${r + 1}轮`,
+        competitionName: t(
+          `${compName} 瑞士轮 第${r + 1}轮`,
+          `${displayLeague(compId, 'en')} League Phase MD${r + 1}`
+        ),
         round: r + 1,
         date,
         homeClubId: swap ? t2 : t1,
@@ -282,7 +287,10 @@ export function prepareNextEuropeanDraw(
       id: uid(comp.id),
       competitionType: comp.id,
       competitionId: comp.id,
-      competitionName: `${comp.shortName} 决赛`,
+      competitionName: t(
+        `${comp.shortName} 决赛`,
+        `${displayLeague(comp.id, 'en')} Final`
+      ),
       round: 99,
       date: koDates.final,
       homeClubId: finalists[0],
@@ -348,6 +356,13 @@ export function drawNextEuropeanTeam(
     sf: '半决赛',
     final: '决赛'
   };
+  const stageLabelsEn: Record<typeof stage, string> = {
+    playoffs: 'Play-Offs',
+    r16: 'Round of 16',
+    qf: 'Quarter-Finals',
+    sf: 'Semi-Finals',
+    final: 'Final'
+  };
 
   const koDates = getUefaKnockoutDates(seasonStartYear);
   const dates =
@@ -367,11 +382,16 @@ export function drawNextEuropeanTeam(
 
   const tieId = uid(`${comp.id}_${stage}`);
   const halfLabel = bracketHalf === 'upper' ? '上半区' : '下半区';
+  const halfLabelEn = bracketHalf === 'upper' ? 'Upper' : 'Lower';
+  const compEn = displayLeague(comp.id, 'en');
   const leg1: Fixture = {
     id: uid(comp.id),
     competitionType: comp.id,
     competitionId: comp.id,
-    competitionName: `${comp.shortName} ${stageLabels[stage]}(${halfLabel}) 首回合`,
+    competitionName: t(
+      `${comp.shortName} ${stageLabels[stage]}(${halfLabel}) 首回合`,
+      `${compEn} ${stageLabelsEn[stage]} (${halfLabelEn}) 1st Leg`
+    ),
     round: stage === 'playoffs' ? 10 : stage === 'r16' ? 11 : stage === 'qf' ? 12 : 13,
     date: dates[0],
     homeClubId,
@@ -384,7 +404,10 @@ export function drawNextEuropeanTeam(
     id: uid(comp.id),
     competitionType: comp.id,
     competitionId: comp.id,
-    competitionName: `${comp.shortName} ${stageLabels[stage]}(${halfLabel}) 次回合`,
+    competitionName: t(
+      `${comp.shortName} ${stageLabels[stage]}(${halfLabel}) 次回合`,
+      `${compEn} ${stageLabelsEn[stage]} (${halfLabelEn}) 2nd Leg`
+    ),
     round: stage === 'playoffs' ? 10 : stage === 'r16' ? 11 : stage === 'qf' ? 12 : 13,
     date: dates[1],
     homeClubId: awayClubId,

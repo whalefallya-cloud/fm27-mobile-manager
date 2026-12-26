@@ -1,4 +1,6 @@
 import { FORMATIONS } from '../data/formations';
+import { displayClubName, displayPlayerName, getLanguage, t } from '../i18n';
+import { displayStadium } from '../i18n/gameLabels';
 import type {
   Club,
   DetailedRole,
@@ -30,11 +32,51 @@ export interface TeamTalkOption {
 }
 
 export const LOCKER_ROOM_SHOUTS: TeamTalkOption[] = [
-  { id: 'passion', label: '激情咆哮鼓舞', desc: '全情点燃更衣室斗志，要求球员从第一分钟抢攻压迫' },
-  { id: 'calm', label: '沉着降压专注', desc: '强调平常心与比赛纪律，减少强强对话或领跑期的紧张感' },
-  { id: 'tactical', label: '严明战术执行', desc: '逐条敲打站位职责，要求严格落位与紧凑阵型间距' },
-  { id: 'demanding', label: '敲打懒散表现', desc: '直言近期训练或比赛态度不够专注，要求立刻给出回应' },
-  { id: 'belief', label: '信任核心发挥', desc: '公开力挺首发阵容与替补奇兵，把进攻主动权交给球员' }
+  {
+    id: 'passion',
+    get label() {
+      return t('激情咆哮鼓舞', 'Passionate Team Talk');
+    },
+    get desc() {
+      return t('全情点燃更衣室斗志，要求球员从第一分钟抢攻压迫', 'Fire up the dressing room and demand relentless pressing from minute one.');
+    }
+  },
+  {
+    id: 'calm',
+    get label() {
+      return t('沉着降压专注', 'Calm & Focused');
+    },
+    get desc() {
+      return t('强调平常心与比赛纪律，减少强强对话或领跑期的紧张感', 'Keep heads cool and emphasize discipline to ease nerves in big games.');
+    }
+  },
+  {
+    id: 'tactical',
+    get label() {
+      return t('严明战术执行', 'Strict Tactical Focus');
+    },
+    get desc() {
+      return t('逐条敲打站位职责，要求严格落位与紧凑阵型间距', 'Reinforce positional duties, shape compactness, and defensive discipline.');
+    }
+  },
+  {
+    id: 'demanding',
+    get label() {
+      return t('敲打懒散表现', 'Demand More');
+    },
+    get desc() {
+      return t('直言近期训练或比赛态度不够专注，要求立刻给出回应', 'Call out complacency and demand an immediate response on the pitch.');
+    }
+  },
+  {
+    id: 'belief',
+    get label() {
+      return t('信任核心发挥', 'Show Belief');
+    },
+    get desc() {
+      return t('公开力挺首发阵容与替补奇兵，把进攻主动权交给球员', 'Back your starters and impact subs to go out and express themselves.');
+    }
+  }
 ];
 
 function getRoleFactor(
@@ -110,7 +152,7 @@ function createMatchPlayers(
     const baseY = isHome ? sc.y : 68 - sc.y;
     return {
       playerId: pid || `ghost_${club.id}_${idx}`,
-      name: p?.name ?? `替补${idx + 1}`,
+      name: p?.name ?? t(`替补${idx + 1}`, `Sub ${idx + 1}`),
       number: p?.squadNumber ?? idx + 1,
       position: sc.role,
       detailedRole: sc.detailedRole,
@@ -145,15 +187,29 @@ function rollMatchTone(homeClub: Club, awayClub: Club): NonNullable<LiveMatchSta
         : undefined;
 
   if (r < 0.38) {
-    return { label: '常规节奏对抗', scoringMult: 1.0, gkFormHome: 1.0, gkFormAway: 1.0, underdogClubId };
+    return {
+      label: t('常规节奏对抗', 'Standard Tempo'),
+      scoringMult: 1.0,
+      gkFormHome: 1.0,
+      gkFormAway: 1.0,
+      underdogClubId
+    };
   }
   if (r < 0.60) {
-    return { label: '中场绞杀·防守纪律拉满', scoringMult: 0.78, gkFormHome: 1.08, gkFormAway: 1.08, underdogClubId };
+    return {
+      label: t('中场绞杀·防守纪律拉满', 'Tight Midfield Battle'),
+      scoringMult: 0.78,
+      gkFormHome: 1.08,
+      gkFormAway: 1.08,
+      underdogClubId
+    };
   }
   if (r < 0.76) {
     const hotHome = underdogClubId ? underdogClubId === homeClub.id : Math.random() < 0.5;
     return {
-      label: hotHome ? `${homeClub.shortName}门将超神状态` : `${awayClub.shortName}门将神勇护筐`,
+      label: hotHome
+        ? t(`${homeClub.shortName}门将超神状态`, `${displayClubName(homeClub, true)} GK on Fire`)
+        : t(`${awayClub.shortName}门将神勇护筐`, `${displayClubName(awayClub, true)} GK Inspired`),
       scoringMult: 0.86,
       gkFormHome: hotHome ? 1.28 : 1.0,
       gkFormAway: hotHome ? 1.0 : 1.28,
@@ -161,9 +217,21 @@ function rollMatchTone(homeClub: Club, awayClub: Club): NonNullable<LiveMatchSta
     };
   }
   if (r < 0.90) {
-    return { label: '雨战湿滑·拼抢激烈', scoringMult: 1.08, gkFormHome: 0.96, gkFormAway: 0.96, underdogClubId };
+    return {
+      label: t('雨战湿滑·拼抢激烈', 'Wet Pitch · Physical Contest'),
+      scoringMult: 1.08,
+      gkFormHome: 0.96,
+      gkFormAway: 0.96,
+      underdogClubId
+    };
   }
-  return { label: '开放对攻大战', scoringMult: 1.16, gkFormHome: 0.94, gkFormAway: 0.94, underdogClubId };
+  return {
+    label: t('开放对攻大战', 'End-to-End Thriller'),
+    scoringMult: 1.16,
+    gkFormHome: 0.94,
+    gkFormAway: 0.94,
+    underdogClubId
+  };
 }
 
 export function createLiveMatch(
@@ -233,7 +301,10 @@ export function createLiveMatch(
         id: uid('evt'),
         minute: 0,
         type: 'kickoff',
-        text: `在${homeClub.stadiumName}爆满球迷助威下，${homeClub.name} 迎战 ${awayClub.name}！今日比赛基调：${matchTone.label}。`,
+        text: t(
+          `在${homeClub.stadiumName}爆满球迷助威下，${homeClub.name} 迎战 ${awayClub.name}！今日比赛基调：${matchTone.label}。`,
+          `Under a packed crowd at ${displayStadium(homeClub.stadiumName, getLanguage())}, ${displayClubName(homeClub, false)} take on ${displayClubName(awayClub, false)}! Match tone: ${matchTone.label}.`
+        ),
         isHighlight: true
       }
     ]
@@ -490,7 +561,10 @@ export function applyLiveSubstitution(
     type: 'sub',
     clubId,
     playerId: inPlayerId,
-    text: `换人调整：${inPlayer.name} 替补登场，换下 ${outMp.name}。`
+    text: t(
+      `换人调整：${inPlayer.name} 替补登场，换下 ${outMp.name}。`,
+      `Substitution: ${displayPlayerName(inPlayer)} comes on for ${displayPlayerName(players[outMp.playerId] ?? outMp)}.`
+    )
   });
 
   return true;
@@ -545,7 +619,10 @@ export function swapLivePitchPlayers(
     minute: state.minute,
     type: 'sub',
     clubId,
-    text: `场上换位调整：${a.name} 与 ${b.name} 互换场上站位职责。`
+    text: t(
+      `场上换位调整：${a.name} 与 ${b.name} 互换场上站位职责。`,
+      `Tactical switch: ${displayPlayerName(a)} and ${displayPlayerName(b)} swap positions.`
+    )
   });
 
   return true;
@@ -618,7 +695,8 @@ function resolvePenaltyShootout(
   }
 
   const winnerId = h > a ? state.homeClubId : state.awayClubId;
-  const winnerName = winnerId === state.homeClubId ? homeClub.name : awayClub.name;
+  const winnerClub = winnerId === state.homeClubId ? homeClub : awayClub;
+  const winnerName = winnerClub.name;
 
   state.penaltiesResult = { home: h, away: a, winnerId };
   state.phase = 'fulltime';
@@ -626,7 +704,10 @@ function resolvePenaltyShootout(
     minute: state.minute,
     type: 'fulltime',
     clubId: winnerId,
-    text: `点球大战结束！${homeClub.name} ${h} - ${a} ${awayClub.name}，${winnerName} 胜出！`,
+    text: t(
+      `点球大战结束！${homeClub.name} ${h} - ${a} ${awayClub.name}，${winnerName} 胜出！`,
+      `Penalties over! ${displayClubName(homeClub, false)} ${h}–${a} ${displayClubName(awayClub, false)}. ${displayClubName(winnerClub, false)} win!`
+    ),
     isHighlight: true
   });
 }
@@ -709,7 +790,10 @@ export function stepLiveMatch(
       addEvent(state, {
         minute: 45,
         type: 'shot_saved',
-        text: `⏱️ 第四官员举牌：上半场伤停补时 +${h1Stop} 分钟。`
+        text: t(
+          `⏱️ 第四官员举牌：上半场伤停补时 +${h1Stop} 分钟。`,
+          `⏱️ Fourth official indicates +${h1Stop} min of first-half stoppage time.`
+        )
       });
     }
 
@@ -718,7 +802,10 @@ export function stepLiveMatch(
       addEvent(state, {
         minute: state.minute,
         type: 'halftime',
-        text: `上半场结束：${homeClub.name} ${state.homeScore} - ${state.awayScore} ${awayClub.name}。`,
+        text: t(
+          `上半场结束：${homeClub.name} ${state.homeScore} - ${state.awayScore} ${awayClub.name}。`,
+          `Half-time: ${displayClubName(homeClub, false)} ${state.homeScore}–${state.awayScore} ${displayClubName(awayClub, false)}.`
+        ),
         isHighlight: true
       });
       return;
@@ -728,7 +815,10 @@ export function stepLiveMatch(
       addEvent(state, {
         minute: 90,
         type: 'shot_saved',
-        text: `⏱️ 第四官员举牌：下半场伤停补时 +${h2Stop} 分钟。`
+        text: t(
+          `⏱️ 第四官员举牌：下半场伤停补时 +${h2Stop} 分钟。`,
+          `⏱️ Fourth official indicates +${h2Stop} min of second-half stoppage time.`
+        )
       });
     }
 
@@ -741,7 +831,10 @@ export function stepLiveMatch(
         addEvent(state, {
           minute: state.minute,
           type: 'kickoff',
-          text: `90分钟+补时战平！比赛进入30分钟加时赛！`,
+          text: t(
+            `90分钟+补时战平！比赛进入30分钟加时赛！`,
+            `All square after 90 minutes! We head into extra time!`
+          ),
           isHighlight: true
         });
         return;
@@ -750,7 +843,10 @@ export function stepLiveMatch(
       addEvent(state, {
         minute: state.minute,
         type: 'fulltime',
-        text: `全场比赛结束！${homeClub.name} ${state.homeScore} - ${state.awayScore} ${awayClub.name}。`,
+        text: t(
+          `全场比赛结束！${homeClub.name} ${state.homeScore} - ${state.awayScore} ${awayClub.name}。`,
+          `Full-time! ${displayClubName(homeClub, false)} ${state.homeScore}–${state.awayScore} ${displayClubName(awayClub, false)}.`
+        ),
         isHighlight: true
       });
       return;
@@ -765,7 +861,10 @@ export function stepLiveMatch(
         addEvent(state, {
           minute: state.minute,
           type: 'fulltime',
-          text: `加时赛结束！${homeClub.name} ${state.homeScore} - ${state.awayScore} ${awayClub.name}！`,
+          text: t(
+            `加时赛结束！${homeClub.name} ${state.homeScore} - ${state.awayScore} ${awayClub.name}！`,
+            `End of extra time! ${displayClubName(homeClub, false)} ${state.homeScore}–${state.awayScore} ${displayClubName(awayClub, false)}!`
+          ),
           isHighlight: true
         });
       }
@@ -833,15 +932,27 @@ export function stepLiveMatch(
           }
         }
         state.lastEventFlash = { type: 'goal', timestamp: Date.now(), clubId: gd.atkClubId };
+        const gdClubEn = clubs[gd.atkClubId] ? displayClubName(clubs[gd.atkClubId], false) : gd.atkClubName;
+        const gdScorerEn = displayPlayerName(players[gd.scorerId] ?? { name: gd.scorerName });
+        const gdAssistEn = gd.assisterId
+          ? displayPlayerName(players[gd.assisterId] ?? { name: gd.assisterName ?? '' })
+          : gd.assisterName
+            ? displayPlayerName({ name: gd.assisterName })
+            : '';
         addEvent(state, {
           minute: state.minute,
           type: 'goal',
           clubId: gd.atkClubId,
           playerId: gd.scorerId,
           assistPlayerId: gd.assisterId,
-          text: `⚽ 球进了！${gd.atkClubName} 破门！${gd.scorerName} 冷静推射得手${
-            gd.assisterName ? `（助攻：${gd.assisterName}）` : ''
-          }！[${state.homeScore}-${state.awayScore}]`,
+          text: t(
+            `⚽ 球进了！${gd.atkClubName} 破门！${gd.scorerName} 冷静推射得手${
+              gd.assisterName ? `（助攻：${gd.assisterName}）` : ''
+            }！[${state.homeScore}-${state.awayScore}]`,
+            `⚽ GOAL! ${gdScorerEn} finishes coolly for ${gdClubEn}${
+              gdAssistEn ? ` (assist: ${gdAssistEn})` : ''
+            }! [${state.homeScore}–${state.awayScore}]`
+          ),
           isHighlight: true
         });
       }
@@ -918,7 +1029,12 @@ export function stepLiveMatch(
     atkShoutMult *
     (1 + userTacticalBonus);
 
-  const tone = state.matchTone ?? { label: '常规节奏对抗', scoringMult: 1.0, gkFormHome: 1.0, gkFormAway: 1.0 };
+  const tone = state.matchTone ?? {
+    label: t('常规节奏对抗', 'Standard Tempo'),
+    scoringMult: 1.0,
+    gkFormHome: 1.0,
+    gkFormAway: 1.0
+  };
   if ((state.shotCooldownTicks ?? 0) > 0) {
     state.shotCooldownTicks = (state.shotCooldownTicks ?? 0) - 1;
   }
@@ -1016,7 +1132,10 @@ export function stepLiveMatch(
             type: 'penalty_scored',
             clubId: atkClub.id,
             playerId: taker.playerId,
-            text: `🎯 点球命中！${nearestDef.mp.name} 禁区内犯规送点，${taker.name} 冷静一蹴而就！[${state.homeScore}-${state.awayScore}]`,
+            text: t(
+              `🎯 点球命中！${nearestDef.mp.name} 禁区内犯规送点，${taker.name} 冷静一蹴而就！[${state.homeScore}-${state.awayScore}]`,
+              `🎯 Penalty scored! ${displayPlayerName(defPlayer ?? nearestDef.mp)} concedes a spot-kick and ${displayPlayerName(players[taker.playerId] ?? taker)} buries it! [${state.homeScore}–${state.awayScore}]`
+            ),
             isHighlight: true
           });
           resetKickoffPositions(state, isHomeAtk ? 'away' : 'home', clubs);
@@ -1028,7 +1147,10 @@ export function stepLiveMatch(
             type: 'penalty_missed',
             clubId: atkClub.id,
             playerId: taker.playerId,
-            text: `🧤 扑出点球！${taker.name} 主罚十二码被门将 ${gk?.name ?? ''} 神勇判断方向拒之门外！`,
+            text: t(
+              `🧤 扑出点球！${taker.name} 主罚十二码被门将 ${gk?.name ?? ''} 神勇判断方向拒之门外！`,
+              `🧤 Penalty saved! ${displayPlayerName(players[taker.playerId] ?? taker)}'s spot-kick is brilliantly denied by ${displayPlayerName(players[gk?.playerId ?? ''] ?? gk) || 'the keeper'}!`
+            ),
             isHighlight: true
           });
           state.possessionSide = isHomeAtk ? 'away' : 'home';
@@ -1056,7 +1178,10 @@ export function stepLiveMatch(
             type: 'injury',
             clubId: atkClub.id,
             playerId: carrier.playerId,
-            text: `🏥 意外伤情：${carrier.name} 在拼抢中动作痛苦疑似肌肉拉伤，体能骤降！`,
+            text: t(
+              `🏥 意外伤情：${carrier.name} 在拼抢中动作痛苦疑似肌肉拉伤，体能骤降！`,
+              `🏥 Injury concern: ${displayPlayerName(carrierPlayer ?? carrier)} pulls up in discomfort after a challenge!`
+            ),
             isHighlight: true
           });
           carrier.stamina = clamp(carrier.stamina - 28, 18, 100);
@@ -1072,7 +1197,10 @@ export function stepLiveMatch(
               type: 'red',
               clubId: defClub.id,
               playerId: nearestDef.mp.playerId,
-              text: `🟥 红牌罚下！${defClub.shortName} 的 ${nearestDef.mp.name} 鲁莽放铲被主裁判直接出示红牌，球队陷入10人应战！`,
+              text: t(
+                `🟥 红牌罚下！${defClub.shortName} 的 ${nearestDef.mp.name} 鲁莽放铲被主裁判直接出示红牌，球队陷入10人应战！`,
+                `🟥 RED CARD! ${displayPlayerName(defPlayer ?? nearestDef.mp)} (${displayClubName(defClub, true)}) is sent off for a reckless tackle—down to 10 men!`
+              ),
               isHighlight: true
             });
           } else {
@@ -1084,7 +1212,10 @@ export function stepLiveMatch(
               type: 'yellow',
               clubId: defClub.id,
               playerId: nearestDef.mp.playerId,
-              text: `🟨 黄牌警告：${defClub.shortName} 的 ${nearestDef.mp.name} 战术拉拽领到黄牌。`
+              text: t(
+                `🟨 黄牌警告：${defClub.shortName} 的 ${nearestDef.mp.name} 战术拉拽领到黄牌。`,
+                `🟨 Yellow card: ${displayPlayerName(defPlayer ?? nearestDef.mp)} (${displayClubName(defClub, true)}) is booked for a tactical foul.`
+              )
             });
           }
         }
@@ -1244,7 +1375,10 @@ export function stepLiveMatch(
         type: 'woodwork',
         clubId: atkClub.id,
         playerId: carrier.playerId,
-        text: `💥 砰！${carrier.name} 起脚兜射重重砸在横梁与立柱交界处弹回，门将逃过一劫！`,
+        text: t(
+          `💥 砰！${carrier.name} 起脚兜射重重砸在横梁与立柱交界处弹回，门将逃过一劫！`,
+          `💥 Off the woodwork! ${displayPlayerName(carrierPlayer ?? carrier)}'s curling effort rattles the frame of the goal!`
+        ),
         isHighlight: true
       });
       state.possessionSide = isHomeAtk ? 'away' : 'home';
@@ -1262,7 +1396,10 @@ export function stepLiveMatch(
         type: 'shot_wide',
         clubId: atkClub.id,
         playerId: carrier.playerId,
-        text: `${carrier.name} 在禁区前沿起脚攻门，皮球稍稍偏出立柱！`
+        text: t(
+          `${carrier.name} 在禁区前沿起脚攻门，皮球稍稍偏出立柱！`,
+          `${displayPlayerName(carrierPlayer ?? carrier)} fires from the edge of the box—just wide of the post!`
+        )
       });
       state.possessionSide = isHomeAtk ? 'away' : 'home';
       state.ballCarrierId = gk?.playerId ?? null;
@@ -1286,7 +1423,10 @@ export function stepLiveMatch(
           type: 'offside',
           clubId: atkClub.id,
           playerId: carrier.playerId,
-          text: `🚩 VAR 介入取消！${carrier.name} 虽然将球送入网窝，但慢镜显示启动瞬间越位半个身位，进球无效！`,
+          text: t(
+            `🚩 VAR 介入取消！${carrier.name} 虽然将球送入网窝，但慢镜显示启动瞬间越位半个身位，进球无效！`,
+            `🚩 Disallowed by VAR! ${displayPlayerName(carrierPlayer ?? carrier)} finds the net, but replays show he was fractionally offside!`
+          ),
           isHighlight: true
         });
         resetKickoffPositions(state, isHomeAtk ? 'away' : 'home', clubs);
@@ -1360,7 +1500,10 @@ export function stepLiveMatch(
           type: 'shot_saved',
           clubId: atkClub.id,
           playerId: carrier.playerId,
-          text: `🧤 ${carrier.name} 极具威胁的射门被门将 ${gk?.name ?? ''} 飞身扑出底线，赢得角球！`,
+          text: t(
+            `🧤 ${carrier.name} 极具威胁的射门被门将 ${gk?.name ?? ''} 飞身扑出底线，赢得角球！`,
+            `🧤 Great save! ${displayPlayerName(gkPlayer ?? gk) || 'The keeper'} tips ${displayPlayerName(carrierPlayer ?? carrier)}'s strike behind for a corner!`
+          ),
           isHighlight: true
         });
         const cornerPrefId =
@@ -1389,7 +1532,10 @@ export function stepLiveMatch(
           type: 'shot_saved',
           clubId: defClub.id,
           playerId: gk?.playerId,
-          text: `${carrier.name} 禁区内抽射，${gk?.name ?? '门将'} 稳稳将球抱住。`
+          text: t(
+            `${carrier.name} 禁区内抽射，${gk?.name ?? '门将'} 稳稳将球抱住。`,
+            `${displayPlayerName(carrierPlayer ?? carrier)} shoots inside the box; ${displayPlayerName(gkPlayer ?? gk) || 'the keeper'} gathers it comfortably.`
+          )
         });
         state.possessionSide = isHomeAtk ? 'away' : 'home';
         if (gk) {
@@ -1605,7 +1751,7 @@ export function deliverTeamTalk(
   const negProb = clamp(negativeRisk - (manManagementAttr - 10) * 0.012, 0.12, 0.45);
   const r = Math.random();
 
-  const label = LOCKER_ROOM_SHOUTS.find((s) => s.id === shoutId)?.label ?? '更衣室讲话';
+  const label = LOCKER_ROOM_SHOUTS.find((s) => s.id === shoutId)?.label ?? t('更衣室讲话', 'Team Talk');
   let outcome: MatchShoutOutcome;
   if (r < posProb) {
     outcome = {
@@ -1615,7 +1761,7 @@ export function deliverTeamTalk(
       attackBuff: shoutId === 'tactical' ? 0.05 : 0.09,
       defenseBuff: shoutId === 'tactical' || shoutId === 'calm' ? 0.09 : 0.04,
       moraleMatchMod: 9,
-      effectText: '全队眼神坚毅，更衣室士气大振，斗志昂扬！'
+      effectText: t('全队眼神坚毅，更衣室士气大振，斗志昂扬！', 'The squad look fired up and full of belief!')
     };
   } else if (r < posProb + negProb) {
     outcome = {
@@ -1625,7 +1771,7 @@ export function deliverTeamTalk(
       attackBuff: -0.07,
       defenseBuff: -0.06,
       moraleMatchMod: -10,
-      effectText: '更衣室气氛略显凝重，数名主力神情紧绷、稍有抵触情绪。'
+      effectText: t('更衣室气氛略显凝重，数名主力神情紧绷、稍有抵触情绪。', 'The mood turns tense—several key players seem frustrated.')
     };
   } else {
     outcome = {
@@ -1635,7 +1781,7 @@ export function deliverTeamTalk(
       attackBuff: 0,
       defenseBuff: 0,
       moraleMatchMod: 0,
-      effectText: '球员们安静听完了你的部署，神情平静，保持专注备战。'
+      effectText: t('球员们安静听完了你的部署，神情平静，保持专注备战。', 'The players listen calmly and remain focused on the task.')
     };
   }
 
@@ -1649,7 +1795,10 @@ export function deliverTeamTalk(
     minute: state.minute,
     type: 'kickoff',
     clubId: userClubId,
-    text: `🗣️ 更衣室喊话「${label}」：${outcome.effectText}`,
+    text: t(
+      `🗣️ 更衣室喊话「${label}」：${outcome.effectText}`,
+      `🗣️ Team talk "${label}": ${outcome.effectText}`
+    ),
     isHighlight: outcome.sentiment !== 'neutral'
   });
 
@@ -1665,7 +1814,7 @@ export function resumeSecondHalf(state: LiveMatchState, clubs: Record<string, Cl
   addEvent(state, {
     minute: 45,
     type: 'kickoff',
-    text: '下半场易边再战，比赛继续进行！',
+    text: t('下半场易边再战，比赛继续进行！', 'Second half underway!'),
     isHighlight: true
   });
 }
@@ -1718,37 +1867,53 @@ export function buildMatchReportData(
       side: (e.clubId === match.awayClubId ? 'away' : 'home') as 'home' | 'away',
       type: e.type,
       text: e.text,
-      playerName: e.playerId ? players[e.playerId]?.name : undefined
+      playerName: e.playerId ? displayPlayerName(players[e.playerId]) : undefined
     }));
 
   const narrativeSummary: string[] = [];
   const margin = Math.abs(match.homeScore - match.awayScore);
-  const winnerName =
+  const winnerClub =
     match.homeScore > match.awayScore
-      ? homeClub.name
+      ? homeClub
       : match.awayScore > match.homeScore
-        ? awayClub.name
+        ? awayClub
         : null;
+  const winnerName = winnerClub?.name ?? null;
+  const winnerNameEn = winnerClub ? displayClubName(winnerClub, false) : '';
 
   if (winnerName) {
     if (margin >= 3) {
       narrativeSummary.push(
-        `【全面压制】${winnerName} 掌控了比赛节奏与关键区域进攻效率（预期进球 xG ${match.homeXG.toFixed(
-          2
-        )} : ${match.awayXG.toFixed(2)}），牢牢锁定一场完胜。`
+        t(
+          `【全面压制】${winnerName} 掌控了比赛节奏与关键区域进攻效率（预期进球 xG ${match.homeXG.toFixed(
+            2
+          )} : ${match.awayXG.toFixed(2)}），牢牢锁定一场完胜。`,
+          `[Dominant Win] ${winnerNameEn} controlled the tempo and created higher-quality chances (xG ${match.homeXG.toFixed(
+            2
+          )} : ${match.awayXG.toFixed(2)}) in a commanding victory.`
+        )
       );
     } else if (margin === 2) {
       narrativeSummary.push(
-        `【稳健取胜】${winnerName} 凭借更高的门前把握度与中场拦截完成两球净胜，有效限制了对手核心出球线路。`
+        t(
+          `【稳健取胜】${winnerName} 凭借更高的门前把握度与中场拦截完成两球净胜，有效限制了对手核心出球线路。`,
+          `[Controlled Victory] ${winnerNameEn} won by two clear goals through clinical finishing and disciplined midfield pressing.`
+        )
       );
     } else {
       narrativeSummary.push(
-        `【一球险胜】双方全场咬合极紧，控球率 ${homePoss}% vs ${100 - homePoss}%，${winnerName} 抓住了关键机会一剑封喉！`
+        t(
+          `【一球险胜】双方全场咬合极紧，控球率 ${homePoss}% vs ${100 - homePoss}%，${winnerName} 抓住了关键机会一剑封喉！`,
+          `[Narrow Edge] In a tight contest (${homePoss}% vs ${100 - homePoss}% possession), ${winnerNameEn} seized the decisive moment to take the win!`
+        )
       );
     }
   } else {
     narrativeSummary.push(
-      `【难分高下】两队在90分钟内攻防互有往来（射正 ${match.homeShotsOnTarget} - ${match.awayShotsOnTarget}），最终握手言和各取1分。`
+      t(
+        `【难分高下】两队在90分钟内攻防互有往来（射正 ${match.homeShotsOnTarget} - ${match.awayShotsOnTarget}），最终握手言和各取1分。`,
+        `[Evenly Matched] Both sides traded blows over 90 minutes (SOT ${match.homeShotsOnTarget}–${match.awayShotsOnTarget}) before sharing the spoils.`
+      )
     );
   }
 
@@ -1763,20 +1928,34 @@ export function buildMatchReportData(
     Math.round(match.awayXG * 1.18)
   );
 
-  const keyTurn = timeline.find((t) => t.type === 'red' || t.type === 'penalty_scored' || t.type === 'woodwork' || t.type === 'offside');
+  const keyTurn = timeline.find((tItem) => tItem.type === 'red' || tItem.type === 'penalty_scored' || tItem.type === 'woodwork' || tItem.type === 'offside');
   if (keyTurn) {
-    narrativeSummary.push(`【胜负转折点】第 ${keyTurn.minute} 分钟成为比赛风云突变节点：${keyTurn.text}`);
+    narrativeSummary.push(
+      t(
+        `【胜负转折点】第 ${keyTurn.minute} 分钟成为比赛风云突变节点：${keyTurn.text}`,
+        `[Turning Point] Minute ${keyTurn.minute} changed the match: ${keyTurn.text}`
+      )
+    );
   } else {
     narrativeSummary.push(
-      `【攻防质量解读】主队绝佳机会 ${finalHomeBigChances} 次 vs 客队 ${finalAwayBigChances} 次，角球对比 ${match.homeCorners} - ${match.awayCorners}。`
+      t(
+        `【攻防质量解读】主队绝佳机会 ${finalHomeBigChances} 次 vs 客队 ${finalAwayBigChances} 次，角球对比 ${match.homeCorners} - ${match.awayCorners}。`,
+        `[Chance Quality] Big chances: ${finalHomeBigChances} (home) vs ${finalAwayBigChances} (away). Corners: ${match.homeCorners}–${match.awayCorners}.`
+      )
     );
   }
 
+  const mvpDisplayName = mvp ? displayPlayerName(players[mvp.playerId] ?? mvp) : undefined;
   if (mvp) {
     narrativeSummary.push(
-      `【最佳表现】${mvp.name} 凭借 ${mvp.rating.toFixed(1)} 分的统治级发挥当选全场最佳${
-        mvp.goals > 0 ? `（贡献 ${mvp.goals} 球）` : ''
-      }。`
+      t(
+        `【最佳表现】${mvp.name} 凭借 ${mvp.rating.toFixed(1)} 分的统治级发挥当选全场最佳${
+          mvp.goals > 0 ? `（贡献 ${mvp.goals} 球）` : ''
+        }。`,
+        `[Man of the Match] ${mvpDisplayName} led the way with a ${mvp.rating.toFixed(1)} rating${
+          mvp.goals > 0 ? ` (${mvp.goals} ${mvp.goals === 1 ? 'goal' : 'goals'})` : ''
+        }.`
+      )
     );
   }
 
@@ -1800,9 +1979,9 @@ export function buildMatchReportData(
     awayReds,
     homeBigChances: finalHomeBigChances,
     awayBigChances: finalAwayBigChances,
-    mvpName: mvp?.name,
+    mvpName: mvpDisplayName,
     mvpRating: mvp ? Number(mvp.rating.toFixed(1)) : undefined,
-    matchToneLabel: match.matchTone?.label ?? '常规节奏对抗',
+    matchToneLabel: match.matchTone?.label ?? t('常规节奏对抗', 'Standard Tempo'),
     narrativeSummary,
     timeline
   };
@@ -1871,7 +2050,12 @@ export function fastSimulateAIMatch(
   const hPower = avgCA(state.homePlayers, homeClub) + 3.8;
   const aPower = avgCA(state.awayPlayers, awayClub);
   const diff = clamp(hPower - aPower, -38, 38);
-  const tone = state.matchTone ?? { label: '常规节奏', scoringMult: 1.0, gkFormHome: 1.0, gkFormAway: 1.0 };
+  const tone = state.matchTone ?? {
+    label: t('常规节奏', 'Standard Tempo'),
+    scoringMult: 1.0,
+    gkFormHome: 1.0,
+    gkFormAway: 1.0
+  };
 
   const hMentality =
     homeClub.tactics.mentality === 'attacking' || homeClub.tactics.mentality === 'gegenpress'
@@ -2000,7 +2184,10 @@ export function fastSimulateAIMatch(
         clubId,
         playerId: scorer.playerId,
         assistPlayerId: assister?.playerId,
-        text: `⚽ ${scorer.name} 破门得分`
+        text: t(
+          `⚽ ${scorer.name} 破门得分`,
+          `⚽ ${displayPlayerName(players[scorer.playerId] ?? scorer)} scores!`
+        )
       });
     }
   };

@@ -289,6 +289,12 @@ export const displayCity = (city: string, lang: LanguageCode): string => {
 /** Extract clean English stadium name from "酋长球场 (Emirates Stadium)" when available. */
 export const displayStadium = (stadiumName: string, lang: LanguageCode): string => {
   if (lang !== 'en') return stadiumName;
+  const STADIUM_EN: Record<string, string> = {
+    '托特纳姆热刺球场': 'Tottenham Hotspur Stadium',
+    'Gtech 社区球场': 'Gtech Community Stadium',
+    '考文垂建筑协会竞技场': 'Coventry Building Society Arena',
+  };
+  if (STADIUM_EN[stadiumName.trim()]) return STADIUM_EN[stadiumName.trim()];
   const m = /\(([^)]+)\)/.exec(stadiumName);
   if (m && !/[\u4e00-\u9fff]/.test(m[1])) return m[1].trim();
   return stadiumName;

@@ -1,3 +1,5 @@
+import { displayClubName, displayPlayerName, formatDateLocalized, getLanguage, isEnglish, t } from '../i18n';
+import { displayLeague, displayStadium } from '../i18n/gameLabels';
 import { autoPickLineup, createPlayer, LEAGUE_CONFIGS } from '../data/worldGenerator';
 import type {
   Club,
@@ -127,40 +129,64 @@ function countClubTierPlayers(state: GameState, clubId: string, tier: 'u21' | 'u
 function rollGradedInjury(
   injuryReduction: number,
   intense = false
-): { severity: 'minor' | 'light' | 'moderate' | 'severe'; label: string; days: number; type: string } {
+): { severity: 'minor' | 'light' | 'moderate' | 'severe'; label: string; labelEn: string; days: number; type: string; typeEn: string } {
   const r = Math.random();
   let severity: 'minor' | 'light' | 'moderate' | 'severe' = 'minor';
   let rawDays = randInt(1, 3);
   let label = '轻伤碰伤';
-  let types = ['硬伤挫伤', '轻微疲劳酸痛', '膝盖表皮擦伤'];
+  let labelEn = 'Minor Knock';
+  let types: [string, string][] = [
+    ['硬伤挫伤', 'Dead leg / contusion'],
+    ['轻微疲劳酸痛', 'Minor fatigue soreness'],
+    ['膝盖表皮擦伤', 'Knee abrasion']
+  ];
 
   if (r >= 0.98) {
     severity = 'severe';
     rawDays = randInt(24, 38);
     label = '重伤休战';
-    types = ['半月板半撕裂', '内侧副韧带一级损伤', '跟腱深层劳损'];
+    labelEn = 'Major Injury';
+    types = [
+      ['半月板半撕裂', 'Partial meniscus tear'],
+      ['内侧副韧带一级损伤', 'Grade 1 MCL sprain'],
+      ['跟腱深层劳损', 'Deep Achilles strain']
+    ];
   } else if (r >= 0.88) {
     severity = 'moderate';
     rawDays = randInt(10, 19);
     label = '中度伤情';
-    types = ['大腿股二头肌拉伤', '脚踝韧带中度扭伤', '腹股沟拉伤'];
+    labelEn = 'Moderate Injury';
+    types = [
+      ['大腿股二头肌拉伤', 'Hamstring strain'],
+      ['脚踝韧带中度扭伤', 'Moderate ankle sprain'],
+      ['腹股沟拉伤', 'Groin strain']
+    ];
   } else if (r >= 0.62) {
     severity = 'light';
     rawDays = randInt(4, 9);
     label = '轻度拉伤';
-    types = ['小腿轻微拉伤', '脚踝轻度扭伤', '肌肉僵硬微损'];
+    labelEn = 'Light Strain';
+    types = [
+      ['小腿轻微拉伤', 'Tight calf'],
+      ['脚踝轻度扭伤', 'Twisted ankle'],
+      ['肌肉僵硬微损', 'Minor muscle strain']
+    ];
   }
   if (intense && severity === 'minor' && Math.random() < 0.35) {
     severity = 'light';
     rawDays = randInt(4, 7);
     label = '轻度拉伤';
+    labelEn = 'Light Strain';
   }
   const days = Math.max(1, Math.round(rawDays * (1 - injuryReduction * 0.45)));
+  const pick = types[randInt(0, types.length - 1)];
   return {
     severity,
     label,
+    labelEn,
     days,
-    type: types[randInt(0, types.length - 1)]
+    type: pick[0],
+    typeEn: pick[1]
   };
 }
 
@@ -194,8 +220,8 @@ export function addNews(
     season: state.season,
     category,
     title,
-    senderName: extra?.senderName ?? '俱乐部新闻官',
-    senderRole: extra?.senderRole ?? '内部简报',
+    senderName: extra?.senderName ?? t('俱乐部新闻官', 'Club Press Officer'),
+    senderRole: extra?.senderRole ?? t('内部简报', 'Internal Briefing'),
     body,
     importance: 'normal',
     read: false,
@@ -331,7 +357,7 @@ export function applyMatchResult(
             date: state.currentDate,
             season: state.season,
             category: 'prize',
-            description: `${comp.shortName} 正赛比赛奖金`,
+            description: t(`${comp.shortName} 正赛比赛奖金`, `${comp.shortName} league phase match bonus`),
             amount: hPay
           });
         }
@@ -344,7 +370,7 @@ export function applyMatchResult(
             date: state.currentDate,
             season: state.season,
             category: 'prize',
-            description: `${comp.shortName} 正赛比赛奖金`,
+            description: t(`${comp.shortName} 正赛比赛奖金`, `${comp.shortName} league phase match bonus`),
             amount: aPay
           });
         }
@@ -375,19 +401,24 @@ export function applyMatchResult(
               date: state.currentDate,
               season: state.season,
               category: 'prize',
-              description: `${comp.name} 冠军奖金`,
+              description: t(`${comp.name} 冠军奖金`, `${displayLeague(comp, getLanguage())} winners prize`),
               amount: prize
             });
           }
+          const compEn = displayLeague(comp, getLanguage());
+          const winnerEn = displayClubName(winnerClub);
           addNews(
             state,
-            `🏆 ${winnerClub.name} 夺得${comp.name}冠军！`,
-            `${winnerClub.name} 登顶${comp.name}之巅，赢得 ${formatMoney(prize)} 冠军奖金！`,
+            t(`🏆 ${winnerClub.name} 夺得${comp.name}冠军！`, `🏆 ${winnerEn} Win the ${compEn}!`),
+            t(
+              `${winnerClub.name} 登顶${comp.name}之巅，赢得 ${formatMoney(prize)} 冠军奖金！`,
+              `${winnerEn} have lifted the ${compEn} trophy, earning ${formatMoney(prize)} in prize money!`
+            ),
             'award',
             {
-              subtitle: `欧洲之巅荣耀时刻`,
-              senderName: '欧足联官方赛事组委会',
-              senderRole: '赛事总监',
+              subtitle: t(`欧洲之巅荣耀时刻`, `Champions of Europe`),
+              senderName: t('欧足联官方赛事组委会', 'UEFA Competitions Office'),
+              senderRole: t('赛事总监', 'Competitions Director'),
               importance: 'breaking',
               relatedClubIds: [winnerClub.id]
             }
@@ -403,7 +434,7 @@ export function applyMatchResult(
               date: state.currentDate,
               season: state.season,
               category: 'prize',
-              description: `${comp.shortName} 淘汰赛晋级奖金`,
+              description: t(`${comp.shortName} 淘汰赛晋级奖金`, `${comp.shortName} knockout progression bonus`),
               amount: roundPrize
             });
           }
@@ -518,13 +549,22 @@ export function applyMatchResult(
                 date: state.currentDate,
                 season: state.season,
                 category: 'transfer',
-                description: `出场浮动条款触发：${p.name} 满25场`,
+                description: t(
+                  `出场浮动条款触发：${p.name} 满25场`,
+                  `Appearance add-on triggered: ${displayPlayerName(p)} (25 apps)`
+                ),
                 amount: clubId === state.userClubId ? -ob.totalAmount : ob.totalAmount
               });
               addNews(
                 state,
-                `转会浮动条款触发：${p.name} 达标出场里程碑`,
-                `因 ${p.name} 出场达标，按协议向 ${payee?.name ?? '原俱乐部'} 支付浮动条款 ${formatMoney(ob.totalAmount)}。`,
+                t(
+                  `转会浮动条款触发：${p.name} 达标出场里程碑`,
+                  `Transfer Add-On Triggered: ${displayPlayerName(p)} Hits Appearance Milestone`
+                ),
+                t(
+                  `因 ${p.name} 出场达标，按协议向 ${payee?.name ?? '原俱乐部'} 支付浮动条款 ${formatMoney(ob.totalAmount)}。`,
+                  `After ${displayPlayerName(p)} hit his appearance clause, ${formatMoney(ob.totalAmount)} was settled with ${payee ? displayClubName(payee) : 'his former club'}.`
+                ),
                 'finance',
                 { relatedClubIds: [clubId, ob.payeeClubId], relatedPlayerIds: [p.id] }
               );
@@ -545,10 +585,16 @@ export function applyMatchResult(
         if (clubId === state.userClubId && inj.days >= 3) {
           addNews(
             state,
-            `赛后伤情通告（${inj.label}）：${p.name} 预计缺阵 ${inj.days} 天`,
-            `医疗团队赛后评估确认 ${p.name} 出现${inj.type}（${inj.label}），将进行针对性理疗康复，预计缺席约 ${inj.days} 天。`,
+            t(
+              `赛后伤情通告（${inj.label}）：${p.name} 预计缺阵 ${inj.days} 天`,
+              `Post-Match Injury (${inj.labelEn}): ${displayPlayerName(p)} Out ~${inj.days} Days`
+            ),
+            t(
+              `医疗团队赛后评估确认 ${p.name} 出现${inj.type}（${inj.label}），将进行针对性理疗康复，预计缺席约 ${inj.days} 天。`,
+              `Medical staff confirmed ${displayPlayerName(p)} suffered a ${inj.typeEn} (${inj.labelEn}). He will undergo rehab and is expected to miss around ${inj.days} day(s).`
+            ),
             'injury',
-            { senderName: '运动医疗中心', senderRole: '医疗团队报告', relatedPlayerIds: [p.id] }
+            { senderName: t('运动医疗中心', 'Medical Department'), senderRole: t('医疗团队报告', 'Physio Report'), relatedPlayerIds: [p.id] }
           );
         }
       }
@@ -610,13 +656,17 @@ export function applyMatchResult(
         10_000;
       homeClub.balance += ticketIncome;
       if (homeClub.id === state.userClubId) {
-        const attCount = Math.round(homeClub.stadiumCapacity * attendanceRate).toLocaleString('zh-CN');
+        const attRaw = Math.round(homeClub.stadiumCapacity * attendanceRate);
+        const attCount = attRaw.toLocaleString(isEnglish() ? 'en-US' : 'zh-CN');
         homeClub.financeHistory.unshift({
           id: uid('fin'),
           date: state.currentDate,
           season: state.season,
           category: 'matchday',
-          description: `${homeClub.stadiumName} 主场门票 (${awayClub.shortName} · 上座 ${attCount}人)`,
+          description: t(
+            `${homeClub.stadiumName} 主场门票 (${awayClub.shortName} · 上座 ${attCount}人)`,
+            `Gate receipts: ${displayStadium(homeClub.stadiumName, getLanguage())} vs ${displayClubName(awayClub, true)} (${attCount} att.)`
+          ),
           amount: ticketIncome
         });
         homeClub.financeHistory = homeClub.financeHistory.slice(0, 60);
@@ -651,7 +701,7 @@ export function applyMatchResult(
             date: state.currentDate,
             season: state.season,
             category: 'sponsor',
-            description: `赞助商胜场浮动奖金`,
+            description: t(`赞助商胜场浮动奖金`, `Sponsor win bonus`),
             amount: winSponsorBonus
           });
         }
@@ -669,34 +719,69 @@ export function applyMatchResult(
       grantManagerXP(state, 8);
     }
 
+    const homeShortEn = displayClubName(homeClub, true);
+    const awayShortEn = displayClubName(awayClub, true);
+    const homeEn = displayClubName(homeClub);
+    const compEn = displayLeague(fixture.competitionName, getLanguage());
+    const stadiumEn = displayStadium(homeClub.stadiumName, getLanguage());
+
     const scorerSummary =
       scorers.length > 0
-        ? `进球球员：${scorers.map((s) => `${s.playerName}(${s.minute}')`).join('、')}`
-        : '本场比赛双方门将表现出色，均未能攻破十指关。';
+        ? t(
+            `进球球员：${scorers.map((s) => `${s.playerName}(${s.minute}')`).join('、')}`,
+            `Scorers: ${scorers.map((s) => `${displayPlayerName(state.players[s.playerId] ?? { name: s.playerName })} (${s.minute}')`).join(', ')}`
+          )
+        : t(
+            '本场比赛双方门将表现出色，均未能攻破十指关。',
+            'Both goalkeepers stood tall as neither side could break the deadlock.'
+          );
 
     const mvp = [...(isUserHome ? match.homePlayers : match.awayPlayers)].sort(
       (a, b) => b.rating - a.rating
     )[0];
+    const mvpPlayer = mvp ? state.players[mvp.playerId] : undefined;
 
     addNews(
       state,
-      `赛后战报：${homeClub.shortName} ${match.homeScore}-${match.awayScore} ${awayClub.shortName}`,
-      `${fixture.competitionName} 在${homeClub.stadiumName}落下帷幕，${homeClub.name} ${
-        userWon === isUserHome ? '全取胜利' : userLost === isUserHome ? '遗憾告负' : '握手言和'
-      }。`,
+      t(
+        `赛后战报：${homeClub.shortName} ${match.homeScore}-${match.awayScore} ${awayClub.shortName}`,
+        `Match Report: ${homeShortEn} ${match.homeScore}-${match.awayScore} ${awayShortEn}`
+      ),
+      t(
+        `${fixture.competitionName} 在${homeClub.stadiumName}落下帷幕，${homeClub.name} ${
+          userWon === isUserHome ? '全取胜利' : userLost === isUserHome ? '遗憾告负' : '握手言和'
+        }。`,
+        `${compEn} full-time at ${stadiumEn}: ${homeEn} ${
+          userWon === isUserHome ? 'claim all three points' : userLost === isUserHome ? 'suffer a defeat' : 'share the spoils'
+        }.`
+      ),
       'match',
       {
-        subtitle: `${fixture.competitionName} · ${formatChineseDate(state.currentDate)} · ${report.matchToneLabel ?? ''}`,
-        senderName: 'BBC Sport 战地记者',
-        senderRole: '赛后技术与战术复盘报告',
+        subtitle: t(
+          `${fixture.competitionName} · ${formatChineseDate(state.currentDate)} · ${report.matchToneLabel ?? ''}`,
+          `${compEn} · ${formatDateLocalized(state.currentDate, getLanguage())}`
+        ),
+        senderName: t('BBC Sport 战地记者', 'BBC Sport Correspondent'),
+        senderRole: t('赛后技术与战术复盘报告', 'Post-Match Tactical Report'),
         paragraphs: [
           scorerSummary,
-          ...report.narrativeSummary,
-          mvp ? `我方全场最佳球员：${mvp.name}（赛后评分 ${mvp.rating.toFixed(1)}）。` : ''
+          ...(isEnglish() ? [] : report.narrativeSummary),
+          mvp
+            ? t(
+                `我方全场最佳球员：${mvp.name}（赛后评分 ${mvp.rating.toFixed(1)}）。`,
+                `Our Player of the Match: ${mvpPlayer ? displayPlayerName(mvpPlayer) : mvp.name} (rating ${mvp.rating.toFixed(1)}).`
+              )
+            : ''
         ].filter(Boolean),
         quote: userWon
-          ? `“这是属于团队战术纪律的胜利，我们的战术熟练度正稳步攀升！”`
-          : `“我们需要从比赛中总结防守站位与攻防转换细节，在接下来的训练日迅速调整。”`,
+          ? t(
+              `“这是属于团队战术纪律的胜利，我们的战术熟练度正稳步攀升！”`,
+              `"This win belongs to our tactical discipline—our understanding of the system is growing every week!"`
+            )
+          : t(
+              `“我们需要从比赛中总结防守站位与攻防转换细节，在接下来的训练日迅速调整。”`,
+              `"We need to review our defensive shape and transitions and respond sharply on the training pitch."`
+            ),
         relatedClubIds: [homeClub.id, awayClub.id],
         relatedFixtureId: fixture.id,
         matchReport: report
@@ -758,19 +843,26 @@ function maybeProgressDomesticCupsOnDate(state: GameState): void {
       });
       const userLeagueCup = LEAGUE_CONFIGS.find((l) => l.id === state.clubs[state.userClubId]?.leagueId)?.cupId;
       if (winners.includes(state.userClubId) || cupId === userLeagueCup) {
+        const cupNameEn = displayLeague({ id: cupId, name: cupName }, getLanguage());
         addNews(
           state,
-          `🎱 ${cupName} ${draw.roundName} 抽签仪式开启！`,
-          `${cupName} 上轮战罢，${winners.length} 支晋级球队已进入抽签池。主教练可立即前往「赛事 → 国内杯赛」主持现场抽签，决定 ${draw.roundName} 上下半区对阵！`,
+          t(
+            `🎱 ${cupName} ${draw.roundName} 抽签仪式开启！`,
+            `🎱 ${cupNameEn} Round ${nextRound} Draw Is Live!`
+          ),
+          t(
+            `${cupName} 上轮战罢，${winners.length} 支晋级球队已进入抽签池。主教练可立即前往「赛事 → 国内杯赛」主持现场抽签，决定 ${draw.roundName} 上下半区对阵！`,
+            `${winners.length} advancing clubs are in the pot for the next round of the ${cupNameEn}. Head to Competitions → Domestic Cup to run the live draw!`
+          ),
           'match',
           {
-            senderName: `${cupName}组委会`,
-            senderRole: '杯赛抽签官',
+            senderName: t(`${cupName}组委会`, `${cupNameEn} Committee`),
+            senderRole: t('杯赛抽签官', 'Draw Official'),
             importance: 'breaking',
             relatedClubIds: winners.includes(state.userClubId) ? [state.userClubId] : [],
             actionTab: 'competitions',
             actionSubTab: 'cup',
-            actionLabel: '进入杯赛抽签大厅'
+            actionLabel: t('进入杯赛抽签大厅', 'Open Cup Draw Hall')
           }
         );
       }
@@ -783,10 +875,15 @@ function maybeProgressDomesticCupsOnDate(state: GameState): void {
           if (state.manager.clubHistory[0]) state.manager.clubHistory[0].trophies += 1;
           grantManagerXP(state, 180);
         }
+        const cupNameEn = displayLeague({ id: cupId, name: cupName }, getLanguage());
+        const champEn = displayClubName(champ);
         addNews(
           state,
-          `🏆 ${champ.name} 夺得${cupName}冠军！`,
-          `在激动人心的决赛中，${champ.name} 捧起${cupName}冠军奖杯，获得 €500万 冠军奖金！`,
+          t(`🏆 ${champ.name} 夺得${cupName}冠军！`, `🏆 ${champEn} Win the ${cupNameEn}!`),
+          t(
+            `在激动人心的决赛中，${champ.name} 捧起${cupName}冠军奖杯，获得 €500万 冠军奖金！`,
+            `${champEn} have lifted the ${cupNameEn} trophy in a thrilling final, earning €5M in prize money!`
+          ),
           'award',
           { importance: 'breaking', relatedClubIds: [champ.id] }
         );
@@ -825,19 +922,26 @@ function maybeProgressEuropeanDraws(state: GameState): void {
       if (!userInvolved) {
         executeEuropeanDraw(comp, state.fixtures, state.season);
       } else {
+        const compEn = displayLeague(comp, getLanguage());
         addNews(
           state,
-          `⚽ ${comp.name} 淘汰赛抽签仪式即将开启！`,
-          `我队已进入 ${comp.shortName} 淘汰赛抽签池，点击下方按钮立即前往尼翁抽签大厅主持现场抽签！`,
+          t(
+            `⚽ ${comp.name} 淘汰赛抽签仪式即将开启！`,
+            `⚽ ${compEn} Knockout Draw Ready!`
+          ),
+          t(
+            `我队已进入 ${comp.shortName} 淘汰赛抽签池，点击下方按钮立即前往尼翁抽签大厅主持现场抽签！`,
+            `We are in the pot for the ${comp.shortName} knockout draw. Head to the Nyon Draw Hall now to run it live!`
+          ),
           'europe_draw',
           {
-            subtitle: `欧足联总部 · 尼翁`,
-            senderName: '欧足联竞赛部',
-            senderRole: '抽签主持人',
+            subtitle: t(`欧足联总部 · 尼翁`, `UEFA Headquarters · Nyon`),
+            senderName: t('欧足联竞赛部', 'UEFA Competitions Dept.'),
+            senderRole: t('抽签主持人', 'Draw Host'),
             importance: 'breaking',
             actionTab: 'competitions',
             actionSubTab: 'draw',
-            actionLabel: '前往抽签大厅'
+            actionLabel: t('前往抽签大厅', 'Go to Draw Hall')
           }
         );
       }
@@ -910,11 +1014,17 @@ function applyDailyClubTrainingAndGrowth(
         p.injuryType = undefined;
         p.injurySeverity = undefined;
         if (isUser) {
-          addNews(state, `医疗团队放行：${p.name} 伤愈复出`, `${p.name} 已恢复全面合练。`, 'injury', {
-            senderName: '运动医疗中心',
-            senderRole: '医疗中心',
-            relatedPlayerIds: [p.id]
-          });
+          addNews(
+            state,
+            t(`医疗团队放行：${p.name} 伤愈复出`, `Medical Clearance: ${displayPlayerName(p)} Returns to Training`),
+            t(`${p.name} 已恢复全面合练。`, `${displayPlayerName(p)} has resumed full first-team training.`),
+            'injury',
+            {
+              senderName: t('运动医疗中心', 'Medical Department'),
+              senderRole: t('医疗中心', 'Physio Team'),
+              relatedPlayerIds: [p.id]
+            }
+          );
         }
       }
       continue;
@@ -938,12 +1048,18 @@ function applyDailyClubTrainingAndGrowth(
       if (isUser && inj.days >= 3) {
         addNews(
           state,
-          `训练伤情（${inj.label}）：${p.name} 预计缺阵 ${inj.days} 天`,
-          `${p.name} 在训练对抗中出现${inj.type}（${inj.label}），医疗组评估需休养约 ${inj.days} 天。`,
+          t(
+            `训练伤情（${inj.label}）：${p.name} 预计缺阵 ${inj.days} 天`,
+            `Training Injury (${inj.labelEn}): ${displayPlayerName(p)} Out ~${inj.days} Days`
+          ),
+          t(
+            `${p.name} 在训练对抗中出现${inj.type}（${inj.label}），医疗组评估需休养约 ${inj.days} 天。`,
+            `${displayPlayerName(p)} sustained a ${inj.typeEn} (${inj.labelEn}) in training. Expected absence: ${inj.days} day(s).`
+          ),
           'injury',
           {
-            senderName: '运动医疗中心',
-            senderRole: '医疗团队',
+            senderName: t('运动医疗中心', 'Medical Department'),
+            senderRole: t('医疗团队', 'Physio Team'),
             relatedPlayerIds: [p.id]
           }
         );
@@ -1054,10 +1170,16 @@ function applyDailyClubTrainingAndGrowth(
           if (isUser) {
             addNews(
               state,
-              `位置改造完成：${p.name} 已熟练胜任 ${target}！`,
-              `${p.name} 经过教练团队系统性战术站位改造，已掌握 ${target} 位置角色跑位，场上发挥将不再受位置生疏惩罚！`,
+              t(
+                `位置改造完成：${p.name} 已熟练胜任 ${target}！`,
+                `Retraining Complete: ${displayPlayerName(p)} Is Now Natural at ${target}!`
+              ),
+              t(
+                `${p.name} 经过教练团队系统性战术站位改造，已掌握 ${target} 位置角色跑位，场上发挥将不再受位置生疏惩罚！`,
+                `${displayPlayerName(p)} has mastered tactical positioning at ${target} and will no longer take an unfamiliarity penalty in that role.`
+              ),
               'manager',
-              { senderName: '一线队教练组', senderRole: '战术发展汇报', relatedPlayerIds: [p.id] }
+              { senderName: t('一线队教练组', 'First-Team Coaching Staff'), senderRole: t('战术发展汇报', 'Player Development'), relatedPlayerIds: [p.id] }
             );
           }
         }
@@ -1080,12 +1202,18 @@ function applyDailyClubTrainingAndGrowth(
       p.pa = clamp(p.pa + boost, p.ca, 200);
       addNews(
         state,
-        `潜力突破！${p.name} 展现出世界级巨星潜质`,
-        `教练组一致认为 ${p.name} 近期的惊艳表现突破了此前球探对其上限的评估，他的成长天花板已显著拔高！`,
+        t(
+          `潜力突破！${p.name} 展现出世界级巨星潜质`,
+          `Potential Breakthrough! ${displayPlayerName(p)} Shows World-Class Ceiling`
+        ),
+        t(
+          `教练组一致认为 ${p.name} 近期的惊艳表现突破了此前球探对其上限的评估，他的成长天花板已显著拔高！`,
+          `The coaching staff agrees ${displayPlayerName(p)}'s recent form has smashed prior projections — his long-term ceiling is now noticeably higher!`
+        ),
         'youth',
         {
-          senderName: '助理教练与青训主管',
-          senderRole: '球员发展报告',
+          senderName: t('助理教练与青训主管', 'Assistant & Head of Youth Dev'),
+          senderRole: t('球员发展报告', 'Development Report'),
           importance: 'breaking',
           relatedPlayerIds: [p.id]
         }
@@ -1155,7 +1283,10 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         date: state.currentDate,
         season: state.season,
         category: 'sponsor',
-        description: `周度营收：转播 ${formatMoney(broadcastIncome)} + 赞助 ${formatMoney(sponsorBase)} + 门票 ${formatMoney(comRev.ticketIncome)} + 周边 ${formatMoney(comRev.merchIncome)}`,
+        description: t(
+          `周度营收：转播 ${formatMoney(broadcastIncome)} + 赞助 ${formatMoney(sponsorBase)} + 门票 ${formatMoney(comRev.ticketIncome)} + 周边 ${formatMoney(comRev.merchIncome)}`,
+          `Weekly revenue: TV ${formatMoney(broadcastIncome)} + Sponsors ${formatMoney(sponsorBase)} + Tickets ${formatMoney(comRev.ticketIncome)} + Merch ${formatMoney(comRev.merchIncome)}`
+        ),
         amount: totalWeeklyIncome
       });
       club.financeHistory.unshift({
@@ -1163,7 +1294,10 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         date: state.currentDate,
         season: state.season,
         category: 'wages',
-        description: `周度支出：薪资 ${formatMoney(totalWages)} + 设施与青训维护 ${formatMoney(maintenanceCost)}`,
+        description: t(
+          `周度支出：薪资 ${formatMoney(totalWages)} + 设施与青训维护 ${formatMoney(maintenanceCost)}`,
+          `Weekly costs: Wages ${formatMoney(totalWages)} + Facilities & Academy ${formatMoney(maintenanceCost)}`
+        ),
         amount: -(totalWages + maintenanceCost)
       });
       if (club.financeHistory.length > 120) {
@@ -1204,20 +1338,30 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
           }
           addNews(
             state,
-            `财务危机预警：${club.shortName} 触及财政赤字红线`,
-            `俱乐部当前账面余额已跌至 ${formatMoney(club.balance)}。${
-              club.balance < -40_000_000
-                ? '董事会已紧急冻结剩余转会预算，要求立即通过出售球员与压缩薪资回笼现金。'
-                : '董事会已发出财政公平（PSR/FFP）预警，请尽快控制支出并提升商业收入。'
-            }`,
+            t(
+              `财务危机预警：${club.shortName} 触及财政赤字红线`,
+              `Financial Alert: ${displayClubName(club, true)} Breaches Deficit Limit`
+            ),
+            t(
+              `俱乐部当前账面余额已跌至 ${formatMoney(club.balance)}。${
+                club.balance < -40_000_000
+                  ? '董事会已紧急冻结剩余转会预算，要求立即通过出售球员与压缩薪资回笼现金。'
+                  : '董事会已发出财政公平（PSR/FFP）预警，请尽快控制支出并提升商业收入。'
+              }`,
+              `Club balance has fallen to ${formatMoney(club.balance)}. ${
+                club.balance < -40_000_000
+                  ? 'The board has frozen the remaining transfer budget and ordered immediate player sales and wage cuts.'
+                  : 'The board issued a PSR/FFP warning. Control spending and boost commercial revenue.'
+              }`
+            ),
             'finance',
             {
-              senderName: `${club.shortName} 财务总监`,
-              senderRole: '财政公平审查',
+              senderName: t(`${club.shortName} 财务总监`, `${displayClubName(club, true)} Finance Director`),
+              senderRole: t('财政公平审查', 'PSR / FFP Review'),
               importance: 'breaking',
               actionTab: 'tactics',
               actionSubTab: 'finance',
-              actionLabel: '前往查看财务收支'
+              actionLabel: t('前往查看财务收支', 'Open Club Finances')
             }
           );
         }
@@ -1234,24 +1378,33 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
             (p.squadStatus === '重要轮换' && avgMins < 25);
           if (wantsMore && !p.unhappiness) {
             p.unhappiness = {
-              reason: `近几轮平均仅出战 ${Math.round(avgMins)} 分钟，与「${p.squadStatus}」定位严重不符`,
+              reason: t(
+                `近几轮平均仅出战 ${Math.round(avgMins)} 分钟，与「${p.squadStatus}」定位严重不符`,
+                `Averaging only ${Math.round(avgMins)} mins/match recently, below expected squad role.`
+              ),
               sinceDate: state.currentDate,
               severity: 1
             };
             p.morale = clamp(p.morale - 6, 15, 100);
             addNews(
               state,
-              `更衣室不满预警：${p.name} 对出场时间表达失望`,
-              `${p.name} 的经纪团队向教练组反映近期出场率过低，若后续仍无明显改善，球员可能提出转会离队申请。`,
+              t(
+                `更衣室不满预警：${p.name} 对出场时间表达失望`,
+                `Squad Concern: ${displayPlayerName(p)} Unhappy With Playing Time`
+              ),
+              t(
+                `${p.name} 的经纪团队向教练组反映近期出场率过低，若后续仍无明显改善，球员可能提出转会离队申请。`,
+                `${displayPlayerName(p)}'s agent raised concerns about his lack of minutes. Without improvement, he may submit a transfer request.`
+              ),
               'staff',
               {
-                senderName: `${club.shortName} 更衣室沟通报告`,
-                senderRole: '助理教练',
+                senderName: t(`${club.shortName} 更衣室沟通报告`, `${displayClubName(club, true)} Squad Report`),
+                senderRole: t('助理教练', 'Assistant Manager'),
                 relatedClubIds: [club.id],
                 relatedPlayerIds: [p.id],
                 actionTab: 'tactics',
                 actionSubTab: 'squad',
-                actionLabel: '查看球员状态与沟通'
+                actionLabel: t('查看球员状态与沟通', 'Check Squad & Speak to Player')
               }
             );
           } else if (!wantsMore && avgMins >= 58 && p.unhappiness) {
@@ -1268,7 +1421,10 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
           date: state.currentDate,
           season: state.season,
           category: 'sponsor',
-          description: `商业赞助与联赛转播分成${isParachute ? '(含降级保护)' : ''}`,
+          description: t(
+            `商业赞助与联赛转播分成${isParachute ? '(含降级保护)' : ''}`,
+            `Sponsorship & TV broadcast share${isParachute ? ' (incl. parachute)' : ''}`
+          ),
           amount: sponsorIncome
         },
         {
@@ -1276,7 +1432,7 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
           date: state.currentDate,
           season: state.season,
           category: 'wages',
-          description: `周薪支出与基地维护费`,
+          description: t(`周薪支出与基地维护费`, `Weekly wages & facility upkeep`),
           amount: -(totalWages + maintenanceCost)
         }
       );
@@ -1315,17 +1471,23 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         });
         addNews(
           state,
-          `收到转会报价：${buyer.name} 求购 ${target.name}`,
-          `${buyer.name} 正式报价 ${formatMoney(fee)} 希望引进 ${target.name}（估值 ${formatMoney(target.marketValue)}）。`,
+          t(
+            `收到转会报价：${buyer.name} 求购 ${target.name}`,
+            `Transfer Bid Received: ${displayClubName(buyer)} Bids for ${displayPlayerName(target)}`
+          ),
+          t(
+            `${buyer.name} 正式报价 ${formatMoney(fee)} 希望引进 ${target.name}（估值 ${formatMoney(target.marketValue)}）。`,
+            `${displayClubName(buyer)} submitted a formal ${formatMoney(fee)} offer for ${displayPlayerName(target)} (valued at ${formatMoney(target.marketValue)}).`
+          ),
           'transfer',
           {
-            senderName: `${buyer.shortName} 体育总监`,
-            senderRole: '正式转会函',
+            senderName: t(`${buyer.shortName} 体育总监`, `${displayClubName(buyer, true)} Sporting Director`),
+            senderRole: t('正式转会函', 'Formal Offer'),
             relatedClubIds: [buyer.id],
             relatedPlayerIds: [target.id],
             actionTab: 'transfers',
             actionSubTab: 'offers',
-            actionLabel: '前往处理报价'
+            actionLabel: t('前往处理报价', 'Respond to Offer')
           }
         );
       }
@@ -1358,16 +1520,22 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         });
         addNews(
           state,
-          `租借申请：${borrower.name} 希望租借 ${target.name}`,
-          `${borrower.name} 愿承担 80% 周薪并保证主力轮换位置，希望租借我方年轻球员 ${target.name} 至赛季末练级。`,
+          t(
+            `租借申请：${borrower.name} 希望租借 ${target.name}`,
+            `Loan Offer: ${displayClubName(borrower)} Wants ${displayPlayerName(target)}`
+          ),
+          t(
+            `${borrower.name} 愿承担 80% 周薪并保证主力轮换位置，希望租借我方年轻球员 ${target.name} 至赛季末练级。`,
+            `${displayClubName(borrower)} is offering 80% wage coverage and regular rotation minutes to loan ${displayPlayerName(target)} until the end of the season.`
+          ),
           'loan',
           {
-            senderName: `${borrower.shortName} 主教练`,
-            senderRole: '租借问询',
+            senderName: t(`${borrower.shortName} 主教练`, `${displayClubName(borrower, true)} Manager`),
+            senderRole: t('租借问询', 'Loan Inquiry'),
             relatedPlayerIds: [target.id],
             actionTab: 'transfers',
             actionSubTab: 'offers',
-            actionLabel: '查看租借申请'
+            actionLabel: t('查看租借申请', 'View Loan Offer')
           }
         );
       }
@@ -1391,18 +1559,30 @@ function checkYouthAcademyMilestones(state: GameState): void {
     state.youthTrial.previewPublished = true;
     const bonusText =
       userClub.facilities.youthLevel >= 4
-        ? '本届梯队涌现出一批技术与潜力极为突出的“黄金一代”苗子！'
-        : '本届青训中场与防线位置有不少值得培养的实用型新人。';
+        ? t(
+            '本届梯队涌现出一批技术与潜力极为突出的“黄金一代”苗子！',
+            'This year\'s crop looks like a genuine "golden generation" packed with technical flair and high ceilings!'
+          )
+        : t(
+            '本届青训中场与防线位置有不少值得培养的实用型新人。',
+            'There are several promising midfield and defensive prospects worth developing this year.'
+          );
     addNews(
       state,
-      `青训学院年度评估预览出炉`,
-      `青训主管对明年3月即将参加试训的 U18 新星进行了初步汇报：${bonusText}`,
+      t(`青训学院年度评估预览出炉`, `Annual Youth Intake Preview Released`),
+      t(
+        `青训主管对明年3月即将参加试训的 U18 新星进行了初步汇报：${bonusText}`,
+        `Your Head of Youth Development filed an early look at next March's U18 trialists: ${bonusText}`
+      ),
       'youth',
       {
-        senderName: '青训学院主管',
-        senderRole: '青训营报告',
+        senderName: t('青训学院主管', 'Head of Youth Development'),
+        senderRole: t('青训营报告', 'Academy Report'),
         paragraphs: [
-          `当前青训学院等级：Lv.${userClub.facilities.youthLevel}。提升青训学院与聘请高水平青训主管可进一步拔高新星潜力上限。`
+          t(
+            `当前青训学院等级：Lv.${userClub.facilities.youthLevel}。提升青训学院与聘请高水平青训主管可进一步拔高新星潜力上限。`,
+            `Current Academy Level: Lv.${userClub.facilities.youthLevel}. Upgrading facilities or hiring a better Head of Youth Dev will raise prospect ceilings.`
+          )
         ]
       }
     );
@@ -1447,16 +1627,22 @@ function checkYouthAcademyMilestones(state: GameState): void {
     state.youthTrial.candidates = candidates;
     addNews(
       state,
-      `🌟 青训试训日开启！6名U18新星等待签约`,
-      `新一届青训学院试训生已集结完毕，请前往「生涯/职员 → 青训」审阅各位小将的潜力评估并签下心仪新星！`,
+      t(
+        `🌟 青训试训日开启！6名U18新星等待签约`,
+        `🌟 Youth Intake Day! 6 U18 Prospects Await Contracts`
+      ),
+      t(
+        `新一届青训学院试训生已集结完毕，请前往「生涯/职员 → 青训」审阅各位小将的潜力评估并签下心仪新星！`,
+        `This year's academy trialists have arrived. Head to Club / Staff → Youth to review their reports and sign your favorites!`
+      ),
       'youth',
       {
-        senderName: '青训学院主管',
-        senderRole: '青训试训报告',
+        senderName: t('青训学院主管', 'Head of Youth Development'),
+        senderRole: t('青训试训报告', 'Intake Day Report'),
         importance: 'breaking',
         actionTab: 'tactics',
         actionSubTab: 'youth',
-        actionLabel: '前往青训试训营'
+        actionLabel: t('前往青训试训营', 'Open Youth Intake')
       }
     );
   }
@@ -1568,11 +1754,26 @@ export function advanceDay(state: GameState): void {
   const wasOpen = state.transferWindowOpen;
   state.transferWindowOpen = isTransferWindowOpenOnDate(state.currentDate);
   if (!wasOpen && state.transferWindowOpen) {
-    addNews(state, `转会窗口正式开启！`, `各国联赛转会窗现已开放，您可以展开转会与租借谈判。`, 'transfer', {
-      importance: 'breaking'
-    });
+    addNews(
+      state,
+      t(`转会窗口正式开启！`, `Transfer Window Is Now Open!`),
+      t(
+        `各国联赛转会窗现已开放，您可以展开转会与租借谈判。`,
+        `The transfer window is open across Europe. You may now begin transfer and loan negotiations.`
+      ),
+      'transfer',
+      { importance: 'breaking' }
+    );
   } else if (wasOpen && !state.transferWindowOpen) {
-    addNews(state, `转会窗口已关闭`, `本阶段转会截止日已过，各队大名单尘埃落定。`, 'transfer');
+    addNews(
+      state,
+      t(`转会窗口已关闭`, `Transfer Window Closed`),
+      t(
+        `本阶段转会截止日已过，各队大名单尘埃落定。`,
+        `The transfer deadline has passed and squads are now locked until the next window.`
+      ),
+      'transfer'
+    );
   }
 
   // Advance multi-day pending transfers & loans
@@ -1591,7 +1792,10 @@ export function advanceDay(state: GameState): void {
   // Trigger Transfer Deadline Day hourly opt-in gameplay on final open day (09-02 Summer / 02-02 Winter)
   if ((monthNow === 9 && dayNow === 2) || (monthNow === 2 && dayNow === 2)) {
     const windowType = monthNow === 9 ? 'summer' : 'winter';
-    const windowLabel = windowType === 'summer' ? `${state.season}夏季转会截止日` : `${state.season + 1}冬季转会截止日`;
+    const windowLabel =
+      windowType === 'summer'
+        ? t(`${state.season}夏季转会截止日`, `${state.season} Summer Deadline Day`)
+        : t(`${state.season + 1}冬季转会截止日`, `${state.season + 1} Winter Deadline Day`);
     state.deadlineDay = {
       date: state.currentDate,
       windowType,
@@ -1605,20 +1809,32 @@ export function advanceDay(state: GameState): void {
           id: uid('ddl'),
           hour: 9,
           kind: 'countdown',
-          title: `09:00 · ${windowLabel}大幕正式开启！`,
-          detail: '转会传真机进入最后 14 小时压哨倒计时（23:00 正式关窗）。您可以选择亲自进入按小时推进的压哨谈判大厅，或跳过今日委托体育总监处理。'
+          title: t(
+            `09:00 · ${windowLabel}大幕正式开启！`,
+            `09:00 · ${windowLabel} Is Underway!`
+          ),
+          detail: t(
+            '转会传真机进入最后 14 小时压哨倒计时（23:00 正式关窗）。您可以选择亲自进入按小时推进的压哨谈判大厅，或跳过今日委托体育总监处理。',
+            '14 hours remain until the 23:00 deadline. Join the live hourly Deadline Day hub or delegate the final hours to your Sporting Director.'
+          )
         }
       ]
     };
     addNews(
       state,
-      `⏰ 重大日程：今日为${windowLabel}！是否进入按小时推进谈判？`,
-      `距离 ${windowLabel} 关窗仅剩最后一天！进入截止日大厅后时间将按小时（09:00 → 23:00）精确流转，所有压哨报价与个人合同将在 1 小时内通过热线火速答复！`,
+      t(
+        `⏰ 重大日程：今日为${windowLabel}！是否进入按小时推进谈判？`,
+        `⏰ Breaking: Today Is ${windowLabel}! Join the Hourly Live Hub?`
+      ),
+      t(
+        `距离 ${windowLabel} 关窗仅剩最后一天！进入截止日大厅后时间将按小时（09:00 → 23:00）精确流转，所有压哨报价与个人合同将在 1 小时内通过热线火速答复！`,
+        `The final hours of ${windowLabel} are here! Time advances hour-by-hour (09:00 → 23:00), with clubs and agents responding within the hour.`
+      ),
       'deadline',
       {
         importance: 'breaking',
         actionTab: 'transfers',
-        actionLabel: '前往转会截止日大厅'
+        actionLabel: t('前往转会截止日大厅', 'Enter Deadline Day Hub')
       }
     );
   }
@@ -1648,7 +1864,10 @@ export function advanceDay(state: GameState): void {
           date: state.currentDate,
           season: state.season,
           category: 'transfer',
-          description: `转会月度分期结算：${ob.playerName}`,
+          description: t(
+            `转会月度分期结算：${ob.playerName}`,
+            `Monthly transfer installment: ${displayPlayerName(state.players[ob.playerId] ?? { name: ob.playerName })}`
+          ),
           amount: ob.payerClubId === state.userClubId ? -payAmt : payAmt
         });
       }
@@ -1663,14 +1882,20 @@ export function advanceDay(state: GameState): void {
         const userClub = state.clubs[state.userClubId];
         addNews(
           state,
-          `一线队注册窗口开放：请确认 ${userClub.shortName} 25人参赛大名单`,
-          `${monthNow === 8 ? '夏窗收官前' : '冬窗调整期'}联赛与欧战注册名额核验现已开启（25人上限，U21免注册）。请前往「球队 → 阵容与注册」核对本土/外援与门将名额。`,
+          t(
+            `一线队注册窗口开放：请确认 ${userClub.shortName} 25人参赛大名单`,
+            `Squad Registration Open: Confirm ${displayClubName(userClub, true)}'s 25-Man List`
+          ),
+          t(
+            `${monthNow === 8 ? '夏窗收官前' : '冬窗调整期'}联赛与欧战注册名额核验现已开启（25人上限，U21免注册）。请前往「球队 → 阵容与注册」核对本土/外援与门将名额。`,
+            `${monthNow === 8 ? 'End-of-summer' : 'Winter'} league & European registration is now open (25-player cap; U21 exempt). Verify homegrown and goalkeeper quotas under Squad → Registration.`
+          ),
           'board',
           {
             importance: 'breaking',
             actionTab: 'tactics',
             actionSubTab: 'squad',
-            actionLabel: '前往一线队注册名单'
+            actionLabel: t('前往一线队注册名单', 'Open Registration')
           }
         );
       }
@@ -1762,12 +1987,18 @@ export function advanceDay(state: GameState): void {
     state.pendingPressConferences.unshift(preSession);
     addNews(
       state,
-      `🎙️ 赛前发布会就绪：${preSession.title}`,
-      `距离明日焦点战还剩 24 小时，跟队记者已齐聚发布厅！您可选择亲自出席应对 5 轮提问，或委托助理教练代为出席。`,
+      t(
+        `🎙️ 赛前发布会就绪：${preSession.title}`,
+        `🎙️ Pre-Match Press Conference Ready`
+      ),
+      t(
+        `距离明日焦点战还剩 24 小时，跟队记者已齐聚发布厅！您可选择亲自出席应对 5 轮提问，或委托助理教练代为出席。`,
+        `Kickoff is 24 hours away and journalists have gathered. Attend the 5-question presser yourself or delegate it to your assistant manager.`
+      ),
       'press',
       {
-        senderName: '俱乐部新闻官',
-        senderRole: '赛前发布厅通知',
+        senderName: t('俱乐部新闻官', 'Club Press Officer'),
+        senderRole: t('赛前发布厅通知', 'Pre-Match Presser'),
         relatedFixtureId: tomorrowUserMatch.id,
         importance: 'breaking'
       }
@@ -1786,8 +2017,14 @@ export function advanceDay(state: GameState): void {
     const rank = sorted.findIndex((r) => r.clubId === userClub.id) + 1;
     addNews(
       state,
-      `${state.season}/${String(state.season + 1).slice(-2)} 赛季正式收官！`,
-      `本赛季全部赛程圆满结束！${userClub.name} 最终排名 ${userLeague?.name ?? '联赛'} 第 ${rank || '-'} 名。请出席赛季末董事会评估会议并「开启新赛季」，完成奖金结算、升降级与跨赛季档案归档！`,
+      t(
+        `${state.season}/${String(state.season + 1).slice(-2)} 赛季正式收官！`,
+        `${state.season}/${String(state.season + 1).slice(-2)} Season Concluded!`
+      ),
+      t(
+        `本赛季全部赛程圆满结束！${userClub.name} 最终排名 ${userLeague?.name ?? '联赛'} 第 ${rank || '-'} 名。请出席赛季末董事会评估会议并「开启新赛季」，完成奖金结算、升降级与跨赛季档案归档！`,
+        `The campaign is over! ${displayClubName(userClub)} finished #${rank || '-'} in ${displayLeague(userLeague ?? '联赛', getLanguage())}. Attend the end-of-season board review and start the new season to settle prize money, promotions, and archives!`
+      ),
       'award',
       { importance: 'breaking' }
     );
@@ -1800,7 +2037,7 @@ export function decideDeadlineDay(
   participate: boolean
 ): { ok: boolean; message: string } {
   const ddl = state.deadlineDay;
-  if (!ddl) return { ok: false, message: '今天并非转会截止日。' };
+  if (!ddl) return { ok: false, message: t('今天并非转会截止日。', 'Today is not Transfer Deadline Day.') };
   ddl.promptPending = false;
   if (!participate) {
     ddl.participating = false;
@@ -1809,10 +2046,16 @@ export function decideDeadlineDay(
       id: uid('ddl'),
       hour: ddl.currentHour,
       kind: 'board',
-      title: '已跳过压哨谈判大厅',
-      detail: '您选择将截止日收尾事务委托体育总监跟进，日历恢复正常按天推进。'
+      title: t('已跳过压哨谈判大厅', 'Skipped Deadline Day Live Hub'),
+      detail: t(
+        '您选择将截止日收尾事务委托体育总监跟进，日历恢复正常按天推进。',
+        'You delegated deadline-day business to your Sporting Director. Calendar advances normally.'
+      )
     });
-    return { ok: true, message: '已跳过转会截止日按小时流转，恢复正常日程。' };
+    return {
+      ok: true,
+      message: t('已跳过转会截止日按小时流转，恢复正常日程。', 'Skipped hourly Deadline Day flow; normal schedule resumed.')
+    };
   }
 
   ddl.participating = true;
@@ -1836,13 +2079,25 @@ export function decideDeadlineDay(
       id: uid('ddl'),
       hour: 9,
       kind: 'agent_pitch',
-      title: `09:00 压哨推荐 · ${pick.name} 已被列入压哨可谈名单`,
-      detail: `来自 ${pc?.shortName ?? ''} 的 ${pick.age}岁 ${pick.position}（参考身价 ${formatMoney(pick.marketValue)}）可在最后几小时加急 1 小时完成俱乐部+个人协议！`,
+      title: t(
+        `09:00 压哨推荐 · ${pick.name} 已被列入压哨可谈名单`,
+        `09:00 Agent Pitch · ${displayPlayerName(pick)} Is Available Late`
+      ),
+      detail: t(
+        `来自 ${pc?.shortName ?? ''} 的 ${pick.age}岁 ${pick.position}（参考身价 ${formatMoney(pick.marketValue)}）可在最后几小时加急 1 小时完成俱乐部+个人协议！`,
+        `${pick.age}yo ${pick.position} at ${pc ? displayClubName(pc, true) : ''} (est. ${formatMoney(pick.marketValue)}) can be fast-tracked in 1 hour today!`
+      ),
       playerId: pick.id,
       clubId: pc?.id
     });
   }
-  return { ok: true, message: `已正式加入${ddl.windowLabel}！时间进入 09:00 按小时推送模式。` };
+  return {
+    ok: true,
+    message: t(
+      `已正式加入${ddl.windowLabel}！时间进入 09:00 按小时推送模式。`,
+      `Joined ${ddl.windowLabel}! Clock is now ticking hourly from 09:00.`
+    )
+  };
 }
 
 export function advanceDeadlineHour(state: GameState): {
@@ -1857,7 +2112,7 @@ export function advanceDeadlineHour(state: GameState): {
       ok: false,
       finished: Boolean(ddl?.completed),
       currentHour: ddl?.currentHour ?? 23,
-      message: '当前未处于截止日按小时谈判阶段。'
+      message: t('当前未处于截止日按小时谈判阶段。', 'Not currently in hourly Deadline Day mode.')
     };
   }
 
@@ -1960,14 +2215,23 @@ export function advanceDeadlineHour(state: GameState): {
         leagueName: state.leagues[buyer.leagueId]?.name ?? buyer.country,
         fee,
         kind: 'transfer',
-        storyHeadline: `${hStr} 压哨官宣 · ${buyer.shortName} ${formatMoney(fee)} 签下 ${target.name}`
+        storyHeadline: t(
+          `${hStr} 压哨官宣 · ${buyer.shortName} ${formatMoney(fee)} 签下 ${target.name}`,
+          `${hStr} Done Deal · ${displayClubName(buyer, true)} Signs ${displayPlayerName(target)} (${formatMoney(fee)})`
+        )
       });
       ddl.feed.unshift({
         id: uid('ddl'),
         hour: h,
         kind: 'deal',
-        title: `${hStr} HWGO压哨官宣 · ${buyer.shortName} ${formatMoney(fee)} 签下 ${target.name}`,
-        detail: `${seller?.name ?? ''} 压哨放人！${buyer.name}赶在关窗前完成注册文件签署。`,
+        title: t(
+          `${hStr} HWGO压哨官宣 · ${buyer.shortName} ${formatMoney(fee)} 签下 ${target.name}`,
+          `${hStr} Here We Go · ${displayClubName(buyer, true)} Signs ${displayPlayerName(target)} for ${formatMoney(fee)}`
+        ),
+        detail: t(
+          `${seller?.name ?? ''} 压哨放人！${buyer.name}赶在关窗前完成注册文件签署。`,
+          `${seller ? displayClubName(seller) : ''} sanctioned the late sale! ${displayClubName(buyer)} filed the paperwork before the bell.`
+        ),
         playerId: target.id,
         clubId: buyer.id
       });
@@ -2003,14 +2267,23 @@ export function advanceDeadlineHour(state: GameState): {
           date: state.currentDate,
           status: 'pending',
           isIncomingToUser: true,
-          lastMessage: `截止日压哨急购！${buyer.name} 紧急报价 ${formatMoney(panicFee)} 求购 ${target.name}。`
+          lastMessage: t(
+            `截止日压哨急购！${buyer.name} 紧急报价 ${formatMoney(panicFee)} 求购 ${target.name}。`,
+            `Deadline-day panic bid! ${displayClubName(buyer)} submitted an urgent ${formatMoney(panicFee)} offer for ${displayPlayerName(target)}.`
+          )
         });
         ddl.feed.unshift({
           id: uid('ddl'),
           hour: h,
           kind: 'bid',
-          title: `${hStr} 紧急求购传真 · ${buyer.shortName} 报价 ${target.name}`,
-          detail: `对方开出 ${formatMoney(panicFee)} 压哨抢购！您可前往「转会报价」接受、拒绝或还价磋商。`,
+          title: t(
+            `${hStr} 紧急求购传真 · ${buyer.shortName} 报价 ${target.name}`,
+            `${hStr} Urgent Bid · ${displayClubName(buyer, true)} Approaches ${displayPlayerName(target)}`
+          ),
+          detail: t(
+            `对方开出 ${formatMoney(panicFee)} 压哨抢购！您可前往「转会报价」接受、拒绝或还价磋商。`,
+            `${formatMoney(panicFee)} on the table! Open Transfer Offers to accept, reject, or counter.`
+          ),
           playerId: target.id,
           clubId: buyer.id
         });
@@ -2019,15 +2292,24 @@ export function advanceDeadlineHour(state: GameState): {
   } else if (activePool.length > 0 && h < 23 && Math.random() < 0.55) {
     const p = activePool[randInt(0, activePool.length - 1)];
     const pc = p.clubId ? state.clubs[p.clubId] : null;
+    const isPitch = Math.random() < 0.45;
     ddl.feed.unshift({
       id: uid('ddl'),
       hour: h,
-      kind: Math.random() < 0.45 ? 'agent_pitch' : 'rumour',
-      title:
-        Math.random() < 0.45
-          ? `${hStr} 经纪人压哨推荐 · ${p.name} 愿短时间妥协条件`
-          : `${hStr} 传真室流言 · 多家俱乐部正争分夺秒接触 ${p.name}`,
-      detail: `${p.age}岁 ${p.position}（${pc?.shortName ?? ''} · 估值 ${formatMoney(p.marketValue)}）当前处于窗口末段开放状态，如需压哨引援可立即发函！`,
+      kind: isPitch ? 'agent_pitch' : 'rumour',
+      title: isPitch
+        ? t(
+            `${hStr} 经纪人压哨推荐 · ${p.name} 愿短时间妥协条件`,
+            `${hStr} Agent Pitch · ${displayPlayerName(p)} Open to Fast Terms`
+          )
+        : t(
+            `${hStr} 传真室流言 · 多家俱乐部正争分夺秒接触 ${p.name}`,
+            `${hStr} Rumour Mill · Clubs Racing to Sign ${displayPlayerName(p)}`
+          ),
+      detail: t(
+        `${p.age}岁 ${p.position}（${pc?.shortName ?? ''} · 估值 ${formatMoney(p.marketValue)}）当前处于窗口末段开放状态，如需压哨引援可立即发函！`,
+        `${p.age}yo ${p.position} (${pc ? displayClubName(pc, true) : ''} · est. ${formatMoney(p.marketValue)}) is open to a late move!`
+      ),
       playerId: p.id,
       clubId: pc?.id
     });
@@ -2039,24 +2321,33 @@ export function advanceDeadlineHour(state: GameState): {
       id: uid('ddl'),
       hour: 18,
       kind: 'countdown',
-      title: '18:00 · 距离转会窗口关闭仅剩最后 5 小时！',
-      detail: '各大豪门体育总监已进入最终加速签约阶段，压哨转会费与租借费用波动加剧。'
+      title: t('18:00 · 距离转会窗口关闭仅剩最后 5 小时！', '18:00 · Only 5 Hours Left Until the Window Slams Shut!'),
+      detail: t(
+        '各大豪门体育总监已进入最终加速签约阶段，压哨转会费与租借费用波动加剧。',
+        'Top clubs are rushing final paperwork as late fees and loan terms heat up.'
+      )
     });
   } else if (h === 21) {
     ddl.feed.unshift({
       id: uid('ddl'),
       hour: 21,
       kind: 'countdown',
-      title: '21:00 · 最后 2 小时预警！文件递交期限迫在眉睫',
-      detail: '所有尚未提交合同条款或处于审批中的转会需加紧推进，防止错过电子注册截止！'
+      title: t('21:00 · 最后 2 小时预警！文件递交期限迫在眉睫', '21:00 · Final 2 Hours! Paperwork Deadlines Approaching'),
+      detail: t(
+        '所有尚未提交合同条款或处于审批中的转会需加紧推进，防止错过电子注册截止！',
+        'Wrap up any pending contract talks or approvals before registration closes.'
+      )
     });
   } else if (h === 22) {
     ddl.feed.unshift({
       id: uid('ddl'),
       hour: 22,
       kind: 'countdown',
-      title: '22:00 · 压哨最后 1 小时！！传真机全力运转',
-      detail: '最后 60 分钟，已在体检阶段或紧急提交的谈判将迎来生死时刻！'
+      title: t('22:00 · 压哨最后 1 小时！！传真机全力运转', '22:00 · Final Hour! Fax Machines Running Red Hot'),
+      detail: t(
+        '最后 60 分钟，已在体检阶段或紧急提交的谈判将迎来生死时刻！',
+        'Last 60 minutes for medicals and late deal sheets!'
+      )
     });
   } else if (h >= 23) {
     ddl.participating = false;
@@ -2065,21 +2356,30 @@ export function advanceDeadlineHour(state: GameState): {
     for (const d of state.pendingTransfers ?? []) {
       if (d.stage === 'club_review' || d.stage === 'club_counter' || d.stage === 'agent_negotiation' || d.stage === 'agent_review' || d.stage === 'agent_counter') {
         d.stage = 'collapsed';
-        d.lastMessage = '转会窗 23:00 正式关闭，交易单遗憾超时未能在压哨前完成注册。';
-        d.history.unshift(`[23:00 关窗] ${d.lastMessage}`);
+        d.lastMessage = t(
+          '转会窗 23:00 正式关闭，交易单遗憾超时未能在压哨前完成注册。',
+          'The transfer window shut at 23:00 before the deal could be registered.'
+        );
+        d.history.unshift(`[23:00] ${d.lastMessage}`);
       }
     }
     ddl.feed.unshift({
       id: uid('ddl'),
       hour: 23,
       kind: 'countdown',
-      title: '23:00 · 铛！转会窗口正式关窗！',
-      detail: `${ddl.windowLabel}全部交易文件递交结束，所有未完成审批的引援流程自动关闭，日历恢复常规按天推进。`
+      title: t('23:00 · 铛！转会窗口正式关窗！', '23:00 · Bell Rings! The Transfer Window Is Closed!'),
+      detail: t(
+        `${ddl.windowLabel}全部交易文件递交结束，所有未完成审批的引援流程自动关闭，日历恢复常规按天推进。`,
+        `${ddl.windowLabel} has officially closed. Unfinished deals have expired and the calendar resumes normal daily flow.`
+      )
     });
     addNews(
       state,
-      `🔔 关窗总结：${ddl.windowLabel}正式拉上帷幕！`,
-      `23:00 关窗哨声响起！${ddl.windowLabel}累计产出 ${ddl.feed.length} 条转会实时动态，各队阵容正式冻结，接下来聚焦赛场较量！`,
+      t(`🔔 关窗总结：${ddl.windowLabel}正式拉上帷幕！`, `🔔 Window Closed: ${ddl.windowLabel} Wraps Up!`),
+      t(
+        `23:00 关窗哨声响起！${ddl.windowLabel}累计产出 ${ddl.feed.length} 条转会实时动态，各队阵容正式冻结，接下来聚焦赛场较量！`,
+        `The 23:00 deadline has passed with ${ddl.feed.length} live updates. Squads are now locked — back to football!`
+      ),
       'deadline',
       { importance: 'breaking' }
     );
@@ -2089,7 +2389,9 @@ export function advanceDeadlineHour(state: GameState): {
     ok: true,
     finished: ddl.completed,
     currentHour: ddl.currentHour,
-    message: ddl.completed ? `23:00 转会窗正式关闭！` : `时间推进至 ${hStr}`
+    message: ddl.completed
+      ? t(`23:00 转会窗正式关闭！`, `23:00 Transfer window officially closed!`)
+      : t(`时间推进至 ${hStr}`, `Advanced clock to ${hStr}`)
   };
 }
 
@@ -2161,16 +2463,28 @@ export function runDailyTrainingAction(
   club.trainingIntensity = intensity;
 
   if (state.dailyTraining.todayCompleted) {
-    return { ok: true, message: '已调整明日训练计划，今日训练课已完成。' };
+    return {
+      ok: true,
+      message: t(
+        '已调整明日训练计划，今日训练课已完成。',
+        'Updated tomorrow\'s training plan. Today\'s session is already complete.'
+      )
+    };
   }
 
   state.dailyTraining.todayCompleted = true;
   if (focus === 'tactical') {
     club.tacticalFamiliarity = clamp(club.tacticalFamiliarity + 0.65, 0, 100);
-    state.dailyTraining.lastSessionNote = '今日重点演练阵型站位与攻防转换，战术熟练度稳步 +0.65%（需长期磨合积累）。';
+    state.dailyTraining.lastSessionNote = t(
+      '今日重点演练阵型站位与攻防转换，战术熟练度稳步 +0.65%（需长期磨合积累）。',
+      'Drilled shape and transitions today — tactical familiarity +0.65%.'
+    );
   } else if (focus === 'cohesion') {
     club.teamCohesion = clamp(club.teamCohesion + 0.75, 0, 100);
-    state.dailyTraining.lastSessionNote = '今日举办了团队战术复盘与团建，球队凝聚力 +0.75%！';
+    state.dailyTraining.lastSessionNote = t(
+      '今日举办了团队战术复盘与团建，球队凝聚力 +0.75%！',
+      'Held tactical review and team bonding — squad cohesion +0.75%!'
+    );
   } else if (focus === 'recovery') {
     for (const p of Object.values(state.players)) {
       if (p.clubId === club.id && p.injuryDays === 0) {
@@ -2178,10 +2492,16 @@ export function runDailyTrainingAction(
         p.conditionArrow = rollPlayerConditionArrow(p);
       }
     }
-    state.dailyTraining.lastSessionNote = '今日开展冷疗按摩与恢复训练，全队体能平均恢复 +5%！';
+    state.dailyTraining.lastSessionNote = t(
+      '今日开展冷疗按摩与恢复训练，全队体能平均恢复 +5%！',
+      'Cryotherapy and light recovery session completed — average squad fitness +5%!'
+    );
   } else {
     club.tacticalFamiliarity = clamp(club.tacticalFamiliarity + 0.25, 0, 100);
-    state.dailyTraining.lastSessionNote = '今日完成专项技战术对抗训练课，球员状态保持良好。';
+    state.dailyTraining.lastSessionNote = t(
+      '今日完成专项技战术对抗训练课，球员状态保持良好。',
+      'Focused technical and scrimmage session complete — squad looks sharp.'
+    );
   }
   grantManagerXP(state, 5);
   return { ok: true, message: state.dailyTraining.lastSessionNote };
@@ -2193,9 +2513,16 @@ export function holdPlayerTalk(
   topic: 'praise' | 'encourage' | 'promise_time'
 ): { ok: boolean; message: string } {
   const p = state.players[playerId];
-  if (!p || p.clubId !== state.userClubId) return { ok: false, message: '未找到队内球员。' };
+  if (!p || p.clubId !== state.userClubId) return { ok: false, message: t('未找到队内球员。', 'Player not found in squad.') };
+  const pEn = displayPlayerName(p);
   if (p.talkedOnDay && daysBetween(p.talkedOnDay, state.currentDate) < 14) {
-    return { ok: false, message: `近期已与 ${p.name} 谈话过（需间隔14天以上）。` };
+    return {
+      ok: false,
+      message: t(
+        `近期已与 ${p.name} 谈话过（需间隔14天以上）。`,
+        `You spoke with ${pEn} recently (wait at least 14 days).`
+      )
+    };
   }
 
   p.talkedOnDay = state.currentDate;
@@ -2203,16 +2530,31 @@ export function holdPlayerTalk(
 
   if (topic === 'praise') {
     p.morale = clamp(p.morale + 7 + manMgmtBonus, 0, 100);
-    return { ok: true, message: `${p.name} 非常开心收到主帅的肯定，士气大幅提升！` };
+    return {
+      ok: true,
+      message: t(`${p.name} 非常开心收到主帅的肯定，士气大幅提升！`, `${pEn} was delighted with your praise — morale boosted!`)
+    };
   }
   if (topic === 'encourage') {
     p.morale = clamp(p.morale + 5 + manMgmtBonus, 0, 100);
     p.sharpness = clamp(p.sharpness + 4, 0, 100);
-    return { ok: true, message: `${p.name} 表示会在训练中加倍努力回报主教练的信任！` };
+    return {
+      ok: true,
+      message: t(
+        `${p.name} 表示会在训练中加倍努力回报主教练的信任！`,
+        `${pEn} vowed to work even harder in training to repay your faith!`
+      )
+    };
   }
   p.squadStatus = '重要轮换';
   p.morale = clamp(p.morale + 8 + manMgmtBonus, 0, 100);
-  return { ok: true, message: `您向 ${p.name} 承诺了更多出场机会，球员干劲十足！` };
+  return {
+    ok: true,
+    message: t(
+      `您向 ${p.name} 承诺了更多出场机会，球员干劲十足！`,
+      `You promised ${pEn} more playing time — he is fired up!`
+    )
+  };
 }
 
 export function assignMentoringPair(
@@ -2223,14 +2565,20 @@ export function assignMentoringPair(
   const mentor = state.players[mentorId];
   const mentee = state.players[menteeId];
   if (!mentor || !mentee || mentor.clubId !== state.userClubId || mentee.clubId !== state.userClubId) {
-    return { ok: false, message: '传帮带双方必须同在本队。' };
+    return { ok: false, message: t('传帮带双方必须同在本队。', 'Both mentor and mentee must be at your club.') };
   }
   if (mentor.age < 26) {
-    return { ok: false, message: '导师球员年龄需在 26 岁以上。' };
+    return { ok: false, message: t('导师球员年龄需在 26 岁以上。', 'Mentors must be at least 26 years old.') };
   }
   mentee.mentoredByPlayerId = mentor.id;
   mentee.morale = clamp(mentee.morale + 5, 0, 100);
-  return { ok: true, message: `已安排经验丰富的 ${mentor.name} 结对指导小将 ${mentee.name}！` };
+  return {
+    ok: true,
+    message: t(
+      `已安排经验丰富的 ${mentor.name} 结对指导小将 ${mentee.name}！`,
+      `Paired veteran ${displayPlayerName(mentor)} to mentor youngster ${displayPlayerName(mentee)}!`
+    )
+  };
 }
 
 export function signYouthCandidate(
@@ -2238,16 +2586,19 @@ export function signYouthCandidate(
   candidateId: string
 ): { ok: boolean; message: string } {
   const idx = state.youthTrial.candidates.findIndex((c) => c.id === candidateId);
-  if (idx === -1) return { ok: false, message: '未找到该试训生。' };
+  if (idx === -1) return { ok: false, message: t('未找到该试训生。', 'Trialist not found.') };
   const cand = state.youthTrial.candidates[idx];
   if (state.youthTrial.signedIds.includes(candidateId)) {
-    return { ok: false, message: '已签下该试训生。' };
+    return { ok: false, message: t('已签下该试训生。', 'Trialist already signed.') };
   }
   const targetTier: 'u21' | 'u18' = cand.age >= 19 ? 'u21' : 'u18';
   if (countClubTierPlayers(state, state.userClubId, targetTier) >= YOUTH_TIER_MAX_PLAYERS) {
     return {
       ok: false,
-      message: `${targetTier.toUpperCase()} 梯队已达 ${YOUTH_TIER_MAX_PLAYERS} 人上限，请先解约或提拔部分梯队球员后再签入新人！`
+      message: t(
+        `${targetTier.toUpperCase()} 梯队已达 ${YOUTH_TIER_MAX_PLAYERS} 人上限，请先解约或提拔部分梯队球员后再签入新人！`,
+        `${targetTier.toUpperCase()} squad is full (${YOUTH_TIER_MAX_PLAYERS} max). Promote or release players first.`
+      )
     };
   }
 
@@ -2263,7 +2614,7 @@ export function signYouthCandidate(
     date: state.currentDate,
     season: state.season,
     category: 'youth_ops',
-    description: `青训试训签约津贴：${cand.name}`,
+    description: t(`青训试训签约津贴：${cand.name}`, `Youth trial signing bonus: ${displayPlayerName(cand)}`),
     amount: -signingFee
   });
 
@@ -2277,7 +2628,10 @@ export function signYouthCandidate(
 
   return {
     ok: true,
-    message: `已与青训新星 ${cand.name} 正式签下青训学院合同（签约津贴 ${formatMoney(signingFee)}，已标记本队青训资格）！`
+    message: t(
+      `已与青训新星 ${cand.name} 正式签下青训学院合同（签约津贴 ${formatMoney(signingFee)}，已标记本队青训资格）！`,
+      `Signed academy prospect ${displayPlayerName(cand)} (${formatMoney(signingFee)} bonus, club-trained status granted)!`
+    )
   };
 }
 
@@ -2478,8 +2832,11 @@ function simulateYouthLeagueRound(state: GameState, playersByClub: Record<string
           awayClubId: awayId,
           homeGoals: hg,
           awayGoals: ag,
-          mvpName: mvp?.name ?? '梯队小将',
-          summary: `${state.clubs[homeId].shortName} 梯队 ${hg}-${ag} ${state.clubs[awayId].shortName} 梯队（焦点：${mvp?.name ?? '团队配合'}）`
+          mvpName: mvp ? displayPlayerName(mvp) : t('梯队小将', 'Academy Prospect'),
+          summary: t(
+            `${state.clubs[homeId].shortName} 梯队 ${hg}-${ag} ${state.clubs[awayId].shortName} 梯队（焦点：${mvp?.name ?? '团队配合'}）`,
+            `${displayClubName(state.clubs[homeId], true)} Youth ${hg}-${ag} ${displayClubName(state.clubs[awayId], true)} Youth (Standout: ${mvp ? displayPlayerName(mvp) : 'Team Display'})`
+          )
         });
         yl.recentReports = yl.recentReports.slice(0, 12);
       }
@@ -2569,12 +2926,28 @@ function generateMonthlyAcademyBatch(
   state.youthRecruitment.recruitedIds = [];
 
   if (!silentNews) {
+    const regEnMap: Record<string, string> = {
+      domestic: 'Domestic Academy Hub',
+      south_america: 'South America Network',
+      iberian: 'Iberian Passing Camp',
+      west_africa: 'West Africa Athletic Camp',
+      central_europe: 'Nordic & Balkan Camp'
+    };
     addNews(
       state,
-      `月度青训选才报告：球探团队发掘 3 名试训小将`,
-      `结合俱乐部声望（${club.reputation}）、青训学院 Lv.${club.facilities.youthLevel} 与球探/青训团队综合评估，本月已于「${reg.label}」筛选出 3 名试训学员供您考察签约。`,
+      t(`月度青训选才报告：球探团队发掘 3 名试训小将`, `Monthly Youth Intake: 3 New Trialists Scouted`),
+      t(
+        `结合俱乐部声望（${club.reputation}）、青训学院 Lv.${club.facilities.youthLevel} 与球探/青训团队综合评估，本月已于「${reg.label}」筛选出 3 名试训学员供您考察签约。`,
+        `Based on club reputation (${club.reputation}), Academy Lv.${club.facilities.youthLevel}, and youth staff evaluations, 3 prospects were scouted from ${regEnMap[reg.id] || reg.label}.`
+      ),
       'youth',
-      { senderName: '青训主管与球探团队', senderRole: '月度选材固定汇报', actionTab: 'tactics', actionSubTab: 'youth', actionLabel: '前往青训选才查看' }
+      {
+        senderName: t('青训主管与球探团队', 'Youth & Scouting Dept.'),
+        senderRole: t('月度选材固定汇报', 'Monthly Intake Report'),
+        actionTab: 'tactics',
+        actionSubTab: 'youth',
+        actionLabel: t('前往青训选才查看', 'Review Youth Trialists')
+      }
     );
   }
   return batch;
@@ -2598,14 +2971,30 @@ export function scoutYouthRegion(
   if (state.youthRecruitment.lastMonthKey === currentMonth) {
     return {
       ok: false,
-      message: `本月青训球探团队已完成固定选才批次（每月仅限发掘 1 批，请下月1日后再派遣）。`
+      message: t(
+        `本月青训球探团队已完成固定选才批次（每月仅限发掘 1 批，请下月1日后再派遣）。`,
+        `This month's youth scouting batch is already done (1 batch per month; available again on the 1st).`
+      )
     };
   }
   const useYouthFund = (club.budgetPools?.youthFund ?? 0) >= reg.cost;
   if (!useYouthFund && club.balance < reg.cost) {
-    return { ok: false, message: `青训专项基金与现金流均不足，开展专项青训寻访需要 ${formatMoney(reg.cost)}。` };
+    return {
+      ok: false,
+      message: t(
+        `青训专项基金与现金流均不足，开展专项青训寻访需要 ${formatMoney(reg.cost)}。`,
+        `Insufficient youth fund and cash balance (${formatMoney(reg.cost)} required).`
+      )
+    };
   }
 
+  const regEnMap: Record<string, string> = {
+    domestic: 'Domestic Academy Hub',
+    south_america: 'South America Network',
+    iberian: 'Iberian Passing Camp',
+    west_africa: 'West Africa Athletic Camp',
+    central_europe: 'Nordic & Balkan Camp'
+  };
   if (useYouthFund && club.budgetPools) {
     club.budgetPools.youthFund -= reg.cost;
   } else {
@@ -2616,12 +3005,18 @@ export function scoutYouthRegion(
     date: state.currentDate,
     season: state.season,
     category: 'youth_ops',
-    description: `月度青训选才：${reg.label}`,
+    description: t(`月度青训选才：${reg.label}`, `Monthly youth scouting: ${regEnMap[reg.id] || reg.label}`),
     amount: -reg.cost
   });
 
   generateMonthlyAcademyBatch(state, regionId, true);
-  return { ok: true, message: `本月球探团队于「${reg.label}」完成选才（3名候选试训生已入库）！` };
+  return {
+    ok: true,
+    message: t(
+      `本月球探团队于「${reg.label}」完成选才（3名候选试训生已入库）！`,
+      `Scouted 3 new youth trialists from ${regEnMap[reg.id] || reg.label}!`
+    )
+  };
 }
 
 export function signRecruitedYouth(
@@ -2629,17 +3024,20 @@ export function signRecruitedYouth(
   candidateId: string
 ): { ok: boolean; message: string } {
   const rec = state.youthRecruitment;
-  if (!rec) return { ok: false, message: '暂无待签青训试训名单。' };
+  if (!rec) return { ok: false, message: t('暂无待签青训试训名单。', 'No pending youth trialists available.') };
   const cand = rec.candidates.find((c) => c.id === candidateId);
-  if (!cand) return { ok: false, message: '未找到该青训候选人。' };
-  if (rec.recruitedIds.includes(candidateId)) return { ok: false, message: '已签下该球员。' };
+  if (!cand) return { ok: false, message: t('未找到该青训候选人。', 'Youth candidate not found.') };
+  if (rec.recruitedIds.includes(candidateId)) return { ok: false, message: t('已签下该球员。', 'Already signed this player.') };
 
   const userClub = state.clubs[state.userClubId];
   const recruitTier: 'u21' | 'u18' = cand.age >= 19 ? 'u21' : 'u18';
   if (countClubTierPlayers(state, userClub.id, recruitTier) >= YOUTH_TIER_MAX_PLAYERS) {
     return {
       ok: false,
-      message: `${recruitTier.toUpperCase()} 梯队人数已满 ${YOUTH_TIER_MAX_PLAYERS} 人上限，请先整理梯队编制后再签入！`
+      message: t(
+        `${recruitTier.toUpperCase()} 梯队人数已满 ${YOUTH_TIER_MAX_PLAYERS} 人上限，请先整理梯队编制后再签入！`,
+        `${recruitTier.toUpperCase()} squad is full (${YOUTH_TIER_MAX_PLAYERS} max). Clear space before signing.`
+      )
     };
   }
   const recruitFee = 25_000 + Math.max(0, cand.ca - 60) * 2_000;
@@ -2653,7 +3051,7 @@ export function signRecruitedYouth(
     date: state.currentDate,
     season: state.season,
     category: 'youth_ops',
-    description: `月度青训签约津贴：${cand.name}`,
+    description: t(`月度青训签约津贴：${cand.name}`, `Youth signing bonus: ${displayPlayerName(cand)}`),
     amount: -recruitFee
   });
 
@@ -2665,14 +3063,27 @@ export function signRecruitedYouth(
   state.players[cand.id] = cand;
   rec.recruitedIds.push(candidateId);
 
+  const candEn = displayPlayerName(cand);
   addNews(
     state,
-    `青训签约：${cand.age}岁新星 ${cand.name} 加入 ${recruitTier.toUpperCase()} 梯队`,
-    `${userClub.name} 正式签下来自「${rec.lastRegion ?? '地区选拔营'}」的 ${cand.age}岁小将 ${cand.name}（CA ${cand.ca}，签约津贴 ${formatMoney(recruitFee)}）。`,
+    t(
+      `青训签约：${cand.age}岁新星 ${cand.name} 加入 ${recruitTier.toUpperCase()} 梯队`,
+      `Youth Signing: ${cand.age}yo ${candEn} Joins ${recruitTier.toUpperCase()}`
+    ),
+    t(
+      `${userClub.name} 正式签下来自「${rec.lastRegion ?? '地区选拔营'}」的 ${cand.age}岁小将 ${cand.name}（CA ${cand.ca}，签约津贴 ${formatMoney(recruitFee)}）。`,
+      `${displayClubName(userClub)} signed ${cand.age}yo prospect ${candEn} (CA ${cand.ca}, bonus ${formatMoney(recruitFee)}).`
+    ),
     'youth',
     { relatedPlayerIds: [cand.id] }
   );
-  return { ok: true, message: `已将 ${cand.name} 正式签入 ${userClub.shortName} ${cand.squadTier === 'u21' ? 'U21' : 'U18'} 梯队（津贴 ${formatMoney(recruitFee)}）！` };
+  return {
+    ok: true,
+    message: t(
+      `已将 ${cand.name} 正式签入 ${userClub.shortName} ${cand.squadTier === 'u21' ? 'U21' : 'U18'} 梯队（津贴 ${formatMoney(recruitFee)}）！`,
+      `Signed ${candEn} to ${displayClubName(userClub, true)} ${cand.squadTier === 'u21' ? 'U21' : 'U18'} (${formatMoney(recruitFee)} bonus)!`
+    )
+  };
 }
 
 export function startNextSeason(state: GameState): void {
@@ -2851,7 +3262,10 @@ export function startNextSeason(state: GameState): void {
           date: state.currentDate,
           season: state.season,
           category: 'prize',
-          description: `${t1.name} 第${idx + 1}名赛季奖金`,
+          description: t(
+            `${t1.name} 第${idx + 1}名赛季奖金`,
+            `${displayLeague(t1, getLanguage())} #${idx + 1} season prize`
+          ),
           amount: prize
         });
       }
@@ -3085,7 +3499,12 @@ export function startNextSeason(state: GameState): void {
         }
       } else if (p.clubId === state.userClubId) {
         p.clubId = null;
-        addNews(state, `合同到期离队：${p.name}`, `${p.name} 合同到期成为自由球员。`, 'transfer');
+        addNews(
+          state,
+          t(`合同到期离队：${p.name}`, `Contract Expired: ${displayPlayerName(p)} Departs`),
+          t(`${p.name} 合同到期成为自由球员。`, `${displayPlayerName(p)}'s contract expired and he is now a free agent.`),
+          'transfer'
+        );
       }
     }
   }
@@ -3098,8 +3517,14 @@ export function startNextSeason(state: GameState): void {
       if (p.clubId === state.userClubId) {
         addNews(
           state,
-          `青训超龄毕业：${p.name} 自动升入一线队`,
-          `${p.age}岁的 ${p.name} 已达到梯队年龄上限，现已正式从 U21 梯队毕业并转入一线队编制，请评估其留队或外租/出售计划。`,
+          t(
+            `青训超龄毕业：${p.name} 自动升入一线队`,
+            `Academy Graduation: ${displayPlayerName(p)} Promoted to First Team`
+          ),
+          t(
+            `${p.age}岁的 ${p.name} 已达到梯队年龄上限，现已正式从 U21 梯队毕业并转入一线队编制，请评估其留队或外租/出售计划。`,
+            `At ${p.age}, ${displayPlayerName(p)} has graduated from the U21s into the senior squad. Decide whether to keep, loan, or sell him.`
+          ),
           'youth',
           { relatedPlayerIds: [p.id] }
         );
@@ -3198,8 +3623,14 @@ export function startNextSeason(state: GameState): void {
 
   addNews(
     state,
-    `${newSeason}/${String(newSeason + 1).slice(-2)} 新赛季正式启航！`,
-    `新赛季7大联赛一二级赛程与欧冠/欧联/欧协联36强瑞士轮赛程已全部生成，季前热身赛将于7月下旬打响！`,
+    t(
+      `${newSeason}/${String(newSeason + 1).slice(-2)} 新赛季正式启航！`,
+      `${newSeason}/${String(newSeason + 1).slice(-2)} Season Officially Begins!`
+    ),
+    t(
+      `新赛季7大联赛一二级赛程与欧冠/欧联/欧协联36强瑞士轮赛程已全部生成，季前热身赛将于7月下旬打响！`,
+      `All 14 league schedules and the 36-team UCL/UEL/UECL league phases are set. Pre-season friendlies kick off in late July!`
+    ),
     'award',
     { importance: 'breaking' }
   );
@@ -3212,11 +3643,11 @@ export function upgradeFacility(
   const club = state.clubs[state.userClubId];
   const current = club.facilities[facilityKey];
   if (current >= 5) {
-    return { ok: false, message: '该设施已达到最高等级（5级）。' };
+    return { ok: false, message: t('该设施已达到最高等级（5级）。', 'This facility is already at maximum level (Lv.5).') };
   }
   const cost = getFacilityUpgradeCost(current);
   if (club.balance < cost) {
-    return { ok: false, message: `俱乐部资金不足，需要 ${formatMoney(cost)}。` };
+    return { ok: false, message: t(`俱乐部资金不足，需要 ${formatMoney(cost)}。`, `Insufficient club funds (${formatMoney(cost)} required).`) };
   }
 
   club.balance -= cost;
@@ -3231,30 +3662,47 @@ export function upgradeFacility(
     youthLevel: '青训学院',
     scoutingLevel: '球探网络'
   };
+  const labelsEn: Record<keyof ClubFacilities, string> = {
+    stadiumLevel: 'Stadium',
+    trainingLevel: 'Training Facilities',
+    youthLevel: 'Youth Academy',
+    scoutingLevel: 'Scouting Network'
+  };
+  const lbl = t(labels[facilityKey], labelsEn[facilityKey]);
 
   club.financeHistory.unshift({
     id: uid('fin'),
     date: state.currentDate,
     season: state.season,
     category: 'facility',
-    description: `扩建${labels[facilityKey]}至 Lv.${current + 1}`,
+    description: t(`扩建${labels[facilityKey]}至 Lv.${current + 1}`, `Upgraded ${labelsEn[facilityKey]} to Lv.${current + 1}`),
     amount: -cost
   });
 
+  const capStr = club.stadiumCapacity.toLocaleString(isEnglish() ? 'en-US' : 'zh-CN');
   addNews(
     state,
-    `${labels[facilityKey]}扩建完工：升级至 Lv.${current + 1}`,
-    `${club.name} 投入 ${formatMoney(cost)} 完成${labels[facilityKey]}升级！${
-      facilityKey === 'scoutingLevel' && current + 1 === 5
-        ? '球探网络已达满级，全面考察球员后将直接透视精准 PA 数值！'
-        : facilityKey === 'stadiumLevel'
-          ? `球场容量扩建至 ${club.stadiumCapacity.toLocaleString('zh-CN')} 人，3D 球场看台与顶棚同步升级！`
-          : ''
-    }`,
+    t(`${labels[facilityKey]}扩建完工：升级至 Lv.${current + 1}`, `${labelsEn[facilityKey]} Upgraded to Lv.${current + 1}`),
+    t(
+      `${club.name} 投入 ${formatMoney(cost)} 完成${labels[facilityKey]}升级！${
+        facilityKey === 'scoutingLevel' && current + 1 === 5
+          ? '球探网络已达满级，全面考察球员后将直接透视精准 PA 数值！'
+          : facilityKey === 'stadiumLevel'
+            ? `球场容量扩建至 ${capStr} 人，3D 球场看台与顶棚同步升级！`
+            : ''
+      }`,
+      `${displayClubName(club)} invested ${formatMoney(cost)} to upgrade its ${labelsEn[facilityKey]}!${
+        facilityKey === 'scoutingLevel' && current + 1 === 5
+          ? ' Max level reached — fully scouted players now reveal exact PA!'
+          : facilityKey === 'stadiumLevel'
+            ? ` Capacity expanded to ${capStr} seats!`
+            : ''
+      }`
+    ),
     'board',
     { importance: 'breaking' }
   );
-  return { ok: true, message: `${labels[facilityKey]}已升级至 Lv.${current + 1}！` };
+  return { ok: true, message: t(`${labels[facilityKey]}已升级至 Lv.${current + 1}！`, `${lbl} upgraded to Lv.${current + 1}!`) };
 }
 
 export function signFreeAgent(
@@ -3266,17 +3714,21 @@ export function signFreeAgent(
   const userClub = state.clubs[state.userClubId];
   const player = state.players[playerId];
   if (!player || player.clubId !== null) {
-    return { ok: false, message: '该球员不是自由球员。' };
+    return { ok: false, message: t('该球员不是自由球员。', 'This player is not a free agent.') };
   }
+  const pEn = displayPlayerName(player);
   const willing = checkPlayerWillingness(state, player);
   if (!willing.willing) {
-    return { ok: false, message: willing.reason ?? `${player.name} 拒绝加盟。` };
+    return { ok: false, message: t(willing.reason ?? `${player.name} 拒绝加盟。`, `${pEn} turned down the move.`) };
   }
   const fairWage = calculateFairWage(player.ca, userClub.leagueId);
   if (wage < fairWage * 0.82) {
     return {
       ok: false,
-      message: `${player.name} 拒绝了合同，希望周薪不低于 €${Math.round(fairWage * 0.82)}。`
+      message: t(
+        `${player.name} 拒绝了合同，希望周薪不低于 €${Math.round(fairWage * 0.82)}。`,
+        `${pEn} rejected the offer — expects at least ${formatWage(Math.round(fairWage * 0.82))}.`
+      )
     };
   }
   const currentWageBill =
@@ -3289,7 +3741,10 @@ export function signFreeAgent(
   if (currentWageBill + wage > userClub.wageBudget * 1.15) {
     return {
       ok: false,
-      message: `周薪额度超限！免签后周薪总支出将超出俱乐部工资帽 115% 警戒线。`
+      message: t(
+        `周薪额度超限！免签后周薪总支出将超出俱乐部工资帽 115% 警戒线。`,
+        `Wage budget exceeded! Signing this player pushes total wages past 115% of the club cap.`
+      )
     };
   }
 
@@ -3337,18 +3792,24 @@ export function signFreeAgent(
     leagueName: state.leagues[userClub.leagueId]?.name ?? userClub.country,
     fee: 0,
     kind: 'free',
-    storyHeadline: `免签官宣：${userClub.shortName} 免费签下 ${player.name}`
+    storyHeadline: t(
+      `免签官宣：${userClub.shortName} 免费签下 ${player.name}`,
+      `Free Transfer: ${displayClubName(userClub, true)} Signs ${pEn}`
+    )
   });
 
   addNews(
     state,
-    `免签成功：${player.name} 加盟`,
-    `${userClub.name} 免费签下自由球员 ${player.name}（CA ${player.ca}），周薪 €${wage}，合同 ${years} 年。`,
+    t(`免签成功：${player.name} 加盟`, `Free Transfer Completed: ${pEn} Joins`),
+    t(
+      `${userClub.name} 免费签下自由球员 ${player.name}（CA ${player.ca}），周薪 €${wage}，合同 ${years} 年。`,
+      `${displayClubName(userClub)} signed free agent ${pEn} (CA ${player.ca}) on ${formatWage(wage)} for ${years} year(s).`
+    ),
     'transfer',
     { relatedPlayerIds: [player.id] }
   );
 
-  return { ok: true, message: `签约成功！${player.name} 已加入一线队。` };
+  return { ok: true, message: t(`签约成功！${player.name} 已加入一线队。`, `Signed! ${pEn} has joined the first team.`) };
 }
 
 export function respondToIncomingOffer(
@@ -3359,7 +3820,7 @@ export function respondToIncomingOffer(
   const offer = state.transferOffers.find(
     (o) => o.id === offerId && o.kind === 'transfer' && (o.status === 'pending' || o.status === 'countered')
   );
-  if (!offer) return { ok: false, message: '报价已失效。' };
+  if (!offer) return { ok: false, message: t('报价已失效。', 'Offer is no longer valid.') };
 
   const player = state.players[offer.playerId];
   const buyer = state.clubs[offer.fromClubId];
@@ -3367,16 +3828,28 @@ export function respondToIncomingOffer(
 
   if (!player || !buyer || player.clubId !== userClub.id) {
     offer.status = 'rejected';
-    return { ok: false, message: '球员状态已变更，报价作废。' };
+    return { ok: false, message: t('球员状态已变更，报价作废。', 'Player status changed; offer voided.') };
   }
 
   if (!accept) {
     offer.status = 'rejected';
-    return { ok: true, message: `已拒绝 ${buyer.name} 对 ${player.name} 的报价。` };
+    return {
+      ok: true,
+      message: t(
+        `已拒绝 ${buyer.name} 对 ${player.name} 的报价。`,
+        `Rejected ${displayClubName(buyer)}'s offer for ${displayPlayerName(player)}.`
+      )
+    };
   }
 
   finalizeIncomingSale(state, offer);
-  return { ok: true, message: `已出售 ${player.name}，进账 ${formatMoney(offer.fee)}！` };
+  return {
+    ok: true,
+    message: t(
+      `已出售 ${player.name}，进账 ${formatMoney(offer.fee)}！`,
+      `Sold ${displayPlayerName(player)} for ${formatMoney(offer.fee)}!`
+    )
+  };
 }
 
 export function renewPlayerContract(
@@ -3389,8 +3862,9 @@ export function renewPlayerContract(
   const player = state.players[playerId];
   const userClub = state.clubs[state.userClubId];
   if (!player || player.clubId !== state.userClubId) {
-    return { ok: false, message: '未找到队内球员。' };
+    return { ok: false, message: t('未找到队内球员。', 'Player not found in squad.') };
   }
+  const pEn = displayPlayerName(player);
   const fair = calculateFairWage(player.ca, userClub.leagueId);
   const signingBonus = Math.max(0, Math.round(terms?.signingBonus ?? 0));
   const promisedStatus = terms?.promisedStatus ?? player.squadStatus;
@@ -3429,14 +3903,23 @@ export function renewPlayerContract(
       counterBonus,
       message:
         gapPct <= 0.16
-          ? `${player.name} 经纪人提出还价：周薪 ${formatWage(requiredWage)}（或加签字费至 ${formatMoney(counterBonus)}）即可当场落笔！`
-          : `${player.name} 认为报价诚意不足，期望周薪至少 ${formatWage(requiredWage)}（可提高签字费或承诺更高队内定位换取降薪）。`
+          ? t(
+              `${player.name} 经纪人提出还价：周薪 ${formatWage(requiredWage)}（或加签字费至 ${formatMoney(counterBonus)}）即可当场落笔！`,
+              `${pEn}'s agent countered: ${formatWage(requiredWage)} (or ${formatMoney(counterBonus)} signing bonus) gets it done today!`
+            )
+          : t(
+              `${player.name} 认为报价诚意不足，期望周薪至少 ${formatWage(requiredWage)}（可提高签字费或承诺更高队内定位换取降薪）。`,
+              `${pEn} wants at least ${formatWage(requiredWage)} (raise the signing bonus or offer a bigger squad role to lower wages).`
+            )
     };
   }
   if (signingBonus > 0 && userClub.balance < signingBonus) {
     return {
       ok: false,
-      message: `俱乐部账面现金不足以支付签字费 ${formatMoney(signingBonus)}。`
+      message: t(
+        `俱乐部账面现金不足以支付签字费 ${formatMoney(signingBonus)}。`,
+        `Insufficient club balance to cover the ${formatMoney(signingBonus)} signing bonus.`
+      )
     };
   }
   const wageBillWithoutPlayer =
@@ -3449,7 +3932,10 @@ export function renewPlayerContract(
   if (wageBillWithoutPlayer + newWage > userClub.wageBudget * 1.15) {
     return {
       ok: false,
-      message: `周薪额度超限！续约后总周薪将超出俱乐部工资帽 115% 警戒线。`
+      message: t(
+        `周薪额度超限！续约后总周薪将超出俱乐部工资帽 115% 警戒线。`,
+        `Wage budget exceeded! Renewal pushes total wages past 115% of the club cap.`
+      )
     };
   }
   if (signingBonus > 0) {
@@ -3459,7 +3945,10 @@ export function renewPlayerContract(
       date: state.currentDate,
       season: state.season,
       category: 'wages',
-      description: `续约签字费：${player.name} (${years}年合同)`,
+      description: t(
+        `续约签字费：${player.name} (${years}年合同)`,
+        `Renewal signing bonus: ${pEn} (${years}yr)`
+      ),
       amount: -signingBonus
     });
   }
@@ -3469,7 +3958,10 @@ export function renewPlayerContract(
   player.morale = clamp(player.morale + 10, 0, 100);
   return {
     ok: true,
-    message: `续约达成！${player.name} 签约 ${years} 年（周薪 ${formatWage(newWage)}${signingBonus > 0 ? `，签字费 ${formatMoney(signingBonus)}` : ''}，定位：${promisedStatus}）！`
+    message: t(
+      `续约达成！${player.name} 签约 ${years} 年（周薪 ${formatWage(newWage)}${signingBonus > 0 ? `，签字费 ${formatMoney(signingBonus)}` : ''}，定位：${promisedStatus}）！`,
+      `Contract renewed! ${pEn} signed for ${years} year(s) (${formatWage(newWage)}${signingBonus > 0 ? `, bonus ${formatMoney(signingBonus)}` : ''}).`
+    )
   };
 }
 
@@ -3480,8 +3972,9 @@ export function promoteYouthPlayer(
   const p = state.players[playerId];
   const club = state.clubs[state.userClubId];
   if (!p || p.clubId !== state.userClubId || (getSquadTier(p) === 'first' && !p.isYouth)) {
-    return { ok: false, message: '无法提拔该球员或该球员已在一线队。' };
+    return { ok: false, message: t('无法提拔该球员或该球员已在一线队。', 'Cannot promote this player (already in the first team).') };
   }
+  const pEn = displayPlayerName(p);
   p.isYouth = false;
   p.squadTier = 'first';
   p.morale = clamp(p.morale + 12, 0, 100);
@@ -3492,12 +3985,15 @@ export function promoteYouthPlayer(
   p.registeredEurope = firstCount < 25 || p.age <= 21;
   addNews(
     state,
-    `青训提拔：${p.name} 升入一线队`,
-    `梯队新星 ${p.name}（${p.age}岁，CA ${p.ca}）获正式提拔进入一线队大名单！`,
+    t(`青训提拔：${p.name} 升入一线队`, `Academy Promotion: ${pEn} Called Up to First Team`),
+    t(
+      `梯队新星 ${p.name}（${p.age}岁，CA ${p.ca}）获正式提拔进入一线队大名单！`,
+      `Academy prospect ${pEn} (${p.age}yo, CA ${p.ca}) has been promoted to the senior squad!`
+    ),
     'youth',
     { relatedPlayerIds: [p.id] }
   );
-  return { ok: true, message: `${p.name} 已正式升入一线队！` };
+  return { ok: true, message: t(`${p.name} 已正式升入一线队！`, `${pEn} has been promoted to the first team!`) };
 }
 
 export function demotePlayerToTier(
@@ -3507,18 +4003,28 @@ export function demotePlayerToTier(
 ): { ok: boolean; message: string } {
   const p = state.players[playerId];
   const club = state.clubs[state.userClubId];
-  if (!p || p.clubId !== club.id) return { ok: false, message: '未找到本队球员。' };
+  if (!p || p.clubId !== club.id) return { ok: false, message: t('未找到本队球员。', 'Player not found in squad.') };
+  const pEn = displayPlayerName(p);
   const prevTier = getSquadTier(p);
   if (targetTier === 'u18' && p.age > 19) {
-    return { ok: false, message: `${p.name} 已年满 ${p.age} 岁，超出 U18 年龄限制，仅可调往 U21 预备队。` };
+    return {
+      ok: false,
+      message: t(
+        `${p.name} 已年满 ${p.age} 岁，超出 U18 年龄限制，仅可调往 U21 预备队。`,
+        `${pEn} is ${p.age} and over the U18 age limit — move him to the U21s instead.`
+      )
+    };
   }
   if (prevTier === targetTier) {
-    return { ok: false, message: `${p.name} 已在 ${targetTier.toUpperCase()} 梯队中。` };
+    return { ok: false, message: t(`${p.name} 已在 ${targetTier.toUpperCase()} 梯队中。`, `${pEn} is already in the ${targetTier.toUpperCase()} squad.`) };
   }
   if (countClubTierPlayers(state, club.id, targetTier) >= YOUTH_TIER_MAX_PLAYERS) {
     return {
       ok: false,
-      message: `${targetTier.toUpperCase()} 梯队已达 ${YOUTH_TIER_MAX_PLAYERS} 人编制限额，请先整理梯队名单。`
+      message: t(
+        `${targetTier.toUpperCase()} 梯队已达 ${YOUTH_TIER_MAX_PLAYERS} 人编制限额，请先整理梯队名单。`,
+        `${targetTier.toUpperCase()} squad is full (${YOUTH_TIER_MAX_PLAYERS} max). Clear space first.`
+      )
     };
   }
 
@@ -3550,22 +4056,28 @@ export function demotePlayerToTier(
   if (isPromotionFromU18) {
     addNews(
       state,
-      `梯队晋升：${p.name} 升入 U21 预备队`,
-      `表现突出的青年才俊 ${p.name}（${p.age}岁）正式从 U18 青年队提拔晋升至 U21 预备队，随队参与更高强度的预备队联赛历练！`,
+      t(`梯队晋升：${p.name} 升入 U21 预备队`, `Youth Promotion: ${pEn} Moves Up to U21s`),
+      t(
+        `表现突出的青年才俊 ${p.name}（${p.age}岁）正式从 U18 青年队提拔晋升至 U21 预备队，随队参与更高强度的预备队联赛历练！`,
+        `${pEn} (${p.age}yo) has impressed enough to step up from the U18s to the U21 reserve squad!`
+      ),
       'youth',
       { relatedPlayerIds: [p.id] }
     );
-    return { ok: true, message: `已将 ${p.name} 从 U18 提拔晋升至 U21 预备队！` };
+    return { ok: true, message: t(`已将 ${p.name} 从 U18 提拔晋升至 U21 预备队！`, `Promoted ${pEn} from U18 to U21!`) };
   }
 
   addNews(
     state,
-    `梯队调整：${p.name} 下放至 ${targetTier.toUpperCase()} 梯队`,
-    `主教练将 ${p.name} 调往 ${targetTier.toUpperCase()} 梯队参赛保持状态，同时腾出了一线队注册与薪资空间。`,
+    t(`梯队调整：${p.name} 下放至 ${targetTier.toUpperCase()} 梯队`, `Squad Move: ${pEn} Assigned to ${targetTier.toUpperCase()}`),
+    t(
+      `主教练将 ${p.name} 调往 ${targetTier.toUpperCase()} 梯队参赛保持状态，同时腾出了一线队注册与薪资空间。`,
+      `${pEn} was moved to the ${targetTier.toUpperCase()} squad to maintain match fitness and free senior registration space.`
+    ),
     'youth',
     { relatedPlayerIds: [p.id] }
   );
-  return { ok: true, message: `已将 ${p.name} 调往 ${targetTier.toUpperCase()} 梯队（出战梯队联赛）。` };
+  return { ok: true, message: t(`已将 ${p.name} 调往 ${targetTier.toUpperCase()} 梯队（出战梯队联赛）。`, `Moved ${pEn} to the ${targetTier.toUpperCase()} squad.`) };
 }
 
 export function getPlayerSeveranceFee(state: GameState, player: Player): number {
@@ -3584,22 +4096,38 @@ export function releasePlayerWithSeverance(
   const club = state.clubs[state.userClubId];
   const player = state.players[playerId];
   if (!club || !player || player.clubId !== club.id) {
-    return { ok: false, severance: 0, message: '未找到本队所属球员。' };
+    return { ok: false, severance: 0, message: t('未找到本队所属球员。', 'Player not found in squad.') };
   }
+  const pEn = displayPlayerName(player);
   const tier = getSquadTier(player);
   const tierPlayers = Object.values(state.players).filter(
     (x) => x.clubId === club.id && getSquadTier(x) === tier
   );
   if (tier === 'first' && tierPlayers.length <= 14) {
-    return { ok: false, severance: 0, message: '一线队至少需保留 14 名球员以满足基本比赛大名单！' };
+    return {
+      ok: false,
+      severance: 0,
+      message: t('一线队至少需保留 14 名球员以满足基本比赛大名单！', 'You must keep at least 14 senior players!')
+    };
   }
   if (player.loanOriginalClubId) {
-    return { ok: false, severance: 0, message: '租借效力中的球员无法直接单方面解约。' };
+    return {
+      ok: false,
+      severance: 0,
+      message: t('租借效力中的球员无法直接单方面解约。', 'Loaned-in players cannot be released unilaterally.')
+    };
   }
 
   const severance = getPlayerSeveranceFee(state, player);
   if (club.balance - severance < -40_000_000) {
-    return { ok: false, severance, message: `解约违约金需 ${formatMoney(severance)}，超出俱乐部当前财政红线！` };
+    return {
+      ok: false,
+      severance,
+      message: t(
+        `解约违约金需 ${formatMoney(severance)}，超出俱乐部当前财政红线！`,
+        `Severance fee (${formatMoney(severance)}) breaches the club's financial limit!`
+      )
+    };
   }
 
   club.balance -= severance;
@@ -3608,7 +4136,7 @@ export function releasePlayerWithSeverance(
     date: state.currentDate,
     season: state.season,
     category: 'wages',
-    description: `解除合同违约金：${player.name}（${tier.toUpperCase()}）`,
+    description: t(`解除合同违约金：${player.name}（${tier.toUpperCase()}）`, `Contract termination: ${pEn} (${tier.toUpperCase()})`),
     amount: -severance
   });
 
@@ -3639,18 +4167,23 @@ export function releasePlayerWithSeverance(
 
   addNews(
     state,
-    `合同解约公告：${player.name} 正式离队`,
-    `${club.name} 与 ${player.name} 协商达成解约协议，俱乐部支付解约违约金 ${formatMoney(
-      severance
-    )}，同时释放周薪 ${formatMoney(player.wage)} 空间，球员成为自由身。`,
+    t(`合同解约公告：${player.name} 正式离队`, `Contract Terminated: ${pEn} Released`),
+    t(
+      `${club.name} 与 ${player.name} 协商达成解约协议，俱乐部支付解约违约金 ${formatMoney(
+        severance
+      )}，同时释放周薪 ${formatMoney(player.wage)} 空间，球员成为自由身。`,
+      `${displayClubName(club)} mutually agreed to release ${pEn} with a ${formatMoney(
+        severance
+      )} severance, freeing ${formatWage(player.wage)} on the wage bill.`
+    ),
     'transfer',
     {
       relatedClubIds: [club.id],
       relatedPlayerIds: [player.id],
       richFacts: [
-        { label: '解约违约金', value: formatMoney(severance), tone: 'rose' },
-        { label: '释放周薪空间', value: `${formatMoney(player.wage)}/周`, tone: 'emerald' },
-        { label: '原属梯队', value: tier.toUpperCase(), tone: 'sky' }
+        { label: t('解约违约金', 'Severance'), value: formatMoney(severance), tone: 'rose' },
+        { label: t('释放周薪空间', 'Wages Freed'), value: t(`${formatMoney(player.wage)}/周`, formatWage(player.wage)), tone: 'emerald' },
+        { label: t('原属梯队', 'Former Squad'), value: tier.toUpperCase(), tone: 'sky' }
       ]
     }
   );
@@ -3658,7 +4191,10 @@ export function releasePlayerWithSeverance(
   return {
     ok: true,
     severance,
-    message: `已与 ${player.name} 正式解约，支付违约金 ${formatMoney(severance)}！`
+    message: t(
+      `已与 ${player.name} 正式解约，支付违约金 ${formatMoney(severance)}！`,
+      `Released ${pEn}. Severance paid: ${formatMoney(severance)}.`
+    )
   };
 }
 
@@ -3679,8 +4215,8 @@ export function fillReserveTeamWithAI(
       added: 0,
       message:
         existing.length >= YOUTH_TIER_MAX_PLAYERS
-          ? `${targetTier.toUpperCase()} 梯队已达 ${YOUTH_TIER_MAX_PLAYERS} 人上限。`
-          : `${targetTier.toUpperCase()} 梯队当前已有 ${existing.length} 名球员，编制已完整。`
+          ? t(`${targetTier.toUpperCase()} 梯队已达 ${YOUTH_TIER_MAX_PLAYERS} 人上限。`, `${targetTier.toUpperCase()} squad is already full (${YOUTH_TIER_MAX_PLAYERS} max).`)
+          : t(`${targetTier.toUpperCase()} 梯队当前已有 ${existing.length} 名球员，编制已完整。`, `${targetTier.toUpperCase()} squad already has ${existing.length} players.`)
     };
   }
 
@@ -3728,7 +4264,10 @@ export function fillReserveTeamWithAI(
   return {
     ok: true,
     added: need,
-    message: `已为 ${club.shortName} ${targetTier.toUpperCase()} 梯队征召补全 ${need} 名本土 AI 梯队球员（当前共 ${existing.length + need} 人）！`
+    message: t(
+      `已为 ${club.shortName} ${targetTier.toUpperCase()} 梯队征召补全 ${need} 名本土 AI 梯队球员（当前共 ${existing.length + need} 人）！`,
+      `Called up ${need} youth players to ${displayClubName(club, true)} ${targetTier.toUpperCase()} (${existing.length + need} total)!`
+    )
   };
 }
 
@@ -3739,18 +4278,25 @@ export function assignPositionTraining(
 ): { ok: boolean; message: string } {
   const p = state.players[playerId];
   const club = state.clubs[state.userClubId];
-  if (!p || p.clubId !== club.id) return { ok: false, message: '未找到本队球员。' };
+  if (!p || p.clubId !== club.id) return { ok: false, message: t('未找到本队球员。', 'Player not found in squad.') };
+  const pEn = displayPlayerName(p);
 
   if (!targetRole) {
     p.trainingTargetRole = undefined;
-    return { ok: true, message: `已取消 ${p.name} 的位置改造训练计划。` };
+    return { ok: true, message: t(`已取消 ${p.name} 的位置改造训练计划。`, `Cancelled position retraining for ${pEn}.`) };
   }
   if (p.position === 'GK' || targetRole === 'GK') {
-    return { ok: false, message: '门将无法与外场球员互转专项位置。' };
+    return { ok: false, message: t('门将无法与外场球员互转专项位置。', 'Goalkeepers cannot retrain into outfield positions (or vice versa).') };
   }
   const currentProf = p.roleProficiency?.[targetRole] ?? 30;
   if (currentProf >= 92) {
-    return { ok: false, message: `${p.name} 对 ${targetRole} 已处于卓越胜任状态（熟练度 ${currentProf}%），无需额外改造！` };
+    return {
+      ok: false,
+      message: t(
+        `${p.name} 对 ${targetRole} 已处于卓越胜任状态（熟练度 ${currentProf}%），无需额外改造！`,
+        `${pEn} is already natural at ${targetRole} (${currentProf}% proficiency).`
+      )
+    };
   }
 
   p.trainingTargetRole = targetRole;
@@ -3761,23 +4307,33 @@ export function assignPositionTraining(
 
   return {
     ok: true,
-    message: `已安排 ${p.name} 进行 ${targetRole} 专项位置培养（当前熟练 ${currentProf}% · 预计约 ${estDays} 个训练日彻底掌握）！`
+    message: t(
+      `已安排 ${p.name} 进行 ${targetRole} 专项位置培养（当前熟练 ${currentProf}% · 预计约 ${estDays} 个训练日彻底掌握）！`,
+      `Assigned ${pEn} to train as a ${targetRole} (${currentProf}% → ~${estDays} training days to master).`
+    )
   };
 }
 
 export function assignScout(state: GameState, playerId: string): { ok: boolean; message: string } {
   const p = state.players[playerId];
-  if (!p) return { ok: false, message: '未找到球员。' };
-  if (p.scoutProgress >= 100) return { ok: false, message: '该球员已完成全面球探考察。' };
+  if (!p) return { ok: false, message: t('未找到球员。', 'Player not found.') };
+  const pEn = displayPlayerName(p);
+  if (p.scoutProgress >= 100) return { ok: false, message: t('该球员已完成全面球探考察。', 'Player is already fully scouted.') };
   if (state.scoutAssignments.some((s) => s.playerId === playerId)) {
-    return { ok: false, message: '球探正在考察该球员中。' };
+    return { ok: false, message: t('球探正在考察该球员中。', 'Scout is already monitoring this player.') };
   }
   const userClub = state.clubs[state.userClubId];
   const scoutFund = userClub.budgetPools?.scoutingFund ?? 0;
   const extraSlots = scoutFund >= 1_000_000 ? 2 : scoutFund >= 400_000 ? 1 : 0;
   const maxSlots = 3 + userClub.facilities.scoutingLevel + extraSlots;
   if (state.scoutAssignments.length >= maxSlots) {
-    return { ok: false, message: `球探名额已满（${maxSlots}）！请在财务增拨球探基金或升级球探网络。` };
+    return {
+      ok: false,
+      message: t(
+        `球探名额已满（${maxSlots}）！请在财务增拨球探基金或升级球探网络。`,
+        `Scout slots full (${maxSlots}). Boost the scouting fund or upgrade the scouting network.`
+      )
+    };
   }
   const dispatchFee = 80_000;
   if (userClub.budgetPools && userClub.budgetPools.scoutingFund >= dispatchFee) {
@@ -3788,7 +4344,13 @@ export function assignScout(state: GameState, playerId: string): { ok: boolean; 
     playerId,
     daysRemaining: Math.max(2, 10 - userClub.facilities.scoutingLevel - extraSlots)
   });
-  return { ok: true, message: `已派遣球探重点考察 ${p.name}（${scoutFund >= 1_000_000 ? '专项经费加速中' : '标准考察周期'}）。` };
+  return {
+    ok: true,
+    message: t(
+      `已派遣球探重点考察 ${p.name}（${scoutFund >= 1_000_000 ? '专项经费加速中' : '标准考察周期'}）。`,
+      `Scout dispatched to evaluate ${pEn} (${scoutFund >= 1_000_000 ? 'expedited' : 'standard pace'}).`
+    )
+  };
 }
 
 export function runInteractiveEuropeanDraw(
@@ -3797,26 +4359,28 @@ export function runInteractiveEuropeanDraw(
 ): { ok: boolean; message: string; pairsText: string[] } {
   const comp = state.european[compId];
   if (!comp || !comp.pendingDrawPairs) {
-    return { ok: false, message: '当前暂无待抽取的欧战对阵。', pairsText: [] };
+    return { ok: false, message: t('当前暂无待抽取的欧战对阵。', 'No pending European draw right now.'), pairsText: [] };
   }
   const ties = executeEuropeanDraw(comp, state.fixtures, state.season);
-  const pairsText = ties.map(
-    (t) =>
-      `[${t.bracketHalf === 'lower' ? '下半区' : '上半区'}] ${state.clubs[t.homeClubId].shortName} vs ${state.clubs[t.awayClubId].shortName}`
+  const pairsText = ties.map((tie) =>
+    t(
+      `[${tie.bracketHalf === 'lower' ? '下半区' : '上半区'}] ${state.clubs[tie.homeClubId].shortName} vs ${state.clubs[tie.awayClubId].shortName}`,
+      `[${tie.bracketHalf === 'lower' ? 'Lower' : 'Upper'}] ${displayClubName(state.clubs[tie.homeClubId], true)} vs ${displayClubName(state.clubs[tie.awayClubId], true)}`
+    )
   );
   addNews(
     state,
-    `🎉 ${comp.name} 淘汰赛抽签揭晓！`,
-    `尼翁总部抽签完毕！上下半区对阵落位表正式出炉。`,
+    t(`🎉 ${comp.name} 淘汰赛抽签揭晓！`, `🎉 ${displayLeague(comp, getLanguage())} Knockout Draw Complete!`),
+    t(`尼翁总部抽签完毕！上下半区对阵落位表正式出炉。`, `The draw in Nyon is complete. Full knockout pairings are now set.`),
     'europe_draw',
     {
-      senderName: '欧足联竞赛部',
-      senderRole: '官方抽签公告',
+      senderName: t('欧足联竞赛部', 'UEFA Competitions Dept.'),
+      senderRole: t('官方抽签公告', 'Official Draw Announcement'),
       importance: 'breaking',
       paragraphs: pairsText
     }
   );
-  return { ok: true, message: `${comp.shortName} 抽签完成！`, pairsText };
+  return { ok: true, message: t(`${comp.shortName} 抽签完成！`, `${comp.shortName} draw complete!`), pairsText };
 }
 
 export function runInteractiveEuropeanDrawTeamStep(
@@ -3831,11 +4395,11 @@ export function runInteractiveEuropeanDrawTeamStep(
 } {
   const comp = state.european[compId];
   if (!comp || !comp.pendingDrawPairs) {
-    return { ok: false, message: '当前暂无待抽取对阵', remaining: 0, completed: true };
+    return { ok: false, message: t('当前暂无待抽取对阵', 'No pending draw fixtures'), remaining: 0, completed: true };
   }
   const out = drawNextEuropeanTeam(comp, state.fixtures, state.season);
   if (!out) {
-    return { ok: false, message: '抽签池已空', remaining: 0, completed: true };
+    return { ok: false, message: t('抽签池已空', 'Draw pot is empty'), remaining: 0, completed: true };
   }
   const remaining = comp.pendingDrawPairs ? comp.pendingDrawPairs.unseededIds.length : 0;
   const completed = remaining === 0;
@@ -3845,29 +4409,34 @@ export function runInteractiveEuropeanDrawTeamStep(
     return {
       ok: true,
       step: 'club_picked',
-      message: `🎯 嘉宾抽出种子球队：${pickedClub?.name ?? out.clubId}！请继续抽取它的对手`,
+      message: t(
+        `🎯 嘉宾抽出种子球队：${pickedClub?.name ?? out.clubId}！请继续抽取它的对手`,
+        `🎯 Seeded team drawn: ${pickedClub ? displayClubName(pickedClub) : out.clubId}! Now draw their opponent.`
+      ),
       remaining,
       completed: false
     };
   }
 
   const tie = out.tie!;
-  const halfLbl = tie.bracketHalf === 'lower' ? '蓝色下半区' : '银色上半区';
-  const hName = state.clubs[tie.homeClubId]?.name ?? tie.homeClubId;
-  const aName = state.clubs[tie.awayClubId]?.name ?? tie.awayClubId;
+  const halfLbl = t(tie.bracketHalf === 'lower' ? '蓝色下半区' : '银色上半区', tie.bracketHalf === 'lower' ? 'Blue Lower' : 'Silver Upper');
+  const hName = state.clubs[tie.homeClubId] ? displayClubName(state.clubs[tie.homeClubId]) : tie.homeClubId;
+  const aName = state.clubs[tie.awayClubId] ? displayClubName(state.clubs[tie.awayClubId]) : tie.awayClubId;
   const pairText = `【${halfLbl}】${hName} vs ${aName}`;
   if (completed) {
-    const stageTies = comp.ties.filter((t) => t.stage === tie.stage);
+    const stageTies = comp.ties.filter((tItem) => tItem.stage === tie.stage);
     addNews(
       state,
-      `🎉 ${comp.name} 抽签仪式落幕！`,
-      `瑞士尼翁欧足联抽签全部揭晓，各组上下半区淘汰赛对阵已落位。`,
+      t(`🎉 ${comp.name} 抽签仪式落幕！`, `🎉 ${displayLeague(comp, getLanguage())} Draw Concluded!`),
+      t(`瑞士尼翁欧足联抽签全部揭晓，各组上下半区淘汰赛对阵已落位。`, `All knockout ties have been confirmed in Nyon.`),
       'europe_draw',
       {
         importance: 'breaking',
-        paragraphs: stageTies.map(
-          (t) =>
-            `${t.bracketHalf === 'lower' ? '[下半区]' : '[上半区]'} ${state.clubs[t.homeClubId]?.name ?? t.homeClubId} vs ${state.clubs[t.awayClubId]?.name ?? t.awayClubId}`
+        paragraphs: stageTies.map((tItem) =>
+          t(
+            `${tItem.bracketHalf === 'lower' ? '[下半区]' : '[上半区]'} ${state.clubs[tItem.homeClubId]?.name ?? tItem.homeClubId} vs ${state.clubs[tItem.awayClubId]?.name ?? tItem.awayClubId}`,
+            `${tItem.bracketHalf === 'lower' ? '[Lower]' : '[Upper]'} ${state.clubs[tItem.homeClubId] ? displayClubName(state.clubs[tItem.homeClubId]) : tItem.homeClubId} vs ${state.clubs[tItem.awayClubId] ? displayClubName(state.clubs[tItem.awayClubId]) : tItem.awayClubId}`
+          )
         )
       }
     );
@@ -3891,24 +4460,26 @@ export function runInteractiveEuropeanDrawSingleStep(
   }
   const tie = drawNextEuropeanTie(comp, state.fixtures, state.season);
   if (!tie) return { ok: false, remaining: 0, completed: true };
-  const halfLbl = tie.bracketHalf === 'lower' ? '蓝色下半区' : '银色上半区';
-  const pairText = `【${halfLbl}】${state.clubs[tie.homeClubId].name} vs ${state.clubs[tie.awayClubId].name}`;
+  const halfLbl = t(tie.bracketHalf === 'lower' ? '蓝色下半区' : '银色上半区', tie.bracketHalf === 'lower' ? 'Blue Lower' : 'Silver Upper');
+  const pairText = `【${halfLbl}】${displayClubName(state.clubs[tie.homeClubId])} vs ${displayClubName(state.clubs[tie.awayClubId])}`;
   const remaining = comp.pendingDrawPairs ? comp.pendingDrawPairs.seededIds.length : 0;
   const completed = remaining === 0;
   if (completed) {
-    const stageTies = comp.ties.filter((t) => t.stage === tie.stage);
+    const stageTies = comp.ties.filter((tItem) => tItem.stage === tie.stage);
     addNews(
       state,
-      `🎉 ${comp.name} 抽签仪式落幕！`,
-      `尼翁欧足联总部完成全部对阵抽取，上下半区晋级之路已明确。`,
+      t(`🎉 ${comp.name} 抽签仪式落幕！`, `🎉 ${displayLeague(comp, getLanguage())} Draw Concluded!`),
+      t(`尼翁欧足联总部完成全部对阵抽取，上下半区晋级之路已明确。`, `All ties have been drawn in Nyon and the road to the final is set.`),
       'europe_draw',
       {
-        senderName: '欧足联竞赛部',
-        senderRole: '抽签仪式官方公报',
+        senderName: t('欧足联竞赛部', 'UEFA Competitions Dept.'),
+        senderRole: t('抽签仪式官方公报', 'Official Draw Bulletin'),
         importance: 'breaking',
-        paragraphs: stageTies.map(
-          (t) =>
-            `${t.bracketHalf === 'lower' ? '[下半区]' : '[上半区]'} ${state.clubs[t.homeClubId].shortName} vs ${state.clubs[t.awayClubId].shortName}`
+        paragraphs: stageTies.map((tItem) =>
+          t(
+            `${tItem.bracketHalf === 'lower' ? '[下半区]' : '[上半区]'} ${state.clubs[tItem.homeClubId].shortName} vs ${state.clubs[tItem.awayClubId].shortName}`,
+            `${tItem.bracketHalf === 'lower' ? '[Lower]' : '[Upper]'} ${displayClubName(state.clubs[tItem.homeClubId], true)} vs ${displayClubName(state.clubs[tItem.awayClubId], true)}`
+          )
         )
       }
     );

@@ -6,8 +6,87 @@ import type {
   ManagerCreationConfig,
   PlayingExperienceId
 } from '../types/game';
+import { displayClubName, getLanguage, isEnglish, t } from '../i18n';
+import { displayLeague, displayStadium } from '../i18n/gameLabels';
 import { addDays, clamp, daysBetween, formatMoney, formatWage, randInt, uid } from './utils';
 import { sortStandings } from './scheduler';
+
+const LICENSE_EN: Record<LicenseLevel, string> = {
+  '无执教证书': 'No License',
+  '国家C级': 'National C License',
+  '国家B级': 'National B License',
+  '国家A级': 'National A License',
+  '欧足联Pro级': 'UEFA Pro License'
+};
+
+const MILESTONE_TIER_EN: Record<ManagerMilestone['tier'], string> = {
+  '铜徽': 'Bronze',
+  '银徽': 'Silver',
+  '金徽': 'Gold',
+  '传奇': 'Legend'
+};
+
+const MILESTONE_CAT_EN: Record<ManagerMilestone['category'], string> = {
+  '胜场': 'Wins',
+  '冠军': 'Trophies',
+  '资历': 'Tenure',
+  '名望': 'Reputation',
+  '育才': 'Development'
+};
+
+const MILESTONE_EN: Record<string, { title: string; desc: string; rewardText: string }> = {
+  ms_5wins: { title: 'First Steps', desc: 'Reach 5 official match wins', rewardText: 'Rep +1' },
+  ms_15wins: { title: 'Rising Tactician', desc: 'Reach 15 official match wins', rewardText: 'Rep +1' },
+  ms_40wins: { title: 'Steady Hand', desc: 'Reach 40 official match wins', rewardText: 'Rep +2 · Skill Point +1' },
+  ms_80wins: { title: 'Tactical Specialist', desc: 'Reach 80 official match wins', rewardText: 'Rep +2' },
+  ms_150wins: { title: '150-Win Stalwart', desc: 'Reach 150 official match wins', rewardText: 'Rep +3 · Skill Point +1' },
+  ms_300wins: { title: '300-Win Immortal', desc: 'Reach 300 official match wins', rewardText: 'Rep +4 · Skill Point +2' },
+  ms_50matches: { title: 'Half-Century Boss', desc: 'Manage 50 official matches', rewardText: 'Rep +1' },
+  ms_150matches: { title: 'Model of Longevity', desc: 'Manage 150 official matches', rewardText: 'Rep +2 · Skill Point +1' },
+  ms_350matches: { title: 'Evergreen Gaffer', desc: 'Manage 350 official matches', rewardText: 'Rep +3 · Skill Point +1' },
+  ms_trophy1: { title: 'First Silverware', desc: 'Win your 1st major career trophy', rewardText: 'Rep +3 · Skill Point +1' },
+  ms_trophy3: { title: 'Three-Time Champion', desc: 'Win 3 career trophies', rewardText: 'Rep +3 · Skill Point +1' },
+  ms_trophy6: { title: 'Dynasty Architect', desc: 'Win 6 career trophies', rewardText: 'Rep +4 · Skill Point +1' },
+  ms_trophy12: { title: 'Twelve-Trophy Legend', desc: 'Surpass 12 major career trophies', rewardText: 'Rep +5 · Skill Point +2' },
+  ms_lic_b: { title: 'National B Holder', desc: 'Earn a National B license or higher', rewardText: 'Rep +1' },
+  ms_lic_a: { title: 'National A Strategist', desc: 'Earn a National A or UEFA Pro license', rewardText: 'Rep +2' },
+  ms_pro: { title: 'UEFA Pro Certified', desc: 'Earn the prestigious UEFA Pro license', rewardText: 'Rep +3 · Skill Point +1' },
+  ms_award1: { title: 'Award Winner', desc: 'Win your first Manager of the Month/Year award', rewardText: 'Rep +2' },
+  ms_award4: { title: 'Tactical Trendsetter', desc: 'Win 4 personal Manager awards', rewardText: 'Rep +3 · Skill Point +1' },
+  ms_lv15: { title: 'Established Manager (Lv.15)', desc: 'Reach Manager Level 15', rewardText: 'Rep +2' },
+  ms_lv40: { title: 'Veteran Manager (Lv.40)', desc: 'Reach Manager Level 40', rewardText: 'Rep +3 · Skill Point +1' },
+  ms_lv75: { title: 'Master Tactician (Lv.75)', desc: 'Reach Manager Level 75', rewardText: 'Rep +4 · Skill Point +1' },
+  ms_lv99: { title: 'Max-Level Godfather (Lv.99)', desc: 'Reach the maximum level 99', rewardText: 'Skill Point +3' },
+  ms_elite90: { title: 'Hall of Fame Rep 90', desc: 'Surpass 90 personal reputation', rewardText: 'Skill Point +1' },
+  ms_wealth20m: { title: 'Wealthy Boss', desc: 'Earn €20M in cumulative career income', rewardText: 'Rep +2' },
+  ms_wealth60m: { title: 'Football Tycoon', desc: 'Earn €60M in cumulative career income', rewardText: 'Rep +3 · Skill Point +1' },
+  ms_perks6: { title: 'Golden Inner Circle', desc: 'Unlock 6 personal perks & advisors', rewardText: 'Rep +2 · Skill Point +1' }
+};
+
+const PERK_NAME_EN: Record<string, string> = {
+  tactical_masterclass: 'European Elite Tactical Forum',
+  youth_methodology: 'La Masia & Clairefontaine Study Tour',
+  sports_psychology: 'Dressing Room Psychology & Leadership',
+  sports_science_lab: 'Private Biomechanics & Recovery Lab',
+  data_mentorship: 'Private Match Analytics Advisory Group',
+  agent_network: 'Elite Football Agent Network',
+  global_scout_dossier: 'South America & Africa Scout Dossier',
+  media_pr_team: 'International Sports PR & Media Team',
+  luxury_watch: 'Limited Edition Patek Philippe Watch',
+  supercar_gt: 'Custom Luxury Supercar Collection',
+  london_penthouse: 'Hyde Park Luxury Residence',
+  como_villa: 'Lake Como Private Holiday Villa',
+  private_jet_share: 'European Private Jet Fractional Share',
+  charity_foundation: 'Grassroots Youth Football Foundation',
+  sportswear_endorsement: 'Global Sportswear Brand Endorsement',
+  tactical_bestseller: 'Bestselling Tactical Autobiography',
+  youth_academy_equity: 'Satellite Youth Academy Equity Stake',
+  club_hospitality_box: 'International Sports Media Fund'
+};
+
+function licLabel(level: LicenseLevel): string {
+  return isEnglish() ? LICENSE_EN[level] || level : level;
+}
 
 export interface ManagerPerk {
   id: string;
@@ -420,44 +499,63 @@ export function checkManagerEligibilityForClub(
   m: GameState['manager'],
   target: GameState['clubs'][string]
 ): { eligible: boolean; reason?: string } {
+  const clubEn = displayClubName(target);
   if (target.reputation >= 85) {
     if (m.licenseLevel !== '欧足联Pro级') {
       return {
         eligible: false,
-        reason: `豪门硬性准入门槛：执教 ${target.name}（声望 ${target.reputation}）必须持有最高级「欧足联Pro级」教练执照（您当前为 ${m.licenseLevel}）。`
+        reason: t(
+          `豪门硬性准入门槛：执教 ${target.name}（声望 ${target.reputation}）必须持有最高级「欧足联Pro级」教练执照（您当前为 ${m.licenseLevel}）。`,
+          `Elite club requirement: managing ${clubEn} (Rep ${target.reputation}) requires a UEFA Pro License (current: ${licLabel(m.licenseLevel)}).`
+        )
       };
     }
     if (m.reputation < target.reputation) {
       return {
         eligible: false,
-        reason: `豪门声望门槛：${target.name} 要求主教练个人声望至少达到 ${target.reputation}（您当前声望 ${m.reputation}）。`
+        reason: t(
+          `豪门声望门槛：${target.name} 要求主教练个人声望至少达到 ${target.reputation}（您当前声望 ${m.reputation}）。`,
+          `Reputation requirement: ${clubEn} expects a manager reputation of at least ${target.reputation} (current: ${m.reputation}).`
+        )
       };
     }
   } else if (target.reputation >= 76) {
     if (m.licenseLevel !== '国家A级' && m.licenseLevel !== '欧足联Pro级') {
       return {
         eligible: false,
-        reason: `主流顶级联赛准入门槛：执教 ${target.name} 至少需持有「国家A级」及以上教练执照（当前 ${m.licenseLevel}）。`
+        reason: t(
+          `主流顶级联赛准入门槛：执教 ${target.name} 至少需持有「国家A级」及以上教练执照（当前 ${m.licenseLevel}）。`,
+          `Top-flight requirement: managing ${clubEn} requires at least a National A License (current: ${licLabel(m.licenseLevel)}).`
+        )
       };
     }
     const minRep = target.aiManager?.isVacant ? target.reputation - 2 : target.reputation;
     if (m.reputation < minRep) {
       return {
         eligible: false,
-        reason: `执教 ${target.name} 需要主帅声望至少达到 ${minRep}（当前 ${m.reputation}）。`
+        reason: t(
+          `执教 ${target.name} 需要主帅声望至少达到 ${minRep}（当前 ${m.reputation}）。`,
+          `Managing ${clubEn} requires a reputation of at least ${minRep} (current: ${m.reputation}).`
+        )
       };
     }
   } else if (target.reputation >= 66) {
     if (m.licenseLevel === '无执教证书' || m.licenseLevel === '国家C级') {
       return {
         eligible: false,
-        reason: `执教 ${target.name} 至少需取得「国家B级」教练证书（当前 ${m.licenseLevel}）。`
+        reason: t(
+          `执教 ${target.name} 至少需取得「国家B级」教练证书（当前 ${m.licenseLevel}）。`,
+          `Managing ${clubEn} requires at least a National B License (current: ${licLabel(m.licenseLevel)}).`
+        )
       };
     }
     if (m.reputation < target.reputation - 5) {
       return {
         eligible: false,
-        reason: `声望不足：${target.name} 期望主帅声望不低于 ${target.reputation - 5}（当前 ${m.reputation}）。`
+        reason: t(
+          `声望不足：${target.name} 期望主帅声望不低于 ${target.reputation - 5}（当前 ${m.reputation}）。`,
+          `Insufficient reputation: ${clubEn} expects at least ${target.reputation - 5} (current: ${m.reputation}).`
+        )
       };
     }
   }
@@ -482,22 +580,32 @@ export function checkManagerMilestones(state: GameState): void {
       if (ms.repBonus) m.reputation = clamp(m.reputation + ms.repBonus, 1, 99);
       if (!state.loggedMilestones.includes(ms.id)) {
         state.loggedMilestones.push(ms.id);
+        const msEn = MILESTONE_EN[ms.id] ?? { title: ms.title, desc: ms.desc, rewardText: ms.rewardText };
         state.news.unshift({
           id: uid('news'),
           date: state.currentDate,
           season: state.season,
-          title: `🏅 里程碑殿堂解锁：【${ms.tier}】${ms.title}`,
-          subtitle: `${ms.category}荣誉 · 奖励：${ms.rewardText}`,
-          senderName: '足坛荣誉档案馆',
-          senderRole: '执教生涯纪录认证',
-          body: `祝贺主教练 ${m.name} 达成里程碑「${ms.title}」（${ms.desc}）！您正式获颁 ${ms.rewardText} 执教生涯认证奖励。`,
+          title: t(
+            `🏅 里程碑殿堂解锁：【${ms.tier}】${ms.title}`,
+            `🏅 Milestone Unlocked: [${MILESTONE_TIER_EN[ms.tier]}] ${msEn.title}`
+          ),
+          subtitle: t(
+            `${ms.category}荣誉 · 奖励：${ms.rewardText}`,
+            `${MILESTONE_CAT_EN[ms.category]} Honor · Reward: ${msEn.rewardText}`
+          ),
+          senderName: t('足坛荣誉档案馆', 'Football Hall of Honors'),
+          senderRole: t('执教生涯纪录认证', 'Career Record Verification'),
+          body: t(
+            `祝贺主教练 ${m.name} 达成里程碑「${ms.title}」（${ms.desc}）！您正式获颁 ${ms.rewardText} 执教生涯认证奖励。`,
+            `Congratulations to ${m.name} on unlocking "${msEn.title}" (${msEn.desc})! Career reward granted: ${msEn.rewardText}.`
+          ),
           relatedClubIds: [state.userClubId],
           category: 'record',
           importance: ms.tier === '金徽' || ms.tier === '传奇' ? 'breaking' : 'normal',
           read: false,
           actionTab: 'club',
           actionSubTab: 'achievements',
-          actionLabel: '查看名帅终身成就殿堂'
+          actionLabel: t('查看名帅终身成就殿堂', 'View Hall of Achievements')
         });
       }
     }
@@ -510,15 +618,27 @@ export function investManagerSkillPoint(
 ): { ok: boolean; message: string } {
   const m = state.manager;
   if ((m.skillPoints ?? 0) <= 0) {
-    return { ok: false, message: '暂无可用名帅天赋点，每提升 5 级或达成重大成就殿堂解锁。' };
+    return {
+      ok: false,
+      message: t(
+        '暂无可用名帅天赋点，每提升 5 级或达成重大成就殿堂解锁。',
+        'No skill points available. Earn one every 5 levels or by unlocking major milestones.'
+      )
+    };
   }
   if (m.attributes[attrKey] >= 20) {
-    return { ok: false, message: '该项教练属性已达 20 满级！' };
+    return {
+      ok: false,
+      message: t('该项教练属性已达 20 满级！', 'This coaching attribute is already maxed at 20!')
+    };
   }
   m.skillPoints = (m.skillPoints ?? 0) - 1;
   m.attributes[attrKey] = clamp(m.attributes[attrKey] + 1, 1, 20);
   checkManagerMilestones(state);
-  return { ok: true, message: `属性提升至 ${m.attributes[attrKey]}！` };
+  return {
+    ok: true,
+    message: t(`属性提升至 ${m.attributes[attrKey]}！`, `Attribute upgraded to ${m.attributes[attrKey]}!`)
+  };
 }
 
 export function grantManagerXP(state: GameState, amount: number): void {
@@ -539,21 +659,31 @@ export function grantManagerXP(state: GameState, amount: number): void {
     }
 
     if (earnedPoint || m.level <= 5 || m.level % 10 === 0) {
+      const nextPtLv = Math.min(MAX_MANAGER_LEVEL, Math.ceil((m.level + 0.1) / 5) * 5);
       state.news.unshift({
         id: uid('news'),
         date: state.currentDate,
         season: state.season,
         title: earnedPoint
-          ? `主帅晋升：升至 Lv.${m.level}/${MAX_MANAGER_LEVEL}（获得 +1 天赋点！）`
-          : `执教里程碑：主帅经验升至 Lv.${m.level}/${MAX_MANAGER_LEVEL}`,
-        senderName: '教练协会',
-        senderRole: '职业认证中心',
+          ? t(
+              `主帅晋升：升至 Lv.${m.level}/${MAX_MANAGER_LEVEL}（获得 +1 天赋点！）`,
+              `Manager Promotion: Reached Lv.${m.level}/${MAX_MANAGER_LEVEL} (+1 Skill Point!)`
+            )
+          : t(
+              `执教里程碑：主帅经验升至 Lv.${m.level}/${MAX_MANAGER_LEVEL}`,
+              `Coaching Milestone: Manager Level ${m.level}/${MAX_MANAGER_LEVEL}`
+            ),
+        senderName: t('教练协会', 'Coaches Association'),
+        senderRole: t('职业认证中心', 'Licensing & Development'),
         body: earnedPoint
-          ? `${m.name} 执教造诣迈入新阶段，升级至 Lv.${m.level} 并荣获 1 点稀有天赋点（每5级发放）！`
-          : `${m.name} 随着实战积累晋升至 Lv.${m.level}（下一次天赋点发放于 Lv.${Math.min(
-              MAX_MANAGER_LEVEL,
-              Math.ceil((m.level + 0.1) / 5) * 5
-            )}）。`,
+          ? t(
+              `${m.name} 执教造诣迈入新阶段，升级至 Lv.${m.level} 并荣获 1 点稀有天赋点（每5级发放）！`,
+              `${m.name} has reached Lv.${m.level} and earned 1 rare Skill Point (awarded every 5 levels)!`
+            )
+          : t(
+              `${m.name} 随着实战积累晋升至 Lv.${m.level}（下一次天赋点发放于 Lv.${nextPtLv}）。`,
+              `${m.name} has climbed to Lv.${m.level} through match experience (next Skill Point at Lv.${nextPtLv}).`
+            ),
         category: 'manager',
         read: false
       });
@@ -567,14 +697,32 @@ export function upgradeManagerLicense(state: GameState): { ok: boolean; message:
   const m = state.manager;
   const idx = LICENSE_ORDER.findIndex((l) => l.level === m.licenseLevel);
   if (idx === -1 || idx >= LICENSE_ORDER.length - 1) {
-    return { ok: false, message: '您已拥有最高级别的欧足联 Pro 级教练执照！' };
+    return {
+      ok: false,
+      message: t(
+        '您已拥有最高级别的欧足联 Pro 级教练执照！',
+        'You already hold the highest coaching badge: the UEFA Pro License!'
+      )
+    };
   }
   const next = LICENSE_ORDER[idx + 1];
   if (m.reputation < next.minRep) {
-    return { ok: false, message: `考取${next.level}需要声望达到 ${next.minRep}（当前 ${m.reputation}）。` };
+    return {
+      ok: false,
+      message: t(
+        `考取${next.level}需要声望达到 ${next.minRep}（当前 ${m.reputation}）。`,
+        `A reputation of ${next.minRep} is required to take the ${licLabel(next.level)} (current: ${m.reputation}).`
+      )
+    };
   }
   if (m.personalWealth < next.cost) {
-    return { ok: false, message: `个人存款不足，报名考核费用需 ${formatMoney(next.cost)}。` };
+    return {
+      ok: false,
+      message: t(
+        `个人存款不足，报名考核费用需 ${formatMoney(next.cost)}。`,
+        `Insufficient personal funds. Course fee is ${formatMoney(next.cost)}.`
+      )
+    };
   }
 
   m.personalWealth -= next.cost;
@@ -587,14 +735,20 @@ export function upgradeManagerLicense(state: GameState): { ok: boolean; message:
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: `教练执照晋升：获得 ${next.level}`,
-    senderName: '欧足联教练培训学院',
-    senderRole: '考核委员会',
-    body: `${m.name} 顺利通过高难度答辩考核，正式取得 ${next.level} 教练资格证书，个人声望提升至 ${m.reputation}！`,
+    title: t(`教练执照晋升：获得 ${next.level}`, `License Upgraded: Earned ${licLabel(next.level)}`),
+    senderName: t('欧足联教练培训学院', 'UEFA Coaching Academy'),
+    senderRole: t('考核委员会', 'Examination Board'),
+    body: t(
+      `${m.name} 顺利通过高难度答辩考核，正式取得 ${next.level} 教练资格证书，个人声望提升至 ${m.reputation}！`,
+      `${m.name} passed the assessment panel and officially earned the ${licLabel(next.level)}. Personal reputation increased to ${m.reputation}!`
+    ),
     category: 'manager',
     read: false
   });
-  return { ok: true, message: `恭喜考取 ${next.level} 教练执照！` };
+  return {
+    ok: true,
+    message: t(`恭喜考取 ${next.level} 教练执照！`, `Congratulations on earning the ${licLabel(next.level)}!`)
+  };
 }
 
 export function purchaseManagerPerk(
@@ -603,10 +757,13 @@ export function purchaseManagerPerk(
 ): { ok: boolean; message: string } {
   const m = state.manager;
   const perk = MANAGER_PERKS.find((p) => p.id === perkId);
-  if (!perk) return { ok: false, message: '未找到该项目。' };
-  if (m.ownedPerks.includes(perkId)) return { ok: false, message: '您已拥有此项目。' };
+  if (!perk) return { ok: false, message: t('未找到该项目。', 'Perk not found.') };
+  if (m.ownedPerks.includes(perkId)) return { ok: false, message: t('您已拥有此项目。', 'You already own this perk.') };
   if (m.personalWealth < perk.cost) {
-    return { ok: false, message: `个人资金不足，需要 ${formatMoney(perk.cost)}。` };
+    return {
+      ok: false,
+      message: t(`个人资金不足，需要 ${formatMoney(perk.cost)}。`, `Insufficient personal funds (${formatMoney(perk.cost)} required).`)
+    };
   }
 
   m.personalWealth -= perk.cost;
@@ -621,7 +778,10 @@ export function purchaseManagerPerk(
   }
   checkManagerMilestones(state);
 
-  return { ok: true, message: `已解锁「${perk.name}」！` };
+  return {
+    ok: true,
+    message: t(`已解锁「${perk.name}」！`, `Unlocked "${PERK_NAME_EN[perk.id] || perk.name}"!`)
+  };
 }
 
 const AI_REPLACEMENT_NAMES = [
@@ -671,20 +831,38 @@ export function requestClubPayRaise(state: GameState): { ok: boolean; message: s
   const club = state.clubs[state.userClubId];
   const m = state.manager;
   if (m.sacked) {
-    return { ok: false, message: '您当前处于待业状态，无法申请加薪。' };
+    return { ok: false, message: t('您当前处于待业状态，无法申请加薪。', 'You are currently unemployed and cannot request a pay raise.') };
   }
   if (m.lastPayRaiseDate) {
     const gap = daysBetween(m.lastPayRaiseDate, state.currentDate);
     if (gap < 180) {
-      return { ok: false, message: `距离上次加薪谈判未满半年，请等待 ${180 - gap} 天后再提出申请。` };
+      return {
+        ok: false,
+        message: t(
+          `距离上次加薪谈判未满半年，请等待 ${180 - gap} 天后再提出申请。`,
+          `Less than 6 months since your last raise talk. Please wait ${180 - gap} more day(s).`
+        )
+      };
     }
   }
   if (club.boardConfidence < 78) {
-    return { ok: false, message: `董事会信任度不足 78%（当前 ${club.boardConfidence}%），拒绝加薪请求。` };
+    return {
+      ok: false,
+      message: t(
+        `董事会信任度不足 78%（当前 ${club.boardConfidence}%），拒绝加薪请求。`,
+        `Board confidence is below 78% (current: ${club.boardConfidence}%). Your raise request was rejected.`
+      )
+    };
   }
   const targetSalary = Math.round((club.reputation * 980 + m.level * 1250) / 500) * 500;
   if (targetSalary <= m.weeklySalary) {
-    return { ok: false, message: '您当前的周薪已处于俱乐部最高主帅薪资水平。' };
+    return {
+      ok: false,
+      message: t(
+        '您当前的周薪已处于俱乐部最高主帅薪资水平。',
+        'Your current wage is already at the club\'s maximum managerial tier.'
+      )
+    };
   }
   m.weeklySalary = targetSalary;
   m.lastPayRaiseDate = state.currentDate;
@@ -692,7 +870,10 @@ export function requestClubPayRaise(state: GameState): { ok: boolean; message: s
   club.boardConfidence = clamp(club.boardConfidence - 4, 10, 100);
   return {
     ok: true,
-    message: `加薪谈判成功！您的周薪涨至 ${formatWage(targetSalary)}，合同延至 ${m.contractEndSeason} 年！`
+    message: t(
+      `加薪谈判成功！您的周薪涨至 ${formatWage(targetSalary)}，合同延至 ${m.contractEndSeason} 年！`,
+      `Pay raise approved! New wage: ${formatWage(targetSalary)}, contract extended to ${m.contractEndSeason}.`
+    )
   };
 }
 
@@ -738,17 +919,31 @@ export function updateAIClubManagers(state: GameState): void {
       club.aiManager.vacantSince = state.currentDate;
       const isFollowed = (state.followedClubIds ?? []).includes(club.id);
       if (club.reputation >= 78 || isFollowed) {
+        const clubEn = displayClubName(club);
+        const clubShortEn = displayClubName(club, true);
         state.news.unshift({
           id: uid('news'),
           date: state.currentDate,
           season: state.season,
-          title: `主帅下课震荡：${club.name} 官宣解雇主帅 ${firedName}！`,
-          subtitle: `战绩滑坡排名第 ${rInfo.rank} · 帅位正式开放应聘`,
-          senderName: `${club.shortName} 官方公告`,
-          senderRole: '董事会人事变动',
-          body: `鉴于球队近期在联赛持续低迷、跌至第 ${rInfo.rank} 名，${club.name} 董事会决定即刻解除 ${firedName} 的主教练职务，即日启动新帅面试筛选！`,
+          title: t(
+            `主帅下课震荡：${club.name} 官宣解雇主帅 ${firedName}！`,
+            `Managerial Sacking: ${clubEn} Part Ways with ${firedName}!`
+          ),
+          subtitle: t(
+            `战绩滑坡排名第 ${rInfo.rank} · 帅位正式开放应聘`,
+            `Slumped to #${rInfo.rank} · Vacancy now open`
+          ),
+          senderName: t(`${club.shortName} 官方公告`, `${clubShortEn} Official`),
+          senderRole: t('董事会人事变动', 'Board Statement'),
+          body: t(
+            `鉴于球队近期在联赛持续低迷、跌至第 ${rInfo.rank} 名，${club.name} 董事会决定即刻解除 ${firedName} 的主教练职务，即日启动新帅面试筛选！`,
+            `Following a poor run that dropped the club to #${rInfo.rank}, the ${clubEn} board has dismissed ${firedName} with immediate effect and opened interviews for a new head coach.`
+          ),
           paragraphs: [
-            `目前该俱乐部主帅席位正处于空缺状态，您可以前往「俱乐部/生涯 → 跳槽存档」向 ${club.shortName} 董事会递交求职面试！`
+            t(
+              `目前该俱乐部主帅席位正处于空缺状态，您可以前往「俱乐部/生涯 → 跳槽存档」向 ${club.shortName} 董事会递交求职面试！`,
+              `The job is now vacant. Head to Club / Career → Jobs to apply for an interview with ${clubShortEn}.`
+            )
           ],
           relatedClubIds: [club.id],
           category: 'manager',
@@ -756,7 +951,7 @@ export function updateAIClubManagers(state: GameState): void {
           read: false,
           actionTab: 'club',
           actionSubTab: 'career',
-          actionLabel: '查看空缺帅位'
+          actionLabel: t('查看空缺帅位', 'View Job Vacancy')
         });
       }
     }
@@ -772,15 +967,23 @@ export function generateWeeklyJobOffers(state: GameState): void {
   for (const offer of state.jobOffers) {
     if (offer.status === 'pending' && offer.expiresOnDate && state.currentDate > offer.expiresOnDate) {
       offer.status = 'expired';
+      const offerClub = state.clubs[offer.clubId];
+      const offerClubEn = offerClub ? displayClubName(offerClub) : offer.clubName;
       state.news.unshift({
         id: uid('news'),
         date: state.currentDate,
         season: state.season,
-        title: `邀约过期：${offer.clubName} 撤回执教邀请`,
-        subtitle: `30天答复期限已满未作回应`,
-        senderName: `${offer.clubName} 董事会`,
-        senderRole: '人事办公室',
-        body: `由于您在规定一个月期限内未回应 ${offer.clubName} 的执教问询，该邀请已自动作废。`,
+        title: t(
+          `邀约过期：${offer.clubName} 撤回执教邀请`,
+          `Offer Expired: ${offerClubEn} Withdrew Interview Invite`
+        ),
+        subtitle: t(`30天答复期限已满未作回应`, `30-day response window lapsed`),
+        senderName: t(`${offer.clubName} 董事会`, `${offerClubEn} Board`),
+        senderRole: t('人事办公室', 'Executive Office'),
+        body: t(
+          `由于您在规定一个月期限内未回应 ${offer.clubName} 的执教问询，该邀请已自动作废。`,
+          `Because you did not respond within the 30-day window, ${offerClubEn}'s managerial approach has automatically expired.`
+        ),
         relatedClubIds: [offer.clubId],
         category: 'manager',
         read: false
@@ -817,6 +1020,8 @@ export function generateWeeklyJobOffers(state: GameState): void {
 
   const salary = Math.round((target.reputation * 1050 + m.level * 1350) / 500) * 500;
   const leagueName = state.leagues[target.leagueId]?.name ?? `${target.country}顶级联赛`;
+  const leagueEn = displayLeague(state.leagues[target.leagueId] ?? leagueName, getLanguage());
+  const targetEn = displayClubName(target);
   const expiresOnDate = addDays(state.currentDate, 30);
 
   state.jobOffers.unshift({
@@ -831,8 +1036,14 @@ export function generateWeeklyJobOffers(state: GameState): void {
     expiresOnDate,
     isVacancy: target.aiManager?.isVacant,
     reason: target.aiManager?.isVacant
-      ? `${target.name} 帅位空缺，董事会诚邀您参加正式上任面试！`
-      : `${target.name} 高度认可您的带队胜率（${Math.round(winRate * 100)}%），向您抛出橄榄枝（需于1个月内面试答复）！`,
+      ? t(
+          `${target.name} 帅位空缺，董事会诚邀您参加正式上任面试！`,
+          `${targetEn} has a managerial vacancy and invites you for a formal interview!`
+        )
+      : t(
+          `${target.name} 高度认可您的带队胜率（${Math.round(winRate * 100)}%），向您抛出橄榄枝（需于1个月内面试答复）！`,
+          `${targetEn} is impressed by your ${Math.round(winRate * 100)}% win rate and has sent an interview invitation (valid for 30 days)!`
+        ),
     status: 'pending'
   });
 
@@ -840,15 +1051,29 @@ export function generateWeeklyJobOffers(state: GameState): void {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: `帅位邀约：${target.name} 邀请您参加执教面试`,
-    subtitle: `有效期至 ${expiresOnDate}（逾期作废）`,
-    senderName: `${target.name} 董事会`,
-    senderRole: '俱乐部主席',
-    body: `${target.name}（${leagueName}）对您的执教履历十分欣赏，正式发出周薪约 ${formatWage(
-      salary
-    )} 的执教面试邀请。请注意：该邀请仅保留 30 天（${expiresOnDate} 截止）！`,
+    title: t(
+      `帅位邀约：${target.name} 邀请您参加执教面试`,
+      `Job Offer: ${targetEn} Invites You to Interview`
+    ),
+    subtitle: t(
+      `有效期至 ${expiresOnDate}（逾期作废）`,
+      `Valid until ${expiresOnDate}`
+    ),
+    senderName: t(`${target.name} 董事会`, `${targetEn} Board`),
+    senderRole: t('俱乐部主席', 'Club Chairman'),
+    body: t(
+      `${target.name}（${leagueName}）对您的执教履历十分欣赏，正式发出周薪约 ${formatWage(
+        salary
+      )} 的执教面试邀请。请注意：该邀请仅保留 30 天（${expiresOnDate} 截止）！`,
+      `${targetEn} (${leagueEn}) admires your track record and has invited you to interview for a contract worth roughly ${formatWage(
+        salary
+      )}. Note: this invitation expires in 30 days (${expiresOnDate}).`
+    ),
     paragraphs: [
-      `前往「俱乐部/生涯 → 跳槽存档」可开启正式董事会面试，答对俱乐部核心诉求方可通过面试完成签约！`
+      t(
+        `前往「俱乐部/生涯 → 跳槽存档」可开启正式董事会面试，答对俱乐部核心诉求方可通过面试完成签约！`,
+        `Go to Club / Career → Jobs to attend the board interview and address the club's core priorities.`
+      )
     ],
     relatedClubIds: [target.id],
     category: 'manager',
@@ -856,7 +1081,7 @@ export function generateWeeklyJobOffers(state: GameState): void {
     read: false,
     actionTab: 'club',
     actionSubTab: 'career',
-    actionLabel: '前往参加面试'
+    actionLabel: t('前往参加面试', 'Attend Interview')
   });
 }
 
@@ -883,30 +1108,63 @@ export function buildJobInterviewQuestions(state: GameState, targetClubId: strin
     return [...arr.slice(shift), ...arr.slice(0, shift)];
   };
 
+  const targetEn = displayClubName(target);
+  const lgEn = displayLeague(lg ?? '联赛', getLanguage());
+
   const q1Options = orderFor(
     [
       {
         label: isGiant
-          ? '“豪门每季只看重冠军奖杯！我承诺立刻重塑压迫节奏，在联赛与欧冠同时亮剑。”'
+          ? t(
+              '“豪门每季只看重冠军奖杯！我承诺立刻重塑压迫节奏，在联赛与欧冠同时亮剑。”',
+              '"Top clubs demand trophies every season. I will sharpen our pressing and challenge on both league and European fronts immediately."'
+            )
           : underperforming
-            ? '“当前排名未达预期，当务之急是重塑防守站位与更衣室自信，稳住积分走势。”'
-            : '“依托既有核心阵容稳步提升技战术细节，将目标锁定在欧战/前四集团。”',
+            ? t(
+                '“当前排名未达预期，当务之急是重塑防守站位与更衣室自信，稳住积分走势。”',
+                '"Our position is below expectations. First priority is restoring defensive shape and dressing-room belief to stabilize results."'
+              )
+            : t(
+                '“依托既有核心阵容稳步提升技战术细节，将目标锁定在欧战/前四集团。”',
+                '"Build on our core squad with sharper tactical detail and push for European qualification / the top four."'
+              ),
         scoreDelta: 15,
-        feedback: '精准切中俱乐部当前排位处境与股东诉求，主席团频频颔首！'
+        feedback: t(
+          '精准切中俱乐部当前排位处境与股东诉求，主席团频频颔首！',
+          'Directly hits the club\'s current situation and board expectations. The chairman nods in approval!'
+        )
       },
       {
-        label: '“把重心放在大面积出售老将、全部推倒重建成U21青年军。”',
+        label: t(
+          '“把重心放在大面积出售老将、全部推倒重建成U21青年军。”',
+          '"Sell off the senior players and completely rebuild around a U21 squad."'
+        ),
         scoreDelta: isGiant ? -14 : 6,
         feedback: isGiant
-          ? '豪门股东不愿为了漫长重建牺牲即战力与下季欧冠席位。'
-          : '对中下游球队具有一定长期逻辑，但过渡阵痛风险仍存。'
+          ? t(
+              '豪门股东不愿为了漫长重建牺牲即战力与下季欧冠席位。',
+              'The board won\'t sacrifice immediate competitiveness and Champions League qualification for a lengthy rebuild.'
+            )
+          : t(
+              '对中下游球队具有一定长期逻辑，但过渡阵痛风险仍存。',
+              'Reasonable long-term logic for a mid-table side, though transitional risk remains.'
+            )
       },
       {
         label: isGiant
-          ? '“球队目前需要几年温和过渡，先确保不掉出前八就行。”'
-          : '“短期内先看夏窗给多少引援资金，有大牌球星再谈战绩指标。”',
+          ? t(
+              '“球队目前需要几年温和过渡，先确保不掉出前八就行。”',
+              '"The squad needs a few calm transition years—just staying in the top eight is fine for now."'
+            )
+          : t(
+              '“短期内先看夏窗给多少引援资金，有大牌球星再谈战绩指标。”',
+              '"Let\'s wait and see how much transfer budget we get this summer before setting targets."'
+            ),
         scoreDelta: -15,
-        feedback: '董事会认为这种表态缺乏豪门/强队主帅应有的担当与进取心。'
+        feedback: t(
+          '董事会认为这种表态缺乏豪门/强队主帅应有的担当与进取心。',
+          'The board feels this answer lacks the ambition and accountability expected of a head coach.'
+        )
       }
     ],
     1
@@ -915,19 +1173,37 @@ export function buildJobInterviewQuestions(state: GameState, targetClubId: strin
   const q2Options = orderFor(
     [
       {
-        label: '“全面分析现有骨干的技术特长，在保持传控/反击平衡中逐步推进微调。”',
+        label: t(
+          '“全面分析现有骨干的技术特长，在保持传控/反击平衡中逐步推进微调。”',
+          '"Assess our key players\' strengths and gradually refine our balance between possession and transitions."'
+        ),
         scoreDelta: 13,
-        feedback: '因材施教、稳中求变的务实态度获得技术总监高度评价。'
+        feedback: t(
+          '因材施教、稳中求变的务实态度获得技术总监高度评价。',
+          'A pragmatic, tailored approach—the sporting director is clearly impressed.'
+        )
       },
       {
-        label: '“更衣室若有核心球员不适应我的固定打法，我支持将其立即清洗离队。”',
+        label: t(
+          '“更衣室若有核心球员不适应我的固定打法，我支持将其立即清洗离队。”',
+          '"If any star player doesn\'t fit my rigid system, I would move them on immediately."'
+        ),
         scoreDelta: -13,
-        feedback: '管理层担忧刚上任就激化队内大牌矛盾，带来不必要的更衣室失控风险。'
+        feedback: t(
+          '管理层担忧刚上任就激化队内大牌矛盾，带来不必要的更衣室失控风险。',
+          'Management worries that alienating senior players on day one risks losing the dressing room.'
+        )
       },
       {
-        label: '“着重提升训练强度与定位球得分效率，利用现有青训小将激活竞争氛围。”',
+        label: t(
+          '“着重提升训练强度与定位球得分效率，利用现有青训小将激活竞争氛围。”',
+          '"Raise training intensity, sharpen set pieces, and use academy prospects to spark competition."'
+        ),
         scoreDelta: 11,
-        feedback: '训练精细化与内部良性竞争理念符合现代管理标准。'
+        feedback: t(
+          '训练精细化与内部良性竞争理念符合现代管理标准。',
+          'Detailed training standards and healthy internal competition align well with modern management.'
+        )
       }
     ],
     2
@@ -937,24 +1213,51 @@ export function buildJobInterviewQuestions(state: GameState, targetClubId: strin
     [
       {
         label: isCashTight
-          ? '“理解俱乐部现阶段财政审慎立场，我将依托球探网络主攻高性价比免签与租借。”'
-          : '“在既定预算框架内精准补强关键短板位置，绝不盲目制造高薪长约负担。”',
+          ? t(
+              '“理解俱乐部现阶段财政审慎立场，我将依托球探网络主攻高性价比免签与租借。”',
+              '"I respect the club\'s financial prudence and will use scouting to target smart free transfers and loans."'
+            )
+          : t(
+              '“在既定预算框架内精准补强关键短板位置，绝不盲目制造高薪长约负担。”',
+              '"Make targeted additions within the agreed budget without saddling the club with bloated contracts."'
+            ),
         scoreDelta: 14,
         feedback: isCashTight
-          ? '雪中送炭的财务自律表态令财政主管深感安心！'
-          : '财务健康与引援精准并重的理念通过审核。'
+          ? t(
+              '雪中送炭的财务自律表态令财政主管深感安心！',
+              'A welcome show of fiscal discipline—the finance director looks visibly relieved!'
+            )
+          : t(
+              '财务健康与引援精准并重的理念通过审核。',
+              'Balanced focus on financial health and smart recruitment earns board approval.'
+            )
       },
       {
-        label: '“至少需要追加 50% 转会预算并打破顶薪限制，否则很难应对多线竞争。”',
+        label: t(
+          '“至少需要追加 50% 转会预算并打破顶薪限制，否则很难应对多线竞争。”',
+          '"We need at least 50% more transfer budget and a higher wage ceiling to compete on all fronts."'
+        ),
         scoreDelta: isCashTight ? -20 : -11,
         feedback: isCashTight
-          ? '在账面资金吃紧时强行要求巨额预算，直接触碰了董事会财政红线！'
-          : '要求额外破格支出令董事会对成本把控存疑。'
+          ? t(
+              '在账面资金吃紧时强行要求巨额预算，直接触碰了董事会财政红线！',
+              'Demanding massive spending when cash is tight crosses the board\'s red line!'
+            )
+          : t(
+              '要求额外破格支出令董事会对成本把控存疑。',
+              'Asking for extra unbudgeted funds raises doubts about cost control.'
+            )
       },
       {
-        label: '“转会大权可与体育总监共享评估清单，高溢价目标由董事会共同拍板。”',
+        label: t(
+          '“转会大权可与体育总监共享评估清单，高溢价目标由董事会共同拍板。”',
+          '"Share recruitment shortlists with the Sporting Director and sign off on premium targets jointly with the board."'
+        ),
         scoreDelta: 9,
-        feedback: '开放透明的团队协作意愿得到了管理层加分。'
+        feedback: t(
+          '开放透明的团队协作意愿得到了管理层加分。',
+          'Openness to collaborative decision-making earns solid marks from the board.'
+        )
       }
     ],
     3
@@ -962,18 +1265,27 @@ export function buildJobInterviewQuestions(state: GameState, targetClubId: strin
 
   return [
     {
-      topic: '竞技处境与赛季定位',
-      question: `${target.name} 主席直面发问：“目前球队暂居 ${lg?.name ?? '联赛'} 第 ${targetRank} 名，若由您执掌教鞭，如何破局定调？”`,
+      topic: t('竞技处境与赛季定位', 'Sporting Position & Ambition'),
+      question: t(
+        `${target.name} 主席直面发问：“目前球队暂居 ${lg?.name ?? '联赛'} 第 ${targetRank} 名，若由您执掌教鞭，如何破局定调？”`,
+        `The ${targetEn} chairman asks directly: "We currently sit #${targetRank} in ${lgEn}. How would you set the tone if appointed?"`
+      ),
       options: q1Options
     },
     {
-      topic: '技战术哲学与更衣室权威',
-      question: `体育总监追问：“接手一支拥有多名鲜明个性球员的更衣室，您会如何平衡成绩与更衣室秩序？”`,
+      topic: t('技战术哲学与更衣室权威', 'Tactics & Dressing Room Authority'),
+      question: t(
+        `体育总监追问：“接手一支拥有多名鲜明个性球员的更衣室，您会如何平衡成绩与更衣室秩序？”`,
+        `The sporting director follows up: "Inheriting a dressing room full of big personalities, how do you balance results with harmony?"`
+      ),
       options: q2Options
     },
     {
-      topic: '财政红线与引援操盘',
-      question: `财务总监最后核实：“当前俱乐部可批复引援预算约 ${formatMoney(target.transferBudget)}，您对预算红线持何态度？”`,
+      topic: t('财政红线与引援操盘', 'Financial Discipline & Transfers'),
+      question: t(
+        `财务总监最后核实：“当前俱乐部可批复引援预算约 ${formatMoney(target.transferBudget)}，您对预算红线持何态度？”`,
+        `The finance director confirms: "Our transfer budget stands around ${formatMoney(target.transferBudget)}. What is your stance on spending limits?"`
+      ),
       options: q3Options
     }
   ];
@@ -988,7 +1300,8 @@ export function evaluateClubInterview(
 ): { passed: boolean; score: number; message: string; salary: number } {
   const target = state.clubs[targetClubId];
   const m = state.manager;
-  if (!target) return { passed: false, score: 0, message: '未找到目标俱乐部。', salary: 0 };
+  if (!target) return { passed: false, score: 0, message: t('未找到目标俱乐部。', 'Target club not found.'), salary: 0 };
+  const targetEn = displayClubName(target);
 
   const switchCooldown = getJobSwitchCooldownRemaining(state);
   if (switchCooldown > 0) {
@@ -996,7 +1309,10 @@ export function evaluateClubInterview(
       passed: false,
       score: 0,
       salary: 0,
-      message: `跳槽冷却期限制：您刚履新不久，职业合约条款要求至少执教满 ${JOB_SWITCH_COOLDOWN_DAYS} 天方可再度换队（尚余 ${switchCooldown} 天）。`
+      message: t(
+        `跳槽冷却期限制：您刚履新不久，职业合约条款要求至少执教满 ${JOB_SWITCH_COOLDOWN_DAYS} 天方可再度换队（尚余 ${switchCooldown} 天）。`,
+        `Job-switch cooldown: contract terms require at least ${JOB_SWITCH_COOLDOWN_DAYS} days in your current role before moving again (${switchCooldown} day(s) left).`
+      )
     };
   }
 
@@ -1012,7 +1328,7 @@ export function evaluateClubInterview(
       passed: false,
       score: 0,
       salary: 0,
-      message: elig.reason ?? '执教资质或个人声望尚未达到该俱乐部准入标准。'
+      message: elig.reason ?? t('执教资质或个人声望尚未达到该俱乐部准入标准。', 'Your coaching credentials or reputation do not yet meet this club\'s requirements.')
     };
   }
 
@@ -1023,7 +1339,10 @@ export function evaluateClubInterview(
         passed: false,
         score: 0,
         salary: 0,
-        message: `${target.name} 董事会短期内拒绝再次面试，需等待 ${60 - gap} 天后方可重新申请。`
+        message: t(
+          `${target.name} 董事会短期内拒绝再次面试，需等待 ${60 - gap} 天后方可重新申请。`,
+          `The ${targetEn} board declined another interview for now. Please wait ${60 - gap} day(s) to reapply.`
+        )
       };
     }
   }
@@ -1063,16 +1382,23 @@ export function evaluateClubInterview(
       passed: false,
       score: Math.round(score),
       salary: 0,
-      message: `面试未通过（综合评分 ${Math.round(score)}/${requiredScore}）！${target.name} 认为你当前声望（${m.reputation}）或执教理念尚不足以驾驭该队，60天内不再受理申请。`
+      message: t(
+        `面试未通过（综合评分 ${Math.round(score)}/${requiredScore}）！${target.name} 认为你当前声望（${m.reputation}）或执教理念尚不足以驾驭该队，60天内不再受理申请。`,
+        `Interview unsuccessful (score ${Math.round(score)}/${requiredScore}). ${targetEn} feels your reputation (${m.reputation}) or philosophy is not yet the right fit. You may reapply in 60 days.`
+      )
     };
   }
 
   if (!m.sacked && !offerId && m.clubHistory.length === 1 && m.matchesManaged < 3 && daysBetween(state.seasonStartDate, state.currentDate) < 30) {
+    const curClub = state.clubs[state.userClubId];
     return {
       passed: false,
       score: Math.round(score),
       salary: 0,
-      message: `刚签约 ${state.clubs[state.userClubId]?.shortName ?? '本队'} 不满 30 天且尚未率队出战3场正式比赛，对方董事会对短期忠诚度心存顾虑，暂缓发出一纸邀约。`
+      message: t(
+        `刚签约 ${curClub?.shortName ?? '本队'} 不满 30 天且尚未率队出战3场正式比赛，对方董事会对短期忠诚度心存顾虑，暂缓发出一纸邀约。`,
+        `Having been at ${curClub ? displayClubName(curClub, true) : 'your club'} for under 30 days with fewer than 3 official matches, the board questioned your commitment and paused the offer.`
+      )
     };
   }
 
@@ -1084,7 +1410,10 @@ export function evaluateClubInterview(
     passed: true,
     score: Math.round(score),
     salary: Math.max(salary, 14_000),
-    message: `面试高分通过（${Math.round(score)}分）！${res.message}`
+    message: t(
+      `面试高分通过（${Math.round(score)}分）！${res.message}`,
+      `Interview passed (${Math.round(score)} pts)! ${res.message}`
+    )
   };
 }
 
@@ -1095,14 +1424,17 @@ export function switchClubJob(
   years = 3
 ): { ok: boolean; message: string } {
   const newClub = state.clubs[targetClubId];
-  if (!newClub) return { ok: false, message: '未找到目标俱乐部。' };
-  if (targetClubId === state.userClubId) return { ok: false, message: '您已在执教该俱乐部。' };
+  if (!newClub) return { ok: false, message: t('未找到目标俱乐部。', 'Target club not found.') };
+  if (targetClubId === state.userClubId) return { ok: false, message: t('您已在执教该俱乐部。', 'You already manage this club.') };
 
   const switchCooldown = getJobSwitchCooldownRemaining(state);
   if (switchCooldown > 0) {
     return {
       ok: false,
-      message: `跳槽冷却期中：刚完成换帅履新不久，需间隔 ${JOB_SWITCH_COOLDOWN_DAYS} 天才可再次跳槽（尚余 ${switchCooldown} 天）。`
+      message: t(
+        `跳槽冷却期中：刚完成换帅履新不久，需间隔 ${JOB_SWITCH_COOLDOWN_DAYS} 天才可再次跳槽（尚余 ${switchCooldown} 天）。`,
+        `Job-switch cooldown active: you must wait ${JOB_SWITCH_COOLDOWN_DAYS} days between moves (${switchCooldown} day(s) remaining).`
+      )
     };
   }
 
@@ -1156,22 +1488,37 @@ export function switchClubJob(
     else if (offer.status === 'pending') offer.status = 'rejected';
   }
 
+  const newClubEn = displayClubName(newClub);
+  const newClubShortEn = displayClubName(newClub, true);
+  const oldClubEn = oldClub ? displayClubName(oldClub) : '';
   state.news.unshift({
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: `官宣履新：${m.name} 通过面试正式接手 ${newClub.name}！`,
-    subtitle: `${newClub.city} · ${newClub.stadiumName}`,
-    senderName: `${newClub.shortName} 官方新闻官`,
-    senderRole: '官方公告',
-    body: `离开 ${oldClub.name} 后，${m.name} 通过董事会严格面试，正式签约成为 ${newClub.name} 主教练，周薪 ${formatWage(salary)}，转会预算 ${formatMoney(newClub.transferBudget)}！`,
+    title: t(
+      `官宣履新：${m.name} 通过面试正式接手 ${newClub.name}！`,
+      `Official Appointment: ${m.name} Takes Over at ${newClubEn}!`
+    ),
+    subtitle: t(
+      `${newClub.city} · ${newClub.stadiumName}`,
+      `${displayStadium(newClub.stadiumName, getLanguage())}`
+    ),
+    senderName: t(`${newClub.shortName} 官方新闻官`, `${newClubShortEn} Press Office`),
+    senderRole: t('官方公告', 'Official Announcement'),
+    body: t(
+      `离开 ${oldClub.name} 后，${m.name} 通过董事会严格面试，正式签约成为 ${newClub.name} 主教练，周薪 ${formatWage(salary)}，转会预算 ${formatMoney(newClub.transferBudget)}！`,
+      `After leaving ${oldClubEn}, ${m.name} has passed the board interview and signed as head coach of ${newClubEn} on ${formatWage(salary)} with a ${formatMoney(newClub.transferBudget)} transfer budget!`
+    ),
     relatedClubIds: [newClub.id, oldClub.id],
     category: 'manager',
     importance: 'breaking',
     read: false
   });
 
-  return { ok: true, message: `签约成功！欢迎来到 ${newClub.name}！` };
+  return {
+    ok: true,
+    message: t(`签约成功！欢迎来到 ${newClub.name}！`, `Contract signed! Welcome to ${newClubEn}!`)
+  };
 }
 
 export function applyForClubVacancy(
@@ -1180,7 +1527,7 @@ export function applyForClubVacancy(
 ): { ok: boolean; message: string } {
   // Fallback direct path for programmatic checks; UI opens full JobInterviewModal!
   const target = state.clubs[targetClubId];
-  if (!target) return { ok: false, message: '未找到目标俱乐部。' };
+  if (!target) return { ok: false, message: t('未找到目标俱乐部。', 'Target club not found.') };
   const qs = buildJobInterviewQuestions(state, targetClubId);
   const bestAnswers = qs.map((q) => {
     let bestIdx = 0;
@@ -1198,9 +1545,16 @@ export function rejectJobOffer(
   offerId: string
 ): { ok: boolean; message: string } {
   const offer = state.jobOffers.find((j) => j.id === offerId && j.status === 'pending');
-  if (!offer) return { ok: false, message: '该执教邀请已失效或不存在。' };
+  if (!offer) return { ok: false, message: t('该执教邀请已失效或不存在。', 'This job offer is no longer valid.') };
   offer.status = 'rejected';
-  return { ok: true, message: `已礼貌婉拒 ${offer.clubName} 的执教面试邀请。` };
+  const offerClub = state.clubs[offer.clubId];
+  return {
+    ok: true,
+    message: t(
+      `已礼貌婉拒 ${offer.clubName} 的执教面试邀请。`,
+      `Politely declined the interview invitation from ${offerClub ? displayClubName(offerClub) : offer.clubName}.`
+    )
+  };
 }
 
 /**
@@ -1210,6 +1564,8 @@ export function evaluateBoardJobSecurity(state: GameState): void {
   const userClub = state.clubs[state.userClubId];
   const m = state.manager;
   if (m.sacked || m.matchesManaged < 8) return;
+  const clubEn = displayClubName(userClub);
+  const clubShortEn = displayClubName(userClub, true);
 
   if (userClub.boardConfidence <= 22) {
     m.sacked = true;
@@ -1230,13 +1586,25 @@ export function evaluateBoardJobSecurity(state: GameState): void {
       id: uid('news'),
       date: state.currentDate,
       season: state.season,
-      title: `🚨 官方解雇声明：${userClub.name} 解除 ${m.name} 主帅职务！`,
-      subtitle: `董事会信任度跌破底线 (${userClub.boardConfidence}%)`,
-      senderName: `${userClub.shortName} 俱乐部董事会`,
-      senderRole: '俱乐部主席',
-      body: `鉴于球队近期战绩持续低迷且未能实现既定赛程目标，董事会痛苦地决定终止与 ${m.name} 的执教合同。`,
+      title: t(
+        `🚨 官方解雇声明：${userClub.name} 解除 ${m.name} 主帅职务！`,
+        `🚨 Official Statement: ${clubEn} Sack Manager ${m.name}!`
+      ),
+      subtitle: t(
+        `董事会信任度跌破底线 (${userClub.boardConfidence}%)`,
+        `Board confidence collapsed (${userClub.boardConfidence}%)`
+      ),
+      senderName: t(`${userClub.shortName} 俱乐部董事会`, `${clubShortEn} Board`),
+      senderRole: t('俱乐部主席', 'Club Chairman'),
+      body: t(
+        `鉴于球队近期战绩持续低迷且未能实现既定赛程目标，董事会痛苦地决定终止与 ${m.name} 的执教合同。`,
+        `Following a prolonged slump and failure to meet agreed objectives, the board has regrettably terminated ${m.name}'s contract.`
+      ),
       paragraphs: [
-        `请前往「俱乐部/生涯 → 跳槽存档」向空缺帅位或次级/中游俱乐部递交求职，重新开启东山再起之路！`
+        t(
+          `请前往「俱乐部/生涯 → 跳槽存档」向空缺帅位或次级/中游俱乐部递交求职，重新开启东山再起之路！`,
+          `Visit Club / Career → Jobs to apply for open vacancies and rebuild your managerial career.`
+        )
       ],
       relatedClubIds: [userClub.id],
       category: 'board',
@@ -1244,7 +1612,7 @@ export function evaluateBoardJobSecurity(state: GameState): void {
       read: false,
       actionTab: 'club',
       actionSubTab: 'career',
-      actionLabel: '重新应聘新东家'
+      actionLabel: t('重新应聘新东家', 'Apply for a New Club')
     });
     return;
   }
@@ -1256,11 +1624,20 @@ export function evaluateBoardJobSecurity(state: GameState): void {
       id: uid('news'),
       date: state.currentDate,
       season: state.season,
-      title: `⚠️ 董事会最后通牒：${userClub.shortName} 主帅席位岌岌可危！`,
-      subtitle: `信任度 ${userClub.boardConfidence}% · 急需用胜利扭转颓势`,
-      senderName: `${userClub.shortName} 董事会主席`,
-      senderRole: '高层通牒',
-      body: `主席已公开表态要求球队在未来数轮必须迅速抢分，否则将不得不启动换帅预案！请立即调整战术与更衣室士气。`,
+      title: t(
+        `⚠️ 董事会最后通牒：${userClub.shortName} 主帅席位岌岌可危！`,
+        `⚠️ Board Ultimatum: Your Job at ${clubShortEn} Is on the Line!`
+      ),
+      subtitle: t(
+        `信任度 ${userClub.boardConfidence}% · 急需用胜利扭转颓势`,
+        `Confidence ${userClub.boardConfidence}% · Urgent wins needed`
+      ),
+      senderName: t(`${userClub.shortName} 董事会主席`, `${clubShortEn} Chairman`),
+      senderRole: t('高层通牒', 'Board Ultimatum'),
+      body: t(
+        `主席已公开表态要求球队在未来数轮必须迅速抢分，否则将不得不启动换帅预案！请立即调整战术与更衣室士气。`,
+        `The chairman has publicly demanded an immediate upturn in results over the coming fixtures or a managerial change will follow. Adjust tactics and lift morale now.`
+      ),
       relatedClubIds: [userClub.id],
       category: 'board',
       importance: 'breaking',
@@ -1272,11 +1649,20 @@ export function evaluateBoardJobSecurity(state: GameState): void {
       id: uid('news'),
       date: state.currentDate,
       season: state.season,
-      title: `董事会内部警示：管理层对近期走势表达关切`,
-      subtitle: `信任度滑落至 ${userClub.boardConfidence}%`,
-      senderName: `${userClub.shortName} 体育总监`,
-      senderRole: '高层沟通',
-      body: `俱乐部高层近期开会评估了「${userClub.boardObjective}」完成进度，提醒您留意球员体能伤病与关键场次拿分效率。`,
+      title: t(
+        `董事会内部警示：管理层对近期走势表达关切`,
+        `Board Warning: Concerns Raised Over Recent Form`
+      ),
+      subtitle: t(
+        `信任度滑落至 ${userClub.boardConfidence}%`,
+        `Confidence dropped to ${userClub.boardConfidence}%`
+      ),
+      senderName: t(`${userClub.shortName} 体育总监`, `${clubShortEn} Sporting Director`),
+      senderRole: t('高层沟通', 'Board Check-In'),
+      body: t(
+        `俱乐部高层近期开会评估了「${userClub.boardObjective}」完成进度，提醒您留意球员体能伤病与关键场次拿分效率。`,
+        `Senior leadership reviewed progress toward our season objective and urged sharper fitness management and results in key fixtures.`
+      ),
       relatedClubIds: [userClub.id],
       category: 'board',
       read: false
@@ -1293,10 +1679,10 @@ export function answerPressConference(
 ): { ok: boolean; message: string } {
   const item = state.news.find((n) => n.id === newsId);
   if (!item || !item.pressChoices || item.pressAnsweredIndex !== undefined) {
-    return { ok: false, message: '该采访已结束。' };
+    return { ok: false, message: t('该采访已结束。', 'This press conference has already ended.') };
   }
   const choice = item.pressChoices[choiceIndex];
-  if (!choice) return { ok: false, message: '无效选项。' };
+  if (!choice) return { ok: false, message: t('无效选项。', 'Invalid choice.') };
 
   item.pressAnsweredIndex = choiceIndex;
   item.read = true;
@@ -1312,5 +1698,8 @@ export function answerPressConference(
     }
   }
 
-  return { ok: true, message: `发布会回应已发布：${choice.effectText}` };
+  return {
+    ok: true,
+    message: t(`发布会回应已发布：${choice.effectText}`, `Press response delivered: ${choice.effectText}`)
+  };
 }

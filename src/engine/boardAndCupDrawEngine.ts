@@ -8,7 +8,8 @@ import type {
 } from '../types/game';
 import { getCupDates, sortStandings } from './scheduler';
 import { clamp, formatChineseDate, formatMoney, uid } from './utils';
-import { t } from '../i18n';
+import { displayClubName, t } from '../i18n';
+import { displayLeague } from '../i18n/gameLabels';
 
 const CUP_ROUND_LABELS: Record<number, string> = {
   1: '32强',
@@ -17,6 +18,23 @@ const CUP_ROUND_LABELS: Record<number, string> = {
   4: '半决赛',
   5: '决赛'
 };
+
+const CUP_ROUND_LABELS_EN: Record<number, string> = {
+  1: 'Round of 32',
+  2: 'Round of 16',
+  3: 'Quarter-Finals',
+  4: 'Semi-Finals',
+  5: 'Final'
+};
+
+function getCupEn(cupId: string, zhName: string): string {
+  const mapped = displayLeague(cupId, 'en');
+  return mapped !== cupId ? mapped : zhName;
+}
+
+function getRoundNameEn(round: number): string {
+  return CUP_ROUND_LABELS_EN[round] ?? `Round ${round}`;
+}
 
 export function recalibrateWindowTransferBudgets(
   state: GameState,
@@ -80,7 +98,7 @@ export function recalibrateWindowTransferBudgets(
             `联赛第 ${rank} 名 · 财务状态 ${club.balance >= 0 ? '稳健' : '偏紧'}`,
             `League #${rank} · Finances ${club.balance >= 0 ? 'healthy' : 'tight'}`
           ),
-          senderName: t(`${club.shortName} 董事会主席`, `${club.shortName} Chairman`),
+          senderName: t(`${club.shortName} 董事会主席`, `${displayClubName(club, true)} Chairman`),
           senderRole: t('转会预算评估委员会', 'Transfer Budget Committee'),
           body: t(
             `冬窗开启在即，董事会综合考量球队当前联赛第 ${rank} 名走势、账面现金 ${formatMoney(club.balance)} 及俱乐部声望（${club.reputation}），正式将冬窗可用转会预算调整为 ${formatMoney(adjusted)}（较此前${diff >= 0 ? `追加 +${formatMoney(diff)}` : `微调 ${formatMoney(diff)}`}）。`,
@@ -120,7 +138,7 @@ export function recalibrateWindowTransferBudgets(
             `综合上季战绩、声望 ${club.reputation} 与现金流核定`,
             `Based on last season, reputation ${club.reputation} and cash flow`
           ),
-          senderName: t(`${club.shortName} 董事会`, `${club.shortName} Board`),
+          senderName: t(`${club.shortName} 董事会`, `${displayClubName(club, true)} Board`),
           senderRole: t('赛季预算规划部', 'Season Budget Planning'),
           body: t(
             `夏季转会窗前，董事会结合上赛季排名与商业营收情况，正式批复本赛季夏窗初始转会预算 ${formatMoney(club.transferBudget)}，周薪预算池 ${formatMoney(club.wageBudget)}/周，球员出售默认留成 ${club.budgetPools?.transferSharePct ?? 75}%。`,
@@ -158,6 +176,8 @@ export function triggerBoardMeeting(
   }
 
   const league = state.leagues[club.leagueId];
+  const leagueEn = league ? displayLeague(league, 'en') : 'league';
+  const clubFullEn = displayClubName(club, false);
   const sorted = league ? sortStandings(Object.values(state.standings[league.id] ?? {})) : [];
   const rankIdx = sorted.findIndex((r) => r.clubId === club.id);
   const currentRank = rankIdx >= 0 ? rankIdx + 1 : undefined;
@@ -178,7 +198,7 @@ export function triggerBoardMeeting(
         ),
         objectiveText: t(
           isTopClub ? `夺取${league?.name ?? '联赛'}冠军并冲击欧冠奖杯` : `力争${league?.name ?? '联赛'}前四 / 升级附加赛资格`,
-          isTopClub ? `Win the ${league?.name ?? 'league'} title and challenge for European trophies` : `Target top-4 / playoff qualification in the ${league?.name ?? 'league'}`
+          isTopClub ? `Win the ${leagueEn} title and challenge for European trophies` : `Target top-4 / playoff qualification in the ${leagueEn}`
         ),
         confidenceDelta: 2,
         budgetDelta: extraBud,
@@ -199,7 +219,7 @@ export function triggerBoardMeeting(
       {
         id: 'youth_project',
         label: t('主打青训提拔与长期建队，请求降低短期排位压力', 'Prioritise youth development and long-term building, request lower short-term pressure'),
-        objectiveText: t(`确保${league?.name ?? '联赛'}中上游稳固并着力培养年轻球员`, `Secure a solid mid-table finish in the ${league?.name ?? 'league'} while focusing on young players`),
+        objectiveText: t(`确保${league?.name ?? '联赛'}中上游稳固并着力培养年轻球员`, `Secure a solid mid-table finish in the ${leagueEn} while focusing on young players`),
         confidenceDelta: 6,
         budgetDelta: -Math.round(extraBud * 0.4),
         feedbackText: t('董事会认同长远发展策略，容忍度提高（信心 +6%），部分预算转向青训储备。', 'The board support the long-term vision. Tolerance increased (+6%) with some budget shifted to youth.')
@@ -210,9 +230,9 @@ export function triggerBoardMeeting(
       phase,
       season: state.season,
       title: t(`🏛️ ${state.season}/${String(state.season + 1).slice(-2)} 季前董事会战略目标会议`, `🏛️ ${state.season}/${String(state.season + 1).slice(-2)} Pre-Season Board Meeting`),
-      subtitle: t(`${club.name} 董事局要求主教练出席，正式核定本赛季核心考评目标`, `${club.name} board require your presence to confirm this season's key objectives`),
+      subtitle: t(`${club.name} 董事局要求主教练出席，正式核定本赛季核心考评目标`, `${clubFullEn} board require your presence to confirm this season's key objectives`),
       agendaItems: [
-        t(`核定本赛季「${league?.name ?? '联赛'}」与杯赛战绩要求`, `Set ${league?.name ?? 'league'} and cup targets for the season`),
+        t(`核定本赛季「${league?.name ?? '联赛'}」与杯赛战绩要求`, `Set ${leagueEn} and cup targets for the season`),
         t(`审议夏窗可用预算（${formatMoney(club.transferBudget)}）与薪资结构`, `Review summer budget (${formatMoney(club.transferBudget)}) and wage structure`),
         t('明确主教练首季/新季执教红线与长远青训规划', 'Define first-season red lines and long-term youth plan')
       ],
@@ -234,7 +254,7 @@ export function triggerBoardMeeting(
       title: t(`🏛️ ${state.season}/${String(state.season + 1).slice(-2)} 季中半程评估董事会`, `🏛️ ${state.season}/${String(state.season + 1).slice(-2)} Mid-Season Board Review`),
       subtitle: t('赛程过半 · 必席会议：汇报半程排名与冬窗抢分对策', 'Halfway point · Mandatory meeting: review position and winter plans'),
       agendaItems: [
-        t(`半程战绩复盘：目前位列 ${league?.name ?? '联赛'} 第 ${currentRank ?? '-'} 名（胜率 ${winRate}%）`, `Mid-season review: currently #${currentRank ?? '-'} in the ${league?.name ?? 'league'} (${winRate}% win rate)`),
+        t(`半程战绩复盘：目前位列 ${league?.name ?? '联赛'} 第 ${currentRank ?? '-'} 名（胜率 ${winRate}%）`, `Mid-season review: currently #${currentRank ?? '-'} in the ${leagueEn} (${winRate}% win rate)`),
         t(`原定核心目标对照：「${club.boardObjective}」`, `Progress against original objective: "${club.boardObjective}"`),
         t('核定下半程冬窗补强方向与教练组支持度', 'Agree winter window plans and coaching support level')
       ],
@@ -286,7 +306,7 @@ export function triggerBoardMeeting(
       title: t(`🏛️ ${state.season}/${String(state.season + 1).slice(-2)} 赛季末总结与问责董事会`, `🏛️ ${state.season}/${String(state.season + 1).slice(-2)} End-of-Season Board Review`),
       subtitle: t('收官复盘 · 必席会议：总评目标达成度并核定来年规划', 'Season review · Mandatory meeting: assess targets and plan next year'),
       agendaItems: [
-        t(`最终排名总结：${league?.name ?? '联赛'} 第 ${currentRank ?? '-'} 名（${row?.points ?? 0} 分）`, `Final ranking: #${currentRank ?? '-'} in the ${league?.name ?? 'league'} (${row?.points ?? 0} pts)`),
+        t(`最终排名总结：${league?.name ?? '联赛'} 第 ${currentRank ?? '-'} 名（${row?.points ?? 0} 分）`, `Final ranking: #${currentRank ?? '-'} in the ${leagueEn} (${row?.points ?? 0} pts)`),
         t(`对照既定目标「${club.boardObjective}」评定达标等级`, `Assess achievement against the objective "${club.boardObjective}"`),
         t('拍板主教练留任信心度与休赛期筹备方向', 'Decide manager confidence and off-season direction')
       ],
@@ -381,7 +401,7 @@ export function attendBoardMeeting(
     season: state.season,
     title: t(`📝 会议纪要：${session.title} 已圆满结束`, `📝 Minutes: ${session.title} concluded`),
     subtitle: t(`主帅表态：「${opt.label}」`, `Manager response: "${opt.label}"`),
-    senderName: t(`${club.shortName} 董事会秘书处`, `${club.shortName} Board Secretariat`),
+    senderName: t(`${club.shortName} 董事会秘书处`, `${displayClubName(club, true)} Board Secretariat`),
     senderRole: t('会议决议存档', 'Meeting Resolution'),
     body: t(
       `${opt.feedbackText} 当前最新目标：「${club.boardObjective}」，董事会信心度 ${club.boardConfidence}%。`,
@@ -410,7 +430,10 @@ export function createDomesticCupDraw(
   }
 ): DomesticCupDrawState {
   state.domesticCupDraws ??= {};
-  const roundName = CUP_ROUND_LABELS[opts.round] ?? `第${opts.round}轮`;
+  const roundName = t(
+    CUP_ROUND_LABELS[opts.round] ?? `第${opts.round}轮`,
+    getRoundNameEn(opts.round)
+  );
   const raw = [...opts.teams].slice(0, opts.round === 1 ? 32 : opts.teams.length);
   const evenCount = raw.length - (raw.length % 2);
   const shuffled = raw.slice(0, evenCount).sort(() => Math.random() - 0.5);
@@ -432,11 +455,13 @@ export function createDomesticCupDraw(
 
 function finalizeDomesticCupDraw(state: GameState, draw: DomesticCupDrawState): void {
   draw.completed = true;
+  const cupEn = getCupEn(draw.cupId, draw.cupName);
+  const roundEn = getRoundNameEn(draw.round);
   const newFixtures: Fixture[] = draw.pairs.map((p) => ({
     id: uid('cup'),
     competitionType: 'cup',
     competitionId: draw.cupId,
-    competitionName: `${draw.cupName} ${draw.roundName}`,
+    competitionName: t(`${draw.cupName} ${draw.roundName}`, `${cupEn} ${roundEn}`),
     round: draw.round,
     date: draw.matchDate,
     homeClubId: p.homeClubId,
@@ -451,17 +476,23 @@ function finalizeDomesticCupDraw(state: GameState, draw: DomesticCupDrawState): 
   if (userFx) {
     const oppId = userFx.homeClubId === state.userClubId ? userFx.awayClubId : userFx.homeClubId;
     const opp = state.clubs[oppId];
+    const userClub = state.clubs[state.userClubId];
+    const oppShortEn = opp ? displayClubName(opp, true) : '';
+    const oppFullEn = opp ? displayClubName(opp, false) : 'opponent';
     state.news.unshift({
       id: uid('news'),
       date: state.currentDate,
       season: state.season,
-      title: t(`🏆 ${draw.cupName} ${draw.roundName} 抽签揭晓：迎战 ${opp?.shortName ?? ''}`, `🏆 ${draw.cupName} ${draw.roundName} draw: vs ${opp?.shortName ?? ''}`),
+      title: t(
+        `🏆 ${draw.cupName} ${draw.roundName} 抽签揭晓：迎战 ${opp?.shortName ?? ''}`,
+        `🏆 ${cupEn} ${roundEn} draw: vs ${oppShortEn}`
+      ),
       subtitle: t(`${formatChineseDate(draw.matchDate)} 开战`, `Kick-off ${formatChineseDate(draw.matchDate)}`),
-      senderName: t(`${draw.cupName} 竞赛组委会`, `${draw.cupName} Competition Committee`),
+      senderName: t(`${draw.cupName} 竞赛组委会`, `${cupEn} Competition Committee`),
       senderRole: t('杯赛官方抽签台', 'Official Cup Draw'),
       body: t(
-        `${draw.cupName} ${draw.roundName} 现场抽签全部完成！${state.clubs[state.userClubId]?.name} 将于 ${formatChineseDate(draw.matchDate)} 对阵 ${opp?.name ?? '对手'}（${userFx.homeClubId === state.userClubId ? '主场作战' : '客场挑战'}）。`,
-        `${draw.cupName} ${draw.roundName} draw complete! ${state.clubs[state.userClubId]?.name} will face ${opp?.name ?? 'opponent'} on ${formatChineseDate(draw.matchDate)} (${userFx.homeClubId === state.userClubId ? 'home' : 'away'}).`
+        `${draw.cupName} ${draw.roundName} 现场抽签全部完成！${userClub?.name} 将于 ${formatChineseDate(draw.matchDate)} 对阵 ${opp?.name ?? '对手'}（${userFx.homeClubId === state.userClubId ? '主场作战' : '客场挑战'}）。`,
+        `${cupEn} ${roundEn} draw complete! ${displayClubName(userClub, false)} will face ${oppFullEn} on ${formatChineseDate(draw.matchDate)} (${userFx.homeClubId === state.userClubId ? 'home' : 'away'}).`
       ),
       relatedClubIds: opp ? [state.userClubId, opp.id] : [state.userClubId],
       category: 'match',
@@ -494,7 +525,10 @@ export function drawNextDomesticCupTeam(
     return {
       ok: true,
       step: 'club_picked',
-      message: t(`抽出主队签球：${club?.shortName ?? homeId}`, `Home team drawn: ${club?.shortName ?? homeId}`),
+      message: t(
+        `抽出主队签球：${club?.shortName ?? homeId}`,
+        `Home team drawn: ${club ? displayClubName(club, true) : homeId}`
+      ),
       remaining: draw.remainingTeams.length,
       completed: false
     };
@@ -519,7 +553,10 @@ export function drawNextDomesticCupTeam(
   return {
     ok: true,
     step: 'tie_completed',
-    message: t(`配对完成 [${half === 'upper' ? '上半区' : '下半区'}]：${hc?.shortName ?? homeId} vs ${ac?.shortName ?? awayId}`, `Tie drawn [${half === 'upper' ? 'upper' : 'lower'}]: ${hc?.shortName ?? homeId} vs ${ac?.shortName ?? awayId}`),
+    message: t(
+      `配对完成 [${half === 'upper' ? '上半区' : '下半区'}]：${hc?.shortName ?? homeId} vs ${ac?.shortName ?? awayId}`,
+      `Tie drawn [${half === 'upper' ? 'upper' : 'lower'}]: ${hc ? displayClubName(hc, true) : homeId} vs ${ac ? displayClubName(ac, true) : awayId}`
+    ),
     remaining: Math.floor(draw.remainingTeams.length / 2),
     completed: done
   };
@@ -554,7 +591,10 @@ export function drawNextDomesticCupTie(
   const ac = state.clubs[awayId];
   return {
     ok: true,
-    pairText: t(`配对完成 [${half === 'upper' ? '上半区' : '下半区'}]：${hc?.shortName ?? homeId} vs ${ac?.shortName ?? awayId}`, `Tie drawn [${half === 'upper' ? 'upper' : 'lower'}]: ${hc?.shortName ?? homeId} vs ${ac?.shortName ?? awayId}`),
+    pairText: t(
+      `配对完成 [${half === 'upper' ? '上半区' : '下半区'}]：${hc?.shortName ?? homeId} vs ${ac?.shortName ?? awayId}`,
+      `Tie drawn [${half === 'upper' ? 'upper' : 'lower'}]: ${hc ? displayClubName(hc, true) : homeId} vs ${ac ? displayClubName(ac, true) : awayId}`
+    ),
     remaining: Math.floor(draw.remainingTeams.length / 2),
     completed: done
   };

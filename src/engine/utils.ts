@@ -11,6 +11,7 @@ import type {
 } from '../types/game';
 import type { CAPAVisibilityMode } from '../utils/userPreferences';
 import { CURRENCY_META, getUserPreferences } from '../utils/userPreferences';
+import { t } from '../i18n';
 
 export function getCAPAVisibilityMode(): CAPAVisibilityMode {
   return getUserPreferences().caPaVisibility ?? 'show';
@@ -26,13 +27,13 @@ export function shouldHidePA(): boolean {
 }
 
 export function getCAVerbalGrade(ca: number): string {
-  if (ca >= 180) return '世界级巨星';
-  if (ca >= 165) return '欧洲顶级';
-  if (ca >= 150) return '强队主力';
-  if (ca >= 135) return '五大联赛水准';
-  if (ca >= 120) return '合格轮换';
-  if (ca >= 100) return '替补深度';
-  return '青训/储备';
+  if (ca >= 180) return t('世界级巨星', 'World-Class Star');
+  if (ca >= 165) return t('欧洲顶级', 'European Elite');
+  if (ca >= 150) return t('强队主力', 'Top-Team Starter');
+  if (ca >= 135) return t('五大联赛水准', 'Top-5 League Level');
+  if (ca >= 120) return t('合格轮换', 'Squad Rotation');
+  if (ca >= 100) return t('替补深度', 'Backup Depth');
+  return t('青训/储备', 'Youth / Reserve');
 }
 
 export function formatCALabel(
@@ -452,8 +453,8 @@ export function getCADisplay(
       unlockedExact: false,
       exact: null,
       range: null,
-      label: 'CA 未探明',
-      shortLabel: '未探明',
+      label: t('CA 未探明', 'CA Unknown'),
+      shortLabel: t('未探明', 'Unknown'),
       sortEstimate: estSort
     };
   }
@@ -508,8 +509,8 @@ export function getPADisplay(
   if (shouldHidePA()) {
     return {
       unlockedExact: false,
-      label: 'PA 已隐藏',
-      subLabel: '当前设置为隐藏潜力 PA，请结合比赛均分与属性成长评估',
+      label: t('PA 已隐藏', 'PA Hidden'),
+      subLabel: t('当前设置为隐藏潜力 PA，请结合比赛均分与属性成长评估', 'PA hidden — judge via match ratings & attribute growth'),
       range: null,
       exact: null
     };
@@ -520,8 +521,8 @@ export function getPADisplay(
   if (!isOwnClub && player.scoutProgress < 40) {
     return {
       unlockedExact: false,
-      label: '未探明',
-      subLabel: '派遣球探可评估潜力区间',
+      label: t('未探明', 'Unknown'),
+      subLabel: t('派遣球探可评估潜力区间', 'Assign a scout to estimate potential'),
       range: null,
       exact: null
     };
@@ -533,7 +534,10 @@ export function getPADisplay(
     return {
       unlockedExact: false,
       label: `${low}–${high}`,
-      subLabel: scoutingLevel <= 2 ? '宽区间评估（升级球探网络可缩小误差）' : '考察进行中',
+      subLabel:
+        scoutingLevel <= 2
+          ? t('宽区间评估（升级球探网络可缩小误差）', 'Wide estimate (upgrade scouting to narrow)')
+          : t('考察进行中', 'Scouting in progress'),
       range: [low, high],
       exact: null
     };
@@ -546,7 +550,10 @@ export function getPADisplay(
     return {
       unlockedExact: false,
       label: `${low}–${high}`,
-      subLabel: `球探网络 Lv.${scoutingLevel} 评估区间（升至满级全面洞察潜力）`,
+      subLabel: t(
+        `球探网络 Lv.${scoutingLevel} 评估区间（升至满级全面洞察潜力）`,
+        `Scouting Lv.${scoutingLevel} estimate (Lv.5 unlocks exact PA)`
+      ),
       range: [low, high],
       exact: null
     };
@@ -557,7 +564,7 @@ export function getPADisplay(
   return {
     unlockedExact: true,
     label: `${player.pa} (${low}–${high})`,
-    subLabel: '满级球探网络已完全洞察潜力',
+    subLabel: t('满级球探网络已完全洞察潜力', 'Max scouting reveals full potential'),
     range: [low, high],
     exact: player.pa
   };
@@ -597,21 +604,21 @@ export const ALL_DETAILED_ROLES: DetailedRole[] = [
 
 export function getDetailedRoleLabel(role: DetailedRole): string {
   const map: Record<DetailedRole, string> = {
-    GK: '门将',
-    LB: '左后卫',
-    CB: '中后卫',
-    RB: '右后卫',
-    LWB: '左翼卫',
-    RWB: '右翼卫',
-    DM: '后腰',
-    CM: '中前卫',
-    LM: '左前卫',
-    RM: '右前卫',
-    CAM: '前腰',
-    LW: '左边锋',
-    RW: '右边锋',
-    ST: '突前前锋',
-    CF: '影锋/前锋'
+    GK: t('门将', 'Goalkeeper'),
+    LB: t('左后卫', 'Left-Back'),
+    CB: t('中后卫', 'Center-Back'),
+    RB: t('右后卫', 'Right-Back'),
+    LWB: t('左翼卫', 'Left Wing-Back'),
+    RWB: t('右翼卫', 'Right Wing-Back'),
+    DM: t('后腰', 'Defensive Mid'),
+    CM: t('中前卫', 'Central Mid'),
+    LM: t('左前卫', 'Left Mid'),
+    RM: t('右前卫', 'Right Mid'),
+    CAM: t('前腰', 'Attacking Mid'),
+    LW: t('左边锋', 'Left Winger'),
+    RW: t('右边锋', 'Right Winger'),
+    ST: t('突前前锋', 'Striker'),
+    CF: t('影锋/前锋', 'Second Striker')
   };
   return map[role] ?? role;
 }
@@ -777,7 +784,7 @@ export function getConditionArrowMeta(arrow: ConditionArrow = 3): ConditionArrow
       return {
         level: 5,
         symbol: '↑',
-        label: '状态爆棚',
+        label: t('状态爆棚', 'On Fire'),
         colorClass: 'text-cyan-300',
         badgeClass: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',
         perfMult: 1.08
@@ -786,7 +793,7 @@ export function getConditionArrowMeta(arrow: ConditionArrow = 3): ConditionArrow
       return {
         level: 4,
         symbol: '↗',
-        label: '状态良好',
+        label: t('状态良好', 'Good Form'),
         colorClass: 'text-emerald-400',
         badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
         perfMult: 1.04
@@ -795,7 +802,7 @@ export function getConditionArrowMeta(arrow: ConditionArrow = 3): ConditionArrow
       return {
         level: 2,
         symbol: '↘',
-        label: '状态较低',
+        label: t('状态较低', 'Poor Form'),
         colorClass: 'text-orange-400',
         badgeClass: 'bg-orange-500/20 text-orange-300 border-orange-400/40',
         perfMult: 0.94
@@ -804,7 +811,7 @@ export function getConditionArrowMeta(arrow: ConditionArrow = 3): ConditionArrow
       return {
         level: 1,
         symbol: '↓',
-        label: '状态低迷',
+        label: t('状态低迷', 'Out of Form'),
         colorClass: 'text-rose-400',
         badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
         perfMult: 0.88
@@ -813,7 +820,7 @@ export function getConditionArrowMeta(arrow: ConditionArrow = 3): ConditionArrow
       return {
         level: 3,
         symbol: '→',
-        label: '状态平稳',
+        label: t('状态平稳', 'Steady'),
         colorClass: 'text-amber-300',
         badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
         perfMult: 1.0
@@ -852,13 +859,13 @@ export function positionColor(pos: Position): string {
 export function positionLabel(pos: Position): string {
   switch (pos) {
     case 'GK':
-      return '门将';
+      return t('门将', 'GK');
     case 'DEF':
-      return '后卫';
+      return t('后卫', 'DEF');
     case 'MID':
-      return '中场';
+      return t('中场', 'MID');
     case 'FWD':
-      return '前锋';
+      return t('前锋', 'FWD');
   }
 }
 
@@ -937,11 +944,14 @@ export function getWeekdayIndex(isoDate: string): number {
 }
 
 export function getWeekdayLabel(isoDate: string): string {
-  const names = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-  return names[getWeekdayIndex(isoDate)];
+  const zhNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const enNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const idx = getWeekdayIndex(isoDate);
+  return t(zhNames[idx], enNames[idx]);
 }
 
 export function formatChineseDate(isoDate: string): string {
   const [y, m, d] = isoDate.split('-').map(Number);
-  return `${y}年${m}月${d}日`;
+  const enMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return t(`${y}年${m}月${d}日`, `${enMonths[Math.max(0, Math.min(11, m - 1))]} ${d}, ${y}`);
 }

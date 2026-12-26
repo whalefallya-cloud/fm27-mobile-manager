@@ -19,9 +19,16 @@ All notable changes to **Football Manager Mobile (绿茵传奇足球经理 2027)
   - 采用 MIT License 开源，开启 GitHub Discussions 讨论区，仓库重命名为 `football-manager-mobile`。（`99f821f`, `54c3d9e`）
   - `README.md` 新增 6 张实机截图横向滑动预览画廊、个人独立开发声明与 8 大核心板块玩法详解。（`8544927`, `54c3d9e`）
 
+- **全引擎动态新闻与比赛解说原生双语化（`src/engine/` 全 18 个文件）**：
+  - `matchEngine.ts`：比赛解说、赛前/中场更衣室喊话（实时 getter）、比赛基调、进球/点球/红黄牌/换人/VAR/伤病/战报摘要全双语。
+  - `pressAndReportsEngine.ts`、`staffBriefingsEngine.ts`、`takeoverEngine.ts`：赛前/赛后 5 题发布会、助教委派、转会流言、月度/赛季分析报告、双月身价报告、职员主动简报、医疗护理与财团收购全双语。
+  - `financeEngine.ts`、`transferEngine.ts`、`awardsEngine.ts`：定价/扩建/赞助/推广/预算分配/FFP、报价还价/冷却期/租借/续约/截止日、金球奖/世界足球先生/金靴/金手套/POTM/TOTW/MOTM 与颁奖词全双语。
+  - `seasonEngine.ts`、`managerEngine.ts`、`scoutingEngine.ts`、`staffEngine.ts`、`uefaEngine.ts`、`registrationEngine.ts`、`rivalryAndAgentEngine.ts`、`boardAndCupDrawEngine.ts`、`saveStorage.ts`、`scheduler.ts`、`utils.ts`：战报、伤病、青训、赛季结算、面试、解雇警告、球探考察、欧战/杯赛抽签、注册校验与存档提示全双语。
+  - 同步补齐 `托特纳姆热刺球场`、`Gtech 社区球场`、`考文垂建筑协会竞技场` 英文球场名。
+- **修复第三方 API 写入截断事故**：完整恢复被截断的 `matchEngine.ts`、`pressAndReportsEngine.ts`、`financeEngine.ts`，修复 `staffEngine.ts` 语法/类型问题并移除无效死代码 `matchI18n.ts`。（`0897c35`）
+
 ### Known Remaining / 已知待完善
-- 部分由 `src/engine/` 动态生成并写入存档的长篇新闻正文、财政流水摘要及随机职员姓名在英文模式下仍原样显示中文，后续按批次继续补齐原生双语生成。
-- 选队页少数无英文括号的球场名（如 `托特纳姆热刺球场`、`Gtech 社区球场`、`考文垂建筑协会竞技场`）待补充映射。
+- 旧的纯中文存档里已写入历史 `GameState` 的旧新闻正文仍保持存档时的语言；新开存档或切换英文后新生成的动态新闻、简报与解说均为 100% 纯英文。
 
 ---
 

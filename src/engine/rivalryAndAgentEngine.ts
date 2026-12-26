@@ -1,4 +1,5 @@
 import type { AgentPitchOffer, Club, GameState, Player } from '../types/game';
+import { displayClubName, displayPlayerName, t } from '../i18n';
 import { clamp, formatMoney, positionLabel, randInt, uid } from './utils';
 
 /**
@@ -48,11 +49,11 @@ export function areArchRivals(
 }
 
 const SUPER_AGENTS = [
-  { name: 'Jorge Mendes · Gestifute 经纪行', defaultPct: 10 },
-  { name: 'Rafaela Pimenta · 国际超级经纪团', defaultPct: 11 },
-  { name: 'Pini Zahavi · Gol 体育经纪', defaultPct: 12 },
-  { name: 'Volker Struth · Sports360', defaultPct: 8 },
-  { name: 'Jonathan Barnett · ICM 球星代理', defaultPct: 9 }
+  { name: 'Jorge Mendes · Gestifute 经纪行', enName: 'Jorge Mendes · Gestifute', defaultPct: 10 },
+  { name: 'Rafaela Pimenta · 国际超级经纪团', enName: 'Rafaela Pimenta · Super Agency', defaultPct: 11 },
+  { name: 'Pini Zahavi · Gol 体育经纪', enName: 'Pini Zahavi · Gol Sports', defaultPct: 12 },
+  { name: 'Volker Struth · Sports360', enName: 'Volker Struth · Sports360', defaultPct: 8 },
+  { name: 'Jonathan Barnett · ICM 球星代理', enName: 'Jonathan Barnett · ICM Stellar', defaultPct: 9 }
 ] as const;
 
 export function getRecommendedAgentPct(player: Player): number {
@@ -127,11 +128,25 @@ export function refreshAgentPitches(state: GameState): void {
   const discountRatio = pick.transferListed ? 0.84 : pick.contractEndSeason <= state.season + 1 ? 0.88 : 0.94;
   const askingFee = Math.max(200_000, Math.round((pick.marketValue * discountRatio) / 50_000) * 50_000);
   const commissionPct = clamp(agent.defaultPct + (pick.ca >= 165 ? 2 : 0), 6, 15);
+  const agentName = t(agent.name, agent.enName);
+  const sellerZh = seller?.shortName ?? '母队';
+  const sellerEn = seller ? displayClubName(seller, true) : 'Parent club';
+  const pickEn = displayPlayerName(pick);
+  const userClubEn = displayClubName(userClub, false);
   const reason = pick.transferListed
-    ? `${seller?.shortName ?? '母队'} 已将其放入可出售名单，经纪人主动寻求下家`
+    ? t(
+        `${sellerZh} 已将其放入可出售名单，经纪人主动寻求下家`,
+        `${sellerEn} have transfer-listed the player and the agent is actively seeking a buyer`
+      )
     : pick.contractEndSeason <= state.season + 1
-      ? '合同进入最后一年，经纪人争取低价转会窗口套现佣金'
-      : '客户希望转投更具竞争力的欧战平台';
+      ? t(
+          '合同进入最后一年，经纪人争取低价转会窗口套现佣金',
+          'Entering the final year of his contract; agent is pushing for a cut-price move'
+        )
+      : t(
+          '客户希望转投更具竞争力的欧战平台',
+          'Client is eager to move to a more competitive European club'
+        );
 
   const expiresDate = (() => {
     const d = new Date(`${state.currentDate}T00:00:00Z`);
@@ -143,7 +158,7 @@ export function refreshAgentPitches(state: GameState): void {
     id: uid('pitch'),
     playerId: pick.id,
     fromClubId: pick.clubId,
-    agentName: agent.name,
+    agentName,
     askingFee,
     commissionPct,
     reason,
@@ -156,11 +171,20 @@ export function refreshAgentPitches(state: GameState): void {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: `💼 超级经纪人推销：${pick.name}（代理报价 ${formatMoney(askingFee)} · 抽成 ${commissionPct}%）`,
-    subtitle: `${agent.name} · ${seller?.shortName ?? '海外联赛'} ${positionLabel(pick.position)}`,
-    senderName: agent.name,
-    senderRole: '超级经纪人直推',
-    body: `${agent.name} 正式致函 ${userClub.name} 体育总监：${reason}。若我方以 ${formatMoney(askingFee)} 报价并支付 ${commissionPct}% 中介抽成佣金，球员方面愿意立刻跳过繁琐试探进入实质签约。`,
+    title: t(
+      `💼 超级经纪人推销：${pick.name}（代理报价 ${formatMoney(askingFee)} · 抽成 ${commissionPct}%）`,
+      `💼 Agent Pitch: ${pickEn} (${formatMoney(askingFee)} · ${commissionPct}% fee)`
+    ),
+    subtitle: t(
+      `${agent.name} · ${seller?.shortName ?? '海外联赛'} ${positionLabel(pick.position)}`,
+      `${agent.enName} · ${seller ? displayClubName(seller, true) : 'Overseas'} ${positionLabel(pick.position)}`
+    ),
+    senderName: agentName,
+    senderRole: t('超级经纪人直推', 'Super-Agent Direct Pitch'),
+    body: t(
+      `${agent.name} 正式致函 ${userClub.name} 体育总监：${reason}。若我方以 ${formatMoney(askingFee)} 报价并支付 ${commissionPct}% 中介抽成佣金，球员方面愿意立刻跳过繁琐试探进入实质签约。`,
+      `${agent.enName} has contacted ${userClubEn}'s Director of Football: ${reason}. If you bid ${formatMoney(askingFee)} with a ${commissionPct}% agent commission, the player is ready to bypass preliminary talks and negotiate personal terms immediately.`
+    ),
     relatedClubIds: seller ? [seller.id, userClub.id] : [userClub.id],
     relatedPlayerIds: [pick.id],
     category: 'transfer',
@@ -168,6 +192,6 @@ export function refreshAgentPitches(state: GameState): void {
     read: false,
     actionTab: 'transfers',
     actionSubTab: 'agent',
-    actionLabel: '前往经纪推销大厅查看'
+    actionLabel: t('前往经纪推销大厅查看', 'Open Agent Offers')
   });
 }

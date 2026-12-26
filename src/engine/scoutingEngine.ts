@@ -9,6 +9,8 @@ import type {
   ScoutGrade,
   ScoutReport
 } from '../types/game';
+import { displayClubName, displayPlayerName, isEnglish, t } from '../i18n';
+import { POSITION_EN, ROLE_EN } from '../i18n/gameLabels';
 import { areArchRivals } from './rivalryAndAgentEngine';
 import { getClubStaffBonuses } from './staffEngine';
 import { checkPlayerWillingness, getClubExpectedValuation } from './transferEngine';
@@ -42,6 +44,34 @@ const ATTR_LABEL_ZH: Record<keyof PlayerAttributes, string> = {
   handling: '手控摘球'
 };
 
+const ATTR_LABEL_EN: Record<keyof PlayerAttributes, string> = {
+  finishing: 'Finishing',
+  longShots: 'Long Shots',
+  passing: 'Passing',
+  dribbling: 'Dribbling',
+  firstTouch: 'First Touch',
+  tackling: 'Tackling',
+  marking: 'Marking',
+  heading: 'Heading',
+  crossing: 'Crossing',
+  vision: 'Vision',
+  decisions: 'Decisions',
+  composure: 'Composure',
+  positioning: 'Positioning',
+  offTheBall: 'Off the Ball',
+  workRate: 'Work Rate',
+  determination: 'Determination',
+  leadership: 'Leadership',
+  pace: 'Pace',
+  acceleration: 'Acceleration',
+  stamina: 'Stamina',
+  strength: 'Strength',
+  jumping: 'Jumping',
+  agility: 'Agility',
+  reflexes: 'Reflexes',
+  handling: 'Handling'
+};
+
 export const SCOUT_REGION_LABELS: Record<ScoutDiscoveryRegion, string> = {
   ALL: '全欧洲赛区',
   ENG: '英伦赛区 (英超/英冠)',
@@ -53,6 +83,17 @@ export const SCOUT_REGION_LABELS: Record<ScoutDiscoveryRegion, string> = {
   OTHER_EURO: '全欧外围联赛淘金'
 };
 
+export const SCOUT_REGION_LABELS_EN: Record<ScoutDiscoveryRegion, string> = {
+  ALL: 'All Europe',
+  ENG: 'England (Premier League / Championship)',
+  ESP: 'Spain (La Liga / Segunda)',
+  ITA: 'Italy (Serie A / Serie B)',
+  GER: 'Germany (Bundesliga / 2. Bundesliga)',
+  FRA: 'France (Ligue 1 / Ligue 2)',
+  NED_POR: 'Netherlands & Portugal (Eredivisie / Primeira Liga)',
+  OTHER_EURO: 'Rest of Europe'
+};
+
 export const SCOUT_PROFILE_LABELS: Record<ScoutDiscoveryProfile, string> = {
   all: '全能均衡筛选',
   prime: '即战力核心 (22-29岁)',
@@ -60,6 +101,34 @@ export const SCOUT_PROFILE_LABELS: Record<ScoutDiscoveryProfile, string> = {
   bargain: '高性价比 / 合同临期',
   loan: '可租借补强目标'
 };
+
+export const SCOUT_PROFILE_LABELS_EN: Record<ScoutDiscoveryProfile, string> = {
+  all: 'Balanced Search',
+  prime: 'First-Team Ready (22–29)',
+  wonderkid: 'Wonderkids (≤22)',
+  bargain: 'Bargains / Expiring Contracts',
+  loan: 'Loan Targets'
+};
+
+function scoutRegionLabel(region: ScoutDiscoveryRegion): string {
+  return isEnglish() ? SCOUT_REGION_LABELS_EN[region] : SCOUT_REGION_LABELS[region];
+}
+
+function scoutProfileLabel(profile: ScoutDiscoveryProfile): string {
+  return isEnglish() ? SCOUT_PROFILE_LABELS_EN[profile] : SCOUT_PROFILE_LABELS[profile];
+}
+
+function attrLabel(key: keyof PlayerAttributes): string {
+  return isEnglish() ? ATTR_LABEL_EN[key] : ATTR_LABEL_ZH[key];
+}
+
+function localPosLabel(pos: Position): string {
+  return isEnglish() ? POSITION_EN[pos] : positionLabel(pos);
+}
+
+function localRoleLabel(role: NonNullable<Player['primaryRole']>): string {
+  return isEnglish() ? ROLE_EN[role] : getDetailedRoleLabel(role);
+}
 
 function clubMatchesRegion(state: GameState, clubId: string | null, region: ScoutDiscoveryRegion): boolean {
   if (region === 'ALL') return true;
@@ -115,45 +184,94 @@ export function evaluatePlayerScoutReport(
 
   const topAttrs = sortedAttrs.filter((a) => a.val >= 14).slice(0, 3);
   if (topAttrs.length > 0) {
+    const attrsZh = topAttrs.map((a) => `${ATTR_LABEL_ZH[a.key]}(${a.val})`).join('、');
+    const attrsEn = topAttrs.map((a) => `${attrLabel(a.key)} (${a.val})`).join(', ');
     strengths.push(
-      `核心技术优势：${topAttrs.map((a) => `${ATTR_LABEL_ZH[a.key]}(${a.val})`).join('、')}，${
-        player.primaryRole ? `踢「${getDetailedRoleLabel(player.primaryRole)}」具备较高比赛统治力` : '个人特征鲜明'
-      }`
+      t(
+        `核心技术优势：${attrsZh}，${
+          player.primaryRole ? `踢「${getDetailedRoleLabel(player.primaryRole)}」具备较高比赛统治力` : '个人特征鲜明'
+        }`,
+        `Key strengths: ${attrsEn}. ${
+          player.primaryRole ? `Projects strong match impact as a ${localRoleLabel(player.primaryRole)}.` : 'Distinct individual profile.'
+        }`
+      )
     );
   } else {
     strengths.push(
-      `综合素质较为均衡，突出能力为 ${ATTR_LABEL_ZH[sortedAttrs[0].key]}(${sortedAttrs[0].val})`
+      t(
+        `综合素质较为均衡，突出能力为 ${ATTR_LABEL_ZH[sortedAttrs[0].key]}(${sortedAttrs[0].val})`,
+        `Well-rounded profile, led by ${attrLabel(sortedAttrs[0].key)} (${sortedAttrs[0].val}).`
+      )
     );
   }
 
   // 2. Compare directly with best user squad peer at the same position
   let squadComparisonNote = '';
+  const bestPeerName = bestPeer ? displayPlayerName(bestPeer) : '';
   if (bestPeer) {
     if (peerDiff >= 8) {
-      squadComparisonNote = `显著强于我队同位置主力 ${bestPeer.name}，到来可直接锁定绝对主力席位`;
-      strengths.push(`阵容上限提升：较队内同位置头号人选 ${bestPeer.name} 明显高出一档`);
+      squadComparisonNote = t(
+        `显著强于我队同位置主力 ${bestPeer.name}，到来可直接锁定绝对主力席位`,
+        `Clearly ahead of current starter ${bestPeerName}; would walk straight into the starting XI.`
+      );
+      strengths.push(
+        t(
+          `阵容上限提升：较队内同位置头号人选 ${bestPeer.name} 明显高出一档`,
+          `Squad upgrade: a clear tier above ${bestPeerName} at the same position.`
+        )
+      );
     } else if (peerDiff >= 0) {
-      squadComparisonNote = `与我队主力 ${bestPeer.name} 实力处于同一水准，可形成高强度良性竞争`;
-      strengths.push(`即战力稳定：能够与 ${bestPeer.name} 无缝轮换出战高强度赛事`);
+      squadComparisonNote = t(
+        `与我队主力 ${bestPeer.name} 实力处于同一水准，可形成高强度良性竞争`,
+        `On par with ${bestPeerName}, adding strong competition for the starting spot.`
+      );
+      strengths.push(
+        t(
+          `即战力稳定：能够与 ${bestPeer.name} 无缝轮换出战高强度赛事`,
+          `Reliable contributor: ready to rotate seamlessly with ${bestPeerName} in big matches.`
+        )
+      );
     } else if (peerDiff >= -10) {
-      squadComparisonNote = `当前能力略逊于 ${bestPeer.name}，更适合作为重点替补或中长期培养对象`;
+      squadComparisonNote = t(
+        `当前能力略逊于 ${bestPeer.name}，更适合作为重点替补或中长期培养对象`,
+        `Currently slightly behind ${bestPeerName}; best suited as a backup or long-term project.`
+      );
     } else {
-      squadComparisonNote = `实力与我队一线主力 ${bestPeer.name} 尚有明显差距`;
-      concerns.push(`即战力差距：现阶段难以撼动队内同位置骨干 ${bestPeer.name}`);
+      squadComparisonNote = t(
+        `实力与我队一线主力 ${bestPeer.name} 尚有明显差距`,
+        `Still well short of first-choice starter ${bestPeerName}.`
+      );
+      concerns.push(
+        t(
+          `即战力差距：现阶段难以撼动队内同位置骨干 ${bestPeer.name}`,
+          `Ready-now gap: unlikely to displace ${bestPeerName} in the near term.`
+        )
+      );
     }
   } else {
-    squadComparisonNote = `填补我队「${positionLabel(player.position)}」位置人手短缺`;
+    squadComparisonNote = t(
+      `填补我队「${positionLabel(player.position)}」位置人手短缺`,
+      `Fills a depth gap at ${localPosLabel(player.position)}.`
+    );
   }
 
   // 3. Potential headroom, age curve & physical/injury risk checks
   const potGap = Math.max(0, player.pa - player.ca);
   if (player.age <= 22 && potGap >= 16) {
     strengths.push(
-      `高成长空间：年仅 ${player.age} 岁且蕴含显著上限潜力，长远有望成长为顶级核心`
+      t(
+        `高成长空间：年仅 ${player.age} 岁且蕴含显著上限潜力，长远有望成长为顶级核心`,
+        `High ceiling: only ${player.age} with substantial upside to develop into a top-class starter.`
+      )
     );
   }
   if (player.age >= 31) {
-    concerns.push(`年龄与退化提醒：现已 ${player.age} 岁，身体爆发力与转会保值率将逐步下滑`);
+    concerns.push(
+      t(
+        `年龄与退化提醒：现已 ${player.age} 岁，身体爆发力与转会保值率将逐步下滑`,
+        `Age curve warning: at ${player.age}, physical explosiveness and resale value are set to decline.`
+      )
+    );
   }
   const weakKeys =
     player.position === 'GK'
@@ -164,11 +282,19 @@ export function evaluatePlayerScoutReport(
     .slice(0, 2);
   if (weakPhysical.length > 0) {
     concerns.push(
-      `短板隐患：${weakPhysical.map((w) => `${ATTR_LABEL_ZH[w.key]}(${w.val})`).join('、')} 偏弱，高强度密集赛程下容易暴露短板`
+      t(
+        `短板隐患：${weakPhysical.map((w) => `${ATTR_LABEL_ZH[w.key]}(${w.val})`).join('、')} 偏弱，高强度密集赛程下容易暴露短板`,
+        `Notable weaknesses: ${weakPhysical.map((w) => `${attrLabel(w.key)} (${w.val})`).join(', ')} may be exposed during congested runs.`
+      )
     );
   }
   if ((player.injuryProneness ?? 5) >= 13) {
-    concerns.push('医疗情报提示过往伤病出勤波动偏高，需控制连续首发出场负荷');
+    concerns.push(
+      t(
+        '医疗情报提示过往伤病出勤波动偏高，需控制连续首发出场负荷',
+        'Medical history flags elevated injury risk; manage consecutive starts carefully.'
+      )
+    );
   }
 
   // 4. Contract, market valuation & transfer feasibility
@@ -178,27 +304,56 @@ export function evaluatePlayerScoutReport(
   const willingness = checkPlayerWillingness(state, player);
 
   if (player.clubId === null) {
-    strengths.push('自由身免签身份：无需支付俱乐部转会费，可直接推进个人合同谈判');
+    strengths.push(
+      t(
+        '自由身免签身份：无需支付俱乐部转会费，可直接推进个人合同谈判',
+        'Free agent: no transfer fee required — move straight to contract talks.'
+      )
+    );
   } else if (yearsLeft <= 1 || player.transferListed) {
     strengths.push(
       player.transferListed
-        ? `母队已将其列入可出售名单，预计 ${formatMoney(expectedFee)} 左右即可展开实质谈判`
-        : `合同仅剩 ${yearsLeft} 年进入窗口期，具备极佳的压价谈判筹码`
+        ? t(
+            `母队已将其列入可出售名单，预计 ${formatMoney(expectedFee)} 左右即可展开实质谈判`,
+            `Transfer-listed by his club; meaningful talks should start around ${formatMoney(expectedFee)}.`
+          )
+        : t(
+            `合同仅剩 ${yearsLeft} 年进入窗口期，具备极佳的压价谈判筹码`,
+            `Only ${yearsLeft} year(s) left on his contract, giving us strong leverage to lower the fee.`
+          )
     );
   }
 
   if (isRival) {
-    concerns.push('德比死敌封锁协议限制：对方俱乐部及球员严词拒绝任何直接转会与租借');
+    concerns.push(
+      t(
+        '德比死敌封锁协议限制：对方俱乐部及球员严词拒绝任何直接转会与租借',
+        'Arch-rival blockade: both the club and player flatly rule out any direct transfer or loan.'
+      )
+    );
   } else if (!willingness.willing) {
-    concerns.push(willingness.reason ?? '球员团队当前对我队竞技吸引力或联赛平台有所保留');
+    concerns.push(
+      t(
+        willingness.reason ?? '球员团队当前对我队竞技吸引力或联赛平台有所保留',
+        'The player\'s camp currently has reservations about our sporting project or league level.'
+      )
+    );
   } else if (expectedFee > userClub.transferBudget * 1.15 && player.clubId !== null) {
     concerns.push(
-      `资金压力：预估要价约 ${formatMoney(expectedFee)}，已超出俱乐部现有可支配转会预算`
+      t(
+        `资金压力：预估要价约 ${formatMoney(expectedFee)}，已超出俱乐部现有可支配转会预算`,
+        `Budget strain: estimated asking price (~${formatMoney(expectedFee)}) exceeds our available transfer budget.`
+      )
     );
   }
 
   if (concerns.length === 0) {
-    concerns.push('暂无明显战术或纪律短板，报价结构合理即可迅速推进签约');
+    concerns.push(
+      t(
+        '暂无明显战术或纪律短板，报价结构合理即可迅速推进签约',
+        'No major tactical or disciplinary red flags; a fair bid should move this deal quickly.'
+      )
+    );
   }
 
   // 5. Subjective Scout Priority Score (1..100) & Grade
@@ -228,16 +383,16 @@ export function evaluatePlayerScoutReport(
 
   const headlineVerdict =
     grade === 'S'
-      ? '强烈推荐（首选引援）· 实力与建队价值俱佳'
+      ? t('强烈推荐（首选引援）· 实力与建队价值俱佳', 'Top Priority · Elite fit and long-term value')
       : grade === 'A'
-        ? '优先关注引进 · 能够有效提升轮换质量'
+        ? t('优先关注引进 · 能够有效提升轮换质量', 'Recommended Signing · Clear boost to squad depth')
         : grade === 'B'
-          ? '合格备选目标 · 可视转会窗口与预算相机跟进'
+          ? t('合格备选目标 · 可视转会窗口与预算相机跟进', 'Solid Alternative · Monitor based on budget and window')
           : grade === 'C'
-            ? '谨慎评估 · 性价比或契合度一般'
+            ? t('谨慎评估 · 性价比或契合度一般', 'Proceed with Caution · Modest value or fit')
             : isRival || !willingness.willing
-              ? '暂不具备操作可行性 · 建议转寻其他目标'
-              : '不建议引进 · 对当前阵容助力有限';
+              ? t('暂不具备操作可行性 · 建议转寻其他目标', 'Not Feasible Right Now · Focus on other targets')
+              : t('不建议引进 · 对当前阵容助力有限', 'Pass · Limited upside for the current squad');
 
   const headScout =
     Object.values(state.staff).find((s) => s.clubId === userClub.id && s.role === 'chief_scout') ??
@@ -247,7 +402,9 @@ export function evaluatePlayerScoutReport(
     id: uid('srep'),
     playerId: player.id,
     date: state.currentDate,
-    scoutName: headScout?.name ?? `${userClub.shortName} 首席球探组`,
+    scoutName: headScout
+      ? displayPlayerName(headScout)
+      : t(`${userClub.shortName} 首席球探组`, `${displayClubName(userClub, true)} Chief Scouting Team`),
     grade,
     priorityScore,
     headlineVerdict,
@@ -275,7 +432,10 @@ export function createScoutDiscoveryTask(
   if (activeCount >= maxConcurrent) {
     return {
       ok: false,
-      message: `当前外出球探挖掘小组已满额（${activeCount}/${maxConcurrent} 组），请待现行任务回报或升级球探网络。`
+      message: t(
+        `当前外出球探挖掘小组已满额（${activeCount}/${maxConcurrent} 组），请待现行任务回报或升级球探网络。`,
+        `All scouting teams are currently deployed (${activeCount}/${maxConcurrent}). Wait for a report or upgrade the scouting network.`
+      )
     };
   }
 
@@ -287,7 +447,10 @@ export function createScoutDiscoveryTask(
   } else {
     return {
       ok: false,
-      message: `球探专项经费与现金流均不足，无法支付外派考察差旅费 ${formatMoney(tripCost)}。`
+      message: t(
+        `球探专项经费与现金流均不足，无法支付外派考察差旅费 ${formatMoney(tripCost)}。`,
+        `Insufficient scouting fund and cash balance to cover the ${formatMoney(tripCost)} travel cost.`
+      )
     };
   }
 
@@ -314,7 +477,10 @@ export function createScoutDiscoveryTask(
   return {
     ok: true,
     task,
-    message: `已派遣球探组前往「${SCOUT_REGION_LABELS[opts.region]}」执行 ${daysTotal} 日专项挖掘！`
+    message: t(
+      `已派遣球探组前往「${SCOUT_REGION_LABELS[opts.region]}」执行 ${daysTotal} 日专项挖掘！`,
+      `Dispatched scouting team to ${scoutRegionLabel(opts.region)} for a ${daysTotal}-day assignment!`
+    )
   };
 }
 
@@ -406,17 +572,32 @@ export function processDailyScoutingSystem(state: GameState): void {
         ].slice(0, 80);
 
         const pClub = p.clubId ? state.clubs[p.clubId] : null;
+        const pNameEn = displayPlayerName(p);
+        const pClubZh = pClub?.shortName ?? '自由身';
+        const pClubEn = pClub ? displayClubName(pClub, true) : 'Free Agent';
         state.news.unshift({
           id: uid('news'),
           date: state.currentDate,
           season: state.season,
-          title: `🔍 球探报告完成 [${rep.grade}级·${rep.priorityScore}分]：${p.name}`,
-          subtitle: `${rep.headlineVerdict} · ${pClub?.shortName ?? '自由身'} · 参考价 ${formatMoney(rep.recommendedMaxBid)}`,
+          title: t(
+            `🔍 球探报告完成 [${rep.grade}级·${rep.priorityScore}分]：${p.name}`,
+            `🔍 Scout Report [${rep.grade} · ${rep.priorityScore}]: ${pNameEn}`
+          ),
+          subtitle: t(
+            `${rep.headlineVerdict} · ${pClubZh} · 参考价 ${formatMoney(rep.recommendedMaxBid)}`,
+            `${rep.headlineVerdict} · ${pClubEn} · Est. ${formatMoney(rep.recommendedMaxBid)}`
+          ),
           senderName: rep.scoutName,
-          senderRole: '首席球探深度评估',
-          body: `${p.name}（${p.age}岁 ${positionLabel(p.position)}，估值 ${formatMoney(p.marketValue)}）的球探考察已全面完成，具体能力属性已全部探明。`,
+          senderRole: t('首席球探深度评估', 'Chief Scout Dossier'),
+          body: t(
+            `${p.name}（${p.age}岁 ${positionLabel(p.position)}，估值 ${formatMoney(p.marketValue)}）的球探考察已全面完成，具体能力属性已全部探明。`,
+            `Full scouting report on ${pNameEn} (${p.age}yo ${localPosLabel(p.position)}, value ${formatMoney(p.marketValue)}) is complete. All attributes are now revealed.`
+          ),
           paragraphs: [
-            `【评估结论】推荐等级 ${rep.grade} 级（优先级 ${rep.priorityScore}/100）—— ${rep.squadComparisonNote}。`,
+            t(
+              `【评估结论】推荐等级 ${rep.grade} 级（优先级 ${rep.priorityScore}/100）—— ${rep.squadComparisonNote}。`,
+              `Verdict: Grade ${rep.grade} (Priority ${rep.priorityScore}/100) — ${rep.squadComparisonNote}`
+            ),
             ...rep.strengths.map((s) => `✅ ${s}`),
             ...rep.concerns.map((c) => `⚠️ ${c}`)
           ],
@@ -427,7 +608,7 @@ export function processDailyScoutingSystem(state: GameState): void {
           read: false,
           actionTab: 'transfers',
           actionSubTab: 'scouting',
-          actionLabel: '查看完整球探推荐报告'
+          actionLabel: t('查看完整球探推荐报告', 'View Full Scout Report')
         });
       } else {
         remaining.push({ ...job, daysRemaining: Math.max(1, job.daysRemaining - 1) });
@@ -445,31 +626,50 @@ export function processDailyScoutingSystem(state: GameState): void {
       task.daysRemaining = 0;
       task.status = 'completed';
       const found = executeDiscoveryResults(state, task);
-      const topSummary = found
+      const topSummaryZh = found
         .slice(0, 3)
         .map((fp) => {
           const r = state.scoutReports?.find((sr) => sr.playerId === fp.id);
           return `${fp.name}(${r?.grade ?? 'B'}级)`;
         })
         .join('、');
+      const topSummaryEn = found
+        .slice(0, 3)
+        .map((fp) => {
+          const r = state.scoutReports?.find((sr) => sr.playerId === fp.id);
+          return `${displayPlayerName(fp)} (${r?.grade ?? 'B'})`;
+        })
+        .join(', ');
       state.news.unshift({
         id: uid('news'),
         date: state.currentDate,
         season: state.season,
-        title: `🧭 球探组挖掘回报：在「${SCOUT_REGION_LABELS[task.region]}」锁定 ${found.length} 名候选`,
-        subtitle: found.length > 0 ? `重点推荐：${topSummary}` : '未检索到符合条件的球员',
-        senderName: `${userClub.shortName} 球探网络`,
-        senderRole: '外派球探简报',
+        title: t(
+          `🧭 球探组挖掘回报：在「${SCOUT_REGION_LABELS[task.region]}」锁定 ${found.length} 名候选`,
+          `🧭 Scouting Update: ${found.length} Targets Found in ${scoutRegionLabel(task.region)}`
+        ),
+        subtitle:
+          found.length > 0
+            ? t(`重点推荐：${topSummaryZh}`, `Top picks: ${topSummaryEn}`)
+            : t('未检索到符合条件的球员', 'No matching players found'),
+        senderName: t(`${userClub.shortName} 球探网络`, `${displayClubName(userClub, true)} Scouting Network`),
+        senderRole: t('外派球探简报', 'Regional Assignment Briefing'),
         body:
           found.length > 0
-            ? `外派小组已完成「${SCOUT_PROFILE_LABELS[task.profile]}」专项摸排，共筛选并彻底探明 ${found.length} 名推荐人选：${topSummary}，具体推荐理由与对比评分已送达球探报告中心。`
-            : `外派小组在「${SCOUT_REGION_LABELS[task.region]}」未能筛出满足当前预算与条件的目标，建议适当放宽预算或更换考察赛区。`,
+            ? t(
+                `外派小组已完成「${SCOUT_PROFILE_LABELS[task.profile]}」专项摸排，共筛选并彻底探明 ${found.length} 名推荐人选：${topSummaryZh}，具体推荐理由与对比评分已送达球探报告中心。`,
+                `Our scouts have completed the "${scoutProfileLabel(task.profile)}" sweep and fully scouted ${found.length} candidates: ${topSummaryEn}. Full dossiers and squad comparisons are now in the Scouting Center.`
+              )
+            : t(
+                `外派小组在「${SCOUT_REGION_LABELS[task.region]}」未能筛出满足当前预算与条件的目标，建议适当放宽预算或更换考察赛区。`,
+                `Our scouts found no players in ${scoutRegionLabel(task.region)} matching your budget and filters. Try widening your budget or selecting another region.`
+              ),
         relatedPlayerIds: found.map((x) => x.id),
         category: 'scouting',
         read: false,
         actionTab: 'transfers',
         actionSubTab: 'scouting',
-        actionLabel: '查阅球探挖掘名录'
+        actionLabel: t('查阅球探挖掘名录', 'Open Scouting Shortlist')
       });
     }
   }

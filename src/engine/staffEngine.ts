@@ -1,6 +1,6 @@
 import type { GameState, StaffAttributes, StaffMember, StaffRole } from '../types/game';
 import { clamp, formatMoney, formatWage, pickRandom, randInt, uid } from './utils';
-import { isEnglish, t } from '../i18n';
+import { displayClubName, isEnglish, t } from '../i18n';
 
 export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   director_of_football: '体育/足球总监',
@@ -45,6 +45,21 @@ export const STAFF_ROLE_DESC: Record<StaffRole, string> = {
   head_physio: '主持球队医学中心、提前预警高疲劳伤病风险并主导理疗康复方案',
   physio: '协助执行运动医学中心日常理疗与康复，显著降低伤停天数',
   analyst: '赛前提交对手弱点情报并支持一键联合助教微调针对性战术'
+};
+
+export const STAFF_ROLE_DESC_EN: Record<StaffRole, string> = {
+  director_of_football: 'Assists with transfer negotiations, key renewals, preliminary fee bargaining, and surplus player sales.',
+  assistant: 'Oversees first-team tactical familiarity, in-game motivation, delegated pressers, and daily training quality.',
+  coach: 'Runs daily technical, tactical, and position-retraining sessions. Larger teams boost training efficiency.',
+  chief_scout: 'Directs the European scouting network, files daily prospect briefings, and unlocks potential visibility.',
+  scout: 'Expands global scouting capacity, accelerating report turnaround and monthly discovery rates.',
+  fitness_coach: 'Speeds up post-match fitness recovery and softens fatigue during congested multi-competition schedules.',
+  gk_coach: 'Develops goalkeeper reflexes, positioning, and handling attributes.',
+  youth_head: 'Shapes academy development and raises the ceiling of monthly intakes and U18/U21 prospects.',
+  youth_coach: 'Coaches U21/U18 matches and training to accelerate youth player CA development.',
+  head_physio: 'Leads the medical department, flags fatigue injury risks early, and directs rehab plans.',
+  physio: 'Supports daily physiotherapy and recovery protocols, cutting injury downtime.',
+  analyst: 'Delivers pre-match opponent dossiers and supports targeted tactical adjustments with your assistant.'
 };
 
 export const STAFF_ROLE_CAPS: Record<StaffRole, number> = {
@@ -416,13 +431,13 @@ export function hireStaffMember(
     season: state.season,
     title: t(`教练与职能团队补强：${candidate.name} 上任`, `Backroom addition: ${displayStaffName(candidate)} appointed`),
     subtitle: t(`${STAFF_ROLE_LABELS[candidate.role]}岗位完成签约`, `${STAFF_ROLE_LABELS_EN[candidate.role]} role filled`),
-    senderName: t(`${userClub.shortName} 人力资源部`, `${userClub.shortName} HR`),
+    senderName: t(`${userClub.shortName} 人力资源部`, `${displayClubName(userClub, true)} HR`),
     senderRole: t('俱乐部总监', 'Club Director'),
     body: t(
       `${userClub.name} 正式聘请 ${candidate.name} 出任${STAFF_ROLE_LABELS[candidate.role]}（周薪 ${formatWage(candidate.wage)}，签字费 ${formatMoney(signingFee)}）。${replacingChief ? `原${STAFF_ROLE_LABELS[candidate.role]} ${replacingChief.name} 已领取 ${formatMoney(severanceFee)} 解约金离任。` : ''}`,
-      `${displayClubNameSafe(userClub)} have appointed ${displayStaffName(candidate)} as ${STAFF_ROLE_LABELS_EN[candidate.role]} (wage ${formatWage(candidate.wage)}/wk, signing fee ${formatMoney(signingFee)}).${replacingChief ? ` Former ${STAFF_ROLE_LABELS_EN[candidate.role]} ${displayStaffName(replacingChief)} has departed with a ${formatMoney(severanceFee)} severance package.` : ''}`
+      `${displayClubName(userClub)} have appointed ${displayStaffName(candidate)} as ${STAFF_ROLE_LABELS_EN[candidate.role]} (wage ${formatWage(candidate.wage)}/wk, signing fee ${formatMoney(signingFee)}).${replacingChief ? ` Former ${STAFF_ROLE_LABELS_EN[candidate.role]} ${displayStaffName(replacingChief)} has departed with a ${formatMoney(severanceFee)} severance package.` : ''}`
     ),
-    paragraphs: [STAFF_ROLE_DESC[candidate.role]],
+    paragraphs: [t(STAFF_ROLE_DESC[candidate.role], STAFF_ROLE_DESC_EN[candidate.role])],
     category: 'staff',
     read: false
   });
@@ -434,10 +449,6 @@ export function hireStaffMember(
       `Signed ${displayStaffName(candidate)} as ${STAFF_ROLE_LABELS_EN[candidate.role]}${severanceFee > 0 ? ` (severance ${formatMoney(severanceFee)} paid)` : ''}!`
     )
   };
-}
-
-function displayClubNameSafe(club: { name: string; shortName?: string }): string {
-  return isEnglish() ? (club.shortName || club.name) : club.name;
 }
 
 export function fireStaffMember(
@@ -478,9 +489,9 @@ export function fireStaffMember(
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: t(`人事解约通告：${stf.name} 离开${userClub.shortName}`, `Staff departure: ${displayStaffName(stf)} leaves ${userClub.shortName}`),
+    title: t(`人事解约通告：${stf.name} 离开${userClub.shortName}`, `Staff departure: ${displayStaffName(stf)} leaves ${displayClubName(userClub, true)}`),
     subtitle: t(`支出解约补偿金 ${formatMoney(terminationFee)}`, `Severance paid: ${formatMoney(terminationFee)}`),
-    senderName: t(`${userClub.shortName} 人力资源部`, `${userClub.shortName} HR`),
+    senderName: t(`${userClub.shortName} 人力资源部`, `${displayClubName(userClub, true)} HR`),
     senderRole: t('俱乐部财务与人事', 'Finance & Personnel'),
     body: t(
       `经双方协商，俱乐部提前解除${STAFF_ROLE_LABELS[stf.role]} ${stf.name} 的工作合同，并依法支付了 ${formatMoney(terminationFee)} 解约金。`,

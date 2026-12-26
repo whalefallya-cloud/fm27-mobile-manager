@@ -1,5 +1,13 @@
 import type { Fixture, League, StandingsRow } from '../types/game';
+import { getLanguage, t } from '../i18n';
+import { displayLeague } from '../i18n/gameLabels';
 import { addDays, uid } from './utils';
+
+function getCupLabel(cupId: string, zhCupName: string): string {
+  if (getLanguage() !== 'en') return zhCupName;
+  const mapped = displayLeague(cupId, 'en');
+  return mapped !== cupId ? mapped : zhCupName;
+}
 
 export const SEASON_START_DATE = '2026-07-15';
 export const LEAGUE_KICKOFF_DATE = '2026-08-15'; // Saturday
@@ -175,7 +183,7 @@ export function generateDomesticCupRound1Fixtures(
       id: uid('cup'),
       competitionType: 'cup',
       competitionId: cupId,
-      competitionName: `${cupName} 32强`,
+      competitionName: t(`${cupName} 32强`, `${getCupLabel(cupId, cupName)} Round of 32`),
       round: 1,
       date,
       homeClubId: pool[i],
@@ -194,11 +202,12 @@ export function generateNextDomesticCupRoundFixtures(
   seasonStartYear: number
 ): Fixture[] {
   const date = getCupDates(seasonStartYear)[round - 1];
+  const enCup = getCupLabel(cupId, cupName);
   const roundNames: Record<number, string> = {
-    2: `${cupName} 16强`,
-    3: `${cupName} 8强`,
-    4: `${cupName} 半决赛`,
-    5: `${cupName} 决赛`
+    2: t(`${cupName} 16强`, `${enCup} Round of 16`),
+    3: t(`${cupName} 8强`, `${enCup} Quarter-Final`),
+    4: t(`${cupName} 半决赛`, `${enCup} Semi-Final`),
+    5: t(`${cupName} 决赛`, `${enCup} Final`)
   };
   const shuffled = [...advancingClubIds].sort(() => Math.random() - 0.5);
   const fixtures: Fixture[] = [];
@@ -207,7 +216,7 @@ export function generateNextDomesticCupRoundFixtures(
       id: uid('cup'),
       competitionType: 'cup',
       competitionId: cupId,
-      competitionName: roundNames[round] ?? `${cupName} 第${round}轮`,
+      competitionName: roundNames[round] ?? t(`${cupName} 第${round}轮`, `${enCup} Round ${round}`),
       round,
       date,
       homeClubId: shuffled[i],
@@ -237,7 +246,7 @@ export function generatePreseasonFriendlies(
     id: uid('frd'),
     competitionType: 'friendly',
     competitionId: 'friendly',
-    competitionName: `季前热身赛 #${idx + 1}`,
+    competitionName: t(`季前热身赛 #${idx + 1}`, `Pre-Season Friendly #${idx + 1}`),
     round: idx + 1,
     date: dates[idx],
     homeClubId: idx % 2 === 0 ? userClubId : oppId,

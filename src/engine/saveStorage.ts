@@ -1,4 +1,5 @@
 import type { GameState } from '../types/game';
+import { displayClubName, t } from '../i18n';
 import { createStaffMember } from './staffEngine';
 import { lookupRealCareerHistory } from '../data/realCareerHistory';
 import {
@@ -30,7 +31,7 @@ export interface SaveSlotSummary {
 }
 
 export function formatSaveTimestamp(ms?: number): string {
-  if (!ms) return '未知时间';
+  if (!ms) return t('未知时间', 'Unknown');
   const d = new Date(ms);
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -271,7 +272,7 @@ export async function rebuildSaveMetaIndex(): Promise<SaveSlotSummary[]> {
       if (state?.clubs && state?.manager) {
         meta[slotId] = {
           slotId,
-          clubName: state.clubs[state.userClubId]?.name ?? '未知俱乐部',
+          clubName: state.clubs[state.userClubId]?.name ?? t('未知俱乐部', 'Unknown Club'),
           managerName: state.manager.name,
           season: state.season,
           currentDate: state.currentDate,
@@ -309,18 +310,34 @@ export async function importSaveFromJson(
         : (parsed as GameState);
     const hydrated = hydrateSavedState(rawState);
     if (!hydrated) {
-      return { ok: false, message: '备份文件格式无效或不是有效的 FM27 存档。' };
+      return {
+        ok: false,
+        message: t(
+          '备份文件格式无效或不是有效的 FM27 存档。',
+          'Invalid backup file format or not a valid FM27 save.'
+        )
+      };
     }
     const slotId = targetSlotId && ALL_SAVE_SLOT_IDS.includes(targetSlotId) ? targetSlotId : getActiveSlotId();
     await saveGameToSlot(slotId, hydrated);
+    const hydratedClub = hydrated.clubs[hydrated.userClubId];
     return {
       ok: true,
       slotId,
       state: hydrated,
-      message: `已成功恢复存档至 ${slotId.replace('slot', '槽位 ')}（${hydrated.clubs[hydrated.userClubId]?.name ?? ''} · ${hydrated.currentDate}）！`
+      message: t(
+        `已成功恢复存档至 ${slotId.replace('slot', '槽位 ')}（${hydratedClub?.name ?? ''} · ${hydrated.currentDate}）！`,
+        `Save restored to ${slotId.replace('slot', 'Slot ')} (${displayClubName(hydratedClub, false)} · ${hydrated.currentDate})!`
+      )
     };
   } catch {
-    return { ok: false, message: '解析备份文件失败，请确认选择的是正确的 .json 存档文件。' };
+    return {
+      ok: false,
+      message: t(
+        '解析备份文件失败，请确认选择的是正确的 .json 存档文件。',
+        'Failed to parse backup file. Please select a valid .json save file.'
+      )
+    };
   }
 }
 
@@ -336,7 +353,7 @@ export async function saveGameToSlot(slotId: string, state: GameState): Promise<
   const meta = readMetaMap();
   meta[slotId] = {
     slotId,
-    clubName: club?.name ?? '未知俱乐部',
+    clubName: club?.name ?? t('未知俱乐部', 'Unknown Club'),
     managerName: state.manager.name,
     season: state.season,
     currentDate: state.currentDate,
@@ -357,7 +374,14 @@ export async function saveGameToSlot(slotId: string, state: GameState): Promise<
     try {
       localStorage.setItem(`fm_v5_fallback_${slotId}`, JSON.stringify(payload));
     } catch {
-      saveWarningListeners.forEach((cb) => cb('浏览器存储空间不足，部分自动存档未能写入本地缓存，请清理多余存档槽位。'));
+      saveWarningListeners.forEach((cb) =>
+        cb(
+          t(
+            '浏览器存储空间不足，部分自动存档未能写入本地缓存，请清理多余存档槽位。',
+            'Browser storage is full. Some auto-saves could not be written to local cache—please clear unused save slots.'
+          )
+        )
+      );
     }
   }
   return savedAt;

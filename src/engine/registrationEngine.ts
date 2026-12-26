@@ -1,4 +1,6 @@
 import type { Club, GameState, Player } from '../types/game';
+import { displayClubName, displayPlayerName, getLanguage, t } from '../i18n';
+import { displayCountry } from '../i18n/gameLabels';
 import { clamp, getSquadTier } from './utils';
 
 const NON_EU_NATIONS = new Set([
@@ -55,61 +57,77 @@ export function getRegistrationRule(
 ): RegistrationRule {
   if (comp === 'europe') {
     return {
-      title: '欧足联 A/B 名单注册规则',
+      title: t('欧足联 A/B 名单注册规则', 'UEFA List A / B Registration Rules'),
       maxSenior: 25,
       minGK: 2,
       minHG: 8,
       minClubTrained: 4,
       maxNonEU: 25,
       u21Exempt: true,
-      summary: 'A名单最多25人（至少2名门将、8名本国青训且其中4名为本队培养），21岁及以下B名单自由出战。'
+      summary: t(
+        'A名单最多25人（至少2名门将、8名本国青训且其中4名为本队培养），21岁及以下B名单自由出战。',
+        'List A allows up to 25 players (min. 2 GK, 8 homegrown incl. 4 club-trained). Players aged 21 or under qualify freely via List B.'
+      )
     };
   }
   if (club.country === '英格兰') {
     return {
-      title: '英足总/英超 25人注册规则',
+      title: t('英足总/英超 25人注册规则', 'FA / Premier League 25-Man Squad Rules'),
       maxSenior: 25,
       minGK: 2,
       minHG: 8,
       minClubTrained: 0,
       maxNonEU: 25,
       u21Exempt: true,
-      summary: '一线队至多注册25人，非本国青训 (Non-HG) 至多17人（即至少保留8个本土名额/空位），U21免注册。'
+      summary: t(
+        '一线队至多注册25人，非本国青训 (Non-HG) 至多17人（即至少保留8个本土名额/空位），U21免注册。',
+        'Max 25 senior players with at most 17 non-homegrown players (reserving at least 8 HG slots or open spaces). U21 players are exempt.'
+      )
     };
   }
   if (club.country === '西班牙') {
     return {
-      title: '西甲/西乙 25人一线队注册规则',
+      title: t('西甲/西乙 25人一线队注册规则', 'La Liga / Segunda 25-Man Squad Rules'),
       maxSenior: 25,
       minGK: 2,
       minHG: 0,
       minClubTrained: 0,
       maxNonEU: 3,
       u21Exempt: true,
-      summary: '一线队注册上限25人（含至少2名门将），最多仅可注册 3 名非欧盟外援，U21/B队小将豁免。'
+      summary: t(
+        '一线队注册上限25人（含至少2名门将），最多仅可注册 3 名非欧盟外援，U21/B队小将豁免。',
+        'Max 25 senior players (min. 2 GK) and up to 3 non-EU players. U21 and B-team players are exempt.'
+      )
     };
   }
   if (club.country === '意大利') {
     return {
-      title: '意甲 4+4 25人注册规则',
+      title: t('意甲 4+4 25人注册规则', 'Serie A 4+4 (25-Man) Squad Rules'),
       maxSenior: 25,
       minGK: 2,
       minHG: 8,
       minClubTrained: 4,
       maxNonEU: 25,
       u21Exempt: true,
-      summary: '最多25名21岁以上一线队球员：需满足至少4名意大利青训+4名俱乐部青训，U21球员豁免。'
+      summary: t(
+        '最多25名21岁以上一线队球员：需满足至少4名意大利青训+4名俱乐部青训，U21球员豁免。',
+        'Max 25 players over age 21: requires at least 4 association-trained and 4 club-trained players. U21 players are exempt.'
+      )
     };
   }
+  const enCountry = displayCountry(club.country, getLanguage());
   return {
-    title: `${club.country}联赛 25人注册规则`,
+    title: t(`${club.country}联赛 25人注册规则`, `${enCountry} League 25-Man Squad Rules`),
     maxSenior: 25,
     minGK: 2,
     minHG: 6,
     minClubTrained: 0,
     maxNonEU: club.country === '法国' ? 4 : 25,
     u21Exempt: true,
-    summary: `一线队最多注册25人（含至少2名门将），U21梯队及年轻才俊可免占名额随时驰援。`
+    summary: t(
+      `一线队最多注册25人（含至少2名门将），U21梯队及年轻才俊可免占名额随时驰援。`,
+      'Max 25 senior players (min. 2 GK). U21 academy players are exempt and eligible without registration.'
+    )
   };
 }
 
@@ -145,23 +163,45 @@ export function auditClubRegistration(
 
   const errors: string[] = [];
   if (registered.length > rule.maxSenior) {
-    errors.push(`已注册超员：${registered.length}/${rule.maxSenior} 人`);
+    errors.push(
+      t(
+        `已注册超员：${registered.length}/${rule.maxSenior} 人`,
+        `Squad over limit: ${registered.length}/${rule.maxSenior} registered`
+      )
+    );
   }
   if (gkCount < rule.minGK && seniors.some((p) => p.position === 'GK')) {
-    errors.push(`注册门将不足 ${rule.minGK} 人`);
+    errors.push(
+      t(`注册门将不足 ${rule.minGK} 人`, `Fewer than ${rule.minGK} registered goalkeepers`)
+    );
   }
   if (rule.maxNonEU < 25 && nonEuCount > rule.maxNonEU) {
-    errors.push(`非欧盟外援超标：${nonEuCount}/${rule.maxNonEU} 人`);
+    errors.push(
+      t(
+        `非欧盟外援超标：${nonEuCount}/${rule.maxNonEU} 人`,
+        `Non-EU quota exceeded: ${nonEuCount}/${rule.maxNonEU}`
+      )
+    );
   }
   const nonHGCount = registered.length - hgCount;
   const maxAllowedNonHG = rule.maxSenior - rule.minHG;
   if (rule.minHG > 0 && nonHGCount > maxAllowedNonHG) {
-    errors.push(`非本土球员过多：${nonHGCount}/${maxAllowedNonHG} 人（需腾出本土名额）`);
+    errors.push(
+      t(
+        `非本土球员过多：${nonHGCount}/${maxAllowedNonHG} 人（需腾出本土名额）`,
+        `Too many non-homegrown players: ${nonHGCount}/${maxAllowedNonHG} (free up homegrown slots)`
+      )
+    );
   }
   if (rule.minClubTrained > 0 && registered.length > rule.maxSenior - rule.minClubTrained) {
     const emptySlots = rule.maxSenior - registered.length;
     if (clubTrainedCount + emptySlots < rule.minClubTrained) {
-      errors.push(`本队青训 (HG-Club) 名额不足：需至少 ${rule.minClubTrained} 个本队名额/空位`);
+      errors.push(
+        t(
+          `本队青训 (HG-Club) 名额不足：需至少 ${rule.minClubTrained} 个本队名额/空位`,
+          `Club-trained (HG-Club) quota unmet: need at least ${rule.minClubTrained} club-trained players or open slots`
+        )
+      );
     }
   }
 
@@ -251,11 +291,17 @@ export function togglePlayerRegistration(
 ): { ok: boolean; message: string } {
   const p = state.players[playerId];
   const club = state.clubs[state.userClubId];
-  if (!p || p.clubId !== club.id) return { ok: false, message: '未找到本队球员。' };
+  if (!p || p.clubId !== club.id) {
+    return { ok: false, message: t('未找到本队球员。', 'Player not found in your squad.') };
+  }
+  const pLabel = displayPlayerName(p);
   if (isPlayerU21Exempt(p)) {
     return {
       ok: true,
-      message: `${p.name}（${p.age}岁）符合 U21/梯队免注册资格，无需占用 25 人名额即可出战！`
+      message: t(
+        `${p.name}（${p.age}岁）符合 U21/梯队免注册资格，无需占用 25 人名额即可出战！`,
+        `${pLabel} (${p.age}) is U21/youth exempt and eligible without using a 25-man squad slot!`
+      )
     };
   }
 
@@ -267,13 +313,19 @@ export function togglePlayerRegistration(
     if (audit.regCount >= rule.maxSenior) {
       return {
         ok: false,
-        message: `${rule.title}已达上限 ${rule.maxSenior} 人，请先取消一名已注册球员或下放至 U21 梯队。`
+        message: t(
+          `${rule.title}已达上限 ${rule.maxSenior} 人，请先取消一名已注册球员或下放至 U21 梯队。`,
+          `${rule.title} limit of ${rule.maxSenior} reached. Deregister a player or move one to the U21s first.`
+        )
       };
     }
     if (rule.maxNonEU < 25 && isPlayerNonEU(p) && audit.nonEuCount >= rule.maxNonEU) {
       return {
         ok: false,
-        message: `${club.country}联赛最多注册 ${rule.maxNonEU} 名非欧盟外援，当前名额已满！`
+        message: t(
+          `${club.country}联赛最多注册 ${rule.maxNonEU} 名非欧盟外援，当前名额已满！`,
+          `${displayCountry(club.country, getLanguage())} allows at most ${rule.maxNonEU} non-EU players—quota is full!`
+        )
       };
     }
     const maxNonHG = rule.maxSenior - rule.minHG;
@@ -281,12 +333,21 @@ export function togglePlayerRegistration(
     if (rule.minHG > 0 && !isPlayerHomegrown(p, club.country) && currentNonHG >= maxNonHG) {
       return {
         ok: false,
-        message: `非本土青训 (Non-HG) 名额已达 ${maxNonHG} 人上限，无法新增非本土球员！`
+        message: t(
+          `非本土青训 (Non-HG) 名额已达 ${maxNonHG} 人上限，无法新增非本土球员！`,
+          `Non-homegrown limit of ${maxNonHG} reached. Cannot register another non-HG player!`
+        )
       };
     }
     if (comp === 'europe') p.registeredEurope = true;
     else p.registeredLeague = true;
-    return { ok: true, message: `已将 ${p.name} 注册至${comp === 'europe' ? '欧战' : '联赛'}大名单！` };
+    return {
+      ok: true,
+      message: t(
+        `已将 ${p.name} 注册至${comp === 'europe' ? '欧战' : '联赛'}大名单！`,
+        `${pLabel} registered for the ${comp === 'europe' ? 'European' : 'league'} squad!`
+      )
+    };
   }
 
   if (comp === 'europe') p.registeredEurope = false;
@@ -294,7 +355,10 @@ export function togglePlayerRegistration(
   const remaining = clamp(auditClubRegistration(state, club.id, comp).regCount, 0, 25);
   return {
     ok: true,
-    message: `已将 ${p.name} 移出${comp === 'europe' ? '欧战' : '联赛'}注册名单（当前 ${remaining}/${rule.maxSenior}）。`
+    message: t(
+      `已将 ${p.name} 移出${comp === 'europe' ? '欧战' : '联赛'}注册名单（当前 ${remaining}/${rule.maxSenior}）。`,
+      `${pLabel} removed from the ${comp === 'europe' ? 'European' : 'league'} squad (${remaining}/${rule.maxSenior}).`
+    )
   };
 }
 
@@ -345,7 +409,7 @@ export function enforceCompetitionLineup(
     if (replacement) {
       usedIds.add(replacement.id);
       club.tactics.bench = club.tactics.bench.filter((bid) => bid !== replacement.id);
-      replaced.push(`${p.name}→${replacement.name}`);
+      replaced.push(`${displayPlayerName(p)}→${displayPlayerName(replacement)}`);
       return replacement.id;
     }
     return pid;
@@ -377,16 +441,25 @@ export function enforceCompetitionLineup(
       id: `reg_fix_${state.currentDate}_${comp}`,
       date: state.currentDate,
       season: state.season,
-      title: `赛事注册审核拦截：已自动替换未报名首发球员`,
-      senderName: `${club.shortName} 领队与竞赛秘书`,
-      senderRole: '赛前名单核验',
-      body: `因未进入本赛季${comp === 'europe' ? '欧战 A 名单' : '联赛 25 人注册名单'}，以下首发席位已按规则自动替换为适龄合规球员：${replaced.join('、')}。`,
+      title: t(
+        `赛事注册审核拦截：已自动替换未报名首发球员`,
+        `Registration Check: Unregistered Starters Automatically Replaced`
+      ),
+      senderName: t(
+        `${club.shortName} 领队与竞赛秘书`,
+        `${displayClubName(club, true)} Team Secretary`
+      ),
+      senderRole: t('赛前名单核验', 'Pre-Match Squad Verification'),
+      body: t(
+        `因未进入本赛季${comp === 'europe' ? '欧战 A 名单' : '联赛 25 人注册名单'}，以下首发席位已按规则自动替换为适龄合规球员：${replaced.join('、')}。`,
+        `Because they are not registered in the ${comp === 'europe' ? 'UEFA List A' : '25-man league squad'}, the following starters were automatically replaced with eligible players: ${replaced.join(', ')}.`
+      ),
       relatedClubIds: [club.id],
       category: 'staff',
       read: false,
       actionTab: 'tactics',
       actionSubTab: 'squad',
-      actionLabel: '核验大名单注册'
+      actionLabel: t('核验大名单注册', 'Review Squad Registration')
     });
   }
   return { replaced };
