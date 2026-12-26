@@ -42,6 +42,7 @@ import {
   starRating
 } from '../engine/utils';
 import { getClubStaffBonuses } from '../engine/staffEngine';
+import { isEnglish } from '../i18n';
 import { pushBackHandler } from '../utils/nativeDisplay';
 import {
   assignPositionTraining,
@@ -341,7 +342,7 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
               </div>
               <h3 className="text-lg font-bold text-white mt-1 truncate">
                 {player.name}
-                {player.englishName && (
+                {player.englishName && !isEnglish() && (
                   <span className="text-xs font-normal text-slate-400 ml-2">
                     {player.englishName}
                   </span>
@@ -559,7 +560,7 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
               })()}
 
               <div className="bg-slate-800/40 rounded-xl p-3 border border-slate-800 flex items-center gap-4">
-                <svg viewBox="0 0 100 100" className="w-28 h-28 shrink-0">
+                <svg viewBox="-18 -8 136 116" className="w-32 h-28 shrink-0">
                   {[14, 26, 38].map((r) => (
                     <polygon
                       key={r}

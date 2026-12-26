@@ -1,5 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { assetUrl } from '../utils/assetUrl';
+import {
+  loadUserPreferences,
+  subscribeUserPreferences,
+  updateUserPreferences,
+  type LanguageCode
+} from '../utils/userPreferences';
 import {
   ArrowLeft,
   Award,
@@ -70,6 +76,11 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
   onLoadSlot,
   onOpenSettings
 }) => {
+  const [lang, setLang] = useState<LanguageCode>(() => loadUserPreferences().language ?? 'zh');
+  useEffect(
+    () => subscribeUserPreferences((prefs) => setLang(prefs.language ?? 'zh')),
+    []
+  );
   const [managerName, setManagerName] = useState('林教练');
   const [ageInput, setAgeInput] = useState('34');
   const [nationality, setNationality] = useState('中国');
@@ -158,7 +169,31 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#070b14] via-[#070b14]/70 to-[#070b14]/85" />
 
-        <div className="relative z-10 px-4 pt-3 safe-modal-top flex items-center justify-end max-w-3xl w-full mx-auto">
+        <div className="relative z-10 px-4 pt-3 safe-modal-top flex items-center justify-between max-w-3xl w-full mx-auto">
+          <div
+            data-no-i18n="true"
+            className="inline-flex items-center rounded-xl bg-slate-900/85 border border-white/15 p-1 backdrop-blur"
+          >
+            {(['zh', 'en'] as LanguageCode[]).map((code) => {
+              const active = lang === code;
+              return (
+                <button
+                  key={code}
+                  onClick={() =>
+                    updateUserPreferences({
+                      language: code,
+                      numberFormat: code === 'en' ? 'intl' : 'cn'
+                    })
+                  }
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition ${
+                    active ? 'bg-emerald-500 text-slate-950 shadow' : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {code === 'zh' ? '中文' : 'EN'}
+                </button>
+              );
+            })}
+          </div>
           <button
             onClick={onOpenSettings}
             className="min-w-[44px] min-h-[44px] px-3 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-xs font-bold text-slate-200 flex items-center gap-1.5 backdrop-blur"

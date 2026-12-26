@@ -1,3 +1,4 @@
+export type LanguageCode = 'zh' | 'en';
 export type ThemeMode = 'dark' | 'light' | 'oled' | 'system';
 export type AccentTheme = 'emerald' | 'sky' | 'amber' | 'rose' | 'violet' | 'club';
 export type CurrencyCode = 'EUR' | 'GBP' | 'USD';
@@ -17,6 +18,7 @@ export interface PushCategorySettings {
 }
 
 export interface UserPreferences {
+  language: LanguageCode;
   theme: ThemeMode;
   accentTheme: AccentTheme;
   currency: CurrencyCode;
@@ -36,6 +38,7 @@ export interface UserPreferences {
 }
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
+  language: 'zh',
   theme: 'dark',
   accentTheme: 'emerald',
   currency: 'EUR',
@@ -144,8 +147,14 @@ export function loadUserPreferences(): UserPreferences {
   } catch {
     // Ignore storage parse failure
   }
+  const detectedLang: LanguageCode =
+    typeof navigator !== 'undefined' && typeof navigator.language === 'string' && !navigator.language.toLowerCase().startsWith('zh')
+      ? 'en'
+      : 'zh';
   cachedPrefs = {
     ...DEFAULT_USER_PREFERENCES,
+    language: detectedLang,
+    numberFormat: detectedLang === 'en' ? 'intl' : DEFAULT_USER_PREFERENCES.numberFormat,
     pushCategories: { ...DEFAULT_USER_PREFERENCES.pushCategories },
   };
   return cachedPrefs;

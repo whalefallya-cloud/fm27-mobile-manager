@@ -4,6 +4,7 @@ import {
   Coins,
   Download,
   Eye,
+  Globe,
   Hand,
   Monitor,
   Palette,
@@ -121,6 +122,44 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 max-w-xl w-full mx-auto space-y-4">
+        {/* 0. Language Selector (Bilingual zh / en) */}
+        <div className="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-4 space-y-2.5">
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
+            <Globe className="w-4 h-4 text-emerald-400" />
+            <span>Language / 界面语言</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2" data-no-i18n="true">
+            {([
+              { id: 'zh' as const, label: '简体中文', desc: '完整原版中文界面与赛事解说' },
+              { id: 'en' as const, label: 'English', desc: 'Full English UI, Clubs & Players' }
+            ]).map((opt) => {
+              const active = (prefs.language ?? 'zh') === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  onClick={() =>
+                    patchPrefs({
+                      language: opt.id,
+                      numberFormat: opt.id === 'en' ? 'intl' : 'cn'
+                    })
+                  }
+                  className={`p-2.5 rounded-xl border text-left transition ${
+                    active
+                      ? 'bg-emerald-500/15 border-emerald-400 text-white'
+                      : 'bg-slate-950/70 border-slate-800 text-slate-400'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-black">{opt.label}</span>
+                    {active && <Check className="w-3.5 h-3.5 text-emerald-400" />}
+                  </div>
+                  <div className="text-[10px] opacity-80 mt-0.5">{opt.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Built-in Real-Time In-Game Editor */}
         <div className="bg-slate-900/90 border border-amber-500/35 rounded-2xl p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
