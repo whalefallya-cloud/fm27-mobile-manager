@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Building2, Users } from 'lucide-react';
 import type { Club } from '../types/game';
+import { assetUrl } from '../utils/assetUrl';
 
 interface Stadium3DProps {
   club: Club;
@@ -201,7 +202,7 @@ export const Stadium3D: React.FC<Stadium3DProps> = ({ club }) => {
       <div className="fm-preserve-dark relative">
         {webglError ? (
           <img
-            src="/assets/stadium-hero.jpg"
+            src={assetUrl('/assets/stadium-hero.jpg')}
             alt={club.stadiumName}
             className="w-full h-56 object-cover"
           />

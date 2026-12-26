@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ArrowLeft, ArrowRight, Briefcase, MessageSquare, Quote, ShieldAlert, User, X } from 'lucide-react';
 import { pushBackHandler } from '../utils/nativeDisplay';
+import { assetUrl } from '../utils/assetUrl';
 import type { GameState, NewsItem, Player } from '../types/game';
 import { formatCALabel, formatChineseDate, getCADisplay, shouldHideCA } from '../engine/utils';
 import { ClubBadge } from './ClubBadge';
@@ -38,12 +39,13 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
 }) => {
   useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
 
-  const bannerImg =
+  const bannerImg = assetUrl(
     item.category === 'press'
       ? '/assets/press-room.jpg'
       : item.category === 'award'
         ? '/assets/trophy-cabinet.jpg'
-        : '/assets/stadium-hero.jpg';
+        : '/assets/stadium-hero.jpg'
+  );
 
   const bannerTint =
     item.category === 'injury'

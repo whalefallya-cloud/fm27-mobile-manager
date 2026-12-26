@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { assetUrl } from '../utils/assetUrl';
 import {
   ArrowLeft,
   Award,
@@ -151,7 +152,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
     return (
       <div className="fm-preserve-dark min-h-screen bg-[#070b14] text-slate-100 flex flex-col justify-between relative overflow-hidden safe-bottom">
         <img
-          src="/assets/stadium-hero.jpg"
+          src={assetUrl('/assets/stadium-hero.jpg')}
           alt="绿茵传奇足球经理 2027 封面"
           className="absolute inset-0 w-full h-full object-cover opacity-45"
         />

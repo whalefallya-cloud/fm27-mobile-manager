@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { CheckCircle2, Mic, X } from 'lucide-react';
 import { pushBackHandler } from '../utils/nativeDisplay';
+import { assetUrl } from '../utils/assetUrl';
 import type { PressConferenceSession } from '../types/game';
 
 interface PressConferenceModalProps {
@@ -24,7 +25,7 @@ export const PressConferenceModal: React.FC<PressConferenceModalProps> = ({
       {/* Press Room Banner */}
       <div className="fm-preserve-dark relative h-44 sm:h-48 shrink-0 bg-slate-950 border-b border-slate-800 overflow-hidden">
         <img
-          src="/assets/press-room.jpg"
+          src={assetUrl('/assets/press-room.jpg')}
           alt={session.title}
           className="w-full h-full object-cover opacity-50"
         />

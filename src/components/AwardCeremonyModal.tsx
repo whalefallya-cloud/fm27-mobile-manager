@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Award, Crown, Sparkles, Star, Trophy, X } from 'lucide-react';
 import { pushBackHandler } from '../utils/nativeDisplay';
+import { assetUrl } from '../utils/assetUrl';
 import type { AwardCeremonyPayload } from '../types/game';
 import { formatChineseDate } from '../engine/utils';
 
@@ -32,7 +33,7 @@ export const AwardCeremonyModal: React.FC<AwardCeremonyModalProps> = ({
       {/* Golden Spotlight Stage Banner */}
       <div className="fm-preserve-dark relative h-56 shrink-0 overflow-hidden bg-slate-950 border-b border-amber-500/30">
         <img
-          src="/assets/trophy-cabinet.jpg"
+          src={assetUrl('/assets/trophy-cabinet.jpg')}
           alt={ceremony.awardName}
           className="w-full h-full object-cover opacity-45 scale-105 animate-pulse"
           style={{ animationDuration: '5s' }}

@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { Trophy } from 'lucide-react';
 import type { Club } from '../types/game';
+import { assetUrl } from '../utils/assetUrl';
 
 interface ClubBadgeProps {
   club: Pick<
@@ -27,7 +28,7 @@ export const ClubBadge: React.FC<ClubBadgeProps> = ({ club, size = 'md' }) => {
   if (club.id && !imgFailed) {
     return (
       <img
-        src={`/assets/badges/${club.id}.png`}
+        src={assetUrl(`/assets/badges/${club.id}.png`)}
         alt={club.shortName}
         onError={() => setImgFailed(true)}
         className={`${dims} shrink-0 object-contain drop-shadow-md select-none`}
@@ -167,7 +168,7 @@ export const LeagueBadge: React.FC<LeagueBadgeProps> = ({ leagueId, name, size =
         className={`${dims} shrink-0 rounded-md bg-white/95 border border-slate-300/60 p-0.5 inline-flex items-center justify-center shadow-sm overflow-hidden`}
       >
         <img
-          src={`/assets/badges/leagues/${leagueId}.png`}
+          src={assetUrl(`/assets/badges/leagues/${leagueId}.png`)}
           alt={name ?? leagueId}
           onError={() => setFailed(true)}
           className="w-full h-full object-contain select-none"

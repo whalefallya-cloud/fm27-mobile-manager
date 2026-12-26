@@ -5,6 +5,7 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Radio } from 'lucide-react';
 import type { Club, LiveMatchState } from '../types/game';
 import { Pitch2D } from './Pitch2D';
+import { assetUrl } from '../utils/assetUrl';
 import {
   captureMatchSnapshot,
   sampleInterpolatedBall,
@@ -999,8 +1000,8 @@ export const Match3D: React.FC<Match3DProps> = ({
       const gltfLoader = new GLTFLoader();
       // Load CC0 Quaternius footballer mesh (614KB) + 21-clip CC0 football mocap library (378KB)
       Promise.all([
-        gltfLoader.loadAsync('/models/ocx_player.glb'),
-        gltfLoader.loadAsync('/models/ocx_anims.glb')
+        gltfLoader.loadAsync(assetUrl('/models/ocx_player.glb')),
+        gltfLoader.loadAsync(assetUrl('/models/ocx_anims.glb'))
       ])
         .then(([playerGltf, animsGltf]) => {
           if (disposed) return;

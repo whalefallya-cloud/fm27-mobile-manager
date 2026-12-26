@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { assetUrl } from '../utils/assetUrl';
 import {
   ArrowUpCircle,
   Award,
@@ -409,7 +410,7 @@ export const ClubTab: React.FC<ClubTabProps> = ({
             <div className="space-y-4">
               <div className="fm-preserve-dark relative h-28 rounded-2xl overflow-hidden border border-amber-500/40 bg-slate-950">
                 <img
-                  src="/assets/trophy-cabinet.jpg"
+                  src={assetUrl('/assets/trophy-cabinet.jpg')}
                   alt="Trophy Cabinet"
                   className="w-full h-full object-cover opacity-50"
                 />
