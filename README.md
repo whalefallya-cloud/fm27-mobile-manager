@@ -8,14 +8,50 @@
 
 **零广告 · 零内购 · 零体力条 · 14 级真实欧洲联赛 · 3D/2D 实时比赛 · 全平台开源共创**
 
-[![Version](https://img.shields.io/badge/版本-v2.4.0-10b981?style=flat-square)](https://github.com/whalefallya-cloud/fm27-mobile-manager/releases)
+[![Version](https://img.shields.io/badge/版本-v2.4.0-10b981?style=flat-square)](https://github.com/whalefallya-cloud/fm27-mobile-manager/releases/tag/v2.4.0)
+[![Solo Dev](https://img.shields.io/badge/开发模式-个人独立开发-8b5cf6?style=flat-square)](https://github.com/whalefallya-cloud/fm27-mobile-manager/discussions)
 [![Platform](https://img.shields.io/badge/平台-Web%20%7C%20Android%20%7C%20iOS-0ea5e9?style=flat-square)](#-欢迎体验30-秒就能开档)
-[![Tests](https://img.shields.io/badge/Vitest-19%2F19%20通过-22c55e?style=flat-square)](#-开发者常用命令--技术栈点此展开)
+[![Discussions](https://img.shields.io/badge/社区-GitHub%20Discussions-ec4899?style=flat-square)](https://github.com/whalefallya-cloud/fm27-mobile-manager/discussions)
 [![License](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](#-开源协议与声明)
 
-**[🎮 立刻体验](#-欢迎体验30-秒就能开档) · [📊 客观完整度评估](#-客观说说当前到底做得怎么样) · [🚧 诚实交代不足](#-坦诚说这些地方还不够好) · [🤝 加入我们](#-来这里你不需要非得会写代码)**
+**[🎮 立刻体验](#-欢迎体验30-秒就能开档) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [📊 客观完整度](#-客观说说当前到底做得怎么样) · [🚧 诚实交代不足](#-坦诚说这些地方还不够好) · [💬 参与讨论](https://github.com/whalefallya-cloud/fm27-mobile-manager/discussions)**
 
 </div>
+
+---
+
+## 📸 实机截图预览（左右滑动查看更多）
+
+<table>
+  <tr>
+    <td align="center" width="260">
+      <img src="docs/screenshots/01-inbox.jpg" width="240" alt="FM 式双频道收件箱与主页" /><br/>
+      <sub><b>主页 &amp; 双频道收件箱</b><br/>杯赛抽签 · 球探/队医/分析简报</sub>
+    </td>
+    <td align="center" width="260">
+      <img src="docs/screenshots/06-match3d.jpg" width="240" alt="3D 实况球场与更衣室动员" /><br/>
+      <sub><b>3D 实况球场 &amp; 更衣室动员</b><br/>4 机位转播 · 21 动作库 · 赛前喊话</sub>
+    </td>
+    <td align="center" width="260">
+      <img src="docs/screenshots/02-tactics.jpg" width="240" alt="4-3-3 战术板与拖拽换人" /><br/>
+      <sub><b>自由战术板</b><br/>6 大阵型 · 拖拽换人 · 自由站位</sub>
+    </td>
+    <td align="center" width="260">
+      <img src="docs/screenshots/03-squad.jpg" width="240" alt="一线队阵容与真实合同" /><br/>
+      <sub><b>一线队 &amp; 真实合同</b><br/>注册名额 · 周薪 · 多维排序与对比</sub>
+    </td>
+    <td align="center" width="260">
+      <img src="docs/screenshots/04-transfers.jpg" width="240" alt="转会市场与球探迷雾" /><br/>
+      <sub><b>转会市场 &amp; 球探迷雾</b><br/>真实身价 · 未知球员考察解锁</sub>
+    </td>
+    <td align="center" width="260">
+      <img src="docs/screenshots/05-finance.jpg" width="240" alt="财务商务与球场扩建" /><br/>
+      <sub><b>财务、商业 &amp; 球场扩建</b><br/>预算池 · 球票定价 · 周度流水</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>💡 <b>提示</b>：手机端与桌面端均支持在上方表格中左右滑动浏览全部 6 张实机画面（浅色主题截图，内置深色 / 浅色 / OLED 自由切换）。</sub>
 
 ---
 
@@ -28,13 +64,15 @@
 - **把一支二级联赛小球会熬成欧冠豪门**：派球探在迷雾里刮出 16 岁未知天才、从 U18 梯队联赛练起来、拿欧战奖金扩建球场、调整球票和球衣定价、拉来顶级航空赞助。
 - **也有真实的残酷与压力**：战绩崩盘会被董事会发最后通牒甚至解雇，失业期间停薪待业，再重新从低级别球队或面试桌杀回来。
 
-我们把这一切做成了一个**打开浏览器就能玩、装进手机就能带走**的开源足球经理游戏——今天正式向所有球迷、玩家、美术和开发者敞开大门。
+我把这一切做成了一个**打开浏览器就能玩、装进手机就能带走**的开源足球经理游戏。
+
+> **关于项目现状**：本项目目前由**我个人独立开发与维护**，利用业余时间一路迭代到 `v2.4.0`。一个人精力有限，所以今天正式把它开源出来——欢迎所有球迷、玩家、美术和开发者一起体验、交流和共创。
 
 ---
 
 ## 📊 客观说说：当前到底做得怎么样？
 
-我们不吹“完美复刻 PC 版 FM”，也不画空饼。下面是 **v2.4.0 的真实完整度清单**（所有核心循环已通过 19 项多赛季仿真测试）：
+我不吹“完美复刻 PC 版 FM”，也不画空饼。下面是 **v2.4.0 的真实完整度清单**（所有核心循环已通过 19 项多赛季仿真测试）：
 
 | 核心板块 | 当前状态 | 真实完成度说明 |
 | :--- | :---: | :--- |
@@ -53,7 +91,7 @@
 
 ## 🚧 坦诚说，这些地方还不够好
 
-如果你今天体验下来觉得哪里别扭，大概率我们已经记在账本上了——**非常欢迎提 Issue 吐槽，更欢迎直接提 PR 一起修**：
+如果你今天体验下来觉得哪里别扭，大概率我已经记在账本上了——**非常欢迎去 [Discussions](https://github.com/whalefallya-cloud/fm27-mobile-manager/discussions) 聊聊、提 Issue 吐槽，更欢迎直接提 PR 一起修**：
 
 1. **3D 动作细腻度还有限**：目前采用 CC0 通用动作库 + 足球场景状态机 + GPU 球衣着色器，跑动、滑铲、起跳、扑救、庆祝都已能区分，但缺少**专业动捕级别的射门摆腿、停球转身、头球冲顶和门将单手托球**，球鞋/球衣背号与队徽贴图也还可以做得更精细。
 2. **战术演练与比赛临场感还能更深**：目前 2D/3D 比赛已经打通了真实传球飞行、射门入网与庆祝缓冲，但定位球战术（角球/任意球站位）、反越位陷阱、球员体力下滑后的视觉节奏变化还可以更逼真。
@@ -73,12 +111,12 @@ npm run dev
 ```
 浏览器打开 `http://localhost:5173`，选一支你的主队（或者直接去二级联赛白手起家），第一场比赛两分钟后就能开哨。
 
-### 方式二：手机端安装包
-前往 [GitHub Releases](https://github.com/whalefallya-cloud/fm27-mobile-manager/releases) 下载对应平台包：
-- **Android**：下载 `.apk` 直接安装（覆盖更新保留存档）
-- **iOS**：下载 `_unsigned.ipa`，使用 Sideloadly / AltStore / SideStore / 爱思助手自签安装
+### 方式二：手机端安装包（v2.4.0 直装包已发布）
+前往 [GitHub Releases · v2.4.0](https://github.com/whalefallya-cloud/fm27-mobile-manager/releases/tag/v2.4.0) 下载对应平台包：
+- **Android**：下载 `FM27_V2.4.0.apk` 直接安装（`versionCode 10`，已同步新应用图标）
+- **iOS**：下载 `FM27_V2.4.0_unsigned.ipa`，使用 Sideloadly / AltStore / SideStore / 爱思助手自签安装（免费 Apple ID 证书需每 7 天续签）
 
-> 💡 玩完觉得哪里爽、哪里离谱、或者发现某位球星的真实数据写错了，直接到 [Issues](https://github.com/whalefallya-cloud/fm27-mobile-manager/issues) 留句话——**你的每一条反馈，都可能出现在下个版本里！**
+> 💡 玩完觉得哪里爽、哪里离谱、或者发现某位球星的真实数据写错了，欢迎到 [GitHub Discussions 讨论区](https://github.com/whalefallya-cloud/fm27-mobile-manager/discussions) 畅聊攻略与脑洞，或到 [Issues](https://github.com/whalefallya-cloud/fm27-mobile-manager/issues) 反馈 Bug——**你的每一条反馈，都可能出现在下个版本里！**
 
 ---
 
@@ -131,7 +169,7 @@ npm run cap:sync:ios # 同步 iOS 原生工程（需 macOS / Xcode）
 
 <div align="center">
 
-**觉得这个项目有意思？点一颗 ⭐ Star 帮更多球迷看到它。**
-**也欢迎你把第一份 PR、第一条吐槽，留在我们的开源球场里。**
+**觉得这个个人开源项目有意思？点一颗 ⭐ Star 帮更多球迷看到它。**
+**也欢迎来 [Discussions](https://github.com/whalefallya-cloud/fm27-mobile-manager/discussions) 晒出你的执教存档、冠军截图和改进建议。**
 
 </div>
