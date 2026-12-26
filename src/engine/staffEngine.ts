@@ -1,5 +1,6 @@
 import type { GameState, StaffAttributes, StaffMember, StaffRole } from '../types/game';
 import { clamp, formatMoney, formatWage, pickRandom, randInt, uid } from './utils';
+import { isEnglish, t } from '../i18n';
 
 export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   director_of_football: '体育/足球总监',
@@ -14,6 +15,21 @@ export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   head_physio: '首席队医',
   physio: '运动医疗队医',
   analyst: '首席数据分析师'
+};
+
+export const STAFF_ROLE_LABELS_EN: Record<StaffRole, string> = {
+  director_of_football: 'Director of Football',
+  assistant: 'Assistant Manager',
+  coach: 'First-Team Coach',
+  chief_scout: 'Chief Scout',
+  scout: 'Scout',
+  fitness_coach: 'Fitness Coach',
+  gk_coach: 'Goalkeeper Coach',
+  youth_head: 'Head of Youth Development',
+  youth_coach: 'Youth Coach',
+  head_physio: 'Head Physio',
+  physio: 'Physio',
+  analyst: 'Chief Analyst'
 };
 
 export const STAFF_ROLE_DESC: Record<StaffRole, string> = {
@@ -48,7 +64,7 @@ export const STAFF_ROLE_CAPS: Record<StaffRole, number> = {
 
 export const MAX_CLUB_STAFF = 22;
 
-const STAFF_NAMES = [
+const STAFF_NAMES_ZH = [
   '卡洛斯·奎罗斯', '米克尔·贝尔纳特', '鲁本·法里亚', '保罗·克莱门特',
   '史蒂夫·霍兰德', '朱塞佩·巴雷西', '马塞尔·布兰兹', '托马斯·格兰尼尔',
   '大卫·韦伯', '埃里克·拉姆齐', '佩普·林德斯', '安德烈·博阿斯',
@@ -71,14 +87,31 @@ const STAFF_NAMES = [
   '拉斐尔·贝尼特斯', '胡安·马努埃尔·利略', '多梅内克·托伦特', '劳尔·巴尔德斯'
 ];
 
-const STAFF_FIRST_POOL = [
-  '亚历山大', '马库斯', '塞巴斯蒂安', '托马斯', '卢卡斯', '洛伦佐', '大卫', '丹尼尔',
-  '弗朗西斯科', '罗伯托', '恩里克', '加布里埃尔', '朱利安', '安德烈', '斯特凡', '克里斯蒂安'
+const STAFF_NAMES_EN = [
+  'Carlos Queiroz', 'Mikel Arteta', 'Rúben Faria', 'Paul Clement',
+  'Steve Holland', 'Giuseppe Baresi', 'Marcel Brands', 'Thomas Grønnemark',
+  'David Webb', 'Eric Ramsay', 'Pep Lijnders', 'André Boas',
+  'Chris Davies', 'John Heitinga', 'Albert Stuivenberg', 'Mike Phelan',
+  'Gary O'Driscoll', 'Antonio Pintus', 'Iñigo Dominguez', 'Marco Neppe',
+  'Davide Ancelotti', 'Juan Carlos Unzué', 'Graham Jones', 'Peter Krawietz',
+  'René Marić', 'Marco Rossi', 'Francesco Calzona', 'Paolo Salvador',
+  'João Tralhão', 'Vítor Bruno', 'Tiago Mendes', 'Luís Menezes',
+  'Stephan Freund', 'Christoph Freund', 'Ralph Hasenhüttl', 'Heiko Westermann',
+  'Roberto Samperi', 'Antonio Gasperi', 'Massimo Carrera', 'Gianluca Conti',
+  'Daniel Farke', 'Chris Hughton', 'Steve Cooper', 'Kevin Keegan',
+  'Henrik Larsson', 'Thomas Schmidt', 'Jörg Schmadtke', 'Michael Hansen',
+  'Julian Ward', 'Paul Mitchell', 'Tim Steidten', 'Dan Ashworth',
+  'Li Mingzhe', 'Chen Zhigang', 'Zhou Haibin', 'Gao Hongbo', 'Wu Jingui', 'Xu Zhengyuan',
+  'Zheng Zhi', 'Shao Jiayi', 'Fan Zhiyi', 'Sun Jihai', 'Li Xiaopeng', 'Yu Genwei',
+  'Jean-Luc Vasseur', 'Claude Makélélé', 'Willy Sagnol', 'Patrick Le Meur',
+  'Frank de Boer', 'Danny Blind', 'Patrick Kluivert', 'Arjen Winter',
+  'Sergio Pellissier', 'Filippo Lombardo', 'Gennaro Gattuso', 'Diego Martinez',
+  'Javier Aguirre', 'Gabriel Milito', 'Hernán Crespo', 'Marcelo Gallardo',
+  'Rafael Benítez', 'Juan Manuel Lillo', 'Domènec Torrent', 'Raúl Valdés'
 ];
-const STAFF_LAST_POOL = [
-  '施耐德', '霍夫曼', '里贝里', '巴尔德斯', '卡佩罗', '萨基', '范巴斯滕', '德尚',
-  '门迪埃塔', '阿隆索', '卡瓦略', '索尔斯克亚', '博格巴', '斯托伊科维奇', '希丁克', '雷哈格尔'
-];
+
+const STAFF_FIRST_EN = ['Alexander', 'Marcus', 'Sebastian', 'Thomas', 'Lucas', 'Lorenzo', 'David', 'Daniel', 'Francisco', 'Roberto', 'Henrik', 'Gabriel', 'Julian', 'Andre', 'Stefan', 'Christian'];
+const STAFF_LAST_EN = ['Schneider', 'Hoffmann', 'Ribéry', 'Valdés', 'Capello', 'Sacchi', 'van Basten', 'Deschamps', 'Mendieta', 'Alonso', 'Carvalho', 'Solskjær', 'Pogba', 'Stojković', 'Hiddink', 'Rehhagel'];
 
 const NATIONALITIES = ['英格兰', '西班牙', '德国', '葡萄牙', '荷兰', '意大利', '法国', '巴西', '中国'];
 
@@ -137,23 +170,28 @@ export function createStaffMember(
   const roleScale = isChief ? 38 : 26;
   const wage = Math.max(1_200, Math.round((avg * avg * roleScale) / 500) * 500);
 
-  let pickedName = '';
+  let pickedNameZh = '';
+  let pickedNameEn = '';
   for (let i = 0; i < 20; i++) {
-    const cand = i < 10 ? pickRandom(STAFF_NAMES) : `${pickRandom(STAFF_FIRST_POOL)}·${pickRandom(STAFF_LAST_POOL)}`;
-    if (!usedNames || !usedNames.has(cand)) {
-      pickedName = cand;
-      usedNames?.add(cand);
+    const candZh = i < 10 ? pickRandom(STAFF_NAMES_ZH) : `${pickRandom(['亚历山大', '马库斯', '托马斯', '卢卡斯', '大卫'])}·${pickRandom(['施耐德', '霍夫曼', '巴尔德斯', '阿隆索'])}`;
+    const candEn = i < 10 ? pickRandom(STAFF_NAMES_EN) : `${pickRandom(STAFF_FIRST_EN)} ${pickRandom(STAFF_LAST_EN)}`;
+    if (!usedNames || !usedNames.has(candZh)) {
+      pickedNameZh = candZh;
+      pickedNameEn = candEn;
+      usedNames?.add(candZh);
       break;
     }
   }
-  if (!pickedName) {
-    pickedName = `${pickRandom(STAFF_FIRST_POOL)}·${pickRandom(STAFF_LAST_POOL)}`;
-    usedNames?.add(pickedName);
+  if (!pickedNameZh) {
+    pickedNameZh = `${pickRandom(['亚历山大', '托马斯'])}·${pickRandom(['施耐德', '霍夫曼'])}`;
+    pickedNameEn = `${pickRandom(STAFF_FIRST_EN)} ${pickRandom(STAFF_LAST_EN)}`;
+    usedNames?.add(pickedNameZh);
   }
 
   return {
     id: uid('stf'),
-    name: pickedName,
+    name: pickedNameZh,
+    englishName: pickedNameEn,
     age: randInt(29, 62),
     nationality: pickRandom(NATIONALITIES),
     role,
@@ -193,15 +231,15 @@ export function createFreeAgentStaffPool(count = 44, season = 2026, usedNames?: 
 }
 
 export interface StaffBonuses {
-  trainingBonus: number; // multiplier e.g. 1.0..1.45
-  positionTrainingBonus: number; // multiplier 1.0..1.40
-  scoutingSpeedBonus: number; // extra % per week
-  fitnessRecoveryBonus: number; // extra % per day/week
-  injuryReduction: number; // 0..0.55
-  recoverySpeedBonus: number; // 0..0.35 faster rehab
-  youthPotentialBonus: number; // +0..+8 PA
-  tacticalMatchBonus: number; // +0..+0.05
-  negotiationAssistBonus: number; // 0..4 effective DoF bargaining edge
+  trainingBonus: number;
+  positionTrainingBonus: number;
+  scoutingSpeedBonus: number;
+  fitnessRecoveryBonus: number;
+  injuryReduction: number;
+  recoverySpeedBonus: number;
+  youthPotentialBonus: number;
+  tacticalMatchBonus: number;
+  negotiationAssistBonus: number;
   coachCount: number;
   scoutCount: number;
   medicalCount: number;
@@ -216,7 +254,6 @@ export function getClubStaffBonuses(
   const clubStaff =
     prefilteredStaff ?? Object.values(state.staff).filter((s) => s.clubId === clubId);
   const byRole = (role: StaffRole) => clubStaff.filter((s) => s.role === role);
-  // Use lead-weighted score (65% top specialist + 35% department mean) so hiring extra staff never dilutes a world-class chief
   const avgAttr = (list: StaffMember[], key: keyof StaffAttributes, fallback = 10) => {
     if (list.length === 0) return fallback;
     const mean = list.reduce((sum, s) => sum + s.attributes[key], 0) / list.length;
@@ -290,18 +327,29 @@ export function getStaffTerminationFee(member: StaffMember, currentSeason: numbe
   return Math.max(member.wage * 6, Math.round((member.wage * weeksPenalty) / 1000) * 1000);
 }
 
+function displayStaffName(member: StaffMember): string {
+  return isEnglish() ? (member.englishName || member.name) : member.name;
+}
+
+function displayStaffRole(role: StaffRole): string {
+  return isEnglish() ? STAFF_ROLE_LABELS_EN[role] : STAFF_ROLE_LABELS[role];
+}
+
 export function hireStaffMember(
   state: GameState,
   staffId: string
 ): { ok: boolean; message: string } {
   const userClub = state.clubs[state.userClubId];
   const candidate = state.staff[staffId];
-  if (!candidate) return { ok: false, message: '未找到该职员。' };
-  if (candidate.clubId === userClub.id) return { ok: false, message: '该职员已在您麾下工作。' };
+  if (!candidate) return { ok: false, message: t('未找到该职员。', 'Staff member not found.') };
+  if (candidate.clubId === userClub.id) return { ok: false, message: t('该职员已在您麾下工作。', 'This staff member already works for you.') };
   if (candidate.reputation > userClub.reputation + 18 && userClub.reputation < 82) {
     return {
       ok: false,
-      message: `${candidate.name}（声望 ${candidate.reputation}）认为我队当前平台吸引力不足，暂不考虑加盟。`
+      message: t(
+        `${candidate.name}（声望 ${candidate.reputation}）认为我队当前平台吸引力不足，暂不考虑加盟。`,
+        `${displayStaffName(candidate)} (Rep ${candidate.reputation}) feels our current platform is not attractive enough.`
+      )
     };
   }
 
@@ -312,13 +360,19 @@ export function hireStaffMember(
   if (cap > 1 && currentClubStaff.length >= MAX_CLUB_STAFF) {
     return {
       ok: false,
-      message: `俱乐部职员编制已满（上限 ${MAX_CLUB_STAFF} 人），请先解约冗余人员。`
+      message: t(
+        `俱乐部职员编制已满（上限 ${MAX_CLUB_STAFF} 人），请先解约冗余人员。`,
+        `Staff limit reached (max ${MAX_CLUB_STAFF}). Please release someone first.`
+      )
     };
   }
   if (cap > 1 && sameRoleStaff.length >= cap) {
     return {
       ok: false,
-      message: `「${STAFF_ROLE_LABELS[candidate.role]}」岗位已满编（上限 ${cap} 人），请先解约其中一位再引援。`
+      message: t(
+        `「${STAFF_ROLE_LABELS[candidate.role]}」岗位已满编（上限 ${cap} 人），请先解约其中一位再引援。`,
+        `The ${STAFF_ROLE_LABELS_EN[candidate.role]} role is full (max ${cap}). Release one first.`
+      )
     };
   }
 
@@ -330,9 +384,10 @@ export function hireStaffMember(
   if (userClub.balance < totalCost) {
     return {
       ok: false,
-      message: `俱乐部可用资金不足（需签约费 ${formatMoney(signingFee)}${
-        severanceFee > 0 ? ` + 原主官解约金 ${formatMoney(severanceFee)}` : ''
-      }）。`
+      message: t(
+        `俱乐部可用资金不足（需签约费 ${formatMoney(signingFee)}${severanceFee > 0 ? ` + 原主官解约金 ${formatMoney(severanceFee)}` : ''}）。`,
+        `Insufficient funds (signing fee ${formatMoney(signingFee)}${severanceFee > 0 ? ` + severance ${formatMoney(severanceFee)}` : ''}).`
+      )
     };
   }
 
@@ -348,9 +403,14 @@ export function hireStaffMember(
     date: state.currentDate,
     season: state.season,
     category: 'staff',
-    description: replacingChief
-      ? `聘请${STAFF_ROLE_LABELS[candidate.role]} ${candidate.name}（含解约原职员违约金）`
-      : `聘请${STAFF_ROLE_LABELS[candidate.role]} ${candidate.name}`,
+    description: t(
+      replacingChief
+        ? `聘请${STAFF_ROLE_LABELS[candidate.role]} ${candidate.name}（含解约原职员违约金）`
+        : `聘请${STAFF_ROLE_LABELS[candidate.role]} ${candidate.name}`,
+      replacingChief
+        ? `Hired ${STAFF_ROLE_LABELS_EN[candidate.role]} ${displayStaffName(candidate)} (incl. severance)`
+        : `Hired ${STAFF_ROLE_LABELS_EN[candidate.role]} ${displayStaffName(candidate)}`
+    ),
     amount: -totalCost
   });
 
@@ -358,15 +418,14 @@ export function hireStaffMember(
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: `教练与职能团队补强：${candidate.name} 上任`,
-    subtitle: `${STAFF_ROLE_LABELS[candidate.role]}岗位完成签约`,
-    senderName: `${userClub.shortName} 人力资源部`,
-    senderRole: '俱乐部总监',
-    body: `${userClub.name} 正式聘请 ${candidate.name} 出任${STAFF_ROLE_LABELS[candidate.role]}（周薪 ${formatWage(
-      candidate.wage
-    )}，签字费 ${formatMoney(signingFee)}）。${
-      replacingChief ? `原${STAFF_ROLE_LABELS[candidate.role]} ${replacingChief.name} 已领取 ${formatMoney(severanceFee)} 解约金离任。` : ''
-    }`,
+    title: t(`教练与职能团队补强：${candidate.name} 上任`, `Backroom addition: ${displayStaffName(candidate)} appointed`),
+    subtitle: t(`${STAFF_ROLE_LABELS[candidate.role]}岗位完成签约`, `${STAFF_ROLE_LABELS_EN[candidate.role]} role filled`),
+    senderName: t(`${userClub.shortName} 人力资源部`, `${userClub.shortName} HR`),
+    senderRole: t('俱乐部总监', 'Club Director'),
+    body: t(
+      `${userClub.name} 正式聘请 ${candidate.name} 出任${STAFF_ROLE_LABELS[candidate.role]}（周薪 ${formatWage(candidate.wage)}，签字费 ${formatMoney(signingFee)}）。${replacingChief ? `原${STAFF_ROLE_LABELS[candidate.role]} ${replacingChief.name} 已领取 ${formatMoney(severanceFee)} 解约金离任。` : ''}`,
+      `${displayClubNameSafe(userClub)} have appointed ${displayStaffName(candidate)} as ${STAFF_ROLE_LABELS_EN[candidate.role]} (wage ${formatWage(candidate.wage)}/wk, signing fee ${formatMoney(signingFee)}).${replacingChief ? ` Former ${STAFF_ROLE_LABELS_EN[candidate.role]} ${displayStaffName(replacingChief)} has departed with a ${formatMoney(severanceFee)} severance package.` : ''}`
+    ),
     paragraphs: [STAFF_ROLE_DESC[candidate.role]],
     category: 'staff',
     read: false
@@ -374,10 +433,15 @@ export function hireStaffMember(
 
   return {
     ok: true,
-    message: `已签约 ${candidate.name} 出任${STAFF_ROLE_LABELS[candidate.role]}${
-      severanceFee > 0 ? `（并支付解约补偿 ${formatMoney(severanceFee)}）` : ''
-    }！`
+    message: t(
+      `已签约 ${candidate.name} 出任${STAFF_ROLE_LABELS[candidate.role]}${severanceFee > 0 ? `（并支付解约补偿 ${formatMoney(severanceFee)}）` : ''}！`,
+      `Signed ${displayStaffName(candidate)} as ${STAFF_ROLE_LABELS_EN[candidate.role]}${severanceFee > 0 ? ` (severance ${formatMoney(severanceFee)} paid)` : ''}!`
+    )
   };
+}
+
+function displayClubNameSafe(club: { name: string; shortName?: string }): string {
+  return isEnglish() ? (club.shortName || club.name) : club.name;
 }
 
 export function fireStaffMember(
@@ -387,13 +451,16 @@ export function fireStaffMember(
   const userClub = state.clubs[state.userClubId];
   const stf = state.staff[staffId];
   if (!stf || stf.clubId !== userClub.id) {
-    return { ok: false, message: '未找到本队在职职员。' };
+    return { ok: false, message: t('未找到本队在职职员。', 'Staff member not found at your club.') };
   }
   const terminationFee = getStaffTerminationFee(stf, state.season);
   if (userClub.balance < terminationFee) {
     return {
       ok: false,
-      message: `俱乐部资金不足，无法支付 ${stf.name} 的提前解约违约金 ${formatMoney(terminationFee)}！`
+      message: t(
+        `俱乐部资金不足，无法支付 ${stf.name} 的提前解约违约金 ${formatMoney(terminationFee)}！`,
+        `Insufficient funds to pay ${displayStaffName(stf)}'s termination fee of ${formatMoney(terminationFee)}.`
+      )
     };
   }
 
@@ -404,7 +471,10 @@ export function fireStaffMember(
     date: state.currentDate,
     season: state.season,
     category: 'staff',
-    description: `解约${STAFF_ROLE_LABELS[stf.role]} ${stf.name} 违约补偿金`,
+    description: t(
+      `解约${STAFF_ROLE_LABELS[stf.role]} ${stf.name} 违约补偿金`,
+      `Terminated ${STAFF_ROLE_LABELS_EN[stf.role]} ${displayStaffName(stf)} (severance)`
+    ),
     amount: -terminationFee
   });
 
@@ -412,13 +482,14 @@ export function fireStaffMember(
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: `人事解约通告：${stf.name} 离开${userClub.shortName}`,
-    subtitle: `支出解约补偿金 ${formatMoney(terminationFee)}`,
-    senderName: `${userClub.shortName} 人力资源部`,
-    senderRole: '俱乐部财务与人事',
-    body: `经双方协商，俱乐部提前解除${STAFF_ROLE_LABELS[stf.role]} ${stf.name} 的工作合同，并依法支付了 ${formatMoney(
-      terminationFee
-    )} 解约金。`,
+    title: t(`人事解约通告：${stf.name} 离开${userClub.shortName}`, `Staff departure: ${displayStaffName(stf)} leaves ${userClub.shortName}`),
+    subtitle: t(`支出解约补偿金 ${formatMoney(terminationFee)}`, `Severance paid: ${formatMoney(terminationFee)}`),
+    senderName: t(`${userClub.shortName} 人力资源部`, `${userClub.shortName} HR`),
+    senderRole: t('俱乐部财务与人事', 'Finance & Personnel'),
+    body: t(
+      `经双方协商，俱乐部提前解除${STAFF_ROLE_LABELS[stf.role]} ${stf.name} 的工作合同，并依法支付了 ${formatMoney(terminationFee)} 解约金。`,
+      `By mutual agreement, ${displayStaffName(stf)} (${STAFF_ROLE_LABELS_EN[stf.role]}) has left the club. A severance of ${formatMoney(terminationFee)} has been paid.`
+    ),
     category: 'staff',
     read: false
   });
@@ -426,6 +497,9 @@ export function fireStaffMember(
   return {
     ok: true,
     fee: terminationFee,
-    message: `已解约 ${stf.name}，俱乐部扣除违约赔偿金 ${formatMoney(terminationFee)}。`
+    message: t(
+      `已解约 ${stf.name}，俱乐部扣除违约赔偿金 ${formatMoney(terminationFee)}。`,
+      `Terminated ${displayStaffName(stf)}. Severance of ${formatMoney(terminationFee)} deducted.`
+    )
   };
 }
