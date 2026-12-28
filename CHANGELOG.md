@@ -7,9 +7,12 @@ All notable changes to **Football Manager Mobile (绿茵传奇足球经理 2027)
 
 ---
 
-## [Unreleased] - 2026-12-26
+## [v2.5.0] - 2026-12-28
+
+> 双端安装包：[GitHub Releases · v2.5.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.5.0)（`FM27_V2.5.0.apk` + `FM27_V2.5.0_unsigned.ipa`，**首个含完整中英双语的正式安装包**）
 
 ### Added / 新增
+- **英文仓库主页 `README.en.md`**：新增完整英文 GitHub 介绍页，并与 `README.md` 顶部互挂 `简体中文 / English` 切换入口。
 - **GitHub Pages 在线试玩部署**：新增 `.github/workflows/deploy-pages.yml`，推送 `main` 自动构建发布至 [whalefallya-cloud.github.io/football-manager-mobile](https://whalefallya-cloud.github.io/football-manager-mobile/)；引入 `assetUrl()` 适配子路径下的队徽、贴图与 3D `.glb` 模型加载。（`f03b719`）
 - **源码级中英双语切换（React Native i18n）**：
   - 新增 `src/i18n/index.ts`（`useLang()` / `tL()`）、`gameLabels.ts`、`managerTranslations.ts`、`entities.generated.ts`（覆盖 **781 名球员英文名、331 家俱乐部 / 477 个别名**）。
