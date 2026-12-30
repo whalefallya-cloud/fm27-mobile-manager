@@ -1027,7 +1027,8 @@ html[data-theme="oled"] .bg-slate-900\/85 {
 /* =====================================================================
    Player tables (wang): true fixed-layout columns, no field drift.
    Widths per column key; name column absorbs slack and ellipsizes.
-   Narrow tiers hide secondary columns by priority, never scroll-x.
+   Portrait phones scroll-x with sticky pos+name (wang 2026-12-31):
+   columns keep full width, numbers never truncate.
    ===================================================================== */
 .fm-ptable-wrap { width: 100%; overflow: hidden; }
 .fm-ptable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; line-height: 1.3; }
@@ -1090,7 +1091,7 @@ html[data-theme="oled"] .bg-slate-900\/85 {
   .fm-ptable .fm-pt-avatar { display: none; }
 }
 /* Phone landscape / tablet portrait main column (~620px): drop secondary */
-@media (max-width: 1023px) {
+@media (min-width: 700px) and (max-width: 1023px) {
   .fm-ptable col.fm-col-number, .fm-ptable .fm-col-number,
   .fm-ptable col.fm-col-rating, .fm-ptable .fm-col-rating,
   .fm-ptable col.fm-col-pa, .fm-ptable .fm-col-pa { display: none; }
@@ -1108,40 +1109,66 @@ html[data-theme="oled"] .bg-slate-900\/85 {
   .fm-ptable col.fm-col-ca { width: 50px; }
   .fm-ptable col.fm-col-actions { width: 104px; }
 }
-/* Portrait phone: core aligned columns, no scroll-x, dense chrome so
-   >=14 players fit one 390x844 screen at 36px tappable rows. */
+/* Portrait phone: horizontal-scroll table. Core columns (pos+name
+   sticky left, actions sticky right) always visible; the rest swipe.
+   No column is hidden or squeezed, numbers never truncate. */
 @media (max-width: 699px) {
-  .fm-ptable { font-size: 12px; }
-  .fm-ptable col.fm-col-role, .fm-ptable .fm-col-role,
-  .fm-ptable col.fm-col-contract, .fm-ptable .fm-col-contract,
-  .fm-ptable col.fm-col-apps, .fm-ptable .fm-col-apps,
-  .fm-ptable col.fm-col-goals, .fm-ptable .fm-col-goals,
-  .fm-ptable col.fm-col-assists, .fm-ptable .fm-col-assists,
-  .fm-ptable col.fm-col-fitness, .fm-ptable .fm-col-fitness,
-  .fm-ptable col.fm-col-progress, .fm-ptable .fm-col-progress,
-  .fm-ptable col.fm-col-maxbid, .fm-ptable .fm-col-maxbid { display: none; }
-  /* Market/scout rows: club matters more than wage/status on a phone */
-  .fm-ptable-market col.fm-col-wage, .fm-ptable-market .fm-col-wage,
-  .fm-ptable-market col.fm-col-status, .fm-ptable-market .fm-col-status,
-  .fm-ptable-scout col.fm-col-wage, .fm-ptable-scout .fm-col-wage,
-  .fm-ptable-agent col.fm-col-status, .fm-ptable-agent .fm-col-status,
-  .fm-ptable-youth col.fm-col-wage, .fm-ptable-youth .fm-col-wage,
-  .fm-ptable-youth col.fm-col-status, .fm-ptable-youth .fm-col-status,
-  .fm-ptable-medical col.fm-col-wage, .fm-ptable-medical .fm-col-wage,
-  .fm-ptable-medical col.fm-col-status, .fm-ptable-medical .fm-col-status,
-  .fm-ptable-risk col.fm-col-wage, .fm-ptable-risk .fm-col-wage,
-  .fm-ptable-risk col.fm-col-status, .fm-ptable-risk .fm-col-status { display: none; }
-  .fm-ptable col.fm-col-pos { width: 42px; }
-  .fm-ptable col.fm-col-status { width: 50px; }
-  .fm-ptable col.fm-col-club { width: 54px; }
-  .fm-ptable col.fm-col-grade { width: 46px; }
-  .fm-ptable col.fm-col-age { width: 30px; }
-  .fm-ptable col.fm-col-wage { width: 52px; }
-  .fm-ptable col.fm-col-value { width: 54px; }
-  .fm-ptable col.fm-col-ca { width: 38px; }
-  .fm-ptable col.fm-col-days { width: 46px; }
-  .fm-ptable col.fm-col-actions { width: 84px; }
-  .fm-ptable col.fm-col-action { width: 62px; }
+  .fm-ptable { font-size: 12px; width: max-content; min-width: 100%; }
+  .fm-ptable-wrap {
+    overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .fm-ptable col.fm-col-name { width: 108px; }
+  .fm-ptable td.fm-num { overflow: visible; text-overflow: clip; }
+  /* Sticky identity columns: first (pos/rank/grade/role) + name */
+  .fm-ptable { --fm-sticky1: 54px; }
+  .fm-ptable:has(> colgroup > col:first-child.fm-col-rank) { --fm-sticky1: 36px; }
+  .fm-ptable:has(> colgroup > col:first-child.fm-col-grade) { --fm-sticky1: 50px; }
+  .fm-ptable:has(> colgroup > col:first-child.fm-col-role) { --fm-sticky1: 44px; }
+  .fm-ptable th:first-child, .fm-ptable td:first-child:not(.fm-pt-detail) {
+    position: sticky; left: 0; z-index: 3;
+    background: var(--fm-bg-panel, #0f172a);
+  }
+  .fm-ptable tr:not(:has(> td.fm-pt-detail)) > th:nth-child(2),
+  .fm-ptable tr:not(:has(> td.fm-pt-detail)) > td:nth-child(2) {
+    position: sticky; left: var(--fm-sticky1); z-index: 3;
+    background: var(--fm-bg-panel, #0f172a);
+    box-shadow: 6px 0 8px -6px rgba(0,0,0,.55);
+  }
+  .fm-ptable thead th:first-child,
+  .fm-ptable thead th:nth-child(2) { z-index: 5; }
+  /* Sticky actions on the right so Bid/Scout is always tappable */
+  .fm-ptable th:last-child.fm-col-actions, .fm-ptable td:last-child.fm-col-actions,
+  .fm-ptable th:last-child.fm-col-action, .fm-ptable td:last-child.fm-col-action {
+    position: sticky; right: 0; z-index: 3;
+    background: var(--fm-bg-panel, #0f172a);
+    box-shadow: -6px 0 8px -6px rgba(0,0,0,.55);
+  }
+  .fm-ptable thead th:last-child.fm-col-actions,
+  .fm-ptable thead th:last-child.fm-col-action { z-index: 5; }
+  .fm-ptable col.fm-col-pos { width: 54px; }
+  .fm-ptable col.fm-col-status { width: 58px; }
+  .fm-ptable col.fm-col-role { width: 44px; }
+  .fm-ptable col.fm-col-number { width: 36px; }
+  .fm-ptable col.fm-col-contract { width: 68px; }
+  .fm-ptable col.fm-col-apps, .fm-ptable col.fm-col-goals, .fm-ptable col.fm-col-assists { width: 38px; }
+  .fm-ptable col.fm-col-rating { width: 46px; }
+  .fm-ptable col.fm-col-pa { width: 64px; }
+  .fm-ptable col.fm-col-fitness { width: 54px; }
+  .fm-ptable col.fm-col-progress { width: 70px; }
+  .fm-ptable col.fm-col-maxbid { width: 78px; }
+  .fm-ptable col.fm-col-rank { width: 36px; }
+  .fm-ptable col.fm-col-club { width: 64px; }
+  .fm-ptable col.fm-col-grade { width: 50px; }
+  .fm-ptable col.fm-col-age { width: 34px; }
+  .fm-ptable col.fm-col-wage { width: 60px; }
+  .fm-ptable col.fm-col-value { width: 62px; }
+  .fm-ptable col.fm-col-ca { width: 58px; }
+  .fm-ptable col.fm-col-days { width: 52px; }
+  .fm-ptable col.fm-col-actions { width: 98px; }
+  .fm-ptable col.fm-col-action { width: 68px; }
   .fm-ptable td.fm-col-status span, .fm-ptable td.fm-col-grade span { font-size: 9.5px; }
   .fm-ptable .fm-pt-avatar { display: none; }
   .fm-ptable tbody tr.fm-pt-row { height: 36px; }
@@ -1159,11 +1186,9 @@ html[data-theme="oled"] .bg-slate-900\/85 {
   .fm-chiprow::-webkit-scrollbar { display: none; }
   .fm-chiprow button { flex: 0 0 auto; white-space: nowrap; min-height: 24px; }
   .fm-ptable .fm-pt-flag { display: none; }
-  /* One-row scrolling subnav + slimmer bars: table gets the height */
-  .fm-subnav { display: flex; overflow-x: auto; scrollbar-width: none; gap: 4px; }
-  .fm-subnav::-webkit-scrollbar { display: none; }
-  .fm-subnav > div { display: contents; }
-  .fm-subnav button { flex: 0 0 auto; white-space: nowrap; }
+  /* Secondary tabs: keep the designed two-row grids (wang: one-row
+     horizontal scroll makes tabs hard to find). */
+  .fm-subnav button { min-width: 0; white-space: nowrap; }
   .fm-squad-kpi { display: none; }
   .fm-topbar { padding-bottom: 4px; }
   .fm-bottombar button, .fm-bottombar a { padding-top: 4px; padding-bottom: 4px; }
@@ -1173,11 +1198,8 @@ html[data-theme="oled"] .bg-slate-900\/85 {
   .fm-transfer-budget { padding: 6px 10px; }
   .fm-transfer-budget > div > div:last-child { display: none; }
   .fm-transfers select, .fm-transfers input { min-height: 36px; padding-top: 4px; padding-bottom: 4px; }
-  .fm-ptable-market col.fm-col-actions { width: 54px; }
-  .fm-ptable-market td.fm-pt-actions button:first-child { display: none; }
-}
-@media (max-width: 380px) {
-  .fm-ptable-squad col.fm-col-wage, .fm-ptable-squad .fm-col-wage { display: none; }
+  .fm-ptable-market col.fm-col-actions { width: 118px; }
+  .fm-ptable-market .fm-pt-compare { display: none; }
 }
 .fm-ptable col.fm-col-rank { width: 34px; }
 .fm-ptable col.fm-col-metric { width: 72px; }

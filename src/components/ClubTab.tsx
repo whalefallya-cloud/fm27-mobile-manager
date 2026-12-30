@@ -237,7 +237,7 @@ export const ClubTab: React.FC<ClubTabProps> = ({
       {subTab === 'dossier' && (
         <div className="space-y-4">
           {/* Top Club Switcher (User club + followed clubs ONLY by default) */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-2 flex-wrap pb-1">
             {showcaseClubIds.map((cid) => {
               const c = state.clubs[cid];
               const active = c.id === inspectClub.id;
@@ -257,7 +257,7 @@ export const ClubTab: React.FC<ClubTabProps> = ({
               );
             })}
             {showcaseClubIds.length === 1 && (
-              <span className="text-[11px] text-slate-500 whitespace-nowrap px-2">
+              <span className="text-[11px] text-slate-500 px-2">
                 {tL(
                   lang,
                   '提示：可在赛事/新闻/转会中点击任意球队并「关注」以同步切换',
@@ -310,13 +310,13 @@ export const ClubTab: React.FC<ClubTabProps> = ({
                   <div className="flex gap-1.5">
                     <button
                       onClick={() => onSelectClub(inspectClub.id)}
-                      className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold"
+                      className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold whitespace-nowrap shrink-0"
                     >
                       {tL(lang, '完整赛程与数据 ›', 'Full Schedule ›')}
                     </button>
                     <button
                       onClick={() => setSubTab('stadium')}
-                      className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold"
+                      className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold whitespace-nowrap shrink-0"
                     >
                       {tL(lang, '参观 3D 球场', '3D Stadium')}
                     </button>

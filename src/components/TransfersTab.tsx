@@ -445,7 +445,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
               </button>
             )}
             {onComparePlayer && (
-              <button onClick={() => onComparePlayer(p)} className="bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold" title={tL(lang, '双人对比', 'Compare players')}>
+              <button onClick={() => onComparePlayer(p)} className="fm-pt-compare bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold" title={tL(lang, '双人对比', 'Compare players')}>
                 <ArrowLeftRight className="w-3 h-3 inline" /><span className="fm-pt-action-label"> {tL(lang, '对比', 'Compare')}</span>
               </button>
             )}
