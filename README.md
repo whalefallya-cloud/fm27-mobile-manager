@@ -56,11 +56,11 @@
       <sub><b>财务、商业 &amp; 球场扩建</b><br/>预算池 · 球票定价 · 周度流水</sub>
     </td>
     <td align="center" width="260">
-      <img src="docs/screenshots/07-landscape-squad.png" width="240" alt="横屏高密度阵容表" /><br/>
+      <img src="docs/screenshots/07-landscape-squad.jpg" width="240" alt="横屏高密度阵容表" /><br/>
       <sub><b>横屏 / 平板高密度</b><br/>左侧功能区 · 一屏看全队</sub>
     </td>
     <td align="center" width="260">
-      <img src="docs/screenshots/08-portrait-squad.png" width="240" alt="竖屏球员表格列对齐" /><br/>
+      <img src="docs/screenshots/08-portrait-squad.jpg" width="240" alt="竖屏球员表格列对齐" /><br/>
       <sub><b>球员表列对齐</b><br/>固定列宽 · 点表头排序</sub>
     </td>
   </tr>

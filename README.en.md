@@ -56,11 +56,11 @@
       <sub><b>Finance &amp; Stadium</b><br/>Budget pools · Ticket pricing · Weekly P&amp;L</sub>
     </td>
     <td align="center" width="260">
-      <img src="docs/screenshots/07-landscape-squad.png" width="240" alt="High-density landscape squad table" /><br/>
+      <img src="docs/screenshots/07-landscape-squad.jpg" width="240" alt="High-density landscape squad table" /><br/>
       <sub><b>Landscape / Tablet Density</b><br/>Left function rail · Full squad per screen</sub>
     </td>
     <td align="center" width="260">
-      <img src="docs/screenshots/08-portrait-squad.png" width="240" alt="Column-aligned portrait player table" /><br/>
+      <img src="docs/screenshots/08-portrait-squad.jpg" width="240" alt="Column-aligned portrait player table" /><br/>
       <sub><b>Aligned Player Tables</b><br/>Fixed columns · Header sorting</sub>
     </td>
   </tr>
