@@ -226,8 +226,29 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(holdPlayerTalk(state, youngStar.id, 'praise').ok).toBe(true);
     expect(assignMentoringPair(state, mentor.id, youngStar.id).ok).toBe(true);
 
-    // Continue until pre-season friendly matchday
-    const stop = continueCalendar(state, 10);
+    // Continue until pre-season friendly matchday. REQ-H1: Continue also
+    // stops on a NEW blocking decision (e.g. an incoming transfer offer
+    // landing the day before the friendly, ~30% of world seeds) — that is
+    // correct behaviour, so resolve the decision and keep advancing
+    // within the same 10-day window instead of assuming matchday is first.
+    let stop = continueCalendar(state, 10);
+    let advanced = stop.daysAdvanced;
+    for (let guard = 0; guard < 5 && stop.stopReason !== 'matchday'; guard++) {
+      expect(['decision', 'decision_pending']).toContain(stop.stopReason);
+      for (const offer of state.transferOffers.filter(
+        (o) => o.isIncomingToUser && (o.status === 'pending' || o.status === 'countered')
+      )) {
+        expect(respondToIncomingOffer(state, offer.id, false).ok).toBe(true);
+      }
+      for (const session of (state.pendingPressConferences ?? []).filter((s) => !s.completed)) {
+        expect(delegatePressConferenceToAssistant(state, session.id).ok).toBe(true);
+      }
+      if (state.pendingBoardMeeting && !state.pendingBoardMeeting.attended) {
+        attendBoardMeeting(state, state.pendingBoardMeeting.options[0].id);
+      }
+      stop = continueCalendar(state, 10 - advanced);
+      advanced += stop.daysAdvanced;
+    }
     expect(stop.stopReason).toBe('matchday');
 
     const fix = state.fixtures.find(
