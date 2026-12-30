@@ -56,7 +56,20 @@ function depthSources(text: string): string {
 
 describe('content quality samples', () => {
   it('generates 20 news full texts + 1 documentary with zero collage/meta', () => {
-    const state = createNewGameWorld('brighton', '样本主帅');
+    // Fixed world seed: without it createNewGameWorld draws a crypto
+    // seed (freshWorldSeed), making the repeat-rate assertion a coin
+    // flip near the threshold (CI run #33: 5.39% vs 5% ceiling).
+    // Distribution over 8 seeds: 1.3%-5.2%, median ~2.9% — the 5%
+    // ceiling is a real quality bound, but only a seeded sample can
+    // assert it deterministically. Seed 777 sits at the median
+    // (3.0%), so genuine template-repetition regressions still trip
+    // it. CONTENT_SAMPLES_SEED overrides for distribution checks.
+    const state = createNewGameWorld(
+      'brighton',
+      '样本主帅',
+      undefined,
+      Number(process.env.CONTENT_SAMPLES_SEED ?? 777)
+    );
     const startIds = new Set(state.news.map((n) => n.id));
     // Simulate into the season so transfers, injuries, rumours, match
     // reports and board business all occur naturally.
