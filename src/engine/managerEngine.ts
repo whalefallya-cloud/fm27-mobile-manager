@@ -1,3 +1,5 @@
+import { rng } from './rng';
+import { pushTemplatedNews } from './worldMemory';
 import type {
   CoachingStyleId,
   GameState,
@@ -10,6 +12,18 @@ import { displayClubName, getLanguage, isEnglish, t } from '../i18n';
 import { displayLeague, displayStadium } from '../i18n/gameLabels';
 import { addDays, clamp, daysBetween, formatMoney, formatWage, randInt, uid } from './utils';
 import { sortStandings } from './scheduler';
+import {
+  applyFactionDeltas,
+  ensureBoardPolitics,
+  ensureManagerReputation,
+  interviewReputationEffect,
+  maybeCreateBoardSaleDemand,
+  REPUTATION_TAG_LABELS,
+  resetBoardPoliticsForAppointment,
+  settleSackingReputation,
+  topReputationTag,
+  triggerOldBoyFollowers
+} from './managerReputationEngine';
 
 const LICENSE_EN: Record<LicenseLevel, string> = {
   '无执教证书': 'No License',
@@ -581,12 +595,12 @@ export function checkManagerMilestones(state: GameState): void {
       if (!state.loggedMilestones.includes(ms.id)) {
         state.loggedMilestones.push(ms.id);
         const msEn = MILESTONE_EN[ms.id] ?? { title: ms.title, desc: ms.desc, rewardText: ms.rewardText };
-        state.news.unshift({
+        pushTemplatedNews(state, {
           id: uid('news'),
           date: state.currentDate,
           season: state.season,
           title: t(
-            `🏅 里程碑殿堂解锁：【${ms.tier}】${ms.title}`,
+            `🏅 里程碑解锁（${ms.tier}）：${ms.title}`,
             `🏅 Milestone Unlocked: [${MILESTONE_TIER_EN[ms.tier]}] ${msEn.title}`
           ),
           subtitle: t(
@@ -660,7 +674,7 @@ export function grantManagerXP(state: GameState, amount: number): void {
 
     if (earnedPoint || m.level <= 5 || m.level % 10 === 0) {
       const nextPtLv = Math.min(MAX_MANAGER_LEVEL, Math.ceil((m.level + 0.1) / 5) * 5);
-      state.news.unshift({
+      pushTemplatedNews(state, {
         id: uid('news'),
         date: state.currentDate,
         season: state.season,
@@ -731,7 +745,7 @@ export function upgradeManagerLicense(state: GameState): { ok: boolean; message:
   m.attributes.tactical = clamp(m.attributes.tactical + 1, 1, 20);
   m.attributes.manManagement = clamp(m.attributes.manManagement + 1, 1, 20);
 
-  state.news.unshift({
+  pushTemplatedNews(state, {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
@@ -845,6 +859,7 @@ export function requestClubPayRaise(state: GameState): { ok: boolean; message: s
       };
     }
   }
+  ensureBoardPolitics(state);
   if (club.boardConfidence < 78) {
     return {
       ok: false,
@@ -867,13 +882,141 @@ export function requestClubPayRaise(state: GameState): { ok: boolean; message: s
   m.weeklySalary = targetSalary;
   m.lastPayRaiseDate = state.currentDate;
   m.contractEndSeason = Math.max(m.contractEndSeason, state.season + 3);
-  club.boardConfidence = clamp(club.boardConfidence - 4, 10, 100);
+  applyFactionDeltas(state, { chair: -3, sporting_director: -2, finance: -8 }, '主帅加薪：财务派最不满', 'Manager pay raise: finance least pleased');
   return {
     ok: true,
     message: t(
       `加薪谈判成功！您的周薪涨至 ${formatWage(targetSalary)}，合同延至 ${m.contractEndSeason} 年！`,
       `Pay raise approved! New wage: ${formatWage(targetSalary)}, contract extended to ${m.contractEndSeason}.`
     )
+  };
+}
+
+/** Form + table stakes for a sacking story, from real fixtures/standings. */
+function sackingContext(
+  state: GameState,
+  clubId: string
+): {
+  formZh: string;
+  formEn: string;
+  stakesZh: string;
+  stakesEn: string;
+  nextZh: string;
+  nextEn: string;
+} {
+  const club = state.clubs[clubId];
+  const recent = state.fixtures
+    .filter(
+      (f) =>
+        f.played &&
+        f.competitionType === 'league' &&
+        (f.homeClubId === clubId || f.awayClubId === clubId)
+    )
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 6);
+  let w = 0, d = 0, l = 0, gf = 0, ga = 0;
+  const seq: string[] = [];
+  for (const f of recent) {
+    const scored = f.homeClubId === clubId ? (f.homeGoals ?? 0) : (f.awayGoals ?? 0);
+    const conceded = f.homeClubId === clubId ? (f.awayGoals ?? 0) : (f.homeGoals ?? 0);
+    gf += scored; ga += conceded;
+    if (scored > conceded) { w += 1; seq.push('W'); }
+    else if (scored < conceded) { l += 1; seq.push('L'); }
+    else { d += 1; seq.push('D'); }
+  }
+  const winless = (() => { let n = 0; for (const r of seq) { if (r !== 'W') n += 1; else break; } return n; })();
+  const formZh =
+    recent.length >= 3
+      ? `近 ${recent.length} 场联赛 ${w}胜${d}平${l}负（进 ${gf} 失 ${ga}）${winless >= 4 ? `，已经 ${winless} 场不胜` : ''}——${w >= 3 ? '近来虽有回暖，但此前的坑太深，董事会不愿再等' : '董事会等的拐点始终没有出现'}`
+      : '';
+  const formEn =
+    recent.length >= 3
+      ? `${w}W-${d}D-${l}L over the last ${recent.length} league matches (GF ${gf}, GA ${ga})${winless >= 4 ? `, winless in ${winless}` : ''} — ${w >= 3 ? 'the recent upturn came too late to fill the hole dug earlier' : 'the turning point the board waited for never came'}`
+      : '';
+  const rows = club ? sortStandings(Object.values(state.standings[club.leagueId] ?? {})) : [];
+  const idx = rows.findIndex((r) => r.clubId === clubId);
+  let stakesZh = '';
+  let stakesEn = '';
+  if (club && idx >= 0 && rows[idx].played > 0) {
+    const league = state.leagues[club.leagueId];
+    const dropIdx = rows.length - (league?.relegationSpots ?? 3);
+    const rank = idx + 1;
+    const pts = rows[idx].points;
+    if (idx >= dropIdx) {
+      stakesZh = `球队 ${rows[idx].played} 轮后排第 ${rank} 名、${pts} 分，正在降级区里——换帅是保级形势下最后能动的杠杆`;
+      stakesEn = `${rank}th on ${pts} points after ${rows[idx].played} rounds and inside the relegation zone — changing the manager is the last lever a survival fight leaves`;
+    } else if (dropIdx < rows.length && rows[idx].points - rows[dropIdx].points <= 4 && rank > rows.length / 2) {
+      stakesZh = `球队排第 ${rank} 名，只高出降级区 ${rows[idx].points - rows[dropIdx].points} 分，董事会不敢再赌下去`;
+      stakesEn = `${rank}th, only ${rows[idx].points - rows[dropIdx].points} point(s) above the relegation zone — the board would not gamble any longer`;
+    } else if (rank <= 6) {
+      stakesZh = `球队排第 ${rank} 名、${pts} 分，距榜首 ${rows[0].points - pts} 分——这个位置解雇主帅，说明董事会要的远不止于此`;
+      stakesEn = `${rank}th on ${pts} points, ${rows[0].points - pts} behind the leaders — sacking a manager from here says the board expected far more`;
+    } else {
+      stakesZh = `球队排第 ${rank} 名、${pts} 分，距前四 ${Math.max(0, (rows[3]?.points ?? pts) - pts)} 分，赛季目标正在滑出射程`;
+      stakesEn = `${rank}th on ${pts} points, ${Math.max(0, (rows[3]?.points ?? pts) - pts)} off the top four, with the season objective slipping out of range`;
+    }
+  }
+  const next = state.fixtures
+    .filter(
+      (f) =>
+        !f.played &&
+        f.date >= state.currentDate &&
+        (f.homeClubId === clubId || f.awayClubId === clubId)
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const nextOpp = next
+    ? state.clubs[next.homeClubId === clubId ? next.awayClubId : next.homeClubId]
+    : undefined;
+  const nextIdx = nextOpp ? rows.findIndex((r) => r.clubId === nextOpp.id) : -1;
+  const nextRank = nextIdx >= 0 && rows[nextIdx].played > 0 ? nextIdx + 1 : null;
+  return {
+    formZh,
+    formEn,
+    stakesZh,
+    stakesEn,
+    nextZh: nextOpp
+      ? `继任者上任后的第一道考题是${nextOpp.shortName}${nextRank ? `（暂列第 ${nextRank} 名）` : ''}，没有蜜月期可言`
+      : '',
+    nextEn: nextOpp
+      ? `The successor's first examination is ${displayClubName(nextOpp, true)}${nextRank ? ` (#${nextRank})` : ''} — there will be no honeymoon`
+      : ''
+  };
+}
+
+/** How attractive the vacant job is, in words (reputation + budget tiers). */
+function vacancyAppeal(
+  state: GameState,
+  clubId: string
+): { zh: string; en: string } {
+  const club = state.clubs[clubId];
+  if (!club) return { zh: '', en: '' };
+  const budgetZh =
+    club.transferBudget >= 60_000_000
+      ? '转会预算充足'
+      : club.transferBudget >= 20_000_000
+        ? '转会预算尚可'
+        : '转会预算有限';
+  const budgetEn =
+    club.transferBudget >= 60_000_000
+      ? 'a healthy transfer budget'
+      : club.transferBudget >= 20_000_000
+        ? 'a workable transfer budget'
+        : 'a limited transfer budget';
+  if (club.reputation >= 84) {
+    return {
+      zh: `这是欧洲足坛最受瞩目的帅位之一，${budgetZh}，候选名单不会缺大牌——缺的是能立刻止血的人`,
+      en: `It remains one of European football's most coveted jobs, with ${budgetEn}; the shortlist will not lack big names, only someone who can stop the bleeding immediately`
+    };
+  }
+  if (club.reputation >= 74) {
+    return {
+      zh: `帅位本身有吸引力，${budgetZh}，但接手者要先解决眼前的排名危机，谈长远规划之前先得活下去`,
+      en: `The job carries real appeal and ${budgetEn}, but whoever takes it must fix the league position before any long-term project talk`
+    };
+  }
+  return {
+    zh: `这不是一份轻松的工作：${budgetZh}，阵容底子有限，继任者大概率要靠现有球员内部挖潜`,
+    en: `This is no easy job: ${budgetEn} and a thin squad base mean the successor will likely have to improve what is already there`
   };
 }
 
@@ -913,7 +1056,7 @@ export function updateAIClubManagers(state: GameState): void {
     }
 
     // Sack AI Coach when jobSecurity <= 24!
-    if (club.aiManager.jobSecurity <= 24 && Math.random() < 0.42) {
+    if (club.aiManager.jobSecurity <= 24 && rng() < 0.42) {
       const firedName = club.aiManager.name;
       club.aiManager.isVacant = true;
       club.aiManager.vacantSince = state.currentDate;
@@ -921,13 +1064,13 @@ export function updateAIClubManagers(state: GameState): void {
       if (club.reputation >= 78 || isFollowed) {
         const clubEn = displayClubName(club);
         const clubShortEn = displayClubName(club, true);
-        state.news.unshift({
+        pushTemplatedNews(state, {
           id: uid('news'),
           date: state.currentDate,
           season: state.season,
           title: t(
-            `主帅下课震荡：${club.name} 官宣解雇主帅 ${firedName}！`,
-            `Managerial Sacking: ${clubEn} Part Ways with ${firedName}!`
+            `${club.name} 解雇主帅 ${firedName}`,
+            `${clubEn} sack head coach ${firedName}`
           ),
           subtitle: t(
             `战绩滑坡排名第 ${rInfo.rank} · 帅位正式开放应聘`,
@@ -935,16 +1078,23 @@ export function updateAIClubManagers(state: GameState): void {
           ),
           senderName: t(`${club.shortName} 官方公告`, `${clubShortEn} Official`),
           senderRole: t('董事会人事变动', 'Board Statement'),
-          body: t(
-            `鉴于球队近期在联赛持续低迷、跌至第 ${rInfo.rank} 名，${club.name} 董事会决定即刻解除 ${firedName} 的主教练职务，即日启动新帅面试筛选！`,
-            `Following a poor run that dropped the club to #${rInfo.rank}, the ${clubEn} board has dismissed ${firedName} with immediate effect and opened interviews for a new head coach.`
-          ),
-          paragraphs: [
-            t(
-              `目前该俱乐部主帅席位正处于空缺状态，您可以前往「俱乐部/生涯 → 跳槽存档」向 ${club.shortName} 董事会递交求职面试！`,
-              `The job is now vacant. Head to Club / Career → Jobs to apply for an interview with ${clubShortEn}.`
-            )
-          ],
+          body: (() => {
+            const ctx = sackingContext(state, club.id);
+            return t(
+              `${club.name} 董事会已解除 ${firedName} 的主教练职务。${ctx.stakesZh ? `${ctx.stakesZh}。` : `球队目前排名第 ${rInfo.rank}。`}${ctx.formZh ? `${ctx.formZh}。` : ''}`,
+              `${clubEn} have dismissed head coach ${firedName}. ${ctx.stakesEn ? `${ctx.stakesEn[0].toUpperCase()}${ctx.stakesEn.slice(1)}.` : `They sit #${rInfo.rank}.`}${ctx.formEn ? ` ${ctx.formEn[0].toUpperCase()}${ctx.formEn.slice(1)}.` : ''}`
+            );
+          })(),
+          paragraphs: (() => {
+            const ctx = sackingContext(state, club.id);
+            const appeal = vacancyAppeal(state, club.id);
+            return [
+              t(
+                `帅位正式空缺。${appeal.zh}。${ctx.nextZh ? `${ctx.nextZh}。` : ''}`,
+                `The job is now vacant. ${appeal.en}.${ctx.nextEn ? ` ${ctx.nextEn}.` : ''}`
+              )
+            ];
+          })(),
           relatedClubIds: [club.id],
           category: 'manager',
           importance: isFollowed || club.reputation >= 84 ? 'breaking' : 'normal',
@@ -969,7 +1119,7 @@ export function generateWeeklyJobOffers(state: GameState): void {
       offer.status = 'expired';
       const offerClub = state.clubs[offer.clubId];
       const offerClubEn = offerClub ? displayClubName(offerClub) : offer.clubName;
-      state.news.unshift({
+      pushTemplatedNews(state, {
         id: uid('news'),
         date: state.currentDate,
         season: state.season,
@@ -997,7 +1147,7 @@ export function generateWeeklyJobOffers(state: GameState): void {
   // Require real body of work (at least 18 official matches unless sacked & desperate recovery)
   const minMatchesNeeded = m.sacked ? 0 : 18;
   if (m.matchesManaged < minMatchesNeeded) return;
-  if (Math.random() > 0.2) return;
+  if (rng() > 0.2) return;
   if (state.jobOffers.filter((o) => o.status === 'pending').length >= 3) return;
 
   const winRate = m.matchesManaged > 0 ? m.wins / m.matchesManaged : 0;
@@ -1047,7 +1197,7 @@ export function generateWeeklyJobOffers(state: GameState): void {
     status: 'pending'
   });
 
-  state.news.unshift({
+  pushTemplatedNews(state, {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
@@ -1263,7 +1413,50 @@ export function buildJobInterviewQuestions(state: GameState, targetClubId: strin
     3
   );
 
+  const repTag = topReputationTag(state);
+  const reputationQuestion: JobInterviewQuestion[] = repTag
+    ? [
+        {
+          topic: t('声誉标签与执教风格', 'Reputation & Identity'),
+          question: t(
+            `主席翻开你的履历：「业内都说你是『${REPUTATION_TAG_LABELS[repTag.id].zh}』——${repTag.evidenceZh}到了我们这里，你会把这套打法原样搬过来吗？」`,
+            `The chairman opens your file: "You are known as a '${REPUTATION_TAG_LABELS[repTag.id].en}' — ${repTag.evidenceEn} Would you bring exactly that approach here?"`
+          ),
+          options: orderFor(
+            [
+              {
+                label: t(
+                  '“标签来自真实战绩，但我会按贵队阵容与财政现实调整分寸，不会生搬硬套。”',
+                  '"The label comes from real results, but I will adapt it to this squad and its finances rather than copy-paste."'
+                ),
+                scoreDelta: 14,
+                feedback: t('既认招牌又懂变通，董事会明显放心。', 'Owns the identity yet shows flexibility — the board relaxes.')
+              },
+              {
+                label: t(
+                  '“我的打法从不改变，俱乐部必须完全配合我的风格。”',
+                  '"My approach never changes; the club must fully bend to my style."'
+                ),
+                scoreDelta: -10,
+                feedback: t('董事会担心风格与俱乐部现实脱节。', 'The board worries the style may not fit the club’s reality.')
+              },
+              {
+                label: t(
+                  '“外界标签都是媒体炒作，不必当真。”',
+                  '"Those labels are just media talk; ignore them."'
+                ),
+                scoreDelta: -6,
+                feedback: t('否认自己最被认可的长处，反而让董事会摸不着头脑。', 'Dismissing his best-known strength leaves the board puzzled.')
+              }
+            ],
+            4
+          )
+        }
+      ]
+    : [];
+
   return [
+    ...reputationQuestion,
     {
       topic: t('竞技处境与赛季定位', 'Sporting Position & Ambition'),
       question: t(
@@ -1363,7 +1556,11 @@ export function evaluateClubInterview(
     if (opt) score += opt.scoreDelta;
   });
 
-  const requiredScore = target.reputation >= 85 ? 84 : target.reputation >= 76 ? 72 : 60;
+  // v3.5: reputation profile shifts both score and the bar itself.
+  const repEffect = interviewReputationEffect(state, targetClubId);
+  score += repEffect.scoreDelta;
+  const requiredScore =
+    (target.reputation >= 85 ? 84 : target.reputation >= 76 ? 72 : 60) + repEffect.requiredDelta;
   const passed =
     score >= requiredScore &&
     (target.reputation >= 85
@@ -1383,8 +1580,8 @@ export function evaluateClubInterview(
       score: Math.round(score),
       salary: 0,
       message: t(
-        `面试未通过（综合评分 ${Math.round(score)}/${requiredScore}）！${target.name} 认为你当前声望（${m.reputation}）或执教理念尚不足以驾驭该队，60天内不再受理申请。`,
-        `Interview unsuccessful (score ${Math.round(score)}/${requiredScore}). ${targetEn} feels your reputation (${m.reputation}) or philosophy is not yet the right fit. You may reapply in 60 days.`
+        `面试未通过（综合评分 ${Math.round(score)}/${requiredScore}）！${target.name} 认为你当前声望（${m.reputation}）或执教理念尚不足以驾驭该队${repEffect.lineZh ? `（${repEffect.lineZh}）` : ''}，60天内不再受理申请。`,
+        `Interview unsuccessful (score ${Math.round(score)}/${requiredScore}). ${targetEn} feels your reputation (${m.reputation}) or philosophy is not yet the right fit${repEffect.lineEn ? ` (${repEffect.lineEn})` : ''}. You may reapply in 60 days.`
       )
     };
   }
@@ -1458,7 +1655,6 @@ export function switchClubJob(
   m.contractEndSeason = state.season + years;
   m.sacked = false;
   m.lastJobSwitchDate = state.currentDate;
-  newClub.boardConfidence = 75;
   newClub.boardWarningLevel = 0;
   if (newClub.aiManager) {
     newClub.aiManager.isVacant = false;
@@ -1468,7 +1664,11 @@ export function switchClubJob(
     oldClub.aiManager = createReplacementAIManager(oldClub, state.currentDate);
   }
   state.pendingBoardMeeting = null;
+  const previousClubId = state.userClubId;
   state.userClubId = newClub.id;
+  resetBoardPoliticsForAppointment(state, newClub.id);
+  ensureManagerReputation(state);
+  triggerOldBoyFollowers(state, previousClubId);
   // Sync Youth League & Academy scouting region cleanly to the new club's nation!
   if (state.youthLeagues && state.youthLeagues[newClub.country]) {
     state.youthLeague = state.youthLeagues[newClub.country];
@@ -1491,7 +1691,7 @@ export function switchClubJob(
   const newClubEn = displayClubName(newClub);
   const newClubShortEn = displayClubName(newClub, true);
   const oldClubEn = oldClub ? displayClubName(oldClub) : '';
-  state.news.unshift({
+  pushTemplatedNews(state, {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
@@ -1563,11 +1763,20 @@ export function rejectJobOffer(
 export function evaluateBoardJobSecurity(state: GameState): void {
   const userClub = state.clubs[state.userClubId];
   const m = state.manager;
+  ensureBoardPolitics(state);
   if (m.sacked || m.matchesManaged < 8) return;
+  maybeCreateBoardSaleDemand(state);
   const clubEn = displayClubName(userClub);
   const clubShortEn = displayClubName(userClub, true);
 
   if (userClub.boardConfidence <= 22) {
+    const settlement = settleSackingReputation(state);
+    const tagLineZh = settlement.tagIds.length
+      ? `尽管下课，他『${settlement.tagIds.map((id) => REPUTATION_TAG_LABELS[id].zh).join('、')}』的声誉标签仍被业内认可。`
+      : '他尚未形成鲜明的执教标签，下一份工作恐怕不易。';
+    const tagLineEn = settlement.tagIds.length
+      ? `Despite the sacking, his reputation as ${settlement.tagIds.map((id) => REPUTATION_TAG_LABELS[id].en).join(', ')} remains respected in the game.`
+      : 'Without a clear managerial identity, his next job may be hard to find.';
     m.sacked = true;
     m.weeklySalary = 0;
     userClub.boardWarningLevel = 3;
@@ -1582,7 +1791,7 @@ export function evaluateBoardJobSecurity(state: GameState): void {
       wins: 0,
       jobSecurity: 70
     };
-    state.news.unshift({
+    pushTemplatedNews(state, {
       id: uid('news'),
       date: state.currentDate,
       season: state.season,
@@ -1591,21 +1800,32 @@ export function evaluateBoardJobSecurity(state: GameState): void {
         `🚨 Official Statement: ${clubEn} Sack Manager ${m.name}!`
       ),
       subtitle: t(
-        `董事会信任度跌破底线 (${userClub.boardConfidence}%)`,
-        `Board confidence collapsed (${userClub.boardConfidence}%)`
+        `董事会耐心耗尽 · 帅位空缺`,
+        `Board patience exhausted · Vacancy open`
       ),
       senderName: t(`${userClub.shortName} 俱乐部董事会`, `${clubShortEn} Board`),
       senderRole: t('俱乐部主席', 'Club Chairman'),
-      body: t(
-        `鉴于球队近期战绩持续低迷且未能实现既定赛程目标，董事会痛苦地决定终止与 ${m.name} 的执教合同。`,
-        `Following a prolonged slump and failure to meet agreed objectives, the board has regrettably terminated ${m.name}'s contract.`
-      ),
-      paragraphs: [
-        t(
-          `请前往「俱乐部/生涯 → 跳槽存档」向空缺帅位或次级/中游俱乐部递交求职，重新开启东山再起之路！`,
-          `Visit Club / Career → Jobs to apply for open vacancies and rebuild your managerial career.`
-        )
-      ],
+      body: (() => {
+        const ctx = sackingContext(state, userClub.id);
+        return t(
+          `董事会痛苦地决定终止与 ${m.name} 的执教合同。${ctx.stakesZh ? `${ctx.stakesZh}。` : ''}${ctx.formZh ? `${ctx.formZh}。` : ''}对照赛季目标「${userClub.boardObjective}」，差距已经大到董事会认为换人比等待更划算。`,
+          `The board has regrettably terminated ${m.name}'s contract. ${ctx.stakesEn ? `${ctx.stakesEn[0].toUpperCase()}${ctx.stakesEn.slice(1)}. ` : ''}${ctx.formEn ? `${ctx.formEn[0].toUpperCase()}${ctx.formEn.slice(1)}. ` : ''}Against the season objective ("${userClub.boardObjective}"), the gap had grown to where the board judged a change cheaper than waiting.`
+        );
+      })(),
+      paragraphs: (() => {
+        const ctx = sackingContext(state, userClub.id);
+        const appeal = vacancyAppeal(state, userClub.id);
+        return [
+          t(
+            `${m.name} 在${userClub.shortName}共执教 ${m.matchesManaged} 场、赢下 ${m.wins} 场${m.trophies > 0 ? `、拿过 ${m.trophies} 座冠军` : ''}。${tagLineZh}`,
+            `${m.name} managed ${m.matchesManaged} matches at ${clubShortEn}, winning ${m.wins}${m.trophies > 0 ? ` and lifting ${m.trophies} trophy/trophies` : ''}. ${tagLineEn}`
+          ),
+          t(
+            `俱乐部方面，帅位已经空缺，代理看守主帅暂时带队。${appeal.zh}。${ctx.nextZh ? `${ctx.nextZh}。` : ''}请前往「俱乐部/生涯 → 跳槽存档」向空缺帅位或次级/中游俱乐部递交求职，重新开启东山再起之路。`,
+            `At the club, the job is vacant with a caretaker in temporary charge. ${appeal.en}.${ctx.nextEn ? ` ${ctx.nextEn}.` : ''} Visit Club / Career → Jobs to apply for open vacancies and rebuild your managerial career.`
+          )
+        ];
+      })(),
       relatedClubIds: [userClub.id],
       category: 'board',
       importance: 'breaking',
@@ -1620,7 +1840,7 @@ export function evaluateBoardJobSecurity(state: GameState): void {
   const prevWarn = userClub.boardWarningLevel ?? 0;
   if (userClub.boardConfidence <= 38 && prevWarn < 2) {
     userClub.boardWarningLevel = 2;
-    state.news.unshift({
+    pushTemplatedNews(state, {
       id: uid('news'),
       date: state.currentDate,
       season: state.season,
@@ -1629,8 +1849,8 @@ export function evaluateBoardJobSecurity(state: GameState): void {
         `⚠️ Board Ultimatum: Your Job at ${clubShortEn} Is on the Line!`
       ),
       subtitle: t(
-        `信任度 ${userClub.boardConfidence}% · 急需用胜利扭转颓势`,
-        `Confidence ${userClub.boardConfidence}% · Urgent wins needed`
+        `帅位岌岌可危 · 急需用胜利扭转颓势`,
+        `Job on the line · Urgent wins needed`
       ),
       senderName: t(`${userClub.shortName} 董事会主席`, `${clubShortEn} Chairman`),
       senderRole: t('高层通牒', 'Board Ultimatum'),
@@ -1645,7 +1865,7 @@ export function evaluateBoardJobSecurity(state: GameState): void {
     });
   } else if (userClub.boardConfidence <= 52 && prevWarn === 0) {
     userClub.boardWarningLevel = 1;
-    state.news.unshift({
+    pushTemplatedNews(state, {
       id: uid('news'),
       date: state.currentDate,
       season: state.season,
@@ -1654,8 +1874,8 @@ export function evaluateBoardJobSecurity(state: GameState): void {
         `Board Warning: Concerns Raised Over Recent Form`
       ),
       subtitle: t(
-        `信任度滑落至 ${userClub.boardConfidence}%`,
-        `Confidence dropped to ${userClub.boardConfidence}%`
+        `董事会耐心正在收窄`,
+        `Board patience is narrowing`
       ),
       senderName: t(`${userClub.shortName} 体育总监`, `${clubShortEn} Sporting Director`),
       senderRole: t('高层沟通', 'Board Check-In'),

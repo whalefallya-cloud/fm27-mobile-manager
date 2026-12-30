@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import type { Club, LiveMatchState } from '../types/game';
+import { displayClubName, displayPlayerName, tL, useLang } from '../i18n';
+import { kitSpecFor, resolveKitClash, type KitSpec } from '../utils/kit';
 import {
   captureMatchSnapshot,
   sampleInterpolatedBall,
@@ -22,6 +24,7 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
   speed = 1,
   frameRef
 }) => {
+  const lang = useLang();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const localFrameRef = useRef<MatchFrameBuffer>({
     prev: null,
@@ -55,10 +58,8 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
     canvas.width = Math.round(W * scale);
     canvas.height = Math.round(H * scale);
 
-    const shortName = (name: string) => {
-      const parts = name.split('·');
-      return (parts[parts.length - 1] ?? name).slice(0, 4);
-    };
+    const shortName = (mp: LiveMatchState['homePlayers'][number]) =>
+      displayPlayerName({ id: mp.playerId, name: mp.name });
 
     let rafId = 0;
     let startTime = performance.now();
@@ -144,12 +145,56 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
 
       // Draw players using snapshot interpolation (zero stutter!)
       let carrierPos: { x: number; y: number } | null = null;
+      const homeKit = kitSpecFor(hc);
+      const awayKit = resolveKitClash(homeKit, kitSpecFor(ac));
+      const drawKitDot = (px: number, py: number, r: number, kit: KitSpec) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = kit.body;
+        ctx.fillRect(px - r, py - r, r * 2, r * 2);
+        ctx.fillStyle = kit.accent;
+        switch (kit.pattern) {
+          case 'stripes':
+            for (let i = -2; i < 3; i += 2) ctx.fillRect(px + (i * r) / 3, py - r, r / 3, r * 2);
+            break;
+          case 'hoops':
+            for (let i = -2; i < 3; i += 2) ctx.fillRect(px - r, py + (i * r) / 3, r * 2, r / 3);
+            break;
+          case 'halves':
+            ctx.fillRect(px, py - r, r, r * 2);
+            break;
+          case 'sash':
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(-0.6);
+            ctx.fillRect(-r * 1.5, -r * 0.28, r * 3, r * 0.56);
+            ctx.restore();
+            break;
+          case 'band':
+            ctx.fillRect(px - r * 0.3, py - r, r * 0.6, r * 2);
+            break;
+          case 'sleeves':
+            ctx.fillRect(px - r, py - r, r * 0.42, r * 2);
+            ctx.fillRect(px + r * 0.58, py - r, r * 0.42, r * 2);
+            break;
+          default:
+            break;
+        }
+        ctx.restore();
+        ctx.strokeStyle = kit.accent;
+        ctx.lineWidth = 0.42;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.stroke();
+      };
       const drawTeam = (
         list: LiveMatchState['homePlayers'],
-        primary: string,
-        secondary: string,
+        kit: KitSpec,
         gkColor: string
       ) => {
+        const primary = kit.body;
         for (const mp of list) {
           if (mp.redCard || mp.subbedOut) continue;
           const pos = sampleInterpolatedPlayer(prev, mp, alpha);
@@ -164,28 +209,83 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
           ctx.ellipse(px, py + 1.85, 1.9, 0.72, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          if (hasBall) {
-            ctx.fillStyle = 'rgba(253,224,71,0.18)';
-            ctx.strokeStyle = '#fde047';
+          const isLabelTarget =
+            (cur.ballFlight ? cur.ballFlight.recipientId : cur.ballCarrierId) === mp.playerId;
+          if (isLabelTarget) {
+            ctx.strokeStyle = 'rgba(248,250,252,0.95)';
             ctx.lineWidth = 0.45;
             ctx.beginPath();
-            ctx.arc(px, py, 3.5, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(px, py, 3.4, 0, Math.PI * 2);
             ctx.stroke();
-
-            ctx.fillStyle = '#fef08a';
-            ctx.font = '700 2.05px system-ui, sans-serif';
+            // Name pill above the carrier / receiver
+            const label = shortName(mp);
+            ctx.font = '700 2.6px system-ui, sans-serif';
+            const tw = ctx.measureText(label).width + 2.4;
+            const lx = Math.max(1 + tw / 2, Math.min(W - 1 - tw / 2, px));
+            const ly = Math.max(3.2, py - 5.6);
+            ctx.globalAlpha = cur.ballFlight ? 0.8 : 1;
+            ctx.fillStyle = primary;
+            ctx.beginPath();
+            ctx.roundRect(lx - tw / 2, ly - 2.1, tw, 4.2, 2.1);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+            ctx.lineWidth = 0.3;
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
             ctx.textAlign = 'center';
-            ctx.fillText(shortName(mp.name), px, py + 4.7);
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, lx, ly + 0.1);
+            ctx.textBaseline = 'alphabetic';
+            ctx.globalAlpha = 1;
           }
 
-          ctx.fillStyle = mp.position === 'GK' ? gkColor : primary;
-          ctx.strokeStyle = secondary || '#f8fafc';
-          ctx.lineWidth = 0.42;
-          ctx.beginPath();
-          ctx.arc(px, py, 2.15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          if (mp.position === 'GK') {
+            ctx.fillStyle = gkColor;
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 0.42;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            drawKitDot(px, py, 2.15, kit);
+          }
+          // REQ-G4/E3 cue ring + glyph on the staged player.
+          const cue = cur.matchCue;
+          if (
+            cue &&
+            cue.playerId === mp.playerId &&
+            Date.now() - cue.startedAt < 3200 &&
+            cue.kind !== 'sub'
+          ) {
+            const glyph =
+              cue.kind === 'celebrate'
+                ? '★'
+                : cue.kind === 'mistake'
+                  ? '✋'
+                  : cue.kind === 'dispute'
+                    ? '!'
+                    : cue.kind === 'injury'
+                      ? '+'
+                      : cue.kind === 'header'
+                        ? '↑'
+                        : cue.kind === 'gk_claim' || cue.kind === 'gk_punch'
+                          ? '🧤'
+                          : cue.kind === 'shield'
+                            ? '🛡'
+                            : '';
+            if (glyph) {
+              ctx.font = '700 3px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillStyle = cue.kind === 'injury' ? '#f87171' : '#fde047';
+              ctx.fillText(glyph, px + 2.9, py - 2.4);
+            }
+            ctx.strokeStyle = 'rgba(253,224,71,0.85)';
+            ctx.lineWidth = 0.4;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.1 + Math.sin(elapsed * 8) * 0.25, 0, Math.PI * 2);
+            ctx.stroke();
+          }
 
           ctx.fillStyle = '#ffffff';
           ctx.font = '800 1.95px system-ui, sans-serif';
@@ -201,8 +301,93 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
         }
       };
 
-      drawTeam(cur.homePlayers, hc.primaryColor, hc.secondaryColor, '#f59e0b');
-      drawTeam(cur.awayPlayers, ac.primaryColor, ac.secondaryColor, '#84cc16');
+      drawTeam(cur.homePlayers, homeKit, '#f59e0b');
+      drawTeam(cur.awayPlayers, awayKit, '#84cc16');
+
+      // ---- REQ-G2 touchline cast in 2D: referee shadow, physios to the
+      // injured player, substitution handover at halfway.
+      {
+        const cue = cur.matchCue;
+        const cueAge = cue ? (Date.now() - cue.startedAt) / 1000 : 99;
+        const ballPx = 4 + cur.ballX;
+        const ballPy = 4 + cur.ballY;
+        const dispute = cue?.kind === 'dispute' && cueAge < 3.2;
+        const refX = dispute && cue ? 4 + cue.x + 2.6 : Math.max(8, Math.min(100, ballPx * 0.9 + 9));
+        const refY = dispute && cue ? 4 + cue.y + 2.2 : Math.max(8, Math.min(68, ballPy * 0.8 - 8));
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 0.4;
+        ctx.beginPath();
+        ctx.arc(refX, refY, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#111827';
+        ctx.font = '800 1.9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('裁', refX, refY + 0.1);
+        ctx.textBaseline = 'alphabetic';
+
+        if (cue?.kind === 'injury' && cueAge < 7) {
+          const k = Math.min(1, cueAge / 2.6);
+          for (let i = 0; i < 2; i++) {
+            const sx = 54 + (i === 0 ? -1.6 : 1.6);
+            const sy = 74.5;
+            const tx = 4 + cue.x + (i === 0 ? 2.2 : -2.2);
+            const ty = 4 + cue.y + 1.4;
+            const px2 = sx + (tx - sx) * k;
+            const py2 = sy + (ty - sy) * k;
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 0.45;
+            ctx.beginPath();
+            ctx.arc(px2, py2, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#dc2626';
+            ctx.font = '900 2.4px system-ui, sans-serif';
+            ctx.fillText('+', px2, py2 + 0.85);
+          }
+        }
+        if (cue?.kind === 'sub' && cueAge < 5.5) {
+          const kit = cue.clubId === cur.awayClubId ? awayKit : homeKit;
+          const k = Math.min(1, cueAge / 4.2);
+          // Fourth official with the board at halfway.
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(52.6, 71.2, 2.8, 2.2);
+          ctx.fillStyle = '#fde047';
+          ctx.font = '800 1.7px system-ui, sans-serif';
+          ctx.fillText('⇄', 54, 72.9);
+          const outX = 68 - k * 15;
+          const inX = 53 + k * 13;
+          drawKitDot(outX, 70.6 - k * 1.2, 2.0, kit);
+          ctx.fillStyle = '#f87171';
+          ctx.font = '900 2.6px system-ui, sans-serif';
+          ctx.fillText('↓', outX, 66.8 - k * 1.2);
+          drawKitDot(inX, 72.4 - k * 3.6, 2.0, kit);
+          ctx.fillStyle = '#4ade80';
+          ctx.fillText('↑', inX, 68.6 - k * 3.6);
+          if (Math.abs(outX - inX) < 3) {
+            ctx.fillStyle = '#fde047';
+            ctx.fillText('✋', (outX + inX) / 2, 67.4);
+          }
+        }
+        // Rain streaks in 2D too when the forecast says so.
+        const wk = cur.matchday?.weatherKind;
+        if (wk === 'light_rain' || wk === 'heavy_rain') {
+          ctx.strokeStyle = 'rgba(186,230,253,0.35)';
+          ctx.lineWidth = 0.22;
+          const drops = wk === 'heavy_rain' ? 90 : 45;
+          for (let i = 0; i < drops; i++) {
+            const rx = ((i * 37.7 + elapsed * 26) % 108);
+            const ry = ((i * 23.3 + elapsed * 55) % 76);
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 0.7, ry + 1.7);
+            ctx.stroke();
+          }
+        }
+      }
 
       // Analytic 60fps ball trajectory with dynamic altitude shadow & size scale
       const ball = sampleInterpolatedBall(prev, cur, alpha, elapsed, carrierPos);
@@ -243,27 +428,33 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
     match.awayPlayers.find((p) => !p.redCard && !p.subbedOut && p.playerId === match.ballCarrierId);
 
   return (
-    <div className="relative w-full rounded-xl overflow-hidden border border-emerald-500/35 shadow-2xl bg-[#0e2a18]">
+    <div className="relative w-full rounded-xl overflow-hidden border border-emerald-500/35 shadow-2xl bg-[#0e2a18] landscape:h-full landscape:flex landscape:flex-col">
       <canvas
         ref={canvasRef}
-        className="w-full h-auto block select-none"
-        aria-label="2D 比赛球场实时画面"
+        className="w-full h-auto block select-none landscape:flex-1 landscape:min-h-0 landscape:object-contain"
+        aria-label={tL(lang, '2D 比赛球场实时画面', '2D live match pitch')}
       />
       <div className="flex items-center justify-between px-3 py-1.5 bg-slate-950/90 text-[11px] border-t border-white/10">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
           <span
-            className="w-2.5 h-2.5 rounded-full inline-block border"
+            className="w-2.5 h-2.5 rounded-full inline-block border shrink-0"
             style={{ backgroundColor: homeClub.primaryColor, borderColor: homeClub.secondaryColor }}
           />
-          <span className="font-semibold text-slate-200">{homeClub.shortName} (主)</span>
+          <span className="font-semibold text-slate-200 truncate">
+            {displayClubName(homeClub, true, lang)} {tL(lang, '(主)', '(H)')}
+          </span>
         </div>
         <span className="text-emerald-300 font-medium truncate px-2">
-          {carrier ? `控球：${carrier.name}` : `进攻方向：主队 → | ← 客队`}
+          {carrier
+            ? `${tL(lang, '控球', 'Ball')}: ${displayPlayerName({ id: carrier.playerId, name: carrier.name }, lang)}`
+            : tL(lang, '进攻方向：主队 → | ← 客队', 'Attacking: Home → | ← Away')}
         </span>
-        <div className="flex items-center gap-1.5">
-          <span className="font-semibold text-slate-200">{awayClub.shortName} (客)</span>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="font-semibold text-slate-200 truncate">
+            {displayClubName(awayClub, true, lang)} {tL(lang, '(客)', '(A)')}
+          </span>
           <span
-            className="w-2.5 h-2.5 rounded-full inline-block border"
+            className="w-2.5 h-2.5 rounded-full inline-block border shrink-0"
             style={{ backgroundColor: awayClub.primaryColor, borderColor: awayClub.secondaryColor }}
           />
         </div>

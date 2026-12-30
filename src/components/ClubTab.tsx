@@ -32,8 +32,9 @@ import {
 } from '../engine/managerEngine';
 import { daysBetween, formatMoney, formatWage } from '../engine/utils';
 import { ClubBadge } from './ClubBadge';
+import { ManagerReputationBoard } from './ManagerReputationBoard';
 import { Stadium3D } from './Stadium3D';
-import { useLang, tL, displayClubName, displayPlayerName, displayClubString } from '../i18n';
+import { useLang, tL, displayClubName, displayPlayerName, displayClubString, displayStaffName, displayText } from '../i18n';
 import { displayCountry, displayLeague, displayStadium, displayCity } from '../i18n/gameLabels';
 import {
   PERK_CATEGORY_EN,
@@ -48,11 +49,14 @@ import {
 interface ClubTabProps {
   state: GameState;
   deepLinkRoute?: { subTab?: string; nonce: number } | null;
+  controlledSubTab?: string;
+  onSubTabChange?: (subTab: string) => void;
   onUpgradeFacility: (key: keyof ClubFacilities) => void;
   onUpgradeLicense: () => void;
   onBuyPerk: (perkId: string) => void;
   onInvestSkillPoint: (attrKey: keyof ManagerAttributes) => void;
   onRequestPayRaise: () => void;
+  onResolveSaleDemand?: (accept: boolean) => void;
   onAcceptJobOffer: (offerId: string) => void;
   onRejectJobOffer?: (offerId: string) => void;
   onOpenInterview: (clubId: string, offerId?: string) => void;
@@ -65,11 +69,14 @@ interface ClubTabProps {
 export const ClubTab: React.FC<ClubTabProps> = ({
   state,
   deepLinkRoute,
+  controlledSubTab,
+  onSubTabChange,
   onUpgradeFacility,
   onUpgradeLicense,
   onBuyPerk,
   onInvestSkillPoint,
   onRequestPayRaise,
+  onResolveSaleDemand,
   onRejectJobOffer,
   onOpenInterview,
   onSelectClub,
@@ -78,7 +85,9 @@ export const ClubTab: React.FC<ClubTabProps> = ({
   onExitToMenu
 }) => {
   const lang = useLang();
-  const [subTab, setSubTab] = useState<'dossier' | 'stadium' | 'manager' | 'jobs'>('dossier');
+  const [subTabState, setSubTabState] = useState<'dossier' | 'stadium' | 'manager' | 'jobs'>('dossier');
+  const subTab = (controlledSubTab as typeof subTabState | undefined) ?? subTabState;
+  const setSubTab = (v: typeof subTabState) => { setSubTabState(v); onSubTabChange?.(v); };
 
   useEffect(() => {
     if (!deepLinkRoute?.subTab) return;
@@ -199,7 +208,7 @@ export const ClubTab: React.FC<ClubTabProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+      <div className="fm-subnav grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
         {(
           [
             ['dossier', tL(lang, '资料荣誉', 'Profile')],
@@ -441,8 +450,8 @@ export const ClubTab: React.FC<ClubTabProps> = ({
                         <div>
                           <div className="font-black text-sky-300">
                             {inspectClub.aiManager.isVacant
-                              ? tL(lang, '【帅位空缺】临时主帅代理', '[Vacant] Caretaker in charge')
-                              : `${inspectClub.aiManager.name}${tL(lang, '（现任主帅）', ' (Manager)')}`}
+                              ? tL(lang, '帅位空缺，临时主帅代理', 'Caretaker manager in charge')
+                              : `${displayStaffName(inspectClub.aiManager, lang)}${tL(lang, '（现任主帅）', ' (Manager)')}`}
                           </div>
                           <div className="text-[11px] text-slate-300">
                             {displayCountry(inspectClub.aiManager.nationality, lang)} ·{' '}
@@ -460,10 +469,28 @@ export const ClubTab: React.FC<ClubTabProps> = ({
                       </div>
                     )
                   )}
+                  {inspectClub.chairman && (
+                    <div className="py-2 flex items-center justify-between text-xs px-1">
+                      <div className="font-bold text-amber-200">
+                        {displayStaffName(inspectClub.chairman, lang)}
+                        {tL(lang, '（主席）', ' (Chairman)')}
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {inspectClub.chairman.nationality
+                          ? displayCountry(inspectClub.chairman.nationality, lang)
+                          : ''}
+                      </div>
+                    </div>
+                  )}
+                  <div className="text-[10px] text-slate-500 px-1">
+                    {inspectClub.historyAnchored
+                      ? tL(lang, '荣誉与历任主帅为真实历史档案', 'Honours and past managers from real club history')
+                      : tL(lang, '俱乐部档案为游戏世界生成记录', 'Club archive generated for this game world')}
+                  </div>
                   {(inspectClub.pastManagers ?? []).map((pm, idx) => (
                     <div key={idx} className="py-2.5 flex items-center justify-between text-xs px-1">
                       <div>
-                        <div className="font-bold text-white">{pm.name}</div>
+                        <div className="font-bold text-white">{displayText(pm.name)}</div>
                         <div className="text-[11px] text-slate-400">
                           {tL(lang, '胜率', 'Win%')} {pm.winRate}% (<span className="text-rose-400">{pm.won}</span>/
                           <span className="text-emerald-400">{pm.drawn}</span>/
@@ -846,6 +873,8 @@ export const ClubTab: React.FC<ClubTabProps> = ({
               </button>
             </div>
           </div>
+
+          <ManagerReputationBoard state={state} onResolveSaleDemand={onResolveSaleDemand} />
 
           {/* 18-Item Categorized Personal Wealth Store */}
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">

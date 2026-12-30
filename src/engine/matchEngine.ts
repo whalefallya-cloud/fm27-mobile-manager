@@ -1,3 +1,4 @@
+import { forkSeed, registerStreamState, rng } from './rng';
 import { FORMATIONS } from '../data/formations';
 import { displayClubName, displayPlayerName, getLanguage, t } from '../i18n';
 import { displayStadium } from '../i18n/gameLabels';
@@ -13,6 +14,17 @@ import type {
   Player,
   Position
 } from '../types/game';
+import {
+  advanceSim,
+  beginKickoffRestart,
+  createMatchSim,
+  syncSimPlayers,
+  type SimCtx
+} from './matchSim';
+import { buildTacticalExecutionLine } from './tacticsFeedback';
+import { buildCommentaryContext, commentaryContextClause } from './commentaryContext';
+import { buildMatchdayContext, postMatchReaction, stakesBanner } from './matchday';
+import type { StandingsRow } from '../types/game';
 import {
   clamp,
   getConditionArrowMeta,
@@ -38,7 +50,7 @@ export const LOCKER_ROOM_SHOUTS: TeamTalkOption[] = [
       return t('激情咆哮鼓舞', 'Passionate Team Talk');
     },
     get desc() {
-      return t('全情点燃更衣室斗志，要求球员从第一分钟抢攻压迫', 'Fire up the dressing room and demand relentless pressing from minute one.');
+      return t('全情点燃更衣室斗志，要求球员一开场就抢攻压迫', 'Fire up the dressing room and demand relentless pressing from the restart.');
     }
   },
   {
@@ -114,7 +126,7 @@ function weightedPick<T>(items: T[], weightFn: (item: T) => number): T | undefin
   if (items.length === 0) return undefined;
   const weights = items.map((item) => Math.max(0.05, weightFn(item)));
   const total = weights.reduce((a, b) => a + b, 0);
-  let r = Math.random() * total;
+  let r = rng() * total;
   for (let i = 0; i < items.length; i++) {
     r -= weights[i];
     if (r <= 0) return items[i];
@@ -164,6 +176,9 @@ function createMatchPlayers(
       targetX: baseX,
       targetY: baseY,
       stamina: p ? clamp(p.fitness, 55, 100) : 85,
+      pace: p?.attributes.pace ?? 11,
+      acceleration: p?.attributes.acceleration ?? 11,
+      agility: p?.attributes.agility ?? 11,
       rating: 6.5,
       goals: 0,
       assists: 0,
@@ -178,7 +193,7 @@ function createMatchPlayers(
 }
 
 function rollMatchTone(homeClub: Club, awayClub: Club): NonNullable<LiveMatchState['matchTone']> {
-  const r = Math.random();
+  const r = rng();
   const underdogClubId =
     homeClub.reputation < awayClub.reputation - 6
       ? homeClub.id
@@ -205,7 +220,7 @@ function rollMatchTone(homeClub: Club, awayClub: Club): NonNullable<LiveMatchSta
     };
   }
   if (r < 0.76) {
-    const hotHome = underdogClubId ? underdogClubId === homeClub.id : Math.random() < 0.5;
+    const hotHome = underdogClubId ? underdogClubId === homeClub.id : rng() < 0.5;
     return {
       label: hotHome
         ? t(`${homeClub.shortName}门将超神状态`, `${displayClubName(homeClub, true)} GK on Fire`)
@@ -234,11 +249,17 @@ function rollMatchTone(homeClub: Club, awayClub: Club): NonNullable<LiveMatchSta
   };
 }
 
+
 export function createLiveMatch(
   fixture: Fixture,
   clubs: Record<string, Club>,
   players: Record<string, Player>,
-  startInPreMatch = false
+  startInPreMatch = false,
+  historyFixtures?: Fixture[],
+  matchdayCtx?: {
+    standings?: Record<string, StandingsRow>;
+    relegationSpots?: number;
+  }
 ): LiveMatchState {
   const homeClub = clubs[fixture.homeClubId];
   const awayClub = clubs[fixture.awayClubId];
@@ -248,6 +269,36 @@ export function createLiveMatch(
   const starterMid =
     homePlayers.find((p) => p.position === 'FWD') ?? homePlayers[9] ?? homePlayers[0];
   const matchTone = rollMatchTone(homeClub, awayClub);
+  const squadIds = [
+    ...Object.values(homeClub.tactics.lineup),
+    ...homeClub.tactics.bench,
+    ...Object.values(awayClub.tactics.lineup),
+    ...awayClub.tactics.bench
+  ];
+  const commentaryContext = buildCommentaryContext(fixture, players, historyFixtures, squadIds);
+  const kickoffBase = pickCommentary(
+    'kickoff',
+    commentaryKickoff(homeClub, awayClub, matchTone.label)
+  );
+  const h2h = commentaryContext.headToHead;
+  // REQ-G2: stakes/referee/weather fixed from the real fixture, so the
+  // pre-match ceremony describes this exact match (derby != routine).
+  const matchday = buildMatchdayContext({
+    fixture,
+    homeClub,
+    awayClub,
+    standings: matchdayCtx?.standings,
+    relegationSpots: matchdayCtx?.relegationSpots
+  });
+  const banner = stakesBanner(matchday, homeClub, awayClub);
+  const kickoffText =
+    (matchday.stakesLevel >= 2 ? `${banner.title}！${banner.subtitle} ` : '') +
+    (h2h?.lastScore
+      ? `${kickoffBase} ${t(
+          `两队上一次交手战成 ${h2h.lastScore}，近 ${h2h.meetings} 次碰面主队 ${h2h.homeWins} 胜 ${h2h.draws} 平 ${h2h.awayWins} 负。`,
+          `The last meeting finished ${h2h.lastScore}; across the last ${h2h.meetings} the hosts have ${h2h.homeWins} wins to ${h2h.awayWins} with ${h2h.draws} draws.`
+        )}`
+      : kickoffBase);
 
   return {
     fixtureId: fixture.id,
@@ -294,6 +345,8 @@ export function createLiveMatch(
       secondHalf: randInt(2, 5)
     },
     momentum: 0,
+    matchday,
+    commentaryContext,
     homeAerialWon: 0,
     awayAerialWon: 0,
     events: [
@@ -301,10 +354,7 @@ export function createLiveMatch(
         id: uid('evt'),
         minute: 0,
         type: 'kickoff',
-        text: t(
-          `在${homeClub.stadiumName}爆满球迷助威下，${homeClub.name} 迎战 ${awayClub.name}！今日比赛基调：${matchTone.label}。`,
-          `Under a packed crowd at ${displayStadium(homeClub.stadiumName, getLanguage())}, ${displayClubName(homeClub, false)} take on ${displayClubName(awayClub, false)}! Match tone: ${matchTone.label}.`
-        ),
+        text: kickoffText,
         isHighlight: true
       }
     ]
@@ -312,13 +362,814 @@ export function createLiveMatch(
 }
 
 function addEvent(state: LiveMatchState, event: Omit<MatchEvent, 'id'>) {
+  const clause = commentaryContextClause(state, event);
   state.events.unshift({
     id: uid('evt'),
-    ...event
+    ...event,
+    text: clause ? `${event.text} ${clause}` : event.text
   });
   if (state.events.length > 140) {
     state.events.length = 140;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Match commentary pools. Each pool returns bilingual variants for one event
+// category; pickCommentary is the single random-selection entry point
+// (category is reserved so same-match de-duplication can hook in here).
+// ---------------------------------------------------------------------------
+// v3.0 REQ-A2: shuffle-bag selection — a variant does not repeat within a
+// category until the whole pool has been used, so the same line cannot
+// appear seven times in one half.
+const commentaryBags = new Map<string, number[]>();
+// REQ-A3: bags are part of the seeded stream state, saved/restored with it.
+registerStreamState('commentaryBags', {
+  get: () => Object.fromEntries([...commentaryBags].map(([k, v]) => [k, [...v]])),
+  set: (value) => {
+    commentaryBags.clear();
+    if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value as Record<string, number[]>)) {
+        commentaryBags.set(k, [...v]);
+      }
+    }
+  }
+});
+function pickCommentary(category: string, variants: string[]): string {
+  if (variants.length === 0) return '';
+  let bag = commentaryBags.get(category);
+  if (!bag || bag.length === 0 || bag.some((i) => i >= variants.length)) {
+    bag = variants.map((_, i) => i);
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+    commentaryBags.set(category, bag);
+  }
+  const idx = bag.pop() ?? 0;
+  return variants[idx] ?? variants[0] ?? '';
+}
+
+function commentaryKickoff(homeClub: Club, awayClub: Club, toneLabel: string): string[] {
+  const zhHome = homeClub.name;
+  const zhAway = awayClub.name;
+  const enHome = displayClubName(homeClub, false);
+  const enAway = displayClubName(awayClub, false);
+  const zhStadium = homeClub.stadiumName;
+  const enStadium = displayStadium(homeClub.stadiumName, getLanguage());
+  return [
+    t(
+      `在${zhStadium}爆满球迷助威下，${zhHome} 迎战 ${zhAway}！今日比赛基调：${toneLabel}。`,
+      `Under a packed crowd at ${enStadium}, ${enHome} take on ${enAway}! Match tone: ${toneLabel}.`
+    ),
+    t(
+      `哨声响起，${zhHome} 与 ${zhAway} 的较量正式打响！看台上旗帜翻涌，气氛拉满。`,
+      `We're under way! ${enHome} versus ${enAway}, and the stands are bouncing.`
+    ),
+    t(
+      `${zhStadium}座无虚席，${zhHome} 主场迎战 ${zhAway}，双方首发已经就位！`,
+      `A full house at ${enStadium} as ${enHome} host ${enAway}. Both line-ups are set!`
+    ),
+    t(
+      `比赛开始！${zhHome} 对阵 ${zhAway}，今日基调是${toneLabel}，看看谁能先声夺人。`,
+      `Kick-off! ${enHome} face ${enAway} — today's tone is ${toneLabel}. Who strikes first?`
+    ),
+    t(
+      `球迷的歌声响彻${zhStadium}，${zhHome} 与 ${zhAway} 狭路相逢，一场硬仗在所难免。`,
+      `Songs echo around ${enStadium} as ${enHome} and ${enAway} lock horns. A real battle awaits.`
+    ),
+    t(
+      `${zhHome} 坐镇主场迎击 ${zhAway}，裁判一声哨响，90分钟的争夺就此展开！`,
+      `${enHome} welcome ${enAway} to their home turf, and the referee gets us started!`
+    )
+  ];
+}
+
+function commentarySecondHalf(): string[] {
+  return [
+    t('下半场易边再战，比赛继续进行！', 'Second half underway!'),
+    t('双方交换场地，下半场比赛开始！', 'The teams swap ends and the second half begins!'),
+    t('中场休息结束，球员们重新回到场上，下半场打响！', 'Back out for the second half — here we go again!'),
+    t('易边再战！看看中场调整会给比赛带来什么变化。', 'Second half is go! Let us see what the half-time tweaks bring.'),
+    t('下半场哨声响起，45分钟的决战时刻到了。', 'The whistle blows for the second half. Forty-five decisive minutes ahead.'),
+    t('球员们精神抖擞地回到草皮上，下半场的争夺正式开启！', 'The players stride back out and the second-half battle begins!')
+  ];
+}
+
+function commentaryHalftime(
+  homeClub: Club,
+  awayClub: Club,
+  homeScore: number,
+  awayScore: number
+): string[] {
+  const zh = `${homeClub.name} ${homeScore} - ${awayScore} ${awayClub.name}`;
+  const en = `${displayClubName(homeClub, false)} ${homeScore}–${awayScore} ${displayClubName(awayClub, false)}`;
+  return [
+    t(`上半场结束：${zh}。`, `Half-time: ${en}.`),
+    t(`半场哨响，比分暂时定格在 ${zh}，双方回更衣室调整。`, `The half-time whistle goes at ${en}. Both sides head in to regroup.`),
+    t(`45分钟战罢，${zh}。下半场鹿死谁手还未可知。`, `Forty-five minutes played: ${en}. All still to play for after the break.`),
+    t(`上半场比赛结束，${zh}，球迷们期待下半场更精彩的对攻。`, `Half-time at ${en}, with the crowd hoping for more fireworks after the restart.`),
+    t(`裁判吹响半场哨，${zh}，教练们要抓紧时间布置了。`, `Half-time: ${en}. The managers have fifteen minutes to get their messages across.`),
+    t(`半场比分 ${zh}，悬念留到下半场揭晓。`, `It is ${en} at the break, and the suspense carries into the second half.`)
+  ];
+}
+
+function commentaryFulltime(
+  homeClub: Club,
+  awayClub: Club,
+  homeScore: number,
+  awayScore: number
+): string[] {
+  const zh = `${homeClub.name} ${homeScore} - ${awayScore} ${awayClub.name}`;
+  const en = `${displayClubName(homeClub, false)} ${homeScore}–${awayScore} ${displayClubName(awayClub, false)}`;
+  return [
+    t(`全场比赛结束！${zh}。`, `Full-time! ${en}.`),
+    t(`终场哨响！最终比分 ${zh}，球员们向看台致谢。`, `There is the final whistle! It finishes ${en}, and the players applaud the fans.`),
+    t(`90分钟激战落幕，${zh}，这就是本场比赛的最终结果。`, `Ninety minutes are up: ${en}. That is how it ends.`),
+    t(`比赛结束！${zh}，双方拼尽全力，为球迷奉献了一场较量。`, `Full-time! ${en} after a hard-fought contest from both sides.`),
+    t(`裁判吹响终场哨，${zh}定格在记分牌上。`, `The referee calls time with the scoreboard reading ${en}.`),
+    t(`尘埃落定！${zh}，感谢双方带来的这场对决。`, `It is all over! ${en} — thanks to both teams for the contest.`)
+  ];
+}
+
+function commentaryExtraTimeStart(): string[] {
+  return [
+    t('90分钟+补时战平！比赛进入30分钟加时赛！', 'All square after 90 minutes! We head into extra time!'),
+    t('常规时间难分高下，加时赛来了！30分钟定胜负！', 'Nothing to split them in normal time — extra time it is!'),
+    t('哨声再起，比赛被拖入加时，双方体能将迎来终极考验！', 'We go again in extra time, a true test of stamina for both sides!'),
+    t('战平进入加时！谁能在30分钟里抓住机会，谁就能笑到最后。', 'Level after 90, so extra time will decide it. Who takes their chance?'),
+    t('加时赛打响！看台上的球迷屏住呼吸，胜负悬于一线。', 'Extra time begins with the crowd holding its breath.'),
+    t('90分钟未分胜负，比赛进入加时阶段，意志力将成为关键！', 'Deadlocked after 90 minutes — extra time now, where sheer willpower counts!')
+  ];
+}
+
+function commentaryExtraTimeFulltime(
+  homeClub: Club,
+  awayClub: Club,
+  homeScore: number,
+  awayScore: number
+): string[] {
+  const zh = `${homeClub.name} ${homeScore} - ${awayScore} ${awayClub.name}`;
+  const en = `${displayClubName(homeClub, false)} ${homeScore}–${awayScore} ${displayClubName(awayClub, false)}`;
+  return [
+    t(`加时赛结束！${zh}！`, `End of extra time! ${en}!`),
+    t(`120分钟鏖战落幕，最终比分 ${zh}！`, `After 120 gruelling minutes, it finishes ${en}!`),
+    t(`加时终场哨响，${zh}，球员们累得瘫倒在草皮上。`, `The extra-time whistle goes at ${en}, with players sinking to the turf.`),
+    t(`漫长的加时赛终于结束，${zh}！`, `A marathon extra-time battle ends: ${en}!`),
+    t(`裁判吹响终场哨，${zh}，这场拉锯战有了结果。`, `Full-time after extra time: ${en}. The war of attrition is settled.`),
+    t(`加时战罢，${zh}定格，胜负已分！`, `Extra time is done and dusted at ${en}!`)
+  ];
+}
+
+function commentaryPenaltiesResult(
+  homeClub: Club,
+  awayClub: Club,
+  winnerClub: Club,
+  homePens: number,
+  awayPens: number
+): string[] {
+  const zh = `${homeClub.name} ${homePens} - ${awayPens} ${awayClub.name}`;
+  const en = `${displayClubName(homeClub, false)} ${homePens}–${awayPens} ${displayClubName(awayClub, false)}`;
+  return [
+    t(
+      `点球大战结束！${zh}，${winnerClub.name} 胜出！`,
+      `Penalties over! ${en}. ${displayClubName(winnerClub, false)} win!`
+    ),
+    t(
+      `十二码决战尘埃落定，${zh}，${winnerClub.name} 笑到最后！`,
+      `The shootout is settled: ${en}, and ${displayClubName(winnerClub, false)} prevail!`
+    ),
+    t(
+      `点球大战比分 ${zh}，${winnerClub.name} 在残酷的点球决胜中胜出！`,
+      `It ends ${en} on penalties, with ${displayClubName(winnerClub, false)} holding their nerve!`
+    ),
+    t(
+      `最后一罚落定！${zh}，${winnerClub.name} 赢下点球大战！`,
+      `The final kick decides it! ${en} — ${displayClubName(winnerClub, false)} take the shootout!`
+    ),
+    t(
+      `点球决胜结束，${zh}，${winnerClub.name} 球员冲向看台疯狂庆祝！`,
+      `Penalties done: ${en}. ${displayClubName(winnerClub, false)} players sprint to the fans in celebration!`
+    ),
+    t(
+      `残酷的点球大战分出胜负，${zh}，${winnerClub.name} 晋级！`,
+      `The cruel lottery of penalties ends ${en}, and ${displayClubName(winnerClub, false)} go through!`
+    )
+  ];
+}
+
+function commentaryStoppage(minutes: number, isFirstHalf: boolean): string[] {
+  const zhHalf = isFirstHalf ? '上半场' : '下半场';
+  const enHalf = isFirstHalf ? 'first-half' : 'second-half';
+  return [
+    t(
+      `⏱️ 第四官员举牌：${zhHalf}伤停补时 +${minutes} 分钟。`,
+      `⏱️ Fourth official indicates +${minutes} min of ${enHalf} stoppage time.`
+    ),
+    t(
+      `⏱️ 补时牌亮起，${zhHalf}将补时 ${minutes} 分钟。`,
+      `⏱️ The board goes up: ${minutes} minutes added on in the ${enHalf}.`
+    ),
+    t(
+      `⏱️ 场边举牌示意，${zhHalf}伤停补时 ${minutes} 分钟，比赛还没结束！`,
+      `⏱️ ${minutes} minutes of ${enHalf} added time — this is not over yet!`
+    ),
+    t(
+      `⏱️ 第四官员示意补时 +${minutes}，${zhHalf}最后的争夺开始了。`,
+      `⏱️ +${minutes} on the board as the ${enHalf} enters its final stretch.`
+    ),
+    t(
+      `⏱️ ${zhHalf}补时 ${minutes} 分钟，每一秒都可能改变走势！`,
+      `⏱️ ${minutes} added minutes in the ${enHalf}, and every second could matter!`
+    ),
+    t(
+      `⏱️ 补时牌显示 +${minutes} 分钟，${zhHalf}进入读秒阶段。`,
+      `⏱️ The board shows +${minutes} as the ${enHalf} ticks towards its close.`
+    )
+  ];
+}
+function commentaryGoal(
+  zhClub: string,
+  zhScorer: string,
+  zhAssist: string | undefined,
+  enClub: string,
+  enScorer: string,
+  enAssist: string,
+  homeScore: number,
+  awayScore: number
+): string[] {
+  const zhScore = `[${homeScore}-${awayScore}]`;
+  const enScore = `[${homeScore}–${awayScore}]`;
+  const zhA = zhAssist ? `（助攻：${zhAssist}）` : '';
+  const enA = enAssist ? ` (assist: ${enAssist})` : '';
+  return [
+    t(
+      `⚽ 球进了！${zhClub} 破门！${zhScorer} 冷静推射得手${zhA}！${zhScore}`,
+      `⚽ GOAL! ${enScorer} finishes coolly for ${enClub}${enA}! ${enScore}`
+    ),
+    t(
+      `⚽ 进球了！${zhScorer} 抓住机会一击致命${zhA}，${zhClub} 攻破对方球门！${zhScore}`,
+      `⚽ It's in! ${enScorer} pounces to score for ${enClub}${enA}! ${enScore}`
+    ),
+    t(
+      `⚽ ${zhScorer} 射门得分${zhA}！看台瞬间沸腾，${zhClub} 球员抱作一团！${zhScore}`,
+      `⚽ ${enScorer} scores${enA}! The crowd erupts as ${enClub} celebrate together! ${enScore}`
+    ),
+    t(
+      `⚽ 破门！${zhClub} 的进攻收到回报，${zhScorer} 将球送入网窝${zhA}！${zhScore}`,
+      `⚽ Breakthrough! ${enClub}'s pressure pays off as ${enScorer} finds the net${enA}! ${enScore}`
+    ),
+    t(
+      `⚽ ${zhScorer} 冷静施射，皮球应声入网${zhA}！${zhClub} 改写比分！${zhScore}`,
+      `⚽ ${enScorer} keeps his cool and slots it home${enA}! ${enClub} change the scoreline! ${enScore}`
+    ),
+    t(
+      `⚽ 球进啦！${zhClub} 打出流畅配合，${zhScorer} 完成最后一击${zhA}！${zhScore}`,
+      `⚽ Goal! A slick ${enClub} move is finished off by ${enScorer}${enA}! ${enScore}`
+    ),
+    t(
+      `⚽ ${zhScorer} 门前把握住机会${zhA}，${zhClub} 取得进球，全队冲向角旗区庆祝！${zhScore}`,
+      `⚽ ${enScorer} takes his chance in front of goal${enA} and ${enClub} race to the corner to celebrate! ${enScore}`
+    ),
+    t(
+      `⚽ 应声入网！${zhScorer} 的射门让门将无可奈何${zhA}，${zhClub} 破门得分！${zhScore}`,
+      `⚽ Into the net! ${enScorer}'s effort gives the keeper no chance${enA} — ${enClub} score! ${enScore}`
+    )
+  ];
+}
+
+function commentaryFastSimGoal(
+  zhScorer: string,
+  zhAssist: string | undefined,
+  enScorer: string,
+  enAssist: string
+): string[] {
+  const zhA = zhAssist ? `（助攻：${zhAssist}）` : '';
+  const enA = enAssist ? ` (assist: ${enAssist})` : '';
+  return [
+    t(`⚽ ${zhScorer} 破门得分${zhA}`, `⚽ ${enScorer} scores!${enA}`),
+    t(`⚽ 进球！${zhScorer} 抓住机会完成破门${zhA}`, `⚽ Goal! ${enScorer} takes his chance${enA}`),
+    t(`⚽ ${zhScorer} 射门入网${zhA}，看台一片欢腾`, `⚽ ${enScorer} finds the net${enA} to spark celebrations`),
+    t(`⚽ 破门！${zhScorer} 冷静施射得手${zhA}`, `⚽ ${enScorer} finishes coolly to score${enA}`),
+    t(`⚽ ${zhScorer} 门前一击致命${zhA}`, `⚽ ${enScorer} strikes decisively in front of goal${enA}`),
+    t(`⚽ 球进了！${zhScorer} 改写比分${zhA}`, `⚽ It's in! ${enScorer} changes the scoreline${enA}`),
+    t(`⚽ ${zhScorer} 把握住机会攻破球门${zhA}`, `⚽ ${enScorer} seizes the opening and scores${enA}`),
+    t(`⚽ 应声入网！${zhScorer} 完成破门${zhA}`, `⚽ Into the net! ${enScorer} gets the goal${enA}`)
+  ];
+}
+
+function commentaryPenaltyScored(
+  zhFouler: string,
+  zhTaker: string,
+  enFouler: string,
+  enTaker: string,
+  homeScore: number,
+  awayScore: number
+): string[] {
+  const zhScore = `[${homeScore}-${awayScore}]`;
+  const enScore = `[${homeScore}–${awayScore}]`;
+  return [
+    t(
+      `🎯 点球命中！${zhFouler} 禁区内犯规送点，${zhTaker} 冷静一蹴而就！${zhScore}`,
+      `🎯 Penalty scored! ${enFouler} concedes a spot-kick and ${enTaker} buries it! ${enScore}`
+    ),
+    t(
+      `🎯 ${zhFouler} 在禁区内放倒对手送出点球，${zhTaker} 主罚稳稳命中！${zhScore}`,
+      `🎯 ${enFouler} brings his man down in the box, and ${enTaker} converts from the spot! ${enScore}`
+    ),
+    t(
+      `🎯 点球罚进！${zhTaker} 面对门将毫不脚软，将球送入死角！${zhScore}`,
+      `🎯 Penalty converted! ${enTaker} shows no nerves and picks out the corner! ${enScore}`
+    ),
+    t(
+      `🎯 ${zhFouler} 送点酿成大祸，${zhTaker} 十二码处一击命中！${zhScore}`,
+      `🎯 ${enFouler}'s foul proves costly as ${enTaker} scores from twelve yards! ${enScore}`
+    ),
+    t(
+      `🎯 主裁判指向点球点，${zhTaker} 助跑、射门，球进了！${zhScore}`,
+      `🎯 The referee points to the spot and ${enTaker} makes no mistake! ${enScore}`
+    ),
+    t(
+      `🎯 点球破门！${zhTaker} 骗过门将轻松得手，${zhFouler} 懊恼抱头。${zhScore}`,
+      `🎯 Penalty scored! ${enTaker} sends the keeper the wrong way, leaving ${enFouler} with his head in his hands. ${enScore}`
+    ),
+    t(
+      `🎯 ${zhTaker} 主罚点球命中！${zhFouler} 的禁区犯规付出了代价。${zhScore}`,
+      `🎯 ${enTaker} scores the penalty! ${enFouler}'s foul in the area is punished. ${enScore}`
+    ),
+    t(
+      `🎯 十二码稳稳罚进，${zhTaker} 顶住压力完成破门！${zhScore}`,
+      `🎯 Ice-cool from the spot — ${enTaker} holds his nerve and scores! ${enScore}`
+    )
+  ];
+}
+
+function commentaryPenaltyMissed(
+  zhTaker: string,
+  zhGk: string,
+  enTaker: string,
+  enGk: string
+): string[] {
+  const zhKeeper = zhGk || '门将';
+  const enKeeper = enGk || 'the keeper';
+  return [
+    t(
+      `🧤 扑出点球！${zhTaker} 主罚十二码被门将 ${zhKeeper} 神勇判断方向拒之门外！`,
+      `🧤 Penalty saved! ${enTaker}'s spot-kick is brilliantly denied by ${enKeeper}!`
+    ),
+    t(
+      `🧤 ${zhKeeper} 扑出了点球！${zhTaker} 的射门被他飞身挡出，全场惊呼！`,
+      `🧤 ${enKeeper} saves the penalty! He dives to keep out ${enTaker}'s effort!`
+    ),
+    t(
+      `🧤 点球被扑！${zhTaker} 射向球门，${zhKeeper} 猜对方向将球拒之门外！`,
+      `🧤 Penalty kept out! ${enKeeper} guesses right and denies ${enTaker}!`
+    ),
+    t(
+      `🧤 神扑！${zhKeeper} 封出了 ${zhTaker} 的十二码射门，队友们冲上去拥抱他！`,
+      `🧤 What a save! ${enKeeper} stops ${enTaker} from the spot and his teammates mob him!`
+    ),
+    t(
+      `🧤 ${zhTaker} 的点球被 ${zhKeeper} 稳稳扑住，错失破门良机！`,
+      `🧤 ${enTaker}'s penalty is held by ${enKeeper} — a golden chance goes begging!`
+    ),
+    t(
+      `🧤 门将立功了！${zhKeeper} 判断准确，扑出了 ${zhTaker} 的点球！`,
+      `🧤 The keeper is the hero! ${enKeeper} reads it perfectly and saves from ${enTaker}!`
+    ),
+    t(
+      `🧤 点球不进！${zhKeeper} 飞身侧扑，将 ${zhTaker} 的射门挡出球门！`,
+      `🧤 Penalty missed! ${enKeeper} flings himself across to turn away ${enTaker}'s kick!`
+    ),
+    t(
+      `🧤 ${zhTaker} 十二码饮恨，${zhKeeper} 的神勇扑救保住了球门不失！`,
+      `🧤 Agony for ${enTaker} from twelve yards as ${enKeeper}'s heroics keep the ball out!`
+    )
+  ];
+}
+function commentaryShotWide(zhName: string, enName: string): string[] {
+  return [
+    t(
+      `${zhName} 在禁区前沿起脚攻门，皮球稍稍偏出立柱！`,
+      `${enName} fires from the edge of the box—just wide of the post!`
+    ),
+    t(
+      `${zhName} 起脚射门，皮球擦着立柱飞出底线，惊出门将一身冷汗！`,
+      `${enName} shoots and the ball whistles past the post, with the keeper beaten!`
+    ),
+    t(
+      `${zhName} 的攻门稍稍偏离目标，皮球滑门而过。`,
+      `${enName}'s effort drifts just off target and slides past the goal.`
+    ),
+    t(
+      `机会！${zhName} 射门打偏了，皮球飞出底线，他懊恼地抱住了头。`,
+      `Chance! ${enName} puts it wide and holds his head in his hands.`
+    ),
+    t(
+      `${zhName} 尝试一脚射门，可惜角度没有压住，皮球高出横梁。`,
+      `${enName} has a go but cannot keep it down, sending it over the bar.`
+    ),
+    t(
+      `${zhName} 射门偏出球门，进攻无功而返，门将开出球门球。`,
+      `${enName} fires wide of the goal and the attack comes to nothing.`
+    ),
+    t(
+      `就差一点！${zhName} 的射门贴着门柱外侧飞过，看台上一片惋惜声。`,
+      `So close! ${enName}'s shot shaves the outside of the post to groans from the crowd.`
+    ),
+    t(
+      `${zhName} 起脚打门，皮球偏离球门范围，防守方逃过一劫。`,
+      `${enName} lets fly but misses the target, and the defence breathes again.`
+    )
+  ];
+}
+
+function commentaryShotSavedCorner(
+  zhShooter: string,
+  zhGk: string,
+  enShooter: string,
+  enGk: string
+): string[] {
+  const zhKeeper = zhGk || '门将';
+  const enKeeper = enGk || 'The keeper';
+  return [
+    t(
+      `🧤 ${zhShooter} 极具威胁的射门被门将 ${zhKeeper} 飞身扑出底线，赢得角球！`,
+      `🧤 Great save! ${enKeeper} tips ${enShooter}'s strike behind for a corner!`
+    ),
+    t(
+      `🧤 ${zhShooter} 射门角度刁钻，${zhKeeper} 指尖将球托出底线，角球！`,
+      `🧤 ${enShooter} picks his spot, but ${enKeeper} gets fingertips to it and turns it behind. Corner!`
+    ),
+    t(
+      `🧤 神扑！${zhKeeper} 飞身挡出 ${zhShooter} 的必进球，皮球出了底线。`,
+      `🧤 What a stop! ${enKeeper} flies across to deny ${enShooter}, and it goes behind for a corner.`
+    ),
+    t(
+      `🧤 ${zhShooter} 的攻门被 ${zhKeeper} 单掌托出横梁，进攻方获得角球机会。`,
+      `🧤 ${enShooter}'s effort is tipped over the bar by ${enKeeper}. Corner to come.`
+    ),
+    t(
+      `🧤 ${zhKeeper} 反应神速，扑出了 ${zhShooter} 的射门，角球继续施压！`,
+      `🧤 Lightning reactions from ${enKeeper} to keep out ${enShooter}! The pressure continues with a corner.`
+    ),
+    t(
+      `🧤 ${zhShooter} 射门势大力沉，${zhKeeper} 不敢怠慢将球扑出底线。`,
+      `🧤 ${enShooter} unleashes a fierce strike and ${enKeeper} beats it behind for a corner.`
+    ),
+    t(
+      `🧤 门将立功！${zhKeeper} 封堵了 ${zhShooter} 的射门，皮球滚出底线判角球。`,
+      `🧤 The keeper to the rescue! ${enKeeper} blocks ${enShooter}'s shot behind for a corner.`
+    ),
+    t(
+      `🧤 ${zhShooter} 的射门眼看就要入网，${zhKeeper} 舒展身体将球扑出！角球。`,
+      `🧤 ${enShooter} looks certain to score until ${enKeeper} stretches to tip it away! Corner.`
+    )
+  ];
+}
+
+function commentaryShotSavedHeld(
+  zhShooter: string,
+  zhGk: string,
+  enShooter: string,
+  enGk: string
+): string[] {
+  const zhKeeper = zhGk || '门将';
+  const enKeeper = enGk || 'the keeper';
+  return [
+    t(
+      `${zhShooter} 禁区内抽射，${zhKeeper} 稳稳将球抱住。`,
+      `${enShooter} shoots inside the box; ${enKeeper} gathers it comfortably.`
+    ),
+    t(
+      `${zhShooter} 起脚攻门，角度太正，${zhKeeper} 将球没收。`,
+      `${enShooter} shoots straight at ${enKeeper}, who holds on.`
+    ),
+    t(
+      `${zhShooter} 的射门被 ${zhKeeper} 稳稳拿下，进攻就此终结。`,
+      `${enShooter}'s effort is safely gathered by ${enKeeper} and the attack fizzles out.`
+    ),
+    t(
+      `${zhShooter} 尝试射门，${zhKeeper} 站位极佳，轻松将球抱入怀中。`,
+      `${enShooter} has a go, but ${enKeeper} is perfectly placed to collect it.`
+    ),
+    t(
+      `${zhShooter} 射门力量十足，${zhKeeper} 还是稳稳把球抱住，没有脱手。`,
+      `${enShooter} strikes it firmly, yet ${enKeeper} holds on without a spill.`
+    ),
+    t(
+      `${zhShooter} 的攻门被 ${zhKeeper} 没收，门将示意队友压上。`,
+      `${enShooter}'s shot is claimed by ${enKeeper}, who waves his team forward.`
+    ),
+    t(
+      `${zhShooter} 起脚打门，皮球直奔 ${zhKeeper} 而去，被他稳稳抱住。`,
+      `${enShooter} fires goalwards, but it is straight into the arms of ${enKeeper}.`
+    ),
+    t(
+      `${zhShooter} 的射门未能考验到 ${zhKeeper}，门将轻松将球拿下。`,
+      `${enShooter}'s effort does not trouble ${enKeeper}, who gathers with ease.`
+    )
+  ];
+}
+
+function commentaryWoodwork(zhName: string, enName: string): string[] {
+  return [
+    t(
+      `💥 砰！${zhName} 起脚兜射重重砸在横梁与立柱交界处弹回，门将逃过一劫！`,
+      `💥 Off the woodwork! ${enName}'s curling effort rattles the frame of the goal!`
+    ),
+    t(
+      `💥 门柱救险！${zhName} 的射门击中立柱弹出，差之毫厘！`,
+      `💥 Off the post! ${enName}'s shot crashes against the upright and bounces away!`
+    ),
+    t(
+      `💥 横梁！${zhName} 的攻门重重砸在横梁上，皮球弹回场内！`,
+      `💥 Crossbar! ${enName}'s effort smacks the bar and rebounds into play!`
+    ),
+    t(
+      `💥 就差一点！${zhName} 射门击中门框，门将已经缴械投降了！`,
+      `💥 So close! ${enName} hits the frame of the goal with the keeper beaten!`
+    ),
+    t(
+      `💥 砰的一声，${zhName} 的射门被立柱拒之门外，看台一片惊呼！`,
+      `💥 Bang! ${enName}'s strike cannons off the post to gasps from the crowd!`
+    ),
+    t(
+      `💥 ${zhName} 的兜射划出美妙弧线，却被横梁无情挡出！`,
+      `💥 ${enName}'s curler bends beautifully but comes back off the crossbar!`
+    ),
+    t(
+      `💥 门框立功！${zhName} 的必进球砸在立柱上弹开，防守方大难不死！`,
+      `💥 The woodwork to the rescue! ${enName}'s goal-bound shot hits the post and stays out!`
+    ),
+    t(
+      `💥 ${zhName} 射门击中门柱，皮球弹回，错失破门良机！`,
+      `💥 ${enName} rattles the post and the chance goes begging!`
+    )
+  ];
+}
+
+function commentaryOffsideVar(zhName: string, enName: string): string[] {
+  return [
+    t(
+      `🚩 VAR 介入取消！${zhName} 虽然将球送入网窝，但慢镜显示启动瞬间越位半个身位，进球无效！`,
+      `🚩 Disallowed by VAR! ${enName} finds the net, but replays show he was fractionally offside!`
+    ),
+    t(
+      `🚩 进球被吹！VAR 回放确认 ${zhName} 启动时越位在先，裁判示意进球无效。`,
+      `🚩 Goal ruled out! VAR confirms ${enName} was offside when the ball was played.`
+    ),
+    t(
+      `🚩 ${zhName} 破门后边裁举旗，VAR 复核后维持越位判罚，进球取消！`,
+      `🚩 ${enName} scores but the flag is up, and VAR upholds the offside call. No goal!`
+    ),
+    t(
+      `🚩 庆祝戛然而止！VAR 显示 ${zhName} 越位了毫厘之间，进球被取消。`,
+      `🚩 Celebrations cut short! VAR shows ${enName} offside by the finest of margins.`
+    ),
+    t(
+      `🚩 VAR 划线结果出炉：${zhName} 位置越位，进球无效，比赛继续。`,
+      `🚩 The VAR lines are drawn: ${enName} was offside, so the goal does not stand.`
+    ),
+    t(
+      `🚩 ${zhName} 将球打进却高兴太早，VAR 判定越位在先，进球作废！`,
+      `🚩 ${enName} thought he had scored, but VAR rules him offside. Chalked off!`
+    ),
+    t(
+      `🚩 边裁旗帜举起，VAR 介入复核，${zhName} 的进球因越位被取消。`,
+      `🚩 The assistant's flag goes up and VAR confirms it: ${enName}'s goal is disallowed for offside.`
+    ),
+    t(
+      `🚩 毫厘之间！${zhName} 启动稍早，VAR 取消进球，防守方逃过一劫。`,
+      `🚩 By a whisker! ${enName} set off a fraction early and VAR wipes out the goal.`
+    )
+  ];
+}
+function commentaryYellow(
+  zhClubShort: string,
+  zhName: string,
+  enClubShort: string,
+  enName: string
+): string[] {
+  return [
+    t(
+      `🟨 黄牌警告：${zhClubShort} 的 ${zhName} 战术拉拽领到黄牌。`,
+      `🟨 Yellow card: ${enName} (${enClubShort}) is booked for a tactical foul.`
+    ),
+    t(
+      `🟨 裁判掏出黄牌，${zhClubShort} 的 ${zhName} 因犯规被警告。`,
+      `🟨 The referee reaches for his pocket and books ${enName} (${enClubShort}).`
+    ),
+    t(
+      `🟨 ${zhName} 放铲迟到吃到黄牌，${zhClubShort} 接下来要小心了。`,
+      `🟨 ${enName} (${enClubShort}) is late with the tackle and goes into the book.`
+    ),
+    t(
+      `🟨 战术犯规！${zhClubShort} 的 ${zhName} 拉拽对手中断进攻，领到黄牌。`,
+      `🟨 Tactical foul! ${enName} (${enClubShort}) hauls his man back and is cautioned.`
+    ),
+    t(
+      `🟨 ${zhName} 的拼抢动作过大，裁判向 ${zhClubShort} 球员出示黄牌。`,
+      `🟨 ${enName} (${enClubShort}) goes in too strongly and sees yellow.`
+    ),
+    t(
+      `🟨 黄牌！${zhClubShort} 的 ${zhName} 被记名警告，身背黄牌踢球要收敛动作了。`,
+      `🟨 Yellow card! ${enName} (${enClubShort}) is booked and will have to tread carefully now.`
+    ),
+    t(
+      `🟨 裁判鸣哨示意犯规，并向 ${zhClubShort} 的 ${zhName} 出示黄牌。`,
+      `🟨 The whistle goes and ${enName} (${enClubShort}) is shown a yellow card for the foul.`
+    ),
+    t(
+      `🟨 ${zhName} 为阻止反击付出代价，${zhClubShort} 领到一张黄牌。`,
+      `🟨 ${enName} (${enClubShort}) takes one for the team to stop the counter and is booked.`
+    )
+  ];
+}
+
+function commentaryRed(
+  zhClubShort: string,
+  zhName: string,
+  enClubShort: string,
+  enName: string
+): string[] {
+  return [
+    t(
+      `🟥 红牌罚下！${zhClubShort} 的 ${zhName} 鲁莽放铲被主裁判直接出示红牌，球队陷入10人应战！`,
+      `🟥 RED CARD! ${enName} (${enClubShort}) is sent off for a reckless tackle—down to 10 men!`
+    ),
+    t(
+      `🟥 红牌！${zhClubShort} 的 ${zhName} 被罚下场，球队不得不以少打多。`,
+      `🟥 RED CARD! ${enName} (${enClubShort}) is dismissed, leaving his side a man down.`
+    ),
+    t(
+      `🟥 裁判掏出红牌，${zhName} 黯然离场，${zhClubShort} 陷入人数劣势！`,
+      `🟥 The referee shows red and ${enName} (${enClubShort}) trudges off. Numerical disadvantage now!`
+    ),
+    t(
+      `🟥 ${zhClubShort} 遭重创！${zhName} 吃到红牌被罚下，教练在场边暴跳如雷。`,
+      `🟥 Disaster for ${enClubShort}! ${enName} is sent off as the coach rages on the touchline.`
+    ),
+    t(
+      `🟥 红牌罚下！${zhName} 的犯规动作过大，裁判毫不犹豫将其驱逐出场。`,
+      `🟥 Sent off! ${enName} (${enClubShort}) pays for a rash challenge with a red card.`
+    ),
+    t(
+      `🟥 ${zhName} 被红牌罚下，${zhClubShort} 只能少打一人，形势急转直下！`,
+      `🟥 ${enName} (${enClubShort}) sees red, and the match tilts sharply against his team!`
+    ),
+    t(
+      `🟥 裁判出示红牌！${zhClubShort} 的 ${zhName} 提前结束本场比赛。`,
+      `🟥 Red card shown! ${enName} (${enClubShort}) has an early end to his match.`
+    ),
+    t(
+      `🟥 驱逐出场！${zhName} 领到红牌，${zhClubShort} 球员围住裁判申诉无果。`,
+      `🟥 Dismissed! ${enName} (${enClubShort}) is off despite his teammates' protests.`
+    )
+  ];
+}
+
+function commentaryInjury(zhName: string, enName: string): string[] {
+  return [
+    t(
+      `🏥 意外伤情：${zhName} 在拼抢中动作痛苦疑似肌肉拉伤，体能骤降！`,
+      `🏥 Injury concern: ${enName} pulls up in discomfort after a challenge!`
+    ),
+    t(
+      `🏥 ${zhName} 倒地不起，队医匆忙进场查看，表情十分痛苦。`,
+      `🏥 ${enName} stays down and the physio rushes on to treat him.`
+    ),
+    t(
+      `🏥 不妙，${zhName} 捂着腿部示意不适，疑似肌肉出现问题。`,
+      `🏥 Worrying signs as ${enName} clutches his leg, suggesting a muscle problem.`
+    ),
+    t(
+      `🏥 ${zhName} 在一次拼抢后步履蹒跚，队医进场为他做简单处理。`,
+      `🏥 ${enName} is limping after a challenge and receives treatment on the pitch.`
+    ),
+    t(
+      `🏥 伤情警报：${zhName} 动作明显受限，教练在场边焦急观望。`,
+      `🏥 Injury alert: ${enName} is moving gingerly as the coach watches on anxiously.`
+    ),
+    t(
+      `🏥 ${zhName} 疑似拉伤肌肉，坚持回到场上但跑动明显吃力。`,
+      `🏥 ${enName} appears to have tweaked a muscle and is struggling to run it off.`
+    ),
+    t(
+      `🏥 拼抢后 ${zhName} 痛苦倒地，队友招手示意队医赶紧进场。`,
+      `🏥 ${enName} goes down in pain after a duel and teammates wave the physio on.`
+    ),
+    t(
+      `🏥 ${zhName} 身体出现不适，体能明显下滑，教练考虑是否换人。`,
+      `🏥 ${enName} is clearly struggling physically, and the coach ponders a change.`
+    )
+  ];
+}
+
+function commentarySubstitution(
+  zhIn: string,
+  zhOut: string,
+  enIn: string,
+  enOut: string
+): string[] {
+  return [
+    t(
+      `换人调整：${zhIn} 替补登场，换下 ${zhOut}。`,
+      `Substitution: ${enIn} comes on for ${enOut}.`
+    ),
+    t(
+      `场边举起换人牌，${zhIn} 登场，${zhOut} 被换下休息。`,
+      `The board goes up: ${enIn} replaces ${enOut}.`
+    ),
+    t(
+      `教练做出调整，${zhIn} 替补出场，换下 ${zhOut}，为球队注入新鲜活力。`,
+      `A change from the bench as ${enIn} comes on for ${enOut} to add fresh energy.`
+    ),
+    t(
+      `${zhOut} 被换下，${zhIn} 跑入场内，比赛继续进行。`,
+      `${enOut} makes way and ${enIn} jogs on as play resumes.`
+    ),
+    t(
+      `换人！${zhIn} 上场接替 ${zhOut}，看看这次调整效果如何。`,
+      `Substitution! ${enIn} takes over from ${enOut} — let us see if it pays off.`
+    ),
+    t(
+      `${zhIn} 在场边热身完毕替补登场，${zhOut} 走向替补席与教练击掌。`,
+      `${enIn} comes on after warming up, with ${enOut} applauded off to the bench.`
+    ),
+    t(
+      `球队做出人员调整：${zhIn} 换下 ${zhOut}。`,
+      `A personnel change: ${enIn} is on for ${enOut}.`
+    ),
+    t(
+      `${zhOut} 的比赛到此结束，${zhIn} 替补登场接过重任。`,
+      `${enOut}'s shift is over as ${enIn} enters the fray in his place.`
+    )
+  ];
+}
+
+function commentarySwapPositions(
+  zhA: string,
+  zhB: string,
+  enA: string,
+  enB: string
+): string[] {
+  return [
+    t(
+      `场上换位调整：${zhA} 与 ${zhB} 互换场上站位职责。`,
+      `Tactical switch: ${enA} and ${enB} swap positions.`
+    ),
+    t(
+      `教练场边指挥，${zhA} 与 ${zhB} 交换位置，试图改变进攻套路。`,
+      `On the coach's instruction, ${enA} and ${enB} switch roles to vary the attack.`
+    ),
+    t(
+      `${zhA} 和 ${zhB} 互换站位，球队阵型悄然发生变化。`,
+      `${enA} and ${enB} trade positions as the shape subtly shifts.`
+    ),
+    t(
+      `场上做出微调，${zhA} 与 ${zhB} 交换职责，寻找新的突破口。`,
+      `A tweak on the pitch: ${enA} and ${enB} swap duties in search of a breakthrough.`
+    ),
+    t(
+      `${zhB} 与 ${zhA} 换位，看看这次调整能否打乱对方防守部署。`,
+      `${enB} and ${enA} switch places — can it unsettle the opposition defence?`
+    ),
+    t(
+      `战术换位：${zhA} 移到 ${zhB} 的位置，两人互换角色继续比赛。`,
+      `Tactical rotation: ${enA} moves into ${enB}'s spot as the pair exchange roles.`
+    )
+  ];
+}
+
+function commentaryTeamTalkEffect(sentiment: 'positive' | 'negative' | 'neutral'): string[] {
+  if (sentiment === 'positive') {
+    return [
+      t('全队眼神坚毅，更衣室士气大振，斗志昂扬！', 'The squad look fired up and full of belief!'),
+      t('球员们握拳怒吼，更衣室气氛被彻底点燃！', 'Fists pump around the dressing room — the fire is lit!'),
+      t('全队士气高涨，个个摩拳擦掌，迫不及待要上场拼杀！', 'Morale surges as every player itches to get out there and fight!'),
+      t('这番话说到了球员心坎里，更衣室斗志空前高涨！', 'The words hit home and belief courses through the squad!'),
+      t('球员们眼中燃起火焰，纷纷点头，决心大干一场！', 'Eyes blaze around the room as the players nod in determination!'),
+      t('更衣室群情激昂，全队上下拧成一股绳！', 'The dressing room is united and roaring with intent!')
+    ];
+  }
+  if (sentiment === 'negative') {
+    return [
+      t('更衣室气氛略显凝重，数名主力神情紧绷、稍有抵触情绪。', 'The mood turns tense—several key players seem frustrated.'),
+      t('几名球员低头不语，气氛有些尴尬，讲话效果适得其反。', 'Heads drop around the room; the talk has backfired somewhat.'),
+      t('更衣室一片沉默，有球员明显对这番话不太买账。', 'Silence greets the talk, with some players clearly unconvinced.'),
+      t('气氛骤然降温，球员们神情紧绷，士气受到打击。', 'The temperature drops as tension replaces belief.'),
+      t('数名主力面露不悦，更衣室弥漫着抵触情绪。', 'Several key men look displeased as frustration simmers.'),
+      t('讲话收效不佳，球员们带着压力走出更衣室。', 'The talk lands poorly and the squad head out under a cloud.')
+    ];
+  }
+  return [
+    t('球员们安静听完了你的部署，神情平静，保持专注备战。', 'The players listen calmly and remain focused on the task.'),
+    t('更衣室波澜不惊，球员们点头领会，专注准备比赛。', 'A calm dressing room as the players take in the message and focus.'),
+    t('球员们神情平静，既不亢奋也不低落，按部就班备战。', 'Neither fired up nor flat, the squad prepare in a businesslike mood.'),
+    t('讲话平稳收尾，全队保持专注，等待哨声响起。', 'The talk ends steadily with the team focused and ready.'),
+    t('更衣室气氛如常，球员们默默整理装备，蓄势待发。', 'Business as usual in the dressing room as players ready themselves.'),
+    t('球员们安静领会战术部署，情绪平稳地走出更衣室。', 'The squad absorb the instructions quietly and head out composed.')
+  ];
 }
 
 function updatePlayerTargets(
@@ -530,6 +1381,9 @@ export function applyLiveSubstitution(
     targetX: outMp.targetX,
     targetY: outMp.targetY,
     stamina: clamp(inPlayer.fitness, 70, 100),
+    pace: inPlayer.attributes.pace,
+    acceleration: inPlayer.attributes.acceleration,
+    agility: inPlayer.attributes.agility,
     rating: 6.5,
     goals: 0,
     assists: 0,
@@ -556,14 +1410,33 @@ export function applyLiveSubstitution(
     state.ballCarrierId = replacement.playerId;
   }
 
+  // REQ-G2 touchline handover staging: fourth-official board, the pair
+  // meet at halfway (renderers animate it in 2D and 3D).
+  state.matchCue = {
+    kind: 'sub',
+    clubId,
+    playerId: inPlayerId,
+    inPlayerId,
+    outPlayerId,
+    x: 50,
+    y: 2,
+    minute: state.minute,
+    startedAt: Date.now()
+  };
+
   addEvent(state, {
     minute: state.minute,
     type: 'sub',
     clubId,
     playerId: inPlayerId,
-    text: t(
-      `换人调整：${inPlayer.name} 替补登场，换下 ${outMp.name}。`,
-      `Substitution: ${displayPlayerName(inPlayer)} comes on for ${displayPlayerName(players[outMp.playerId] ?? outMp)}.`
+    text: pickCommentary(
+      'sub',
+      commentarySubstitution(
+        inPlayer.name,
+        outMp.name,
+        displayPlayerName(inPlayer),
+        displayPlayerName(players[outMp.playerId] ?? outMp)
+      )
     )
   });
 
@@ -619,9 +1492,9 @@ export function swapLivePitchPlayers(
     minute: state.minute,
     type: 'sub',
     clubId,
-    text: t(
-      `场上换位调整：${a.name} 与 ${b.name} 互换场上站位职责。`,
-      `Tactical switch: ${displayPlayerName(a)} and ${displayPlayerName(b)} swap positions.`
+    text: pickCommentary(
+      'swap_positions',
+      commentarySwapPositions(a.name, b.name, displayPlayerName(a), displayPlayerName(b))
     )
   });
 
@@ -635,9 +1508,20 @@ function maybeAISubstitute(state: LiveMatchState, club: Club, players: Record<st
   const subsUsed = isHome ? state.homeSubsUsed : state.awaySubsUsed;
   if (subsUsed >= 5 || bench.length === 0) return;
 
+  // Injured players come off first (REQ-G2), then tired legs.
   const candidatesOut = team
-    .filter((p) => !p.redCard && !p.subbedOut && p.position !== 'GK' && p.stamina < 64)
-    .sort((a, b) => a.stamina - b.stamina);
+    .filter(
+      (p) =>
+        !p.redCard &&
+        !p.subbedOut &&
+        p.position !== 'GK' &&
+        (p.injuredInMatch || p.stamina < 64)
+    )
+    .sort(
+      (a, b) =>
+        Number(b.injuredInMatch ?? false) - Number(a.injuredInMatch ?? false) ||
+        a.stamina - b.stamina
+    );
 
   if (candidatesOut.length === 0) return;
   const outMp = candidatesOut[0];
@@ -686,17 +1570,16 @@ function resolvePenaltyShootout(
   let h = 0;
   let a = 0;
   for (let i = 0; i < 5; i++) {
-    if (Math.random() < homeProb) h++;
-    if (Math.random() < awayProb) a++;
+    if (rng() < homeProb) h++;
+    if (rng() < awayProb) a++;
   }
   while (h === a) {
-    if (Math.random() < homeProb) h++;
-    if (Math.random() < awayProb) a++;
+    if (rng() < homeProb) h++;
+    if (rng() < awayProb) a++;
   }
 
   const winnerId = h > a ? state.homeClubId : state.awayClubId;
   const winnerClub = winnerId === state.homeClubId ? homeClub : awayClub;
-  const winnerName = winnerClub.name;
 
   state.penaltiesResult = { home: h, away: a, winnerId };
   state.phase = 'fulltime';
@@ -704,15 +1587,180 @@ function resolvePenaltyShootout(
     minute: state.minute,
     type: 'fulltime',
     clubId: winnerId,
-    text: t(
-      `点球大战结束！${homeClub.name} ${h} - ${a} ${awayClub.name}，${winnerName} 胜出！`,
-      `Penalties over! ${displayClubName(homeClub, false)} ${h}–${a} ${displayClubName(awayClub, false)}. ${displayClubName(winnerClub, false)} win!`
+    text: pickCommentary(
+      'penalties_result',
+      commentaryPenaltiesResult(homeClub, awayClub, winnerClub, h, a)
     ),
     isHighlight: true
   });
 }
 
+function ensureSim(
+  state: LiveMatchState,
+  clubs: Record<string, Club>,
+  players: Record<string, Player>
+): SimCtx {
+  if (!state.sim) {
+    // REQ-A3: per-match seed forked from the world stream, so the same
+    // world seed replays this match identically and different worlds differ.
+    const seed = (forkSeed(state.fixtureId) ^ Math.floor(rng() * 4294967296)) >>> 0;
+    state.simSeed = seed;
+    state.sim = createMatchSim(state, players, seed);
+    if (state.minute === 0 && state.phase === 'first_half') {
+      beginKickoffRestart({ state, clubs, players, sim: state.sim }, 'home');
+    }
+  }
+  syncSimPlayers(state.sim, state, players);
+  return { state, clubs, players, sim: state.sim };
+}
+
+/**
+ * Live match driver (v3 rebuild): advances the continuous 20 Hz simulation
+ * by `dtVisual` visual seconds (default = one match minute, for headless /
+ * quick-sim callers). Phase transitions, stamina and AI subs stay here.
+ */
 export function stepLiveMatch(
+  state: LiveMatchState,
+  clubs: Record<string, Club>,
+  players: Record<string, Player>,
+  fixture: Fixture,
+  userClubId?: string,
+  managerAttrs?: { tactical?: number; fitnessCoaching?: number },
+  dtVisual = 4 / 3
+): void {
+  if (state.phase === 'fulltime' || state.phase === 'halftime' || state.phase === 'pre_match' || state.phase === 'penalties') {
+    return;
+  }
+  const homeClub = clubs[state.homeClubId];
+  const awayClub = clubs[state.awayClubId];
+  const ctx = ensureSim(state, clubs, players);
+  const shout = state.phase === 'second_half' || state.phase === 'extra_time'
+    ? state.userHalftimeShout ?? state.userPreMatchShout
+    : state.userPreMatchShout;
+  const userSide = userClubId === state.homeClubId ? 'home' : userClubId === state.awayClubId ? 'away' : null;
+  // Small home edge (REQ-F6 calibration: home win% was level with away).
+  ctx.sim.buff = { home: { attack: 0.045, defense: 0.045 }, away: { attack: 0, defense: 0 } };
+  if (shout && userSide) {
+    ctx.sim.buff[userSide] = {
+      attack: ctx.sim.buff[userSide].attack + shout.attackBuff,
+      defense: ctx.sim.buff[userSide].defense + shout.defenseBuff
+    };
+  }
+  const h1Stop = state.stoppageMinutes?.firstHalf ?? 2;
+  const h2Stop = state.stoppageMinutes?.secondHalf ?? 3;
+  let remaining = dtVisual;
+  while (remaining > 0.0001) {
+    const chunk = Math.min(remaining, 0.25);
+    const prevMinute = state.minute;
+    advanceSim(ctx, chunk);
+    remaining -= chunk;
+    if (state.minute !== prevMinute) {
+      drainStaminaMinute(state, clubs, players, userClubId, managerAttrs);
+      if (state.minute === 60 || state.minute === 73 || state.minute === 83) {
+        if (homeClub.id !== userClubId) maybeAISubstitute(state, homeClub, players);
+        if (awayClub.id !== userClubId) maybeAISubstitute(state, awayClub, players);
+        syncSimPlayers(ctx.sim, state, players);
+      }
+    }
+    const clock = ctx.sim.clockMin;
+    if (state.phase === 'first_half' && clock >= 45 + h1Stop) {
+      state.phase = 'halftime';
+      addEvent(state, {
+        minute: state.minute,
+        type: 'halftime',
+        text: pickCommentary('halftime', commentaryHalftime(homeClub, awayClub, state.homeScore, state.awayScore)),
+        isHighlight: true
+      });
+      return;
+    }
+    if (state.phase === 'second_half' && clock >= 90 + h2Stop) {
+      const canGoExtraTime = fixture.competitionType === 'cup' || (Boolean(fixture.tieId) && fixture.round === 99);
+      if (canGoExtraTime && state.homeScore === state.awayScore) {
+        state.phase = 'extra_time';
+        addEvent(state, {
+          minute: state.minute,
+          type: 'kickoff',
+          text: pickCommentary('extra_time_start', commentaryExtraTimeStart()),
+          isHighlight: true
+        });
+        beginKickoffRestart(ctx, 'home');
+      } else {
+        state.phase = 'fulltime';
+        addEvent(state, {
+          minute: state.minute,
+          type: 'fulltime',
+          text: pickCommentary('fulltime', commentaryFulltime(homeClub, awayClub, state.homeScore, state.awayScore)),
+          isHighlight: true
+        });
+        appendPostMatchReaction(state, homeClub, awayClub);
+      }
+      return;
+    }
+    if (state.phase === 'extra_time' && clock >= 120 + h2Stop) {
+      if (state.homeScore === state.awayScore) {
+        state.phase = 'penalties';
+        resolvePenaltyShootout(state, clubs, players);
+      } else {
+        state.phase = 'fulltime';
+        addEvent(state, {
+          minute: state.minute,
+          type: 'fulltime',
+          text: pickCommentary('extra_time_fulltime', commentaryExtraTimeFulltime(homeClub, awayClub, state.homeScore, state.awayScore)),
+          isHighlight: true
+        });
+        appendPostMatchReaction(state, homeClub, awayClub);
+      }
+      return;
+    }
+  }
+}
+
+/** REQ-G2: stakes-scaled post-match reaction lines in the commentary. */
+function appendPostMatchReaction(state: LiveMatchState, homeClub: Club, awayClub: Club) {
+  if (!state.matchday || state.matchday.stakesLevel < 2) return;
+  for (const line of postMatchReaction(
+    state.matchday,
+    homeClub,
+    awayClub,
+    state.homeScore,
+    state.awayScore
+  )) {
+    addEvent(state, {
+      minute: state.minute,
+      type: 'fulltime',
+      text: line,
+      isHighlight: true
+    });
+  }
+}
+
+function drainStaminaMinute(
+  state: LiveMatchState,
+  clubs: Record<string, Club>,
+  players: Record<string, Player>,
+  userClubId?: string,
+  managerAttrs?: { tactical?: number; fitnessCoaching?: number }
+) {
+  const drainTeam = (team: MatchPlayerState[], club: Club) => {
+    const tempoMult = club.tactics.tempo === 'fast' ? 1.25 : club.tactics.tempo === 'slow' ? 0.8 : 1.0;
+    const pressMult = club.tactics.pressing === 'high' ? 1.28 : club.tactics.pressing === 'low' ? 0.8 : 1.0;
+    const fitnessCoachBonus = club.id === userClubId
+      ? 1 - clamp(((managerAttrs?.fitnessCoaching ?? 10) - 10) * 0.015, -0.1, 0.18)
+      : 1.0;
+    for (const mp of team) {
+      if (mp.redCard || mp.subbedOut) continue;
+      const stamAttr = getAttr(players[mp.playerId], 'stamina', 11);
+      const gkFactor = mp.position === 'GK' ? 0.22 : 1.0;
+      const drain = clamp((0.54 - stamAttr * 0.017) * tempoMult * pressMult * gkFactor * fitnessCoachBonus, 0.08, 0.74);
+      mp.stamina = clamp(mp.stamina - drain, 15, 100);
+    }
+  };
+  drainTeam(state.homePlayers, clubs[state.homeClubId]);
+  drainTeam(state.awayPlayers, clubs[state.awayClubId]);
+}
+
+/** Legacy 3-ticks-per-minute engine, retained only as reference; not used. */
+export function stepLiveMatchLegacy(
   state: LiveMatchState,
   clubs: Record<string, Club>,
   players: Record<string, Player>,
@@ -790,10 +1838,7 @@ export function stepLiveMatch(
       addEvent(state, {
         minute: 45,
         type: 'shot_saved',
-        text: t(
-          `⏱️ 第四官员举牌：上半场伤停补时 +${h1Stop} 分钟。`,
-          `⏱️ Fourth official indicates +${h1Stop} min of first-half stoppage time.`
-        )
+        text: pickCommentary('stoppage_first', commentaryStoppage(h1Stop, true))
       });
     }
 
@@ -802,9 +1847,9 @@ export function stepLiveMatch(
       addEvent(state, {
         minute: state.minute,
         type: 'halftime',
-        text: t(
-          `上半场结束：${homeClub.name} ${state.homeScore} - ${state.awayScore} ${awayClub.name}。`,
-          `Half-time: ${displayClubName(homeClub, false)} ${state.homeScore}–${state.awayScore} ${displayClubName(awayClub, false)}.`
+        text: pickCommentary(
+          'halftime',
+          commentaryHalftime(homeClub, awayClub, state.homeScore, state.awayScore)
         ),
         isHighlight: true
       });
@@ -815,10 +1860,7 @@ export function stepLiveMatch(
       addEvent(state, {
         minute: 90,
         type: 'shot_saved',
-        text: t(
-          `⏱️ 第四官员举牌：下半场伤停补时 +${h2Stop} 分钟。`,
-          `⏱️ Fourth official indicates +${h2Stop} min of second-half stoppage time.`
-        )
+        text: pickCommentary('stoppage_second', commentaryStoppage(h2Stop, false))
       });
     }
 
@@ -831,10 +1873,7 @@ export function stepLiveMatch(
         addEvent(state, {
           minute: state.minute,
           type: 'kickoff',
-          text: t(
-            `90分钟+补时战平！比赛进入30分钟加时赛！`,
-            `All square after 90 minutes! We head into extra time!`
-          ),
+          text: pickCommentary('extra_time_start', commentaryExtraTimeStart()),
           isHighlight: true
         });
         return;
@@ -843,9 +1882,9 @@ export function stepLiveMatch(
       addEvent(state, {
         minute: state.minute,
         type: 'fulltime',
-        text: t(
-          `全场比赛结束！${homeClub.name} ${state.homeScore} - ${state.awayScore} ${awayClub.name}。`,
-          `Full-time! ${displayClubName(homeClub, false)} ${state.homeScore}–${state.awayScore} ${displayClubName(awayClub, false)}.`
+        text: pickCommentary(
+          'fulltime',
+          commentaryFulltime(homeClub, awayClub, state.homeScore, state.awayScore)
         ),
         isHighlight: true
       });
@@ -861,9 +1900,9 @@ export function stepLiveMatch(
         addEvent(state, {
           minute: state.minute,
           type: 'fulltime',
-          text: t(
-            `加时赛结束！${homeClub.name} ${state.homeScore} - ${state.awayScore} ${awayClub.name}！`,
-            `End of extra time! ${displayClubName(homeClub, false)} ${state.homeScore}–${state.awayScore} ${displayClubName(awayClub, false)}!`
+          text: pickCommentary(
+            'extra_time_fulltime',
+            commentaryExtraTimeFulltime(homeClub, awayClub, state.homeScore, state.awayScore)
           ),
           isHighlight: true
         });
@@ -945,13 +1984,18 @@ export function stepLiveMatch(
           clubId: gd.atkClubId,
           playerId: gd.scorerId,
           assistPlayerId: gd.assisterId,
-          text: t(
-            `⚽ 球进了！${gd.atkClubName} 破门！${gd.scorerName} 冷静推射得手${
-              gd.assisterName ? `（助攻：${gd.assisterName}）` : ''
-            }！[${state.homeScore}-${state.awayScore}]`,
-            `⚽ GOAL! ${gdScorerEn} finishes coolly for ${gdClubEn}${
-              gdAssistEn ? ` (assist: ${gdAssistEn})` : ''
-            }! [${state.homeScore}–${state.awayScore}]`
+          text: pickCommentary(
+            'goal',
+            commentaryGoal(
+              gd.atkClubName,
+              gd.scorerName,
+              gd.assisterName,
+              gdClubEn,
+              gdScorerEn,
+              gdAssistEn,
+              state.homeScore,
+              state.awayScore
+            )
           ),
           isHighlight: true
         });
@@ -1074,11 +2118,11 @@ export function stepLiveMatch(
 
     // Realistic football turnover rate: prevents A1->B1->A2 ping-pong!
     const stealProb = clamp(0.11 + (tackleSkill - dribbleSkill) * 0.011, 0.06, 0.22);
-    if (Math.random() < stealProb) {
+    if (rng() < stealProb) {
       const atkGoalDist = isHomeAtk ? 100 - carrier.x : carrier.x;
       // Box foul -> rare Penalty Kick event!
       const boxFoulBase = oppMark?.tackleHard ? 0.044 : 0.032;
-      if (atkGoalDist < 15 && Math.random() < boxFoulBase) {
+      if (atkGoalDist < 15 && rng() < boxFoulBase) {
         if (isHomeAtk) state.awayFouls += 1;
         else state.homeFouls += 1;
         state.shotCooldownTicks = randInt(10, 16);
@@ -1116,7 +2160,7 @@ export function stepLiveMatch(
         }
         taker.shots += 1;
         taker.xg = Number((taker.xg + 0.76).toFixed(2));
-        if (Math.random() < penProb) {
+        if (rng() < penProb) {
           if (isHomeAtk) {
             state.homeScore += 1;
             state.homeShotsOnTarget += 1;
@@ -1132,9 +2176,16 @@ export function stepLiveMatch(
             type: 'penalty_scored',
             clubId: atkClub.id,
             playerId: taker.playerId,
-            text: t(
-              `🎯 点球命中！${nearestDef.mp.name} 禁区内犯规送点，${taker.name} 冷静一蹴而就！[${state.homeScore}-${state.awayScore}]`,
-              `🎯 Penalty scored! ${displayPlayerName(defPlayer ?? nearestDef.mp)} concedes a spot-kick and ${displayPlayerName(players[taker.playerId] ?? taker)} buries it! [${state.homeScore}–${state.awayScore}]`
+            text: pickCommentary(
+              'penalty_scored',
+              commentaryPenaltyScored(
+                nearestDef.mp.name,
+                taker.name,
+                displayPlayerName(defPlayer ?? nearestDef.mp),
+                displayPlayerName(players[taker.playerId] ?? taker),
+                state.homeScore,
+                state.awayScore
+              )
             ),
             isHighlight: true
           });
@@ -1147,9 +2198,14 @@ export function stepLiveMatch(
             type: 'penalty_missed',
             clubId: atkClub.id,
             playerId: taker.playerId,
-            text: t(
-              `🧤 扑出点球！${taker.name} 主罚十二码被门将 ${gk?.name ?? ''} 神勇判断方向拒之门外！`,
-              `🧤 Penalty saved! ${displayPlayerName(players[taker.playerId] ?? taker)}'s spot-kick is brilliantly denied by ${displayPlayerName(players[gk?.playerId ?? ''] ?? gk) || 'the keeper'}!`
+            text: pickCommentary(
+              'penalty_missed',
+              commentaryPenaltyMissed(
+                taker.name,
+                gk?.name ?? '',
+                displayPlayerName(players[taker.playerId] ?? taker),
+                displayPlayerName(players[gk?.playerId ?? ''] ?? gk)
+              )
             ),
             isHighlight: true
           });
@@ -1164,13 +2220,13 @@ export function stepLiveMatch(
       nearestDef.mp.tacklesWon += 1;
       nearestDef.mp.rating = clamp(nearestDef.mp.rating + 0.08, 4, 10);
 
-      if (Math.random() < (defClub.tactics.pressing === 'high' ? 0.11 : 0.065)) {
+      if (rng() < (defClub.tactics.pressing === 'high' ? 0.11 : 0.065)) {
         if (isHomeAtk) state.awayFouls += 1;
         else state.homeFouls += 1;
         state.shotCooldownTicks = Math.max(state.shotCooldownTicks ?? 0, 3);
 
         // Occasional graded matchday knock/injury (low realistic incidence)
-        if (Math.random() < 0.011 && carrier.position !== 'GK') {
+        if (rng() < 0.011 && carrier.position !== 'GK') {
           carrier.injuredInMatch = true;
           state.lastEventFlash = { type: 'card', timestamp: Date.now(), clubId: atkClub.id };
           addEvent(state, {
@@ -1178,17 +2234,17 @@ export function stepLiveMatch(
             type: 'injury',
             clubId: atkClub.id,
             playerId: carrier.playerId,
-            text: t(
-              `🏥 意外伤情：${carrier.name} 在拼抢中动作痛苦疑似肌肉拉伤，体能骤降！`,
-              `🏥 Injury concern: ${displayPlayerName(carrierPlayer ?? carrier)} pulls up in discomfort after a challenge!`
+            text: pickCommentary(
+              'injury',
+              commentaryInjury(carrier.name, displayPlayerName(carrierPlayer ?? carrier))
             ),
             isHighlight: true
           });
           carrier.stamina = clamp(carrier.stamina - 28, 18, 100);
         }
 
-        if (Math.random() < 0.16) {
-          if (nearestDef.mp.yellowCard || Math.random() < 0.03) {
+        if (rng() < 0.16) {
+          if (nearestDef.mp.yellowCard || rng() < 0.03) {
             nearestDef.mp.redCard = true;
             nearestDef.mp.rating = clamp(nearestDef.mp.rating - 1.1, 4, 10);
             state.lastEventFlash = { type: 'card', timestamp: Date.now(), clubId: defClub.id };
@@ -1197,9 +2253,14 @@ export function stepLiveMatch(
               type: 'red',
               clubId: defClub.id,
               playerId: nearestDef.mp.playerId,
-              text: t(
-                `🟥 红牌罚下！${defClub.shortName} 的 ${nearestDef.mp.name} 鲁莽放铲被主裁判直接出示红牌，球队陷入10人应战！`,
-                `🟥 RED CARD! ${displayPlayerName(defPlayer ?? nearestDef.mp)} (${displayClubName(defClub, true)}) is sent off for a reckless tackle—down to 10 men!`
+              text: pickCommentary(
+                'red',
+                commentaryRed(
+                  defClub.shortName,
+                  nearestDef.mp.name,
+                  displayClubName(defClub, true),
+                  displayPlayerName(defPlayer ?? nearestDef.mp)
+                )
               ),
               isHighlight: true
             });
@@ -1212,9 +2273,14 @@ export function stepLiveMatch(
               type: 'yellow',
               clubId: defClub.id,
               playerId: nearestDef.mp.playerId,
-              text: t(
-                `🟨 黄牌警告：${defClub.shortName} 的 ${nearestDef.mp.name} 战术拉拽领到黄牌。`,
-                `🟨 Yellow card: ${displayPlayerName(defPlayer ?? nearestDef.mp)} (${displayClubName(defClub, true)}) is booked for a tactical foul.`
+              text: pickCommentary(
+                'yellow',
+                commentaryYellow(
+                  defClub.shortName,
+                  nearestDef.mp.name,
+                  displayClubName(defClub, true),
+                  displayPlayerName(defPlayer ?? nearestDef.mp)
+                )
               )
             });
           }
@@ -1228,10 +2294,10 @@ export function stepLiveMatch(
   const inFlankCrossZone =
     distToGoal < 26 &&
     (carrier.y < 18 || carrier.y > 50) &&
-    (atkClub.tactics.width === 'wide' || Math.random() < 0.35) &&
+    (atkClub.tactics.width === 'wide' || rng() < 0.35) &&
     (state.shotCooldownTicks ?? 0) <= 0;
 
-  if (inFlankCrossZone && Math.random() < 0.34) {
+  if (inFlankCrossZone && rng() < 0.34) {
     const strikers = attackingTeam.filter(
       (p) =>
         !p.redCard &&
@@ -1259,7 +2325,7 @@ export function stepLiveMatch(
           getAttr(players[marker.playerId], 'jumping', 10) * 0.45
         : 10;
       const winHeaderProb = clamp(0.42 + (atkAerial - defAerial) * 0.028 + crossQ, 0.22, 0.68);
-      if (Math.random() < winHeaderProb) {
+      if (rng() < winHeaderProb) {
         if (isHomeAtk) state.homeAerialWon = (state.homeAerialWon ?? 0) + 1;
         else state.awayAerialWon = (state.awayAerialWon ?? 0) + 1;
         state.ballCarrierId = targetHead.playerId;
@@ -1297,7 +2363,7 @@ export function stepLiveMatch(
     ? clamp(0.4 + (28 - effDistToGoal) * 0.017 + mentalityShotBias + longShotBias + momentumBias, 0.24, 0.65)
     : 0;
 
-  if (inShootingRange && Math.random() < shootChance) {
+  if (inShootingRange && rng() < shootChance) {
     // Cooldown calibrated for real ballFlight ticks -> ~2.3-2.9 goals/match
     state.shotCooldownTicks = randInt(1, 3);
 
@@ -1368,16 +2434,16 @@ export function stepLiveMatch(
     state.ballZ = randFloat(0.6, 2.2);
 
     // Random Football Drama #1: Struck Woodwork (~5%)
-    if (Math.random() < 0.05) {
+    if (rng() < 0.05) {
       state.lastEventFlash = { type: 'woodwork', timestamp: Date.now(), clubId: atkClub.id };
       addEvent(state, {
         minute: state.minute,
         type: 'woodwork',
         clubId: atkClub.id,
         playerId: carrier.playerId,
-        text: t(
-          `💥 砰！${carrier.name} 起脚兜射重重砸在横梁与立柱交界处弹回，门将逃过一劫！`,
-          `💥 Off the woodwork! ${displayPlayerName(carrierPlayer ?? carrier)}'s curling effort rattles the frame of the goal!`
+        text: pickCommentary(
+          'woodwork',
+          commentaryWoodwork(carrier.name, displayPlayerName(carrierPlayer ?? carrier))
         ),
         isHighlight: true
       });
@@ -1388,7 +2454,7 @@ export function stepLiveMatch(
 
     // Realistic shot on-target (~45%)
     const onTargetProb = clamp(0.43 + (finishSkill - 10) * 0.016 - anglePenalty, 0.34, 0.6);
-    const isOnTarget = Math.random() < onTargetProb;
+    const isOnTarget = rng() < onTargetProb;
 
     if (!isOnTarget) {
       addEvent(state, {
@@ -1396,9 +2462,9 @@ export function stepLiveMatch(
         type: 'shot_wide',
         clubId: atkClub.id,
         playerId: carrier.playerId,
-        text: t(
-          `${carrier.name} 在禁区前沿起脚攻门，皮球稍稍偏出立柱！`,
-          `${displayPlayerName(carrierPlayer ?? carrier)} fires from the edge of the box—just wide of the post!`
+        text: pickCommentary(
+          'shot_wide',
+          commentaryShotWide(carrier.name, displayPlayerName(carrierPlayer ?? carrier))
         )
       });
       state.possessionSide = isHomeAtk ? 'away' : 'home';
@@ -1415,17 +2481,17 @@ export function stepLiveMatch(
       0.18,
       0.39
     );
-    if (Math.random() < goalProb) {
+    if (rng() < goalProb) {
       // Random Football Drama #2: VAR Offside Disallowed (~8%)
-      if (Math.random() < 0.08) {
+      if (rng() < 0.08) {
         addEvent(state, {
           minute: state.minute,
           type: 'offside',
           clubId: atkClub.id,
           playerId: carrier.playerId,
-          text: t(
-            `🚩 VAR 介入取消！${carrier.name} 虽然将球送入网窝，但慢镜显示启动瞬间越位半个身位，进球无效！`,
-            `🚩 Disallowed by VAR! ${displayPlayerName(carrierPlayer ?? carrier)} finds the net, but replays show he was fractionally offside!`
+          text: pickCommentary(
+            'offside',
+            commentaryOffsideVar(carrier.name, displayPlayerName(carrierPlayer ?? carrier))
           ),
           isHighlight: true
         });
@@ -1456,7 +2522,7 @@ export function stepLiveMatch(
                   : 0.45;
         return Math.pow(passVision / 10, 1.35) * roleBonus;
       });
-      const creditedAssister = assister && Math.random() < 0.76 ? assister : undefined;
+      const creditedAssister = assister && rng() < 0.76 ? assister : undefined;
 
       // Launch real visible shot ballFlight into the goal net, then hold 2 celebration beats before kickoff!
       const goalX = isHomeAtk ? 99.5 : 0.5;
@@ -1469,7 +2535,7 @@ export function stepLiveMatch(
         toY: goalY,
         progress: 0,
         durationTicks: 2,
-        isLofted: Math.random() < 0.35,
+        isLofted: rng() < 0.35,
         recipientId: carrier.playerId
       };
       state.pendingKickoff = {
@@ -1491,7 +2557,7 @@ export function stepLiveMatch(
         gk.z = 0.8;
       }
       state.lastEventFlash = { type: 'save', timestamp: Date.now(), clubId: defClub.id };
-      const isCorner = Math.random() < 0.42;
+      const isCorner = rng() < 0.42;
       if (isCorner) {
         if (isHomeAtk) state.homeCorners += 1;
         else state.awayCorners += 1;
@@ -1500,9 +2566,14 @@ export function stepLiveMatch(
           type: 'shot_saved',
           clubId: atkClub.id,
           playerId: carrier.playerId,
-          text: t(
-            `🧤 ${carrier.name} 极具威胁的射门被门将 ${gk?.name ?? ''} 飞身扑出底线，赢得角球！`,
-            `🧤 Great save! ${displayPlayerName(gkPlayer ?? gk) || 'The keeper'} tips ${displayPlayerName(carrierPlayer ?? carrier)}'s strike behind for a corner!`
+          text: pickCommentary(
+            'shot_saved_corner',
+            commentaryShotSavedCorner(
+              carrier.name,
+              gk?.name ?? '',
+              displayPlayerName(carrierPlayer ?? carrier),
+              displayPlayerName(gkPlayer ?? gk)
+            )
           ),
           isHighlight: true
         });
@@ -1520,7 +2591,7 @@ export function stepLiveMatch(
           fromX: carrier.x,
           fromY: carrier.y,
           toX: isHomeAtk ? 95 : 5,
-          toY: Math.random() < 0.5 ? 6 : 62,
+          toY: rng() < 0.5 ? 6 : 62,
           progress: 0,
           durationTicks: 2,
           isLofted: true,
@@ -1532,9 +2603,14 @@ export function stepLiveMatch(
           type: 'shot_saved',
           clubId: defClub.id,
           playerId: gk?.playerId,
-          text: t(
-            `${carrier.name} 禁区内抽射，${gk?.name ?? '门将'} 稳稳将球抱住。`,
-            `${displayPlayerName(carrierPlayer ?? carrier)} shoots inside the box; ${displayPlayerName(gkPlayer ?? gk) || 'the keeper'} gathers it comfortably.`
+          text: pickCommentary(
+            'shot_saved_held',
+            commentaryShotSavedHeld(
+              carrier.name,
+              gk?.name ?? '门将',
+              displayPlayerName(carrierPlayer ?? carrier),
+              displayPlayerName(gkPlayer ?? gk)
+            )
           )
         });
         state.possessionSide = isHomeAtk ? 'away' : 'home';
@@ -1560,7 +2636,7 @@ export function stepLiveMatch(
 
   const passTendency =
     atkClub.tactics.tempo === 'fast' ? 0.72 : atkClub.tactics.tempo === 'slow' ? 0.52 : 0.62;
-  if (Math.random() < passTendency) {
+  if (rng() < passTendency) {
     const teammates = attackingTeam.filter(
       (p) => !p.redCard && !p.subbedOut && p.playerId !== carrier!.playerId
     );
@@ -1641,7 +2717,7 @@ export function stepLiveMatch(
         0.97
       );
 
-      const isPassSuccess = Math.random() < successProb;
+      const isPassSuccess = rng() < successProb;
       const isLofted = passDist > 22;
       const durationTicks = clamp(Math.round(passDist / 10), 2, 4);
 
@@ -1704,10 +2780,17 @@ export function syncPreMatchLineup(
   state.awayBenchIds = [...awayClub.tactics.bench];
 }
 
-export function kickoffPreMatch(state: LiveMatchState, clubs: Record<string, Club>): void {
+export function kickoffPreMatch(
+  state: LiveMatchState,
+  clubs: Record<string, Club>,
+  players: Record<string, Player> = {}
+): void {
   if (state.phase !== 'pre_match') return;
   state.phase = 'first_half';
-  resetKickoffPositions(state, 'home', clubs);
+  state.possessionSide = 'home';
+  const ctx = ensureSim(state, clubs, players);
+  ctx.sim.clockMin = 0;
+  beginKickoffRestart(ctx, 'home');
 }
 
 /**
@@ -1749,7 +2832,7 @@ export function deliverTeamTalk(
 
   const posProb = clamp(0.48 + positiveBonus, 0.2, 0.72);
   const negProb = clamp(negativeRisk - (manManagementAttr - 10) * 0.012, 0.12, 0.45);
-  const r = Math.random();
+  const r = rng();
 
   const label = LOCKER_ROOM_SHOUTS.find((s) => s.id === shoutId)?.label ?? t('更衣室讲话', 'Team Talk');
   let outcome: MatchShoutOutcome;
@@ -1761,7 +2844,7 @@ export function deliverTeamTalk(
       attackBuff: shoutId === 'tactical' ? 0.05 : 0.09,
       defenseBuff: shoutId === 'tactical' || shoutId === 'calm' ? 0.09 : 0.04,
       moraleMatchMod: 9,
-      effectText: t('全队眼神坚毅，更衣室士气大振，斗志昂扬！', 'The squad look fired up and full of belief!')
+      effectText: pickCommentary('team_talk_positive', commentaryTeamTalkEffect('positive'))
     };
   } else if (r < posProb + negProb) {
     outcome = {
@@ -1771,7 +2854,7 @@ export function deliverTeamTalk(
       attackBuff: -0.07,
       defenseBuff: -0.06,
       moraleMatchMod: -10,
-      effectText: t('更衣室气氛略显凝重，数名主力神情紧绷、稍有抵触情绪。', 'The mood turns tense—several key players seem frustrated.')
+      effectText: pickCommentary('team_talk_negative', commentaryTeamTalkEffect('negative'))
     };
   } else {
     outcome = {
@@ -1781,7 +2864,7 @@ export function deliverTeamTalk(
       attackBuff: 0,
       defenseBuff: 0,
       moraleMatchMod: 0,
-      effectText: t('球员们安静听完了你的部署，神情平静，保持专注备战。', 'The players listen calmly and remain focused on the task.')
+      effectText: pickCommentary('team_talk_neutral', commentaryTeamTalkEffect('neutral'))
     };
   }
 
@@ -1805,16 +2888,23 @@ export function deliverTeamTalk(
   return outcome;
 }
 
-export function resumeSecondHalf(state: LiveMatchState, clubs: Record<string, Club>): void {
+export function resumeSecondHalf(
+  state: LiveMatchState,
+  clubs: Record<string, Club>,
+  players: Record<string, Player> = {}
+): void {
   if (state.phase !== 'halftime') return;
   state.phase = 'second_half';
   state.minute = 45;
   state.tickInMinute = 0;
-  resetKickoffPositions(state, 'away', clubs);
+  state.possessionSide = 'away';
+  const ctx = ensureSim(state, clubs, players);
+  ctx.sim.clockMin = 45;
+  beginKickoffRestart(ctx, 'away');
   addEvent(state, {
     minute: 45,
     type: 'kickoff',
-    text: t('下半场易边再战，比赛继续进行！', 'Second half underway!'),
+    text: pickCommentary('second_half', commentarySecondHalf()),
     isHighlight: true
   });
 }
@@ -1838,20 +2928,41 @@ export function quickSimulateMatch(
 }
 
 /**
+ * THE single source of truth for Player of the Match: the highest-rated
+ * player across BOTH teams (ties broken by goals, assists, then fewer
+ * cards, then playerId for determinism). The match report, the board
+ * briefing, the ledger and the motmCount bookkeeping must all quote
+ * this pick — picking "best of the user team" for one surface and
+ * "best of the match" for another produced two different winners for
+ * the same game in the news feed.
+ */
+export function pickMatchMvp(match: LiveMatchState): MatchPlayerState | undefined {
+  return [...match.homePlayers, ...match.awayPlayers].sort(
+    (a, b) =>
+      b.rating - a.rating ||
+      b.goals - a.goals ||
+      b.assists - a.assists ||
+      Number(a.redCard) - Number(b.redCard) ||
+      Number(a.yellowCard) - Number(b.yellowCard) ||
+      a.playerId.localeCompare(b.playerId)
+  )[0];
+}
+
+/**
  * Build structured visual analytics & phase narrative report from any completed match.
  */
 export function buildMatchReportData(
   match: LiveMatchState,
   clubs: Record<string, Club>,
-  players: Record<string, Player>
+  players: Record<string, Player>,
+  userClubId?: string
 ): MatchReportData {
   const homeClub = clubs[match.homeClubId];
   const awayClub = clubs[match.awayClubId];
   const totalPoss = Math.max(1, match.homePossessionTicks + match.awayPossessionTicks);
   const homePoss = Math.round((match.homePossessionTicks / totalPoss) * 100);
 
-  const allPlayers = [...match.homePlayers, ...match.awayPlayers].sort((a, b) => b.rating - a.rating);
-  const mvp = allPlayers[0];
+  const mvp = pickMatchMvp(match);
 
   const homeYellows = match.homePlayers.filter((p) => p.yellowCard).length;
   const awayYellows = match.awayPlayers.filter((p) => p.yellowCard).length;
@@ -1871,7 +2982,6 @@ export function buildMatchReportData(
     }));
 
   const narrativeSummary: string[] = [];
-  const margin = Math.abs(match.homeScore - match.awayScore);
   const winnerClub =
     match.homeScore > match.awayScore
       ? homeClub
@@ -1881,41 +2991,46 @@ export function buildMatchReportData(
   const winnerName = winnerClub?.name ?? null;
   const winnerNameEn = winnerClub ? displayClubName(winnerClub, false) : '';
 
-  if (winnerName) {
-    if (margin >= 3) {
-      narrativeSummary.push(
-        t(
-          `【全面压制】${winnerName} 掌控了比赛节奏与关键区域进攻效率（预期进球 xG ${match.homeXG.toFixed(
-            2
-          )} : ${match.awayXG.toFixed(2)}），牢牢锁定一场完胜。`,
-          `[Dominant Win] ${winnerNameEn} controlled the tempo and created higher-quality chances (xG ${match.homeXG.toFixed(
-            2
-          )} : ${match.awayXG.toFixed(2)}) in a commanding victory.`
-        )
-      );
-    } else if (margin === 2) {
-      narrativeSummary.push(
-        t(
-          `【稳健取胜】${winnerName} 凭借更高的门前把握度与中场拦截完成两球净胜，有效限制了对手核心出球线路。`,
-          `[Controlled Victory] ${winnerNameEn} won by two clear goals through clinical finishing and disciplined midfield pressing.`
-        )
-      );
-    } else {
-      narrativeSummary.push(
-        t(
-          `【一球险胜】双方全场咬合极紧，控球率 ${homePoss}% vs ${100 - homePoss}%，${winnerName} 抓住了关键机会一剑封喉！`,
-          `[Narrow Edge] In a tight contest (${homePoss}% vs ${100 - homePoss}% possession), ${winnerNameEn} seized the decisive moment to take the win!`
-        )
+  // The headline/body already carry the score; the narrative's job is
+  // to characterise the game from its numbers, not to restate the
+  // result three ways ("双方战平。双方均无进球。双方 0-0 战平").
+  const totalXg = match.homeXG + match.awayXG;
+  const totalShots = match.homeShots + match.awayShots;
+  const winnerXg = winnerClub === homeClub ? match.homeXG : match.awayXG;
+  const loserXg = winnerClub === homeClub ? match.awayXG : match.homeXG;
+  const character = (() => {
+    if (!winnerClub && match.homeScore === 0) {
+      return totalXg < 1.6
+        ? t('一场机会寥寥的闷平，两队都没能真正撕开对方防线', 'A goalless stalemate short on clear chances; neither side truly opened the other up')
+        : t('互交白卷，但场面并不沉闷，只是临门一脚都差了些火候', 'Goalless, but not for want of trying — the finishing let both sides down');
+    }
+    if (!winnerClub) {
+      return Math.abs(match.homeXG - match.awayXG) < 0.35
+        ? t('一场势均力敌的平局，数据上谁也没占到便宜', 'An even draw; the numbers gave neither side an edge')
+        : t(
+            `${match.homeXG > match.awayXG ? homeClub.shortName : awayClub.shortName} 创造的机会更多，却没能把优势变成胜势`,
+            `${displayClubName(match.homeXG > match.awayXG ? homeClub : awayClub, true)} created the better chances but could not turn them into a win`
+          );
+    }
+    if (winnerXg + 0.4 < loserXg) {
+      return t(
+        `${winnerName} 赢在效率：机会不如对手，把握住了关键的几次`,
+        `${winnerNameEn} won on efficiency, taking their moments while creating less than the opposition`
       );
     }
-  } else {
-    narrativeSummary.push(
-      t(
-        `【难分高下】两队在90分钟内攻防互有往来（射正 ${match.homeShotsOnTarget} - ${match.awayShotsOnTarget}），最终握手言和各取1分。`,
-        `[Evenly Matched] Both sides traded blows over 90 minutes (SOT ${match.homeShotsOnTarget}–${match.awayShotsOnTarget}) before sharing the spoils.`
-      )
-    );
-  }
+    if (Math.abs(match.homeScore - match.awayScore) >= 3) {
+      return t(`${winnerName} 赢得干脆，场面和比分一样一边倒`, `An emphatic win for ${winnerNameEn}; the performance matched the scoreline`);
+    }
+    return totalShots >= 26
+      ? t('一场开放的对攻战，胜负就差在把握机会的那一下', 'An open, end-to-end game settled by who took their chances')
+      : t(`${winnerName} 的胜利并不轻松，比赛大部分时间咬得很紧`, `${winnerNameEn} were made to work for it in a tight contest`);
+  })();
+  narrativeSummary.push(
+    t(
+      `${character}。${homeClub.shortName} 控球率 ${homePoss}%，${awayClub.shortName} ${100 - homePoss}%；射门 ${match.homeShots}-${match.awayShots}、射正 ${match.homeShotsOnTarget}-${match.awayShotsOnTarget}，预期进球 ${match.homeXG.toFixed(2)} 比 ${match.awayXG.toFixed(2)}。`,
+      `${character}. ${displayClubName(homeClub, true)} had ${homePoss}% possession to ${displayClubName(awayClub, true)}'s ${100 - homePoss}%; shots ${match.homeShots}-${match.awayShots} (${match.homeShotsOnTarget}-${match.awayShotsOnTarget} on target), xG ${match.homeXG.toFixed(2)} to ${match.awayXG.toFixed(2)}.`
+    )
+  );
 
   const finalHomeBigChances = Math.max(
     match.homeScore,
@@ -1928,19 +3043,12 @@ export function buildMatchReportData(
     Math.round(match.awayXG * 1.18)
   );
 
-  const keyTurn = timeline.find((tItem) => tItem.type === 'red' || tItem.type === 'penalty_scored' || tItem.type === 'woodwork' || tItem.type === 'offside');
+  const keyTurn = timeline.find((tItem) => tItem.type === 'red' || tItem.type === 'penalty_scored');
   if (keyTurn) {
     narrativeSummary.push(
       t(
-        `【胜负转折点】第 ${keyTurn.minute} 分钟成为比赛风云突变节点：${keyTurn.text}`,
-        `[Turning Point] Minute ${keyTurn.minute} changed the match: ${keyTurn.text}`
-      )
-    );
-  } else {
-    narrativeSummary.push(
-      t(
-        `【攻防质量解读】主队绝佳机会 ${finalHomeBigChances} 次 vs 客队 ${finalAwayBigChances} 次，角球对比 ${match.homeCorners} - ${match.awayCorners}。`,
-        `[Chance Quality] Big chances: ${finalHomeBigChances} (home) vs ${finalAwayBigChances} (away). Corners: ${match.homeCorners}–${match.awayCorners}.`
+        `第 ${keyTurn.minute} 分钟：${keyTurn.text}`,
+        `${keyTurn.minute}': ${keyTurn.text}`
       )
     );
   }
@@ -1949,15 +3057,23 @@ export function buildMatchReportData(
   if (mvp) {
     narrativeSummary.push(
       t(
-        `【最佳表现】${mvp.name} 凭借 ${mvp.rating.toFixed(1)} 分的统治级发挥当选全场最佳${
+        `${mvp.name} 当选全场最佳（评分 ${mvp.rating.toFixed(1)}）${
           mvp.goals > 0 ? `（贡献 ${mvp.goals} 球）` : ''
         }。`,
-        `[Man of the Match] ${mvpDisplayName} led the way with a ${mvp.rating.toFixed(1)} rating${
+        `${mvpDisplayName} was Player of the Match (${mvp.rating.toFixed(1)})${
           mvp.goals > 0 ? ` (${mvp.goals} ${mvp.goals === 1 ? 'goal' : 'goals'})` : ''
         }.`
       )
     );
   }
+
+  // REQ-D4: post-match analysis quotes this match's tactical execution.
+  const tacticalClubId =
+    userClubId && (userClubId === match.homeClubId || userClubId === match.awayClubId)
+      ? userClubId
+      : match.homeClubId;
+  const tacticalExecutionLine = buildTacticalExecutionLine(match, clubs, tacticalClubId);
+  narrativeSummary.push(tacticalExecutionLine);
 
   return {
     homeClubId: match.homeClubId,
@@ -1982,6 +3098,7 @@ export function buildMatchReportData(
     mvpName: mvpDisplayName,
     mvpRating: mvp ? Number(mvp.rating.toFixed(1)) : undefined,
     matchToneLabel: match.matchTone?.label ?? t('常规节奏对抗', 'Standard Tempo'),
+    tacticalExecutionLine,
     narrativeSummary,
     timeline
   };
@@ -1995,9 +3112,10 @@ export function fastSimulateAIMatch(
   clubs: Record<string, Club>,
   players: Record<string, Player>,
   userClubId?: string,
-  managerAttrs?: { tactical?: number; fitnessCoaching?: number }
+  managerAttrs?: { tactical?: number; fitnessCoaching?: number },
+  historyFixtures?: Fixture[]
 ): LiveMatchState {
-  const state = createLiveMatch(fixture, clubs, players);
+  const state = createLiveMatch(fixture, clubs, players, false, historyFixtures);
   const homeClub = clubs[fixture.homeClubId];
   const awayClub = clubs[fixture.awayClubId];
   const isBigMatch =
@@ -2091,7 +3209,7 @@ export function fastSimulateAIMatch(
     let p = 1;
     do {
       k++;
-      p *= Math.random();
+      p *= rng();
     } while (p > L && k < 6);
     return k - 1;
   };
@@ -2155,7 +3273,7 @@ export function fastSimulateAIMatch(
 
       const assisters = attackers.filter((a) => a.playerId !== scorer.playerId);
       const assister =
-        assisters.length > 0 && Math.random() < 0.76
+        assisters.length > 0 && rng() < 0.76
           ? weightedPick(assisters, (a) => {
               const ap = players[a.playerId];
               const role = a.detailedRole ?? a.position;
@@ -2184,9 +3302,14 @@ export function fastSimulateAIMatch(
         clubId,
         playerId: scorer.playerId,
         assistPlayerId: assister?.playerId,
-        text: t(
-          `⚽ ${scorer.name} 破门得分`,
-          `⚽ ${displayPlayerName(players[scorer.playerId] ?? scorer)} scores!`
+        text: pickCommentary(
+          'fast_sim_goal',
+          commentaryFastSimGoal(
+            scorer.name,
+            assister?.name,
+            displayPlayerName(players[scorer.playerId] ?? scorer),
+            assister ? displayPlayerName(players[assister.playerId] ?? assister) : ''
+          )
         )
       });
     }
@@ -2199,8 +3322,8 @@ export function fastSimulateAIMatch(
     const p = players[mp.playerId];
     mp.stamina = clamp(mp.stamina - randFloat(12, 26), 45, 95);
     if (mp.position !== 'GK') {
-      mp.tacklesWon = Math.random() < 0.55 ? Math.floor(randFloat(1, 4)) : 0;
-      if (mp.shots === 0 && Math.random() < 0.4) mp.shots = 1;
+      mp.tacklesWon = rng() < 0.55 ? Math.floor(randFloat(1, 4)) : 0;
+      if (mp.shots === 0 && rng() < 0.4) mp.shots = 1;
     }
     const baseR = 6.3 + randFloat(-0.4, 0.9);
     const arrowDelta = p ? (getConditionArrowMeta(p.conditionArrow).perfMult - 1) * 2.5 : 0;
@@ -2210,10 +3333,10 @@ export function fastSimulateAIMatch(
       4.8,
       9.8
     );
-    if (Math.random() < 0.08) mp.yellowCard = true;
+    if (rng() < 0.08) mp.yellowCard = true;
     const fatigueRisk = p && p.fitness < 72 ? 0.0065 : 0.0022;
     const proneFactor = ((p?.injuryProneness ?? 8) / 10);
-    if (mp.position !== 'GK' && Math.random() < fatigueRisk * proneFactor) {
+    if (mp.position !== 'GK' && rng() < fatigueRisk * proneFactor) {
       mp.injuredInMatch = true;
     }
   }

@@ -1,7 +1,8 @@
 import React, { useId, useState } from 'react';
 import { Trophy } from 'lucide-react';
 import type { Club } from '../types/game';
-import { displayClubName, useLang } from '../i18n';
+import { displayClubName, useLang, useNameMode } from '../i18n';
+import { fictionalClubName } from '../utils/fictionalNames';
 import { assetUrl } from '../utils/assetUrl';
 
 interface ClubBadgeProps {
@@ -14,6 +15,8 @@ interface ClubBadgeProps {
 
 export const ClubBadge: React.FC<ClubBadgeProps> = ({ club, size = 'md' }) => {
   const lang = useLang();
+  const nameMode = useNameMode();
+  const fictional = nameMode === 'fictional';
   const uid = useId().replace(/:/g, '');
   const [imgFailed, setImgFailed] = useState(false);
   const dims =
@@ -27,7 +30,7 @@ export const ClubBadge: React.FC<ClubBadgeProps> = ({ club, size = 'md' }) => {
             ? 'w-14 h-14'
             : 'w-20 h-20';
 
-  if (club.id && !imgFailed) {
+  if (club.id && !imgFailed && !fictional) {
     return (
       <img
         src={assetUrl(`/assets/badges/${club.id}.png`)}
@@ -128,7 +131,11 @@ export const ClubBadge: React.FC<ClubBadgeProps> = ({ club, size = 'md' }) => {
         fontWeight="900"
         fill="#ffffff"
       >
-        {club.shortName.slice(0, 4)}
+        {fictional
+          ? lang === 'en'
+            ? fictionalClubName(club.id || club.shortName).shortEn
+            : fictionalClubName(club.id || club.shortName).shortZh
+          : club.shortName.slice(0, 4)}
       </text>
     </svg>
   );
@@ -161,10 +168,11 @@ const KNOWN_LEAGUE_BADGE_IDS = new Set([
 ]);
 
 export const LeagueBadge: React.FC<LeagueBadgeProps> = ({ leagueId, name, size = 'xs' }) => {
+  const nameMode = useNameMode();
   const [failed, setFailed] = useState(false);
   const dims = size === 'xs' ? 'w-5 h-5' : size === 'sm' ? 'w-6 h-6' : 'w-8 h-8';
 
-  if (leagueId && KNOWN_LEAGUE_BADGE_IDS.has(leagueId) && !failed) {
+  if (leagueId && KNOWN_LEAGUE_BADGE_IDS.has(leagueId) && !failed && nameMode !== 'fictional') {
     return (
       <span
         className={`${dims} shrink-0 rounded-md bg-white/95 border border-slate-300/60 p-0.5 inline-flex items-center justify-center shadow-sm overflow-hidden`}

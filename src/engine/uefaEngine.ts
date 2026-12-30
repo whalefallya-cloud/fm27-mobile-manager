@@ -1,3 +1,4 @@
+import { rng } from './rng';
 import type {
   EuropeanCompetition,
   EuropeanKnockoutTie,
@@ -73,6 +74,7 @@ export function generateSwissLeagueFixtures(
   seasonStartYear: number,
   clubCountryMap?: Record<string, string>
 ): Fixture[] {
+  orderedClubIds = orderedClubIds.filter(Boolean).slice(0, 36);
   const n = orderedClubIds.length;
   const matchDates =
     compId === 'uecl' ? getUeclLeagueDates(seasonStartYear) : getUclLeagueDates(seasonStartYear);
@@ -80,10 +82,10 @@ export function generateSwissLeagueFixtures(
   const fixtures: Fixture[] = [];
 
   const pots: string[][] = [
-    orderedClubIds.slice(0, 9).sort(() => Math.random() - 0.5),
-    orderedClubIds.slice(9, 18).sort(() => Math.random() - 0.5),
-    orderedClubIds.slice(18, 27).sort(() => Math.random() - 0.5),
-    orderedClubIds.slice(27, 36).sort(() => Math.random() - 0.5)
+    orderedClubIds.slice(0, 9).sort(() => rng() - 0.5),
+    orderedClubIds.slice(9, 18).sort(() => rng() - 0.5),
+    orderedClubIds.slice(18, 27).sort(() => rng() - 0.5),
+    orderedClubIds.slice(27, 36).sort(() => rng() - 0.5)
   ];
 
   const teams: string[] = [];
@@ -332,7 +334,7 @@ export function drawNextEuropeanTeam(
     if (pending.seededIds.length === 0) return null;
     const seededIdx =
       stage === 'playoffs' || stage === 'r16'
-        ? Math.floor(Math.random() * pending.seededIds.length)
+        ? Math.floor(rng() * pending.seededIds.length)
         : 0;
     const pickedSeed = pending.seededIds.splice(seededIdx, 1)[0];
     pending.stagedSeedId = pickedSeed;
@@ -345,7 +347,7 @@ export function drawNextEuropeanTeam(
 
   const unseededIdx =
     stage === 'playoffs' || stage === 'r16'
-      ? Math.floor(Math.random() * pending.unseededIds.length)
+      ? Math.floor(rng() * pending.unseededIds.length)
       : 0;
   const homeClubId = pending.unseededIds.splice(unseededIdx, 1)[0];
 
@@ -509,7 +511,7 @@ export function resolveEuropeanTieIfComplete(
   } else if (awayClubAgg > homeClubAgg) {
     tie.winnerId = tie.awayClubId;
   } else {
-    const winner = Math.random() < 0.5 ? tie.homeClubId : tie.awayClubId;
+    const winner = rng() < 0.5 ? tie.homeClubId : tie.awayClubId;
     tie.winnerId = winner;
     leg2.penaltiesWinnerId = winner;
   }

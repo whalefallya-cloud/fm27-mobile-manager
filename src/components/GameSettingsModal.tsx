@@ -19,9 +19,11 @@ import {
 } from 'lucide-react';
 import type { GameState } from '../types/game';
 import { exportSaveToJson, getActiveSlotId, importSaveFromJson } from '../engine/saveStorage';
+import { exportDebugBundle } from '../engine/rng';
 import { pushBackHandler, type DisplaySettings } from '../utils/nativeDisplay';
 import { useLang, tL } from '../i18n';
 import { InGameEditorModal } from './InGameEditorModal';
+import { playNotify, refreshSoundVolume, unlockSound } from '../utils/sound';
 import {
   loadUserPreferences,
   updateUserPreferences,
@@ -31,6 +33,7 @@ import {
   type CurrencyCode,
   type DensityMode,
   type FontScaleMode,
+  type NameMode,
   type NumberFormatMode,
   type ThemeMode,
   type UserPreferences
@@ -405,7 +408,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
                   key={id}
                   onClick={() => patchPrefs({ caPaVisibility: id })}
                   className={`py-1.5 px-1 rounded-lg border text-[11px] font-bold ${
-                    (prefs.caPaVisibility ?? 'show') === id
+                    (prefs.caPaVisibility ?? 'hide_pa') === id
                       ? 'bg-amber-600 border-amber-400 text-white'
                       : 'bg-slate-950/60 border-slate-800 text-slate-400'
                   }`}
@@ -413,6 +416,82 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
                   {lbl}
                 </button>
               ))}
+            </div>
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 mb-1.5">
+              <Globe className="w-3.5 h-3.5 text-violet-400" />
+              <span>{tL(lang, '球队 / 球员名称模式', 'Club & Player Name Mode')}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {(
+                [
+                  ['real', tL(lang, '真实名称', 'Real Names')],
+                  ['fictional', tL(lang, '虚构名称（规避版权）', 'Fictional Names')]
+                ] as [NameMode, string][]
+              ).map(([id, lbl]) => (
+                <button
+                  key={id}
+                  onClick={() => patchPrefs({ nameMode: id })}
+                  className={`py-1.5 px-1 rounded-lg border text-[11px] font-bold ${
+                    (prefs.nameMode ?? 'real') === id
+                      ? 'bg-violet-600 border-violet-400 text-white'
+                      : 'bg-slate-950/60 border-slate-800 text-slate-400'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-slate-500 mt-1.5 leading-relaxed">
+              {tL(
+                lang,
+                '虚构模式将俱乐部、联赛、球员姓名与队徽替换为生成的虚构版本，切换即时生效且可切回；仅为显示层替换。',
+                'Fictional mode replaces club, league and player names and badges with generated versions. Applies instantly and can be switched back; display layer only.'
+              )}
+            </p>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 mb-1.5">
+              <span>{tL(lang, '声音（音效）', 'Sound (Effects)')}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => {
+                  const next = !(prefs.soundEnabled ?? true);
+                  patchPrefs({ soundEnabled: next });
+                  if (next) {
+                    unlockSound();
+                    setTimeout(() => playNotify(), 60);
+                  } else {
+                    refreshSoundVolume();
+                  }
+                }}
+                className={`py-1.5 px-3 rounded-lg border text-[11px] font-bold shrink-0 ${
+                  (prefs.soundEnabled ?? true)
+                    ? 'bg-emerald-600 border-emerald-400 text-white'
+                    : 'bg-slate-950/60 border-slate-800 text-slate-400'
+                }`}
+              >
+                {(prefs.soundEnabled ?? true) ? tL(lang, '已开启', 'On') : tL(lang, '已静音', 'Muted')}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round((prefs.soundVolume ?? 0.5) * 100)}
+                onChange={(e) => {
+                  patchPrefs({ soundVolume: Number(e.target.value) / 100 });
+                  unlockSound();
+                  refreshSoundVolume();
+                }}
+                className="flex-1 accent-emerald-500"
+                aria-label={tL(lang, '音量', 'Volume')}
+              />
+              <span className="text-[11px] font-bold text-slate-300 w-9 text-right">
+                {Math.round((prefs.soundVolume ?? 0.5) * 100)}%
+              </span>
             </div>
           </div>
         </div>
@@ -576,6 +655,38 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
                 />
               </label>
             </div>
+          </div>
+        )}
+
+        {/* REQ-A3 debug: world seed + event log export */}
+        {gameState && (
+          <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-white">
+              <Wrench className="w-4 h-4 text-violet-400" />
+              <span>{tL(lang, '调试：世界种子与事件日志', 'Debug: World Seed & Event Log')}</span>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              {tL(
+                lang,
+                `世界种子 ${gameState.rng?.seed ?? '—'} · 已推进 ${gameState.rng?.draws ?? 0} 次随机。导出后可用同一种子复现本存档的比赛与推进。`,
+                `World seed ${gameState.rng?.seed ?? '—'} · ${gameState.rng?.draws ?? 0} draws so far. Export to replay this save's matches and weeks from the same seed.`
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                const blob = new Blob([exportDebugBundle(gameState)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `FM27_debug_seed${gameState.rng?.seed ?? 'na'}_${gameState.currentDate}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="w-full py-2.5 rounded-xl bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/40 text-violet-300 text-xs font-bold flex items-center justify-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5" /> {tL(lang, '导出种子与事件日志', 'Export Seed & Event Log')}
+            </button>
           </div>
         )}
 

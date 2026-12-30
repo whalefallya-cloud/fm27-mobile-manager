@@ -25,7 +25,7 @@ export const OnboardingGuideModal: React.FC<OnboardingGuideModalProps> = ({ onCl
     {
       icon: Home,
       color: 'text-emerald-400',
-      title: tL(lang, '日程 / 新闻（主帅办公桌）', 'Home / Inbox (Manager’s Desk)'),
+      title: tL(lang, '新闻（主帅办公桌）', 'News (Manager’s Desk)'),
       desc: tL(
         lang,
         '查看下轮赛程、处理赛前/赛后新闻发布会（可委托助教代答）、推进游戏日程，并直接在本页筛选阅读球探报告、足坛流言与战报分析。',

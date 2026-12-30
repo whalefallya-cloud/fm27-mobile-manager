@@ -1,3 +1,4 @@
+import { adjustFanSatisfaction, echoDueDate, recordWorldEvent } from './worldMemory';
 import type {
   GameState,
   PendingTransferDeal,
@@ -17,13 +18,21 @@ import {
   uid
 } from './utils';
 import { grantManagerXP } from './managerEngine';
+import { applyBoardDecision } from './managerReputationEngine';
 import {
   areArchRivals,
   computeAgentCommissionFee,
-  getRecommendedAgentPct
+  departureContextLines,
+  getRecommendedAgentPct,
+  recruitmentContextLines
 } from './rivalryAndAgentEngine';
 import { displayClubName, displayPlayerName, t } from '../i18n';
 import { displaySquadStatus } from '../i18n/gameLabels';
+import {
+  applySquadStatusChange,
+  deriveSquadStatus,
+  squadStatusWageMultiplier
+} from './squadStatusEngine';
 
 function windowLabelEn(winLabel: string): string {
   const m = /^(\d{4})(夏窗|冬窗)$/.exec(winLabel);
@@ -170,8 +179,8 @@ export function getClubExpectedValuation(
   if (pitch && pitch.askingFee < expectedFee) {
     expectedFee = pitch.askingFee;
     hint = t(
-      `经纪人主动推销折价通道（参考成交价 ${formatMoney(pitch.askingFee)} · 抽成 ${pitch.commissionPct}%）`,
-      `Agent-pitched discount (guide fee ${formatMoney(pitch.askingFee)} · ${pitch.commissionPct}% commission)`
+      `经纪人主动推销折价通道（成交区间约 ${formatMoney(Math.round(pitch.askingFee*0.9/50000)*50000)}–${formatMoney(Math.round(pitch.askingFee*1.1/50000)*50000)} · 需付经纪抽成）`,
+      `Agent-pitched discount (guide range ~${formatMoney(Math.round(pitch.askingFee*0.9/50000)*50000)}–${formatMoney(Math.round(pitch.askingFee*1.1/50000)*50000)}, commission applies)`
     );
   }
   return { expectedFee, strategyHint: hint };
@@ -180,7 +189,7 @@ export function getClubExpectedValuation(
 export function checkPlayerWillingness(
   state: GameState,
   player: Player
-): { willing: boolean; reason?: string } {
+): { willing: boolean; reason?: string; kind?: 'rival' | 'level' | 'reputation' } {
   const userClub = state.clubs[state.userClubId];
   const userLeague = state.leagues[userClub.leagueId];
   const isTier2 = userLeague?.tier === 2;
@@ -189,9 +198,10 @@ export function checkPlayerWillingness(
     const rivalClub = state.clubs[player.clubId];
     return {
       willing: false,
+      kind: 'rival',
       reason: t(
-        `【德比死敌禁令】${rivalClub?.name ?? '对方俱乐部'} 与 ${userClub.name} 为同城/百年死敌，董事会及球员本人严词拒绝任何直接转会或租借！`,
-        `[Rival Embargo] ${rivalClub ? displayClubName(rivalClub) : 'The club'} and ${displayClubName(userClub)} are fierce rivals. Both board and player refuse any direct transfer or loan.`
+        `${rivalClub?.name ?? '对方俱乐部'} 与 ${userClub.name} 是死敌，双方董事会与球员本人都严词拒绝任何直接转会或租借，这条路走不通。`,
+        `${rivalClub ? displayClubName(rivalClub) : 'The club'} and ${displayClubName(userClub)} are fierce rivals. Both boards and the player refuse any direct transfer or loan — this route is closed.`
       )
     };
   }
@@ -199,9 +209,10 @@ export function checkPlayerWillingness(
   if (isTier2 && player.ca >= 145) {
     return {
       willing: false,
+      kind: 'level',
       reason: t(
-        `${player.name}（CA ${player.ca}）认为自身具备顶级联赛实力，拒绝前往次级联赛 ${userClub.name} 踢球。`,
-        `${displayPlayerName(player)} (CA ${player.ca}) believes he belongs in a top-flight league and declines a move to second-tier ${displayClubName(userClub)}.`
+        `${player.name} 认为自己属于顶级联赛舞台，不愿前往次级联赛的 ${userClub.name} 踢球。`,
+        `${displayPlayerName(player)} believes he belongs on a top-flight stage and declines a move to second-tier ${displayClubName(userClub)}.`
       )
     };
   }
@@ -209,18 +220,20 @@ export function checkPlayerWillingness(
   if (player.ca >= 160 && userClub.reputation < 88 && repGap > 12) {
     return {
       willing: false,
+      kind: 'reputation',
       reason: t(
-        `${player.name} 希望争夺欧冠与最高级别荣誉，认为 ${userClub.name}（声望 ${userClub.reputation}）暂时缺乏足够竞技吸引力，拒绝展开个人谈判。`,
-        `${displayPlayerName(player)} wants to compete for the Champions League and major honors, and feels ${displayClubName(userClub)} (Rep ${userClub.reputation}) lacks sufficient sporting pull right now.`
+        `${player.name} 希望争夺欧冠与最高级别荣誉，认为 ${userClub.name} 暂时还缺乏足够的竞技吸引力，不愿展开个人谈判。`,
+        `${displayPlayerName(player)} wants to compete for the Champions League and major honours, and feels ${displayClubName(userClub)} lacks the sporting pull for now.`
       )
     };
   }
   if (player.ca >= 138 && userClub.reputation < 62) {
     return {
       willing: false,
+      kind: 'reputation',
       reason: t(
-        `${player.name} 的经纪人直接回绝了接触，表示球员现阶段不会考虑低声望俱乐部。`,
-        `${displayPlayerName(player)}'s agent turned down talks outright, stating his client will not consider a lower-reputation club at this stage.`
+        `${player.name} 的经纪人直接回绝了接触，表示球员现阶段只考虑能踢欧战的俱乐部。`,
+        `${displayPlayerName(player)}'s agent turned down talks outright, stating his client will only consider clubs playing European football at this stage.`
       )
     };
   }
@@ -242,8 +255,8 @@ export function evaluateTransferProposal(
       outcome: 'walk_away',
       cooldownBlocked: true,
       message: t(
-        `上次谈判破裂后对方已拉黑接触，至少需等待 ${cooldownLeft} 天后（满2周）才可再次报价！`,
-        `Talks broke down recently. You must wait ${cooldownLeft} more day(s) (2-week cooldown) before bidding again.`
+        `上次谈判破裂后对方拒绝再谈，至少等 ${cooldownLeft} 天、情绪平复后再重新报价。`,
+        `Talks broke down recently and they will not reopen yet. Wait ${cooldownLeft} more day(s) before bidding again.`
       )
     };
   }
@@ -299,7 +312,7 @@ export function evaluateTransferProposal(
     return {
       outcome: 'counter',
       message: t(
-        '对方拒绝空手套白狼式纯分期结构，要求首付现金至少占总报价的 45%。',
+        '对方拒绝几乎全靠分期的报价结构，要求首付现金至少占总报价的 45%。',
         'The selling club rejected the installment-heavy structure and demands at least 45% cash up front.'
       ),
       counterBaseFee: minCash,
@@ -431,14 +444,12 @@ export function evaluateContractProposal(
 
   const negFactor = 1 - Math.max(0, state.manager.attributes.negotiation - 10) * 0.012;
   const fairWage = calculateFairWage(player.ca, userClub.leagueId);
-  const rolePenalty =
-    player.ca >= 155 && terms.squadStatus !== '核心主力'
-      ? 1.25
-      : player.ca >= 135 && terms.squadStatus === '替补球员'
-        ? 1.22
-        : terms.squadStatus === '核心主力'
-          ? 0.94
-          : 1.0;
+  // Agreed playing time is priced against the status his ability would
+  // command in *your* squad: offering a star a backup role costs wages,
+  // offering above his level buys a discount.
+  const userSquad = Object.values(state.players).filter((x) => x.clubId === userClub.id);
+  const expectedStatus = deriveSquadStatus(player, [...userSquad, player]);
+  const rolePenalty = squadStatusWageMultiplier(terms.squadStatus, expectedStatus);
   const minWage = Math.round((fairWage * negFactor * rolePenalty) / 500) * 500;
   const bonusEquivalent = Math.round(terms.signingBonus / (52 * terms.years));
   const perfBonusEquivalent = Math.round(((terms.goalBonus ?? 0) * 0.25) / 100) * 100;
@@ -559,6 +570,9 @@ export function completeTransferSigning(
   const windowLabel = getTransferWindowLabel(state.currentDate, state.season);
   const totalTransferPrice = bid.baseFee + installments;
   const sellingClub = player.clubId ? state.clubs[player.clubId] : null;
+  // Depth layer captured before money and club change hands, so the
+  // need/budget maths describes the decision as it was made.
+  const signingContext = recruitmentContextLines(state, player, totalTransferPrice);
   state.transferObligations ??= [];
 
   // Settle any existing sell-on clause owed by the selling club on this player
@@ -688,6 +702,14 @@ export function completeTransferSigning(
     feeAmount: totalTransferPrice
   });
 
+  recordWorldEvent(state, {
+    type: 'transfer',
+    clubIds: [userClub.id, ...(sellingClub ? [sellingClub.id] : [])],
+    playerIds: [player.id],
+    summary: `${player.name} joined ${userClub.shortName}`,
+    importance: 2,
+    data: { fee: totalBudgetHit, direction: 'in', playerName: player.name }
+  });
   player.clubId = userClub.id;
   player.isYouth = false;
   player.squadTier = 'first';
@@ -700,7 +722,12 @@ export function completeTransferSigning(
   player.loanEndSeason = undefined;
   player.loanBuyOptionFee = undefined;
   player.wage = contract.weeklyWage;
-  player.squadStatus = contract.squadStatus;
+  applySquadStatusChange(player, contract.squadStatus, {
+    date: state.currentDate,
+    source: 'negotiation',
+    context: 'negotiation',
+    squad: Object.values(state.players).filter((x) => x.clubId === userClub.id)
+  });
   player.contractEndSeason = state.season + contract.years;
   player.morale = 90;
   state.agentPitches = (state.agentPitches ?? []).filter((p) => p.playerId !== player.id);
@@ -740,23 +767,20 @@ export function completeTransferSigning(
     senderName: t('Fabrizio Romano / 体育转会台', 'Fabrizio Romano / Transfer Desk'),
     senderRole: t('权威转会记者', 'Transfer Correspondent'),
     body: t(
-      `历经数周拉锯磋商，${userClub.name} 体育总监终于在今日与 ${sellingClub?.name ?? '球员团队'} 签署全部文件，正式将 ${player.age} 岁的 ${positionLabel(player.position)} ${player.name}（CA ${player.ca}）招致麾下。`,
-      `After weeks of negotiations, ${userClubEn} finalized terms with ${sellingClubEn} to sign ${player.age}-year-old ${player.position} ${pNameEn} (CA ${player.ca}).`
+      `${userClub.name} 官方宣布签下 ${player.age} 岁${positionLabel(player.position)} ${player.name}${sellingClub ? `，他此前效力于 ${sellingClub.name}` : ''}。`,
+      `${userClubEn} have announced the signing of ${player.age}-year-old ${player.position} ${pNameEn}${sellingClub ? ` from ${sellingClubEn}` : ''}.`
     ),
     paragraphs: [
+      ...signingContext,
       t(
-        `【转会结构拆解】本笔交易基础首付 ${formatMoney(bid.baseFee)}，12个月分期 ${formatMoney(installments)}，另有 ${formatMoney(bid.addOnFee)} 出场表现浮动条款与 ${bid.sellOnPct}% 未来转会分成；经纪人抽成佣金 ${formatMoney(agentFee)}（费率 ${agentPct}%）。`,
-        `[Deal Structure] ${formatMoney(bid.baseFee)} upfront, ${formatMoney(installments)} over 12 months, ${formatMoney(bid.addOnFee)} in performance add-ons, and a ${bid.sellOnPct}% sell-on clause. Agent commission: ${formatMoney(agentFee)} (${agentPct}%).`
+        `转会费结构：首付 ${formatMoney(bid.baseFee)}，12个月分期 ${formatMoney(installments)}，另有 ${formatMoney(bid.addOnFee)} 出场表现浮动条款与 ${bid.sellOnPct}% 未来转会分成；经纪人抽成佣金 ${formatMoney(agentFee)}（费率 ${agentPct}%）。`,
+        `Fee structure: ${formatMoney(bid.baseFee)} upfront, ${formatMoney(installments)} over 12 months, ${formatMoney(bid.addOnFee)} in performance add-ons, and a ${bid.sellOnPct}% sell-on clause. Agent commission: ${formatMoney(agentFee)} (${agentPct}%).`
       ),
       t(
-        `【更衣室与战术影响】球员将身穿核心战袍出战，签下周薪 ${formatWage(contract.weeklyWage)} 的 ${contract.years} 年长约，签字费 ${formatMoney(contract.signingBonus)}，定位「${contract.squadStatus}」。媒体普遍认为这笔补强将显著提升球队争夺目标的底气！`,
-        `[Squad Impact] He signs a ${contract.years}-year deal at ${formatWage(contract.weeklyWage)} with a ${formatMoney(contract.signingBonus)} signing bonus and a "${roleEn}" role. Pundits expect an immediate boost to the squad's ambitions.`
+        `他签下 ${contract.years} 年合同，周薪 ${formatWage(contract.weeklyWage)}，签字费 ${formatMoney(contract.signingBonus)}，队内定位「${contract.squadStatus}」。`,
+        `He signs a ${contract.years}-year deal at ${formatWage(contract.weeklyWage)} with a ${formatMoney(contract.signingBonus)} signing bonus and a "${roleEn}" role.`
       )
     ],
-    quote: t(
-      `“从接到 ${state.manager.name} 的战术邀约电话开始，我就决定要来到${userClub.stadiumName}踢球！”`,
-      `"As soon as ${state.manager.name} called to lay out the tactical project, I knew I wanted to come here!"`
-    ),
     relatedClubIds: sellingClub ? [userClub.id, sellingClub.id] : [userClub.id],
     relatedPlayerIds: [player.id],
     category: 'transfer',
@@ -793,6 +817,7 @@ export function completeTransferSigning(
     )
   });
 
+  applyBoardDecision(state, { kind: 'signing', player, amount: totalTransferPrice });
   return {
     ok: true,
     message: t(
@@ -1026,8 +1051,30 @@ export function finalizeIncomingSale(state: GameState, offer: GameState['transfe
     state.transferObligations.push(newSellOn);
   }
 
+  // REQ-B3: selling the captain is a ledger event with a delayed echo;
+  // the armband passes on instead of pointing at a departed player.
+  const wasCaptain = userClub.tactics.captainId === player.id;
   userClub.tactics.lineup = userClub.tactics.lineup.map((id) => (id === player.id ? '' : id));
   userClub.tactics.bench = userClub.tactics.bench.filter((id) => id !== player.id);
+  if (wasCaptain) {
+    userClub.tactics.captainId = userClub.tactics.lineup.find((id) => Boolean(id)) ?? null;
+  }
+  recordWorldEvent(state, {
+    type: 'transfer',
+    clubIds: [userClub.id, buyer.id],
+    playerIds: [player.id],
+    summary: `${displayPlayerName(player, 'en')} sold to ${displayClubName(buyer, true, 'en')}${wasCaptain ? ' (club captain)' : ''}`,
+    importance: wasCaptain ? 3 : 2,
+    data: {
+      direction: 'out',
+      fee: offer.fee,
+      wasCaptain,
+      playerName: player.name,
+      playerNameEn: displayPlayerName(player, 'en'),
+      ...(wasCaptain ? { echoDue: echoDueDate(state) } : {})
+    }
+  });
+  if (wasCaptain) adjustFanSatisfaction(state, userClub.id, -3);
 
   // Cancel any stale pending transfer deals involving this newly sold player
   for (const d of state.pendingTransfers ?? []) {
@@ -1100,6 +1147,7 @@ export function finalizeIncomingSale(state: GameState, offer: GameState['transfe
     feeAmount: offer.fee
   });
 
+  const saleContext = departureContextLines(state, player);
   player.clubId = buyer.id;
   player.transferListed = false;
 
@@ -1138,10 +1186,7 @@ export function finalizeIncomingSale(state: GameState, offer: GameState['transfe
         `此笔转出交易净收入为俱乐部账面增加了 ${formatMoney(offer.fee)} 现金流，其中 ${formatMoney(Math.round(offer.fee * (sharePct / 100)))} 已按照当前 ${sharePct}% 转会留成比例划入主帅引援预算。`,
         `The sale adds ${formatMoney(offer.fee)} to club funds, with ${formatMoney(Math.round(offer.fee * (sharePct / 100)))} (${sharePct}% retention) added to your transfer budget.`
       ),
-      t(
-        `体育总监建议尽早考察替代者人选以维持阵容厚度。`,
-        `The Director of Football recommends scouting replacements early to protect squad depth.`
-      )
+      ...saleContext
     ],
     relatedPlayerIds: [player.id],
     relatedClubIds: [userClub.id, buyer.id],
@@ -1149,6 +1194,7 @@ export function finalizeIncomingSale(state: GameState, offer: GameState['transfe
     importance: 'breaking',
     read: false
   });
+  applyBoardDecision(state, { kind: 'sale', player, amount: offer.fee });
 }
 
 export interface LoanTerms {
@@ -1176,7 +1222,7 @@ export function evaluateAndCompleteLoan(
     return {
       ok: false,
       message: t(
-        `谈判冷却期尚余 ${cooldown} 天（需满2周后重谈）。`,
+        `对方仍在气头上，至少再等 ${cooldown} 天才能重新接触。`,
         `Negotiation cooldown: ${cooldown} day(s) left (2-week wait required).`
       )
     };
@@ -1321,6 +1367,7 @@ export function evaluateAndCompleteLoan(
       `Loan Confirmed: ${userShortEn} signs ${pNameEn} on loan`
     )
   });
+  const loanInContext = recruitmentContextLines(state, player, terms.loanFee);
   player.loanOriginalClubId = player.clubId;
   player.loanFromClubId = player.clubId;
   player.clubId = userClub.id;
@@ -1331,7 +1378,12 @@ export function evaluateAndCompleteLoan(
   player.loanEndSeason = state.season;
   player.loanWagePct = terms.wagePct;
   player.loanBuyOptionFee = terms.buyOptionFee > 0 ? terms.buyOptionFee : undefined;
-  player.squadStatus = terms.squadStatus;
+  applySquadStatusChange(player, terms.squadStatus, {
+    date: state.currentDate,
+    source: 'negotiation',
+    context: 'negotiation',
+    squad: Object.values(state.players).filter((x) => x.clubId === userClub.id)
+  });
   player.morale = clamp(player.morale + 8, 50, 100);
 
   if (terms.loanFee > 0) {
@@ -1364,10 +1416,20 @@ export function evaluateAndCompleteLoan(
       `${displayClubName(userClub)} agreed a loan deal with ${parentEn} for ${pNameEn} until the end of the season (${terms.wagePct}% wage share).`
     ),
     paragraphs: [
-      t(
-        `此笔纯练级/补强性质租借极大缓解了当季阵容轮换压力，若表现优异赛季末前可直接触发买断选项。`,
-        `This loan eases rotation pressure immediately; if he impresses, you can trigger the buy option before season's end.`
-      )
+      ...loanInContext,
+      ...(terms.buyOptionFee > 0
+        ? [
+            t(
+              `租借含 ${formatMoney(terms.buyOptionFee)} 选择买断：这半个/一个赛季本质上是一次带价格标签的试用，表现达标就不用再和母队重新议价。`,
+              `The loan carries a ${formatMoney(terms.buyOptionFee)} buy option: this spell is effectively a priced trial, and if he delivers there is no renegotiation with the parent club.`
+            )
+          ]
+        : [
+            t(
+              `租借不含买断条款，赛季末他将回到母队；这笔操作解决的是当下轮换，不是长期建队。`,
+              `There is no buy option, so he returns to his parent club at season's end; this solves rotation now, not squad-building for the long term.`
+            )
+          ])
     ],
     relatedPlayerIds: [player.id],
     relatedClubIds: parentClub ? [userClub.id, parentClub.id] : [userClub.id],
@@ -1482,7 +1544,7 @@ export function acceptOutgoingLoanOffer(
     return {
       ok: false,
       message: t(
-        `【死敌禁令】不可将球员直接外租至死敌 ${borrower.name}。`,
+        `不可将球员直接外租至死敌 ${borrower.name}。`,
         `[Rival Embargo] Cannot loan players directly to fierce rivals ${borrowerEn}.`
       )
     };
@@ -1514,6 +1576,7 @@ export function acceptOutgoingLoanOffer(
     feeAmount: offer.fee
   });
 
+  const loanOutContext = departureContextLines(state, player);
   player.loanFromClubId = userClub.id;
   player.loanOriginalClubId = userClub.id;
   player.clubId = borrower.id;
@@ -1564,6 +1627,7 @@ export function acceptOutgoingLoanOffer(
       `${player.name} 已正式外租至 ${borrower.name} 效力至赛季末，对方承担 ${player.loanWagePct}% 薪水，助力球员获取稳定一线队实战经验。`,
       `${pNameEn} has joined ${borrowerEn} on loan until season's end (${player.loanWagePct}% wage share) to gain regular first-team minutes.`
     ),
+    paragraphs: loanOutContext,
     relatedPlayerIds: [player.id],
     relatedClubIds: [userClub.id, borrower.id],
     category: 'loan',
@@ -1591,6 +1655,229 @@ export function getActivePendingDealForPlayer(
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// REQ-C4 negotiation safeguards: notification cards, board special approval
+// for over-budget bids, and a persuade/abandon branch when the player
+// himself says no. Interface state is never contradictory: a deal is in
+// exactly one stage, and every transition lands an inbox card.
+// ---------------------------------------------------------------------------
+
+function pushDealNews(
+  state: GameState,
+  deal: PendingTransferDeal,
+  title: string,
+  body: string,
+  opts: { subtitle?: string; category?: 'transfer' | 'contract' | 'board' | 'loan'; breaking?: boolean } = {}
+): void {
+  const player = state.players[deal.playerId];
+  const userClub = state.clubs[state.userClubId];
+  const sellingClub = deal.fromClubId ? state.clubs[deal.fromClubId] : null;
+  state.news.unshift({
+    id: uid('news'),
+    date: state.currentDate,
+    season: state.season,
+    title,
+    subtitle: opts.subtitle,
+    senderName: t(`${userClub.shortName} 转会总监`, `${displayClubName(userClub, true)} Transfer Director`),
+    senderRole: t('转会室通告', 'Transfer Room Notice'),
+    body,
+    relatedPlayerIds: player ? [player.id] : [],
+    relatedClubIds: sellingClub ? [userClub.id, sellingClub.id] : [userClub.id],
+    category: opts.category ?? 'transfer',
+    importance: opts.breaking ? 'breaking' : 'normal',
+    read: false,
+    actionTab: 'transfers',
+    actionSubTab: 'offers',
+    actionLabel: t('前往谈判桌', 'Open Negotiations')
+  });
+}
+
+/** Over-budget bids the board will even consider (REQ-C4). */
+export function boardApprovalEligibility(
+  state: GameState,
+  totalCost: number,
+  baseFee: number
+): { eligible: boolean; overage: number; reason: string } {
+  const userClub = state.clubs[state.userClubId];
+  const overage = totalCost - userClub.transferBudget;
+  if (overage <= 0) return { eligible: false, overage: 0, reason: '' };
+  const cap = Math.max(userClub.transferBudget * 0.35, 5_000_000);
+  if (overage > cap) {
+    return {
+      eligible: false,
+      overage,
+      reason: t(
+        `超出预算 ${formatMoney(overage)}，已超过董事会特批的上限。先出售球员回笼资金、降低报价或改用分期结构，再重新递交。`,
+        `The bid is ${formatMoney(overage)} over budget — beyond what the board will specially approve. Sell first to raise funds, lower the bid, or restructure with installments.`
+      )
+    };
+  }
+  if (userClub.balance - baseFee < getClubOverdraftLimit(userClub)) {
+    return {
+      eligible: false,
+      overage,
+      reason: t(
+        '俱乐部现金流已触及财政公平红线，董事会无法批复这笔首付。降低首付、提高分期比例后可再申请特批。',
+        'Cash flow has hit the PSR/FFP limit, so the board cannot approve this upfront payment. Lower the cash portion and apply again.'
+      )
+    };
+  }
+  if (userClub.boardConfidence < 45) {
+    return {
+      eligible: false,
+      overage,
+      reason: t(
+        '董事会当前对教练组信任不足，不会为超预算引援特批。用成绩重建信任，或先在预算内完成补强。',
+        'Board trust in the coaching staff is too low for a special over-budget approval right now. Rebuild trust with results, or recruit within budget first.'
+      )
+    };
+  }
+  return { eligible: true, overage, reason: '' };
+}
+
+export type PersuasionApproach = 'project' | 'status' | 'wage';
+
+/**
+ * REQ-C4: the player said no — persuade him (sporting project / promised
+ * role / wage package) or walk away. Deterministic scoring from manager
+ * attributes and the reputation gap; two failed attempts end the pursuit.
+ */
+export function persuadePlayer(
+  state: GameState,
+  dealId: string,
+  approach: PersuasionApproach
+): { ok: boolean; persuaded?: boolean; message: string } {
+  const deal = (state.pendingTransfers ?? []).find((d) => d.id === dealId);
+  if (!deal || deal.stage !== 'player_decision') {
+    return { ok: false, message: t('当前没有等待说服的球员。', 'No player is waiting to be persuaded.') };
+  }
+  const player = state.players[deal.playerId];
+  const userClub = state.clubs[state.userClubId];
+  if (!player) return { ok: false, message: t('目标球员不存在。', 'Target player does not exist.') };
+  const pEn = displayPlayerName(player);
+  deal.persuasion ??= { reason: '', attempts: 0 };
+  deal.persuasion.attempts += 1;
+
+  const gapPenalty = Math.max(0, (player.ca - 85 - userClub.reputation) / 6);
+  const approachBonus =
+    approach === 'project'
+      ? userClub.reputation >= 80
+        ? 3
+        : userClub.reputation >= 70
+          ? 1.5
+          : 0
+      : approach === 'status'
+        ? 2
+        : 2.5;
+  const score =
+    (state.manager.attributes.manManagement + state.manager.attributes.negotiation) / 2 +
+    approachBonus -
+    gapPenalty;
+  const persuaded = score >= 11;
+
+  if (persuaded) {
+    const fromStage = deal.persuasion.fromStage;
+    deal.persuasion = undefined;
+    if (fromStage === 'agent_review' && deal.contract) {
+      // Contract refusal softened: agent counters at a fair wage instead.
+      const fairWage = calculateFairWage(player.ca, userClub.leagueId);
+      deal.contract.weeklyWage = Math.max(deal.contract.weeklyWage, fairWage);
+      deal.contract.round += 1;
+      deal.stage = 'agent_counter';
+      deal.lastMessage = t(
+        `${player.name} 被说服愿意继续谈，条件是周薪至少达到 ${formatWage(deal.contract.weeklyWage)}。`,
+        `${pEn} was persuaded to keep talking, provided wages reach at least ${formatWage(deal.contract.weeklyWage)}.`
+      );
+    } else {
+      const totalCost = deal.bid.baseFee + (deal.bid.installmentsFee ?? 0);
+      const elig = deal.mode === 'transfer' ? boardApprovalEligibility(state, totalCost, deal.bid.baseFee) : { eligible: false, overage: 0, reason: '' };
+      if (totalCost > userClub.transferBudget && elig.eligible) {
+        deal.stage = 'board_review';
+        deal.boardApproval = { overage: elig.overage, requestedDate: state.currentDate };
+        deal.respondOnDate = addDays(state.currentDate, 1);
+        deal.lastMessage = t(
+          `${player.name} 已被说服愿意加盟；报价超出预算 ${formatMoney(elig.overage)}，已转交董事会特批。`,
+          `${pEn} is persuaded; the bid is ${formatMoney(elig.overage)} over budget and has gone to the board for special approval.`
+        );
+      } else {
+        deal.stage = 'club_review';
+        deal.respondOnDate = addDays(state.currentDate, 1);
+        deal.lastMessage = t(
+          `${player.name} 已被说服，愿意认真考虑加盟。报价已正式递交对方俱乐部。`,
+          `${pEn} has been persuaded and will seriously consider the move. The bid is now formally with his club.`
+        );
+      }
+    }
+    deal.history.unshift(`[${state.currentDate}] ${deal.lastMessage}`);
+    pushDealNews(
+      state,
+      deal,
+      t(`说服成功：${player.name} 愿意考虑加盟`, `Persuaded: ${pEn} Open to the Move`),
+      deal.lastMessage,
+      { breaking: true }
+    );
+    return { ok: true, persuaded: true, message: deal.lastMessage };
+  }
+
+  if (deal.persuasion.attempts >= 2) {
+    deal.stage = 'collapsed';
+    stampFailedTransferCooldown(state, player.id);
+    deal.lastMessage = t(
+      `${player.name} 再次明确拒绝，谈判到此为止。短时间内不要再去打扰他。`,
+      `${pEn} has refused again, clearly. Talks end here; leave him be for a while.`
+    );
+    deal.history.unshift(`[${state.currentDate}] ${deal.lastMessage}`);
+    pushDealNews(
+      state,
+      deal,
+      t(`球员拒绝加盟：${player.name}`, `Player Refuses Move: ${pEn}`),
+      deal.lastMessage
+    );
+    return { ok: true, persuaded: false, message: deal.lastMessage };
+  }
+
+  deal.lastMessage = t(
+    `${player.name} 还在犹豫，没有松口。可以换个角度再谈一次，或放弃求购另寻目标。`,
+    `${pEn} is still hesitating and has not softened. Try a different angle, or walk away and look elsewhere.`
+  );
+  deal.history.unshift(`[${state.currentDate}] ${deal.lastMessage}`);
+  pushDealNews(
+    state,
+    deal,
+    t(`球员仍在犹豫：${player.name}`, `Player Still Hesitating: ${pEn}`),
+    deal.lastMessage
+  );
+  return { ok: true, persuaded: false, message: deal.lastMessage };
+}
+
+/** REQ-C4: abandon a pursuit cleanly — no cooldown, no contradictory state. */
+export function abandonPlayerPursuit(
+  state: GameState,
+  dealId: string
+): { ok: boolean; message: string } {
+  const deal = (state.pendingTransfers ?? []).find((d) => d.id === dealId);
+  if (!deal || deal.stage === 'completed' || deal.stage === 'collapsed') {
+    return { ok: false, message: t('未找到进行中的谈判。', 'No active negotiation found.') };
+  }
+  const player = state.players[deal.playerId];
+  deal.stage = 'collapsed';
+  deal.persuasion = undefined;
+  deal.boardApproval = undefined;
+  deal.lastMessage = t(
+    `我方主动放弃求购 ${player?.name ?? '该球员'}，转会团队转向其他目标。`,
+    `We have walked away from ${player ? displayPlayerName(player) : 'the player'}; the recruitment team moves on to other targets.`
+  );
+  deal.history.unshift(`[${state.currentDate}] ${deal.lastMessage}`);
+  pushDealNews(
+    state,
+    deal,
+    t(`放弃求购：${player?.name ?? ''}`, `Pursuit Abandoned: ${player ? displayPlayerName(player) : ''}`),
+    deal.lastMessage
+  );
+  return { ok: true, message: deal.lastMessage };
+}
+
 /**
  * Initiates or revises a multi-day staged club transfer proposal (Req #4: realistic multi-day pacing).
  * During active Deadline Day hourly flow, resolves in 1 hour via club hotline!
@@ -1613,18 +1900,13 @@ export function submitPendingClubBid(
       )
     };
   }
-  const willing = checkPlayerWillingness(state, player);
-  if (!willing.willing) {
-    return { ok: false, message: willing.reason! };
-  }
-
   const cd = getTransferCooldownRemaining(state, playerId);
   if (cd > 0) {
     return {
       ok: false,
       message: t(
-        `${player.name} 仍处于转会谈判破裂冷却期内（尚余 ${cd} 天）。`,
-        `${displayPlayerName(player)} is still on a negotiation cooldown (${cd} day(s) remaining).`
+        `上次谈判破裂后对方拒绝再谈，至少再等 ${cd} 天才能重新接触 ${player.name}。`,
+        `After the last breakdown they will not reopen talks yet — wait ${cd} more day(s) before approaching ${displayPlayerName(player)} again.`
       )
     };
   }
@@ -1638,30 +1920,123 @@ export function submitPendingClubBid(
     };
   }
 
+  state.pendingTransfers ??= [];
+  const existing = dealId
+    ? state.pendingTransfers.find((d) => d.id === dealId)
+    : getActivePendingDealForPlayer(state, playerId);
+  const activeExisting =
+    existing && existing.stage !== 'completed' && existing.stage !== 'collapsed'
+      ? existing
+      : undefined;
+  const sellingClub = player.clubId ? state.clubs[player.clubId] : null;
+  const sellingShortEn = sellingClub ? displayClubName(sellingClub, true) : 'the club';
+  const pNameEn = displayPlayerName(player);
   const totalCost = terms.baseFee + (terms.installmentsFee ?? 0);
-  if (totalCost > userClub.transferBudget) {
-    return {
-      ok: false,
-      message: t(
-        `首付 + 分期合计 ${formatMoney(totalCost)} 超出当前可用转会预算（${formatMoney(userClub.transferBudget)}）。`,
-        `Upfront + installments (${formatMoney(totalCost)}) exceeds your available transfer budget (${formatMoney(userClub.transferBudget)}).`
-      )
+  const bidTerms = {
+    baseFee: terms.baseFee,
+    installmentsFee: terms.installmentsFee,
+    addOnFee: terms.addOnFee,
+    sellOnPct: terms.sellOnPct,
+    round: terms.round
+  };
+  const upsertDeal = (
+    stage: PendingTransferDeal['stage'],
+    message: string,
+    respondOnDate: string
+  ): PendingTransferDeal => {
+    if (activeExisting) {
+      activeExisting.mode = 'transfer';
+      activeExisting.bid = bidTerms;
+      activeExisting.stage = stage;
+      activeExisting.submittedDate = state.currentDate;
+      activeExisting.respondOnDate = respondOnDate;
+      activeExisting.lastMessage = message;
+      activeExisting.history.unshift(message);
+      return activeExisting;
+    }
+    const deal: PendingTransferDeal = {
+      id: uid('deal'),
+      mode: 'transfer',
+      playerId,
+      fromClubId: player.clubId,
+      toClubId: userClub.id,
+      bid: bidTerms,
+      stage,
+      submittedDate: state.currentDate,
+      respondOnDate,
+      lastMessage: message,
+      history: [message]
     };
+    state.pendingTransfers!.unshift(deal);
+    return deal;
+  };
+
+  // REQ-C4: the player himself says no. Rival embargo is a hard stop with
+  // an explanation; anything else enters the persuade/abandon branch.
+  const willing = checkPlayerWillingness(state, player);
+  if (!willing.willing) {
+    if (willing.kind === 'rival') {
+      return { ok: false, message: willing.reason! };
+    }
+    const message = t(
+      `${willing.reason} 您可以亲自出面说服他（谈竞技规划、承诺定位或薪资包），或放弃求购转向其他目标。`,
+      `${willing.reason} You can try to persuade him yourself — sporting project, promised role, or wage package — or walk away and look elsewhere.`
+    );
+    const deal = upsertDeal('player_decision', message, state.currentDate);
+    deal.persuasion = { reason: willing.reason!, attempts: deal.persuasion?.attempts ?? 0 };
+    pushDealNews(
+      state,
+      deal,
+      t(`球员婉拒加盟：${player.name}，说服还是放弃？`, `Player Hesitates: Persuade ${pNameEn} or Walk Away?`),
+      message,
+      { breaking: true }
+    );
+    return { ok: true, deal, message };
+  }
+
+  // REQ-C4: over-budget bids go to the board for special approval when
+  // eligible, and are intercepted with an explanation when they are not.
+  if (totalCost > userClub.transferBudget) {
+    const elig = boardApprovalEligibility(state, totalCost, terms.baseFee);
+    if (!elig.eligible) {
+      const message = t(
+        `报价合计 ${formatMoney(totalCost)}，超出可用转会预算 ${formatMoney(userClub.transferBudget)}。${elig.reason}`,
+        `The bid totals ${formatMoney(totalCost)} against a ${formatMoney(userClub.transferBudget)} budget. ${elig.reason}`
+      );
+      const deal = upsertDeal('collapsed', message, state.currentDate);
+      pushDealNews(
+        state,
+        deal,
+        t(`董事会拦截超预算报价：${player.name}`, `Board Blocks Over-Budget Bid: ${pNameEn}`),
+        message,
+        { category: 'board', breaking: true }
+      );
+      return { ok: false, deal, message };
+    }
+    const message = t(
+      `报价合计 ${formatMoney(totalCost)}，超出预算 ${formatMoney(elig.overage)}。已向董事会申请特批，明日答复；特批通过后报价才会正式递交 ${sellingClub?.shortName ?? '对方'}。`,
+      `The bid totals ${formatMoney(totalCost)}, ${formatMoney(elig.overage)} over budget. A special-approval request is with the board; the bid only goes to ${sellingShortEn} if they approve tomorrow.`
+    );
+    const deal = upsertDeal('board_review', message, addDays(state.currentDate, 1));
+    deal.boardApproval = { overage: elig.overage, requestedDate: state.currentDate };
+    pushDealNews(
+      state,
+      deal,
+      t(`董事会特批申请：超预算求购 ${player.name}`, `Board Approval Sought: Over-Budget Bid for ${pNameEn}`),
+      message,
+      { category: 'board', breaking: true }
+    );
+    return { ok: true, deal, message };
   }
   if (userClub.balance - terms.baseFee < getClubOverdraftLimit(userClub)) {
     return {
       ok: false,
       message: t(
-        `俱乐部现金流已触及财政公平（PSR/FFP）红线，暂无法批复 ${formatMoney(terms.baseFee)} 首付。`,
-        `Cash flow has hit the PSR/FFP limit; cannot approve ${formatMoney(terms.baseFee)} upfront.`
+        `俱乐部现金流已触及财政公平（PSR/FFP）红线，董事会暂无法批复 ${formatMoney(terms.baseFee)} 首付。降低首付、提高分期比例后再递交。`,
+        `Cash flow has hit the PSR/FFP limit; the board cannot approve ${formatMoney(terms.baseFee)} upfront. Lower the cash portion and try again.`
       )
     };
   }
-
-  state.pendingTransfers ??= [];
-  const existing = dealId
-    ? state.pendingTransfers.find((d) => d.id === dealId)
-    : getActivePendingDealForPlayer(state, playerId);
 
   const isDeadlineFast = Boolean(state.deadlineDay?.participating && !state.deadlineDay.completed);
   const respondOnDate = isDeadlineFast
@@ -1670,9 +2045,6 @@ export function submitPendingClubBid(
   const fastHour = isDeadlineFast
     ? Math.min(23, (state.deadlineDay?.currentHour ?? 9) + 1)
     : undefined;
-  const sellingClub = player.clubId ? state.clubs[player.clubId] : null;
-  const sellingShortEn = sellingClub ? displayClubName(sellingClub, true) : 'the club';
-  const pNameEn = displayPlayerName(player);
   const logLine = isDeadlineFast
     ? t(
         `[${state.deadlineDay?.currentHour ?? 9}:00 截止日热线] 向 ${sellingClub?.shortName ?? '对方'} 发出报价：首付 ${formatMoney(terms.baseFee)} + 分期 ${formatMoney(terms.installmentsFee ?? 0)}，预计 1 小时内获回复。`,
@@ -1683,45 +2055,20 @@ export function submitPendingClubBid(
         `[${state.currentDate}] Formal bid sent to ${sellingShortEn} for ${pNameEn} (${formatMoney(terms.baseFee)} cash + ${formatMoney(terms.installmentsFee ?? 0)} installments). Reply due ${respondOnDate}.`
       );
 
-  if (existing && existing.stage !== 'completed' && existing.stage !== 'collapsed') {
-    existing.mode = 'transfer';
-    existing.bid = {
-      baseFee: terms.baseFee,
-      installmentsFee: terms.installmentsFee,
-      addOnFee: terms.addOnFee,
-      sellOnPct: terms.sellOnPct,
-      round: terms.round
-    };
-    existing.stage = 'club_review';
-    existing.submittedDate = state.currentDate;
-    existing.respondOnDate = respondOnDate;
-    existing.deadlineFastTrackHour = fastHour;
-    existing.lastMessage = logLine;
-    existing.history.unshift(logLine);
-    return { ok: true, deal: existing, message: logLine };
-  }
-
-  const deal: PendingTransferDeal = {
-    id: uid('deal'),
-    mode: 'transfer',
-    playerId,
-    fromClubId: player.clubId,
-    toClubId: userClub.id,
-    bid: {
-      baseFee: terms.baseFee,
-      installmentsFee: terms.installmentsFee,
-      addOnFee: terms.addOnFee,
-      sellOnPct: terms.sellOnPct,
-      round: terms.round
-    },
-    stage: 'club_review',
-    submittedDate: state.currentDate,
-    respondOnDate,
-    deadlineFastTrackHour: fastHour,
-    lastMessage: logLine,
-    history: [logLine]
-  };
-  state.pendingTransfers.unshift(deal);
+  const deal = upsertDeal('club_review', logLine, respondOnDate);
+  deal.deadlineFastTrackHour = fastHour;
+  deal.boardApproval = undefined;
+  deal.persuasion = undefined;
+  // REQ-C4: the bid itself lands an inbox card, not just a toast.
+  pushDealNews(
+    state,
+    deal,
+    t(
+      `报价已递交：${sellingClub?.shortName ?? '对方'} 审核求购 ${player.name} 的报价`,
+      `Bid Submitted: ${sellingShortEn} Reviewing Offer for ${pNameEn}`
+    ),
+    logLine
+  );
   return { ok: true, deal, message: logLine };
 }
 
@@ -1750,21 +2097,20 @@ export function submitPendingLoanBid(
       )
     };
   }
-  const willing = checkPlayerWillingness(state, player);
-  if (!willing.willing) {
-    return { ok: false, message: willing.reason! };
-  }
-
   const pNameEn = displayPlayerName(player);
   const cd = getTransferCooldownRemaining(state, playerId);
   if (cd > 0) {
     return {
       ok: false,
       message: t(
-        `转会冷却期中（尚余 ${cd} 天）。`,
-        `Negotiation cooldown active (${cd} day(s) remaining).`
+        `上次谈判破裂后对方拒绝再谈，至少再等 ${cd} 天才能重新接触。`,
+        `After the last breakdown they will not reopen talks yet — wait ${cd} more day(s).`
       )
     };
+  }
+  const willing = checkPlayerWillingness(state, player);
+  if (!willing.willing && willing.kind === 'rival') {
+    return { ok: false, message: willing.reason! };
   }
   if (hasPlayerMovedThisWindow(state, playerId)) {
     return {
@@ -1795,6 +2141,52 @@ export function submitPendingLoanBid(
         `A pending negotiation for ${pNameEn} is already active.`
       )
     };
+  }
+
+  // REQ-C4: player refusal on a loan also enters persuade/abandon.
+  if (!willing.willing) {
+    const message = t(
+      `${willing.reason} 您可以亲自出面说服他，或放弃租借转向其他目标。`,
+      `${willing.reason} You can try to persuade him yourself, or walk away and look elsewhere.`
+    );
+    const deal: PendingTransferDeal = {
+      id: uid('deal'),
+      mode: 'loan',
+      playerId,
+      fromClubId: player.clubId,
+      toClubId: userClub.id,
+      bid: {
+        baseFee: loanTerms.loanFee,
+        addOnFee: 0,
+        sellOnPct: 0,
+        wagePct: loanTerms.wagePct,
+        includeBuyOption: loanTerms.buyOptionFee > 0,
+        buyOptionFee: loanTerms.buyOptionFee,
+        round: 1
+      },
+      contract: {
+        weeklyWage: Math.round((player.wage * loanTerms.wagePct) / 100),
+        years: 1,
+        signingBonus: 0,
+        squadStatus: loanTerms.squadStatus,
+        round: 1
+      },
+      stage: 'player_decision',
+      submittedDate: state.currentDate,
+      respondOnDate: state.currentDate,
+      lastMessage: message,
+      history: [message],
+      persuasion: { reason: willing.reason!, attempts: 0 }
+    };
+    state.pendingTransfers.unshift(deal);
+    pushDealNews(
+      state,
+      deal,
+      t(`球员婉拒租借：${player.name}，说服还是放弃？`, `Player Hesitates Over Loan: Persuade ${pNameEn} or Walk Away?`),
+      message,
+      { category: 'loan', breaking: true }
+    );
+    return { ok: true, deal, message };
   }
 
   const isDeadlineFast = Boolean(state.deadlineDay?.participating && !state.deadlineDay.completed);
@@ -1935,13 +2327,59 @@ export function processPendingTransferDeals(
     const userShortEn = displayClubName(userClub, true);
     const sellingShortEn = sellingClub ? displayClubName(sellingClub, true) : '';
 
+    // REQ-C4: board special approval for an over-budget bid.
+    if (deal.stage === 'board_review') {
+      const overage = deal.boardApproval?.overage ?? 0;
+      const approved =
+        userClub.boardConfidence >= 58 ||
+        (overage <= userClub.transferBudget * 0.15 && userClub.boardConfidence >= 48) ||
+        (player.ca >= 160 && userClub.boardConfidence >= 52);
+      deal.boardApproval = undefined;
+      if (approved) {
+        userClub.transferBudget += overage;
+        userClub.boardConfidence = clamp(userClub.boardConfidence - 2, 10, 100);
+        deal.stage = 'club_review';
+        deal.respondOnDate = addDays(state.currentDate, 1);
+        deal.lastMessage = t(
+          `董事会特批通过：为求购 ${player.name} 追加 ${formatMoney(overage)} 引援预算，报价已正式递交 ${sellingClub?.shortName ?? '对方'}。董事会提醒：这笔钱要在成绩上赚回来。`,
+          `Board special approval granted: an extra ${formatMoney(overage)} added to the budget for ${pNameEn}, and the bid is now formally with ${sellingShortEn || 'his club'}. The board's message: earn it back on the pitch.`
+        );
+        deal.history.unshift(`[${state.currentDate}] ${deal.lastMessage}`);
+        pushDealNews(
+          state,
+          deal,
+          t(`董事会特批通过：${player.name} 报价正式递交`, `Board Approval Granted: Bid for ${pNameEn} Submitted`),
+          deal.lastMessage,
+          { category: 'board', breaking: true }
+        );
+      } else {
+        deal.stage = 'collapsed';
+        deal.lastMessage = t(
+          `董事会拒绝特批：当前信任与财政状况下，不批准为 ${player.name} 超支 ${formatMoney(overage)}。先出售球员回笼资金、降低报价，或等成绩回升后再申请。`,
+          `The board refused special approval: in the current climate of trust and finances they will not sanction ${formatMoney(overage)} over budget for ${pNameEn}. Sell to raise funds, lower the bid, or apply again once results improve.`
+        );
+        deal.history.unshift(`[${state.currentDate}] ${deal.lastMessage}`);
+        pushDealNews(
+          state,
+          deal,
+          t(`董事会拒绝特批：${player.name}`, `Board Refuses Special Approval: ${pNameEn}`),
+          deal.lastMessage,
+          { category: 'board', breaking: true }
+        );
+      }
+      continue;
+    }
+
+    // Player-decision deals wait for the manager; never auto-resolve.
+    if (deal.stage === 'player_decision') continue;
+
     if (deal.stage === 'club_review') {
       if (deal.mode === 'loan') {
         const res = evaluateAndCompleteLoan(state, player.id, {
           loanFee: deal.bid.baseFee,
           wagePct: deal.bid.wagePct ?? 80,
           buyOptionFee: deal.bid.buyOptionFee ?? 0,
-          squadStatus: deal.contract?.squadStatus ?? '重要轮换'
+          squadStatus: deal.contract?.squadStatus ?? '轮换'
         });
         if (res.ok) {
           deal.stage = 'completed';
@@ -2125,6 +2563,23 @@ export function processPendingTransferDeals(
           actionSubTab: 'offers',
           actionLabel: t('修改合同报价', 'Revise Contract Offer')
         });
+      } else if (!deal.persuasion) {
+        // REQ-C4: a clear player refusal enters persuade/abandon first,
+        // instead of collapsing into a contradictory dead end.
+        deal.stage = 'player_decision';
+        deal.persuasion = { reason: cRes.message, attempts: 0, fromStage: 'agent_review' };
+        deal.lastMessage = t(
+          `${cRes.message} 您可以亲自出面说服他，或放弃求购转向其他目标。`,
+          `${cRes.message} You can try to persuade him yourself, or walk away and look elsewhere.`
+        );
+        deal.history.unshift(`[${state.currentDate}] ${deal.lastMessage}`);
+        pushDealNews(
+          state,
+          deal,
+          t(`球员拒绝合同：${player.name}，说服还是放弃？`, `Player Rejects Terms: Persuade ${pNameEn} or Walk Away?`),
+          deal.lastMessage,
+          { category: 'contract', breaking: true }
+        );
       } else {
         deal.stage = 'collapsed';
         stampFailedTransferCooldown(state, player.id);
@@ -2135,7 +2590,7 @@ export function processPendingTransferDeals(
           date: state.currentDate,
           season: state.season,
           title: t(
-            `个人条款谈崩：${player.name} 拒绝对方合同`,
+            `个人条款谈崩：${player.name} 拒绝合同`,
             `Contract Talks Collapsed: ${pNameEn} Rejects Terms`
           ),
           senderName: t(`${userClub.shortName} 转会部门`, `${userShortEn} Transfer Dept`),

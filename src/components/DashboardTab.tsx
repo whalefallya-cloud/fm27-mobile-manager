@@ -16,10 +16,13 @@ import {
 } from 'lucide-react';
 import type { Fixture, GameState, NewsItem, Player, TrainingFocus, TrainingIntensity } from '../types/game';
 import { sortStandings } from '../engine/scheduler';
+import { newsTier } from '../engine/worldMemory';
+import { isCupDrawBannerVisible } from '../engine/boardAndCupDrawEngine';
+import { tacticalFamiliarityLabel } from '../engine/tacticsFeedback';
 import { daysBetween, formatChineseDate, formatMoney, getWeekdayLabel } from '../engine/utils';
 import { ClubBadge, LeagueBadge } from './ClubBadge';
 import { NewsReaderModal } from './NewsReaderModal';
-import { useLang, tL, displayClubName, displayPlayerName, formatDateLocalized } from '../i18n';
+import { useLang, tL, displayClubName, displayPlayerName, displayText, formatDateLocalized } from '../i18n';
 import { displayLeague } from '../i18n/gameLabels';
 
 interface DashboardTabProps {
@@ -50,6 +53,10 @@ interface DashboardTabProps {
   onOpenLoanDecision?: () => void;
   externalOpenNews?: { id: string; nonce: number } | null;
   onGoToTab: (tab: 'tactics' | 'competitions' | 'transfers' | 'club', subTab?: string) => void;
+  controlledNewsChannel?: 'all' | 'inbox' | 'portal';
+  controlledNewsFilter?: string;
+  onNewsChannelChange?: (ch: 'all' | 'inbox' | 'portal') => void;
+  onNewsFilterChange?: (f: string) => void;
 }
 
 export const DashboardTab: React.FC<DashboardTabProps> = ({
@@ -78,11 +85,17 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   onAdvanceDeadlineHour,
   onOpenLoanDecision,
   externalOpenNews,
-  onGoToTab
+  onGoToTab,
+  controlledNewsChannel,
+  controlledNewsFilter,
+  onNewsChannelChange,
+  onNewsFilterChange
 }) => {
   const lang = useLang();
-  const [newsChannel, setNewsChannel] = useState<'all' | 'inbox' | 'portal'>('inbox');
-  const [newsFilter, setNewsFilter] = useState<
+  const [newsChannelState, setNewsChannelState] = useState<'all' | 'inbox' | 'portal'>('inbox');
+  const newsChannel = controlledNewsChannel ?? newsChannelState;
+  const setNewsChannel = (v: 'all' | 'inbox' | 'portal') => { setNewsChannelState(v); onNewsChannelChange?.(v); };
+  const [newsFilterState, setNewsFilterState] = useState<
     | 'all'
     | 'unread'
     | 'match'
@@ -96,8 +109,12 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
     | 'press'
     | 'manager'
   >('all');
+  const newsFilter = (controlledNewsFilter as typeof newsFilterState | undefined) ?? newsFilterState;
+  const setNewsFilter = (v: typeof newsFilterState) => { setNewsFilterState(v); onNewsFilterChange?.(v); };
   const [readingItemId, setReadingItemId] = useState<string | null>(null);
-  const unreadCount = state.news.filter((n) => !n.read).length;
+  const [showBackground, setShowBackground] = useState(false);
+  // v3.0 REQ-B1: badges count must/notable only; background is a folded digest.
+  const unreadCount = state.news.filter((n) => !n.read && newsTier(n, state.userClubId) !== 'background').length;
 
   useEffect(() => {
     if (externalOpenNews?.id) {
@@ -121,7 +138,11 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   const pendingDraws = (['ucl', 'uel', 'uecl'] as const).filter(
     (id) => Boolean(state.european[id]?.pendingDrawPairs)
   );
-  const pendingCupDraws = Object.values(state.domesticCupDraws ?? {}).filter((d) => !d.completed);
+  // Cup-draw banner: only after the draw event has actually happened and
+  // within 14 days of the match (never at a July/August season start).
+  const pendingCupDraws = Object.values(state.domesticCupDraws ?? {}).filter((d) =>
+    isCupDrawBannerVisible(d, state.currentDate, state.season)
+  );
   const pendingCeremonies = (state.pendingCeremonies ?? []).filter((c) => !c.congratulated);
   const pendingPressSessions = (state.pendingPressConferences ?? []).filter((s) => !s.completed);
 
@@ -136,28 +157,27 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   const isHome = displayFixture?.homeClubId === club.id;
   const daysUntilNext = displayFixture ? daysBetween(state.currentDate, displayFixture.date) : null;
 
-  const INBOX_CATS = new Set<NewsItem['category']>([
-    'board', 'staff', 'injury', 'contract', 'training', 'youth',
-    'finance', 'manager', 'press', 'analytics', 'scouting'
-  ]);
   const isItemActionRequired = (n: NewsItem) =>
     Boolean(
       (n.staffAction && n.staffAction.resolvedIndex === undefined) ||
       (n.pressChoices && n.pressAnsweredIndex === undefined)
     );
-  const unreadInboxCount = state.news.filter(
-    (n) => !n.read && (INBOX_CATS.has(n.category) || isItemActionRequired(n))
-  ).length;
+  // The inbox IS the visible layer: every must/notable story (transfer
+  // rumours and done deals included) lands here, and the badge count is
+  // exactly this layer's unread count. Only repetitive low-value
+  // templating (training notes, scout-track tips, analyst duplicates)
+  // folds into the background digest channel.
+  const unreadInboxCount = unreadCount;
   const unreadPortalCount = state.news.filter(
-    (n) => !n.read && !INBOX_CATS.has(n.category) && !isItemActionRequired(n)
+    (n) => !n.read && newsTier(n, state.userClubId) === 'background'
   ).length;
 
   const filteredNews = state.news
     .filter((n) => {
-      if (newsChannel === 'inbox' && !INBOX_CATS.has(n.category) && !isItemActionRequired(n)) {
+      if (newsChannel === 'inbox' && newsTier(n, state.userClubId) === 'background') {
         return false;
       }
-      if (newsChannel === 'portal' && (INBOX_CATS.has(n.category) || isItemActionRequired(n))) {
+      if (newsChannel === 'portal' && newsTier(n, state.userClubId) !== 'background') {
         return false;
       }
       if (newsFilter === 'all') return true;
@@ -196,6 +216,18 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
       if (newsChannel === 'inbox' && aAct !== bAct) return bAct - aAct;
       return 0;
     });
+
+  // Background items fold into a digest group in the All channel unless the
+  // user explicitly opened the digest channel or a background category.
+  const backgroundExplicit =
+    newsChannel === 'portal' || newsFilter === 'scouting' || newsFilter === 'analytics';
+  const mainNews = backgroundExplicit
+    ? filteredNews
+    : filteredNews.filter((n) => newsTier(n, state.userClubId) !== 'background');
+  const backgroundNews = backgroundExplicit
+    ? []
+    : filteredNews.filter((n) => newsTier(n, state.userClubId) === 'background');
+  const visibleNews = showBackground ? [...mainNews, ...backgroundNews] : mainNews;
 
   const readingItem = readingItemId ? state.news.find((n) => n.id === readingItemId) ?? null : null;
 
@@ -239,7 +271,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
     state.pendingBoardMeeting && !state.pendingBoardMeeting.attended ? state.pendingBoardMeeting : null;
 
   return (
-    <div className="space-y-4">
+    <div className="fm-dash space-y-4">
       {pendingBoardMeeting && (
         <button
           onClick={() => onOpenBoardMeeting?.()}
@@ -302,7 +334,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         </div>
       ) : (
         <div
-          className="fm-preserve-dark relative overflow-hidden border border-white/15 rounded-2xl p-4 space-y-3.5 shadow-xl"
+          className="fm-dash-hero fm-preserve-dark relative overflow-hidden border border-white/15 rounded-2xl p-4 space-y-3.5 shadow-xl"
           style={{
             background: `linear-gradient(135deg, ${club.primaryColor}cc 0%, #0f172a 52%, ${oppClub?.primaryColor ? `${oppClub.primaryColor}88` : '#064e3b'} 100%)`
           }}
@@ -311,7 +343,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           <div className="pointer-events-none absolute -top-16 -right-16 w-44 h-44 rounded-full bg-white/10 blur-2xl" />
           {/* Date Strip */}
           <div className="relative flex items-center justify-between text-xs">
-            <span className="text-emerald-300 font-bold flex items-center gap-1.5">
+            <span className="text-emerald-200 font-bold flex items-center gap-1.5 bg-black/45 backdrop-blur-sm rounded-full px-2.5 py-0.5 border border-white/10">
               <Calendar className="w-3.5 h-3.5" />
               {lang === 'en'
                 ? formatDateLocalized(state.currentDate, 'en')
@@ -401,16 +433,17 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[11px] px-1 text-slate-400">
+              <div className="flex items-center justify-between text-[11px] px-2 py-1 rounded-lg bg-black/35 backdrop-blur-sm text-slate-200">
                 <span className="truncate">
                   {state.dailyTraining.autoTraining !== false
                     ? tL(lang, '✅ 自动训练托管中', '✅ Auto-Training Active')
                     : tL(lang, '训练日手动配置', 'Manual Training')}{' '}
-                  · {tL(lang, '熟练度', 'Familiarity')} {Math.round(club.tacticalFamiliarity)}%
+                  · {tL(lang, '战术熟练度', 'Familiarity')}{' '}
+                  {tacticalFamiliarityLabel(club.tacticalFamiliarity, lang)}
                 </span>
                 <button
                   onClick={() => onGoToTab('tactics', 'training')}
-                  className="text-emerald-400 hover:underline font-bold shrink-0 ml-2"
+                  className="text-emerald-300 hover:underline font-bold shrink-0 ml-2"
                 >
                   {tL(lang, '配置训练 →', 'Training →')}
                 </button>
@@ -492,7 +525,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-3 gap-2">
+                <div className="fm-dup-actions grid grid-cols-3 gap-2">
                   <button
                     onClick={onContinueToNextEvent}
                     className="col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg"
@@ -544,12 +577,12 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
             {(club.boardWarningLevel ?? 0) >= 2
               ? tL(
                   lang,
-                  '【董事会最后通牒】若近期战绩持续低迷将触发解雇，请立刻调整战术抢分！',
+                  '董事会最后通牒：若近期战绩持续低迷将触发解雇，请立刻调整战术抢分。',
                   '[Board Ultimatum] Results must improve immediately or you face the sack!'
                 )
               : tL(
                   lang,
-                  `【执教信心预警】董事会信心滑落至 ${club.boardConfidence}%，请尽快回升战绩。`,
+                  `执教信心预警：董事会信心滑落至 ${club.boardConfidence}%，请尽快回升战绩。`,
                   `[Job Security Warning] Board confidence has dropped to ${club.boardConfidence}%. Turn form around soon.`
                 )}
           </div>
@@ -733,7 +766,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
       )}
 
       {/* Compact 2-Column Core KPI Strip (Req #5) */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="fm-dash-kpi grid grid-cols-2 gap-2">
         <button
           onClick={() => onGoToTab('competitions')}
           className="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-left hover:border-slate-700 transition flex items-center justify-between gap-2"
@@ -744,10 +777,18 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
               {league ? displayLeague(league, lang) : tL(lang, '联赛排名', 'League Table')}
             </div>
             <div className="text-sm font-black text-white mt-0.5">
-              {tL(lang, `第 ${rank || '-'} 名`, `#${rank || '-'}`)}{' '}
-              <span className="text-[11px] font-semibold text-slate-400">
-                {tL(lang, `(${userRow?.points ?? 0}分)`, `(${userRow?.points ?? 0} pts)`)}
-              </span>
+              {(userRow?.played ?? 0) === 0 ? (
+                <span className="text-[11px] font-semibold text-slate-400">
+                  {tL(lang, '赛季未开始', 'Season not started')}
+                </span>
+              ) : (
+                <>
+                  {tL(lang, `第 ${rank || '-'} 名`, `#${rank || '-'}`)}{' '}
+                  <span className="text-[11px] font-semibold text-slate-400">
+                    {tL(lang, `(${userRow?.points ?? 0}分)`, `(${userRow?.points ?? 0} pts)`)}
+                  </span>
+                </>
+              )}
             </div>
           </div>
           <span className="text-[10px] text-slate-400 shrink-0">
@@ -776,8 +817,8 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
       </div>
 
       {/* Clickable News & Media Inbox */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
-        <div className="px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div className="fm-news-box bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
+        <div className="fm-news-head px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2">
           <div className="text-sm font-bold text-white flex items-center gap-1.5 min-w-0">
             <Bell className="w-4 h-4 text-emerald-400 shrink-0" />
             <span className="truncate">{tL(lang, '新闻与媒体中心', 'Inbox & Media Hub')}</span>
@@ -792,11 +833,11 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
         </div>
 
         {/* FM27 Dual-Channel Switcher: Inbox (Internal / Actionable) vs Portal (World / Rumours) vs All */}
-        <div className="px-3 pt-2.5 pb-1.5 bg-slate-950/55 border-b border-slate-800/70 grid grid-cols-3 gap-1.5">
+        <div className="fm-subnav px-3 pt-2.5 pb-1.5 bg-slate-950/55 border-b border-slate-800/70 grid grid-cols-3 gap-1.5">
           {(
             [
               ['inbox', `${tL(lang, '收件箱', 'Inbox')}${unreadInboxCount > 0 ? ` (${unreadInboxCount})` : ''}`],
-              ['portal', `${tL(lang, '足坛资讯', 'Portal')}${unreadPortalCount > 0 ? ` (${unreadPortalCount})` : ''}`],
+              ['portal', `${tL(lang, '背景日报', 'Digest')}${unreadPortalCount > 0 ? ` (${unreadPortalCount})` : ''}`],
               ['all', `${tL(lang, '全部', 'All')} (${unreadCount})`]
             ] as const
           ).map(([ch, lbl]) => (
@@ -817,7 +858,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           ))}
         </div>
 
-        <div className="px-3 py-2 border-b border-slate-800/70 grid grid-cols-4 sm:grid-cols-6 gap-1.5 bg-slate-950/40">
+        <div className="fm-subnav px-3 py-2 border-b border-slate-800/70 grid grid-cols-4 sm:grid-cols-6 gap-1.5 bg-slate-950/40">
           {(
             [
               ['all', tL(lang, '全部', 'All')],
@@ -848,24 +889,24 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           ))}
         </div>
 
-        <div className="divide-y divide-slate-800/80 max-h-[400px] overflow-y-auto">
-          {filteredNews.length === 0 ? (
+        <div className="fm-news-list divide-y divide-slate-800/80 max-h-[400px] overflow-y-auto">
+          {visibleNews.length === 0 && backgroundNews.length === 0 ? (
             <div className="p-6 text-center text-xs text-slate-500">
               {tL(lang, '该分类暂无新闻动态', 'No items in this category')}
             </div>
           ) : (
-            filteredNews.map((item) => (
+            visibleNews.map((item) => (
               <button
                 key={item.id}
                 onClick={() => {
                   onMarkNewsRead(item.id);
                   setReadingItemId(item.id);
                 }}
-                className={`w-full text-left p-3.5 flex items-center justify-between gap-3 hover:bg-slate-800/50 transition ${
+                className={`fm-news-row w-full text-left p-3.5 flex items-center justify-between gap-3 hover:bg-slate-800/50 transition ${
                   item.importance === 'breaking' && !item.read
                     ? 'bg-amber-500/10'
                     : item.read
-                      ? 'opacity-80'
+                      ? ''
                       : 'bg-emerald-500/5'
                 }`}
               >
@@ -880,10 +921,10 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                       </span>
                     )}
                     {newsTag(item.category)}
-                    <span className="font-bold text-xs text-white truncate">{item.title}</span>
+                    <span className="font-bold text-xs text-white truncate">{displayText(item.title)}</span>
                   </div>
                   <p className="text-[11px] text-slate-400 truncate">
-                    {item.senderName} · {item.body}
+                    {displayText(item.senderName)} · {displayText(item.subtitle ?? item.body)}
                   </p>
                 </div>
                 <div className="text-right shrink-0 flex items-center gap-1.5">
@@ -892,6 +933,21 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                 </div>
               </button>
             ))
+          )}
+          {backgroundNews.length > 0 && (
+            <button
+              onClick={() => setShowBackground((v) => !v)}
+              className="w-full text-left px-3.5 py-2.5 text-[11px] font-bold text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition flex items-center justify-between"
+            >
+              <span>
+                {tL(
+                  lang,
+                  `背景资讯日报（球探/队医/训练等 ${backgroundNews.length} 条）`,
+                  `Background digest (${backgroundNews.length} scouting/medical/training notes)`
+                )}
+              </span>
+              <span>{showBackground ? tL(lang, '收起', 'Collapse') : tL(lang, '展开', 'Expand')}</span>
+            </button>
           )}
         </div>
       </div>

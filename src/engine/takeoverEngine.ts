@@ -1,3 +1,4 @@
+import { rng } from './rng';
 import type {
   Club,
   ClubTakeoverRecord,
@@ -214,7 +215,7 @@ export function resolveActiveTakeovers(state: GameState): void {
     const isUser = club.id === state.userClubId;
     const clubEn = displayClubName(club, false, 'en');
     const clubShortEn = displayClubName(club, true, 'en');
-    const collapsed = Math.random() < 0.18;
+    const collapsed = rng() < 0.18;
 
     if (collapsed) {
       rec.status = 'collapsed';
@@ -274,7 +275,7 @@ export function resolveActiveTakeovers(state: GameState): void {
       'scoutingLevel'
     ];
     const pickFac = upgradeCandidate.find((f) => club.facilities[f] < 5);
-    if (pickFac && Math.random() < 0.6) {
+    if (pickFac && rng() < 0.6) {
       club.facilities[pickFac] += 1;
       rec.facilityUpgraded = pickFac;
       const labelMap = {
@@ -283,8 +284,8 @@ export function resolveActiveTakeovers(state: GameState): void {
         scoutingLevel: t('全球球探网络', 'Global Scouting Network')
       };
       facMsg = t(
-        `${labelMap[pickFac]} 直接扩建升级至 Lv.${club.facilities[pickFac]}`,
-        `${labelMap[pickFac]} upgraded straight to Lv.${club.facilities[pickFac]}`
+        `${labelMap[pickFac]} 直接扩建升级`,
+        `the ${labelMap[pickFac]} upgraded immediately`
       );
     }
 
@@ -305,16 +306,16 @@ export function resolveActiveTakeovers(state: GameState): void {
         club.boardConfidence = clamp(club.boardConfidence - 6, 10, 100);
         derivativeNotes.push(
           t(
-            '新东家对近期成绩保持审慎观察（董事会信心 -6%，进入新帅观察期）',
-            'The new owners remain cautious over recent results (Board confidence -6%, review period active)'
+            '新东家对近期成绩保持审慎观察，主帅进入观察期',
+            'The new owners remain cautious over recent results; the manager is under review'
           )
         );
       } else {
         club.boardConfidence = clamp(club.boardConfidence + 6, 10, 100);
         derivativeNotes.push(
           t(
-            '新董事会肯定现有带队稳定性并表达公开支持（董事会信心 +6%）',
-            'The new board publicly backed your steady leadership (Board confidence +6%)'
+            '新董事会肯定现有带队稳定性并表达公开支持',
+            'The new board publicly backed your steady leadership'
           )
         );
       }
@@ -336,7 +337,7 @@ export function resolveActiveTakeovers(state: GameState): void {
         club.reputation >= 75 &&
         club.aiManager.matches >= 6 &&
         club.aiManager.wins / Math.max(1, club.aiManager.matches) < 0.42 &&
-        Math.random() < 0.4
+        rng() < 0.4
       ) {
         const useEn = isEnglish();
         const coachList = useEn ? AI_NEW_OWNER_COACHES_EN : AI_NEW_OWNER_COACHES;
@@ -366,12 +367,12 @@ export function resolveActiveTakeovers(state: GameState): void {
     rec.summaryNote = t(
       `${rec.consortiumName} 正式完成收购！注资 ${formatMoney(
         rec.investmentAmount
-      )}（转会预算 +${formatMoney(rec.transferBoost)}），声望 +${rec.reputationDelta}，${facMsg}。${
+      )}（转会预算追加 ${formatMoney(rec.transferBoost)}），${facMsg}。${
         derivativeNotes.join('；')
       }`,
       `${rec.consortiumName} has completed its takeover! Capital injection of ${formatMoney(
         rec.investmentAmount
-      )} (transfer budget +${formatMoney(rec.transferBoost)}), reputation +${rec.reputationDelta}, ${facMsg}. ${
+      )} (transfer budget boosted by ${formatMoney(rec.transferBoost)}), ${facMsg}. ${
         derivativeNotes.join('; ')
       }`
     );
@@ -435,8 +436,8 @@ export function resolveActiveTakeovers(state: GameState): void {
                 '"Thank you to the new board for this backing! We will raise our sights and repay that ambition with results on the pitch."'
               ),
               effectText: t(
-                '全队士气 +5 · 声望 +1 · 董事会信心 +3',
-                'Squad Morale +5 · Reputation +1 · Board Confidence +3'
+                '全队士气大振 · 董事会颇为满意',
+                'Dressing room buzzing · Board well pleased'
               ),
               moraleDelta: 5,
               confidenceDelta: 3,
@@ -448,8 +449,8 @@ export function resolveActiveTakeovers(state: GameState): void {
                 '"Investment is welcome, but we will pair smart recruitment with academy pathways and keep the dressing room stable."'
               ),
               effectText: t(
-                '董事会信心 +4 · 全队凝聚力稳固',
-                'Board Confidence +4 · Squad cohesion reinforced'
+                '董事会更加信任 · 更衣室保持稳定',
+                'Board trust grows · Dressing room stays settled'
               ),
               moraleDelta: 2,
               confidenceDelta: 4,
@@ -480,14 +481,14 @@ export function processDailyTakeoverEvents(state: GameState): void {
   if (hasOngoing || seasonCompleted >= TAKEOVER_MAX_PER_SEASON) return;
 
   // Strictly < 5% monthly trigger chance (3.2%)
-  if (Math.random() >= TAKEOVER_MONTHLY_TRIGGER_PROB) return;
+  if (rng() >= TAKEOVER_MONTHLY_TRIGGER_PROB) return;
 
   const allClubs = Object.values(state.clubs);
   const eligible = allClubs.filter((c) => !(c.takeoverHistory && c.takeoverHistory.length >= 2));
   if (eligible.length === 0) return;
 
   const userAlreadyHad = (state.clubs[state.userClubId]?.takeoverHistory?.length ?? 0) > 0;
-  const pickUser = !userAlreadyHad && Math.random() < 0.18;
+  const pickUser = !userAlreadyHad && rng() < 0.18;
   const targetClub: Club = pickUser
     ? state.clubs[state.userClubId]
     : pickRandom(eligible.filter((c) => c.id !== state.userClubId));

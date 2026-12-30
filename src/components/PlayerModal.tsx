@@ -21,6 +21,7 @@ import {
   X
 } from 'lucide-react';
 import type { DetailedRole, GameState, Player, PlayerAttributes } from '../types/game';
+import { boardDecisionAttitudes, BOARD_FACTION_LABELS } from '../engine/managerReputationEngine';
 import {
   caColorClass,
   calculateFairWage,
@@ -47,11 +48,19 @@ import { displayCountry, ROLE_EN, POSITION_EN, displaySquadStatus } from '../i18
 import { pushBackHandler } from '../utils/nativeDisplay';
 import {
   assignPositionTraining,
+  changePlayerSquadStatus,
   demotePlayerToTier,
   getPlayerSeveranceFee,
   releasePlayerWithSeverance
 } from '../engine/seasonEngine';
 import { areArchRivals } from '../engine/rivalryAndAgentEngine';
+import { playerPersonaLine, talkContext, visibleAttrGroups } from '../engine/playerPersona';
+import {
+  SQUAD_STATUSES,
+  SQUAD_STATUS_EXPECTATIONS,
+  SQUAD_STATUS_RANK,
+  summarizePlayingTime
+} from '../engine/squadStatusEngine';
 import { PitchPositionMatrix } from './PitchPositionMatrix';
 import { PlayerAvatar } from './PlayerAvatar';
 import { DualBidControl } from './DualBidControl';
@@ -85,56 +94,6 @@ interface PlayerModalProps {
     toastMsg: string
   ) => void;
 }
-
-const ATTR_GROUPS: {
-  title: string;
-  titleEn: string;
-  items: { key: keyof PlayerAttributes; label: string; labelEn: string }[];
-}[] = [
-  {
-    title: '技术属性',
-    titleEn: 'Technical',
-    items: [
-      { key: 'finishing', label: '射门', labelEn: 'Finishing' },
-      { key: 'longShots', label: '远射', labelEn: 'Long Shots' },
-      { key: 'passing', label: '传球', labelEn: 'Passing' },
-      { key: 'dribbling', label: '盘带', labelEn: 'Dribbling' },
-      { key: 'firstTouch', label: '停球', labelEn: 'First Touch' },
-      { key: 'tackling', label: '抢断', labelEn: 'Tackling' },
-      { key: 'marking', label: '盯人', labelEn: 'Marking' },
-      { key: 'heading', label: '头球', labelEn: 'Heading' },
-      { key: 'crossing', label: '传中', labelEn: 'Crossing' }
-    ]
-  },
-  {
-    title: '精神属性',
-    titleEn: 'Mental',
-    items: [
-      { key: 'vision', label: '视野', labelEn: 'Vision' },
-      { key: 'decisions', label: '决断', labelEn: 'Decisions' },
-      { key: 'composure', label: '镇定', labelEn: 'Composure' },
-      { key: 'positioning', label: '站位', labelEn: 'Positioning' },
-      { key: 'offTheBall', label: '跑位', labelEn: 'Off the Ball' },
-      { key: 'workRate', label: '投入', labelEn: 'Work Rate' },
-      { key: 'determination', label: '意志', labelEn: 'Determination' },
-      { key: 'leadership', label: '领导', labelEn: 'Leadership' }
-    ]
-  },
-  {
-    title: '身体与门将',
-    titleEn: 'Physical & GK',
-    items: [
-      { key: 'pace', label: '速度', labelEn: 'Pace' },
-      { key: 'acceleration', label: '爆发', labelEn: 'Acceleration' },
-      { key: 'stamina', label: '耐力', labelEn: 'Stamina' },
-      { key: 'strength', label: '强壮', labelEn: 'Strength' },
-      { key: 'jumping', label: '弹跳', labelEn: 'Jumping' },
-      { key: 'agility', label: '敏捷', labelEn: 'Agility' },
-      { key: 'reflexes', label: '反应', labelEn: 'Reflexes' },
-      { key: 'handling', label: '手控', labelEn: 'Handling' }
-    ]
-  }
-];
 
 function getConditionLabelEn(level: number): string {
   switch (level) {
@@ -446,6 +405,9 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                   <span>{tL(lang, '自由球员', 'Free Agent')}</span>
                 )}
               </p>
+              <p className="text-[11px] text-amber-200/90 mt-1 leading-snug">
+                {playerPersonaLine(state, player, lang)}
+              </p>
             </div>
           </div>
 
@@ -633,7 +595,7 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 font-semibold">
-                        {tL(lang, `定位：${player.squadStatus}`, `Role: ${displaySquadStatus(player.squadStatus, lang)}`)}
+                        {tL(lang, `定位：${displaySquadStatus(player.squadStatus, lang)}`, `Role: ${displaySquadStatus(player.squadStatus, lang)}`)}
                       </span>
                       {isUserPlayer && (
                         <button
@@ -785,7 +747,7 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {ATTR_GROUPS.map((group) => (
+                {visibleAttrGroups(player.position).map((group) => (
                   <div
                     key={group.title}
                     className="bg-slate-800/40 rounded-xl p-2.5 border border-slate-800 space-y-1.5"
@@ -1135,25 +1097,86 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                     <div className="text-xs font-bold text-white flex items-center gap-1.5">
                       <MessageCircle className="w-4 h-4 text-sky-400" /> {tL(lang, '更衣室一对一谈话', '1-on-1 Player Talk')}
                     </div>
-                    <div className="grid grid-cols-3 gap-1.5 text-[11px]">
-                      <button
-                        onClick={() => onTalk(player.id, 'praise')}
-                        className="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold"
-                      >
-                        {tL(lang, '表扬表现', 'Praise Form')}
-                      </button>
-                      <button
-                        onClick={() => onTalk(player.id, 'encourage')}
-                        className="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold"
-                      >
-                        {tL(lang, '鼓励训练', 'Encourage')}
-                      </button>
-                      <button
-                        onClick={() => onTalk(player.id, 'promise_time')}
-                        className="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold"
-                      >
-                        {tL(lang, '承诺轮换', 'Promise Time')}
-                      </button>
+                    {(() => {
+                      const tc = talkContext(state, player, lang);
+                      const btn = (
+                        topic: 'praise' | 'encourage' | 'promise_time',
+                        label: string,
+                        hint: string,
+                        cls: string
+                      ) => (
+                        <button
+                          key={topic}
+                          onClick={() => onTalk(player.id, topic)}
+                          className={`py-2 px-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold ${cls}`}
+                        >
+                          <div>{label}</div>
+                          <div className="text-[9px] font-normal text-slate-400 leading-tight mt-0.5">{hint}</div>
+                        </button>
+                      );
+                      return (
+                        <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+                          {btn('praise', tc.praiseLabel, tc.praiseHint, 'text-emerald-300')}
+                          {btn('encourage', tc.encourageLabel, tc.encourageHint, 'text-sky-300')}
+                          {btn('promise_time', tc.promiseLabel, tc.promiseHint, 'text-amber-300')}
+                        </div>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Squad status (agreed playing time) */}
+                  <div className="bg-slate-950/70 rounded-xl p-3 border border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                        <Users className="w-4 h-4 text-sky-400" />
+                        {tL(lang, '队内定位（约定出场时间）', 'Squad Status (Agreed Playing Time)')}
+                      </span>
+                      <span className="text-[11px] font-black px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">
+                        {displaySquadStatus(player.squadStatus, lang)}
+                      </span>
+                    </div>
+                    {(() => {
+                      const exp = SQUAD_STATUS_EXPECTATIONS[player.squadStatus];
+                      const sum = summarizePlayingTime(player);
+                      const discontent = Math.round(player.playingTimeDiscontent ?? 0);
+                      return (
+                        <div className="text-[11px] text-slate-400 leading-relaxed">
+                          {tL(
+                            lang,
+                            `预期参与度约 ${Math.round(exp.targetShare * 100)}%（下限 ${Math.round(exp.floorShare * 100)}%）· 近 ${sum.matches} 个比赛日：首发 ${sum.starts} · 替补出场 ${sum.subApps} · 未用替补 ${sum.benchUnused} · 未进名单 ${sum.notInSquad} · 参与度 ${Math.round(sum.share * 100)}%${discontent > 0 ? ` · 出场不满累积 ${discontent}` : ''}${player.squadStatusPromise ? ` · 合同承诺定位「${displaySquadStatus(player.squadStatusPromise.status, lang)}」` : ''}`,
+                            `Expects ~${Math.round(exp.targetShare * 100)}% involvement (floor ${Math.round(exp.floorShare * 100)}%) · Last ${sum.matches} matchdays: ${sum.starts} starts, ${sum.subApps} sub apps, ${sum.benchUnused} unused, ${sum.notInSquad} omitted · ${Math.round(sum.share * 100)}% involvement${discontent > 0 ? ` · discontent ${discontent}` : ''}${player.squadStatusPromise ? ` · contract role: ${displaySquadStatus(player.squadStatusPromise.status, lang)}` : ''}`
+                          )}
+                        </div>
+                      );
+                    })()}
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {SQUAD_STATUSES.map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          disabled={st === player.squadStatus}
+                          onClick={() =>
+                            onCommitState(
+                              (d) => changePlayerSquadStatus(d, player.id, st),
+                              tL(lang, `定位已调整为「${displaySquadStatus(st, lang)}」`, `Role set to ${displaySquadStatus(st, lang)}`)
+                            )
+                          }
+                          className={`py-1.5 rounded-lg text-[10px] font-bold border transition ${
+                            st === player.squadStatus
+                              ? 'bg-sky-600/25 border-sky-400 text-sky-300'
+                              : 'bg-slate-900 border-slate-700 text-slate-400 hover:border-slate-500'
+                          }`}
+                        >
+                          {displaySquadStatus(st, lang)}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="text-[10px] text-slate-500">
+                      {tL(
+                        lang,
+                        '降级会打击士气并可能引来经纪人抗议（违背合同承诺更严重）；升级令球员满意，但出场预期随之提高。',
+                        'Demotion hurts morale and may draw an agent protest (worse if it breaks a contract promise); promotion pleases him but raises his minutes expectation.'
+                      )}
                     </div>
                   </div>
 
@@ -1308,6 +1331,22 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                           </button>
                         </div>
                       </div>
+                      {state && player.clubId === state.userClubId && (
+                        <div className="space-y-1.5">
+                          <div className="text-[11px] font-black text-sky-300">
+                            {tL(lang, '董事会三方对续约的态度', 'Board factions on this renewal')}
+                          </div>
+                          {boardDecisionAttitudes(state, { kind: 'renewal', player, amount: parsedOfferWage }).map((a) => (
+                            <p key={a.factionId} className="text-[11px] text-slate-400">
+                              <span className="font-bold text-slate-200">
+                                {lang === 'en' ? BOARD_FACTION_LABELS[a.factionId].en : BOARD_FACTION_LABELS[a.factionId].zh}
+                                {a.stance === 'support' ? tL(lang, '（支持）', ' (in favour)') : a.stance === 'oppose' ? tL(lang, '（反对）', ' (against)') : tL(lang, '（中立）', ' (neutral)')}
+                              </span>{' '}
+                              {lang === 'en' ? a.reasonEn : a.reasonZh}
+                            </p>
+                          ))}
+                        </div>
+                      )}
                       <div className="space-y-2.5 text-xs">
                         <DualBidControl
                           label={tL(lang, '续约周薪报价 (€)', 'Weekly Wage Offer (€)')}
@@ -1358,7 +1397,7 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                         <div className="space-y-1">
                           <div className="text-[11px] font-semibold text-slate-300">{tL(lang, '承诺队内定位', 'Promised Squad Role')}</div>
                           <div className="grid grid-cols-4 gap-1.5">
-                            {(['核心主力', '重要轮换', '替补球员', '未来新星'] as Player['squadStatus'][]).map((st) => (
+                            {SQUAD_STATUSES.map((st) => (
                               <button
                                 key={st}
                                 type="button"
@@ -1394,9 +1433,8 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                       {(() => {
                         const baseFloor = Math.max(fairWage * 0.85, player.wage * 0.9);
                         const bonusOffset = (signingBonus / Math.max(1, offerYears * 52)) * 0.85;
-                        const rank: Record<Player['squadStatus'], number> = { 核心主力: 3, 重要轮换: 2, 替补球员: 1, 未来新星: 0 };
-                        const rd = (rank[promisedStatus] ?? 1) - (rank[player.squadStatus] ?? 1);
-                        const rMult = rd > 0 ? Math.max(0.88, 1 - rd * 0.05) : rd < 0 ? Math.min(1.14, 1 + Math.abs(rd) * 0.05) : 1.0;
+                        const rd = SQUAD_STATUS_RANK[promisedStatus] - SQUAD_STATUS_RANK[player.squadStatus];
+                        const rMult = rd > 0 ? Math.max(0.85, 1 - rd * 0.04) : rd < 0 ? Math.min(1.2, 1 + Math.abs(rd) * 0.06) : 1.0;
                         const yMult = offerYears >= 4 ? 0.95 : offerYears === 1 ? 1.06 : 1.0;
                         const estMin = Math.max(1_500, Math.round(((baseFloor * rMult * yMult) - bonusOffset) / 1_000) * 1_000);
                         return (
@@ -1424,8 +1462,8 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                           >
                             {tL(
                               lang,
-                              `提交续约合同（${formatWage(parsedOfferWage)} · 预估底线 ${formatWage(estMin)}）`,
-                              `Submit Renewal (${formatWage(parsedOfferWage)} · Est. floor ${formatWage(estMin)})`
+                              `提交续约合同（${formatWage(parsedOfferWage)} · 经纪人预期区间约 ${formatWage(Math.round(estMin*0.92/1000)*1000)}–${formatWage(Math.round(estMin*1.12/1000)*1000)}）`,
+                              `Submit Renewal (${formatWage(parsedOfferWage)} · agent range ~${formatWage(Math.round(estMin*0.92/1000)*1000)}–${formatWage(Math.round(estMin*1.12/1000)*1000)})`
                             )}
                           </button>
                         );

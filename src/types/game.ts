@@ -38,7 +38,38 @@ export type TrainingFocus =
 
 export type TrainingIntensity = 'light' | 'normal' | 'intense';
 
-export type SquadStatus = '核心主力' | '重要轮换' | '替补球员' | '未来新星';
+/**
+ * FM/FC-style squad status (agreed playing time), highest to lowest.
+ * 明星球员 Star Player · 重要球员 Important Player · 常规首发 Regular Starter ·
+ * 轮换 Squad Rotation · 替补 Backup · 突破新星 Breakthrough Prospect · 青训 Youth Prospect
+ */
+export type SquadStatus =
+  | '明星球员'
+  | '重要球员'
+  | '常规首发'
+  | '轮换'
+  | '替补'
+  | '突破新星'
+  | '青训';
+
+/** Pre-v3 4-tier values found in old saves; normalized on load (see squadStatusEngine). */
+export type LegacySquadStatus = '核心主力' | '重要轮换' | '替补球员' | '未来新星';
+
+/** Where the current squad status came from. Optional for old saves. */
+export type SquadStatusSource = 'derived' | 'manual' | 'contract' | 'negotiation';
+
+export interface SquadStatusPromise {
+  status: SquadStatus;
+  source: 'contract' | 'negotiation';
+  sinceDate: string;
+}
+
+/** One matchday involvement record; injured/suspended matchdays are not recorded. */
+export interface PlayingTimeEntry {
+  /** start = in XI, sub = came on, bench = unused substitute, out = not in matchday squad */
+  kind: 'start' | 'sub' | 'bench' | 'out';
+  minutes: number;
+}
 
 export interface PlayerAttributes {
   finishing: number;
@@ -216,6 +247,15 @@ export interface Player {
   playingTimePromise?: PlayingTimePromise;
   unhappiness?: PlayerUnhappiness;
   recentMatchMinutes?: number[];
+  /** How squadStatus was set (derived/manual/contract/negotiation). Optional: old saves. */
+  squadStatusSource?: SquadStatusSource;
+  /** Status promised in contract / transfer negotiation, if any. Optional: old saves. */
+  squadStatusPromise?: SquadStatusPromise;
+  squadStatusChangedDate?: string;
+  /** Rolling matchday involvement log (start/sub/bench/out), capped. Optional: old saves. */
+  playingTimeLog?: PlayingTimeEntry[];
+  /** Accumulated playing-time discontent 0..100 vs squad-status expectation. Optional: old saves. */
+  playingTimeDiscontent?: number;
 }
 
 export interface PlayerPersonality {
@@ -235,6 +275,13 @@ export interface PlayerUnhappiness {
   reason: string;
   sinceDate: string;
   severity: number; // 1..3
+  kind?: 'playing_time' | 'squad_status';
+  /** Discontent 0..100 at last evaluation (playing-time kind). */
+  discontent?: number;
+  /** Desire to leave 0..100, derived from discontent vs status thresholds. */
+  transferDesire?: number;
+  /** True once severity 3 auto-listed the player (transfer request). */
+  transferRequested?: boolean;
 }
 
 export interface CustomSlotCoord {
@@ -290,6 +337,40 @@ export interface FinanceEntry {
   category: 'matchday' | 'wages' | 'transfer' | 'loan' | 'prize' | 'facility' | 'sponsor' | 'staff' | 'youth_ops' | 'medical_ops';
   description: string;
   amount: number;
+  /** REQ-H3 traceability: source fixture / deal this entry came from. */
+  refId?: string;
+  /** REQ-H3: component lines that sum to `amount` (matchday gate etc.). */
+  breakdown?: { label: string; amount: number }[];
+}
+
+/** REQ-H3 tiered ticket pricing (EUR). Season ticket is per-season. */
+export interface TicketPricing {
+  seasonTicket: number;
+  standard: number;
+  premium: number; // main stand / padded seats
+  away: number;
+  hospitality: number; // box / hospitality package per match
+}
+
+export interface MatchdayFinanceRecord {
+  fixtureId: string;
+  date: string;
+  opponentId: string;
+  competitionType: string;
+  attendance: number;
+  capacity: number;
+  occupancy: number; // 0..1
+  tiers: Record<'seasonTicket' | 'standard' | 'premium' | 'away' | 'hospitality', { seats: number; revenue: number }>;
+  catering: number;
+  retail: number;
+  total: number;
+  factors: {
+    opponentAppeal: number;
+    form: number;
+    priceIndex: number;
+    weather: string;
+    stakesLevel: number;
+  };
 }
 
 export interface ClubTrophyGroup {
@@ -354,6 +435,7 @@ export interface ClubBudgetAllocation {
 
 export interface AIClubManager {
   name: string;
+  englishName?: string;
   age: number;
   nationality: string;
   reputation: number;
@@ -367,10 +449,16 @@ export interface AIClubManager {
 }
 
 export interface ClubCommercialState {
-  ticketPriceEur: number; // e.g. 15..140
+  ticketPriceEur: number; // legacy single price, kept in sync with standard tier
   jerseyPriceEur: number; // e.g. 40..160
   fanSatisfaction: number; // 0..100
   merchandiseTier: number; // 1..3
+  /** REQ-H3 tiered pricing; absent in old saves, migrated on first use. */
+  pricing?: TicketPricing;
+  seasonTicketHolders?: number;
+  matchdayLog?: MatchdayFinanceRecord[];
+  pendingPricingReaction?: { date: string; deltaPct: number; projectedOccupancy: number };
+  lastBoardFinanceNote?: string;
   stadiumExpansion?: {
     addSeats: number;
     cost: number;
@@ -409,6 +497,10 @@ export interface Club {
   budgetPools?: ClubBudgetAllocation;
   commercial?: ClubCommercialState;
   aiManager?: AIClubManager;
+  /** REQ-C3 anchored chairman/president (real name; fictional mode replaces at display). */
+  chairman?: { name: string; englishName?: string; nationality?: string };
+  /** REQ-C3: honours/past managers anchored to real history. */
+  historyAnchored?: boolean;
   tactics: Tactics;
   tacticalFamiliarity: number; // 0..100
   teamCohesion: number; // 0..100
@@ -416,6 +508,8 @@ export interface Club {
   trainingFocus: TrainingFocus;
   trainingIntensity: TrainingIntensity;
   boardConfidence: number;
+  /** v3.5: faction supports; boardConfidence is their weighted aggregate cache. */
+  boardPolitics?: BoardPoliticsState;
   boardObjective: string;
   boardWarningLevel?: number; // 0=ok, 1=warned, 2=ultimatum
   financeHistory: FinanceEntry[];
@@ -502,6 +596,57 @@ export interface ManagerClubSpell {
   trophies: number;
 }
 
+/** v3.5 manager reputation tags, derived from real ledger/behaviour signals. */
+export type ManagerReputationTagId =
+  | 'youth_developer'
+  | 'dressing_room'
+  | 'tactician'
+  | 'big_spender'
+  | 'cup_specialist'
+  | 'survival_expert';
+
+export type BoardFactionId = 'chair' | 'sporting_director' | 'finance';
+
+export interface BoardFactionState {
+  /** 0..100 support for the manager; the single source of truth for confidence. */
+  support: number;
+  /** Agenda weights (sum ~1): what this faction actually cares about. */
+  agenda: { results: number; youth: number; finance: number; star: number };
+}
+
+/**
+ * v3.5 board politics. `Club.boardConfidence` is only a cached weighted
+ * aggregate of these factions (see managerReputationEngine); it is never an
+ * independent second track. Optional: old saves initialise from confidence.
+ */
+export interface BoardPoliticsState {
+  factions: Record<BoardFactionId, BoardFactionState>;
+  /** Last aggregate written back to boardConfidence; external writes are reconciled against it. */
+  lastSyncedConfidence: number;
+  pendingSaleDemand?: {
+    playerId: string;
+    date: string;
+    reason: 'cash' | 'wage' | 'value_peak';
+  } | null;
+  lastSaleDemandDate?: string;
+  log?: { date: string; zh: string; en: string }[];
+}
+
+/** v3.5 stored reputation snapshot (tags themselves are re-derived from behaviour). */
+export interface ManagerReputationState {
+  tagIds: ManagerReputationTagId[];
+  updatedDate: string;
+  sackingSettlement?: {
+    date: string;
+    clubId: string;
+    tagIds: ManagerReputationTagId[];
+    reputationDelta: number;
+  };
+  /** Old-boy followers already granted this transfer window (cap 2/window). */
+  followerWindowKey?: string;
+  followerPlayerIds?: string[];
+}
+
 export interface ManagerProfile {
   name: string;
   age: number;
@@ -532,6 +677,8 @@ export interface ManagerProfile {
   lastPayRaiseDate?: string;
   playingExperience?: PlayingExperienceId;
   coachingStyle?: CoachingStyleId;
+  /** v3.5 reputation snapshot; absent in old saves, back-derived from history. */
+  reputationProfile?: ManagerReputationState;
   clubHistory: ManagerClubSpell[];
 }
 
@@ -637,6 +784,8 @@ export interface MatchReportData {
   awayShotsOnTarget: number;
   homeXG: number;
   awayXG: number;
+  /** Per-shot log driving the xG race chart (optional for old saves). */
+  shotLog?: ShotLogEntry[];
   homeCorners: number;
   awayCorners: number;
   homeFouls: number;
@@ -650,6 +799,8 @@ export interface MatchReportData {
   mvpName?: string;
   mvpRating?: number;
   matchToneLabel?: string;
+  /** REQ-D4: post-match line quoting this match's tactical execution. */
+  tacticalExecutionLine?: string;
   narrativeSummary: string[];
   timeline: {
     minute: number;
@@ -786,10 +937,14 @@ export interface PendingTransferDeal {
     agentFee?: number;
     agentCommissionPct?: number;
     goalBonus?: number;
-    squadStatus: '核心主力' | '重要轮换' | '替补球员' | '未来新星';
+    squadStatus: SquadStatus;
     round: number;
   };
   stage:
+    // REQ-C4: over-budget bids go to the board; a player who says no goes
+    // to a persuade/abandon branch — never a contradictory dead end.
+    | 'board_review'
+    | 'player_decision'
     | 'club_review'
     | 'club_counter'
     | 'agent_negotiation'
@@ -798,6 +953,10 @@ export interface PendingTransferDeal {
     | 'medical'
     | 'completed'
     | 'collapsed';
+  /** Board special-approval request for an over-budget bid (REQ-C4). */
+  boardApproval?: { overage: number; requestedDate: string };
+  /** Player-refusal branch state (REQ-C4). */
+  persuasion?: { reason: string; attempts: number; fromStage?: string };
   submittedDate: string;
   respondOnDate: string;
   deadlineFastTrackHour?: number;
@@ -841,6 +1000,8 @@ export interface PressQuestionItem {
   question: string;
   choices: PressChoice[];
   answeredIndex?: number;
+  /** REQ-B3 ledger topic this question quotes (streak/captain sale/...). */
+  topic?: string;
 }
 
 export interface PressConferenceSession {
@@ -935,6 +1096,10 @@ export interface NewsItem {
     | 'analytics'
     | 'finance';
   importance?: 'breaking' | 'normal';
+  /** v3.0 inbox tier: must = needs a decision, notable = worth reading, background = folded digest. */
+  tier?: 'must' | 'notable' | 'background';
+  /** v3.0 template dedup/cooldown key, e.g. `scout-track:<playerId>`. */
+  dedupKey?: string;
   read: boolean;
   pushSent?: boolean;
   pressChoices?: PressChoice[];
@@ -944,6 +1109,34 @@ export interface NewsItem {
   actionTab?: 'tactics' | 'competitions' | 'transfers' | 'club';
   actionSubTab?: string;
   actionLabel?: string;
+}
+
+export type WorldEventType =
+  | 'match'
+  | 'transfer'
+  | 'injury'
+  | 'board'
+  | 'press'
+  | 'contract'
+  | 'milestone'
+  // REQ-B3/B5: youth promotions, manager-player interactions and fan
+  // sentiment beats join the ledger so press/fans/board can quote them.
+  | 'youth'
+  | 'interaction'
+  | 'fans';
+
+export interface WorldEvent {
+  id: string;
+  date: string;
+  season: number;
+  type: WorldEventType;
+  clubIds: string[];
+  playerIds: string[];
+  /** Short factual summary, e.g. "Brighton 2-1 Arsenal (W)". Language-neutral where possible. */
+  summary: string;
+  importance: 1 | 2 | 3;
+  data?: Record<string, string | number | boolean>;
+  referencedCount: number;
 }
 
 export interface GlobalTransferRecord {
@@ -991,6 +1184,10 @@ export interface MatchPlayerState {
   redCard: boolean;
   subbedOut: boolean;
   injuredInMatch?: boolean;
+  /** Render-layer locomotion attributes (optional for old saves). */
+  pace?: number;
+  acceleration?: number;
+  agility?: number;
 }
 
 export type MatchEventType =
@@ -1033,8 +1230,20 @@ export interface MatchShoutOutcome {
   moraleMatchMod: number;
 }
 
+export interface ShotLogEntry {
+  /** Float match minute when the shot was taken. */
+  minute: number;
+  side: 'home' | 'away';
+  playerId: string;
+  /** This single shot's xG (step height on the xG race chart). */
+  xg: number;
+  goal?: boolean;
+}
+
 export interface LiveMatchState {
   fixtureId: string;
+  /** REQ-A3: seed this match's sim stream was forked with. */
+  simSeed?: number;
   competitionName: string;
   stadiumName: string;
   homeClubId: string;
@@ -1053,6 +1262,8 @@ export interface LiveMatchState {
   awayScore: number;
   homeXG: number;
   awayXG: number;
+  /** Per-shot log driving the xG race chart (optional for old saves). */
+  shotLog?: ShotLogEntry[];
   homeShots: number;
   awayShots: number;
   homeShotsOnTarget: number;
@@ -1119,7 +1330,70 @@ export interface LiveMatchState {
   homeAerialWon?: number;
   awayAerialWon?: number;
   events: MatchEvent[];
+  /**
+   * REQ-B4 commentary context snapshot taken at kickoff: season tallies per
+   * player and head-to-head history, so lines can quote "his 10th of the
+   * season" / "the last meeting finished…". Optional for old saves.
+   */
+  commentaryContext?: {
+    seasonByPlayer: Record<string, { goals: number; assists: number; appearances: number }>;
+    headToHead?: {
+      meetings: number;
+      homeWins: number;
+      draws: number;
+      awayWins: number;
+      lastScore?: string;
+    };
+  };
   penaltiesResult?: { home: number; away: number; winnerId: string };
+  /**
+   * REQ-G2 matchday ceremony context, fixed at creation from the real
+   * fixture (stakes tier, referee, weather) so pre-match info always
+   * matches the match actually played. Optional for old saves.
+   */
+  matchday?: {
+    stakesKind: 'league' | 'derby' | 'final' | 'relegation' | 'cup' | 'europe' | 'friendly';
+    /** 0 routine .. 3 derby/final/relegation decider. */
+    stakesLevel: number;
+    refereeName: string;
+    refereeStrictness: 'lenient' | 'balanced' | 'strict';
+    weatherKind: 'clear' | 'overcast' | 'light_rain' | 'heavy_rain' | 'windy' | 'cold';
+    weatherTempC: number;
+    windKph: number;
+  };
+  /**
+   * REQ-G2/G4/E3 performance cue: the latest staged moment (sub handover,
+   * physio entry, celebration, dispute, mistake reaction, header, GK
+   * claim...). Renderers animate it procedurally in 2D and 3D; it never
+   * feeds back into results. Optional for old saves.
+   */
+  matchCue?: {
+    kind:
+      | 'sub'
+      | 'injury'
+      | 'celebrate'
+      | 'mistake'
+      | 'dispute'
+      | 'manager'
+      | 'header'
+      | 'gk_claim'
+      | 'gk_punch'
+      | 'tackle'
+      | 'shield'
+      | 'first_touch';
+    clubId?: string;
+    playerId?: string;
+    inPlayerId?: string;
+    outPlayerId?: string;
+    /** Celebration / reaction style key (REQ-G4). */
+    style?: string;
+    x: number;
+    y: number;
+    minute: number;
+    startedAt: number;
+  };
+  /** Continuous simulation state (v3 match rebuild); optional for old saves. */
+  sim?: import('../engine/matchSim').MatchSim;
 }
 
 export interface DomesticCupDrawPair {
@@ -1136,6 +1410,17 @@ export interface DomesticCupDrawState {
   round: number;
   roundName: string;
   matchDate: string;
+  /**
+   * Date the draw event actually takes place, from the cup's real
+   * calendar (scheduler CUP_CALENDARS): e.g. FA Cup third-round draw in
+   * early December, DFB-Pokal first-round draw in June. The draw object
+   * may be seeded at season start for bracket bookkeeping, but it only
+   * opens on this date. Optional for pre-v3 saves: readers derive it
+   * via cupDrawDate() in boardAndCupDrawEngine.
+   */
+  drawDate?: string;
+  /** Clubs receiving a bye past the entry stage into the 32-team stage. */
+  byeTeamIds?: string[];
   remainingTeams: string[];
   stagedTeamId?: string | null;
   pairs: DomesticCupDrawPair[];
@@ -1346,8 +1631,12 @@ export interface GameState {
   sandbox?: SandboxConfig;
   dailyTraining: DailyTrainingPlan;
   news: NewsItem[];
+  /** v3.0 world memory ledger: events the world remembers and later content can reference. */
+  worldEvents?: WorldEvent[];
   history: SeasonHistoryEntry[];
   transferWindowOpen: boolean;
   seasonEnded: boolean;
   lastSavedAt?: number;
+  /** REQ-A3: world seed + RNG stream position; absent in pre-v3 saves. */
+  rng?: { seed: number; state: number; draws: number; extras?: Record<string, unknown> };
 }

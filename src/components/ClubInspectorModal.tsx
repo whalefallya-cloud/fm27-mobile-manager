@@ -35,6 +35,7 @@ import { displayCountry, displayLeague, displayStadium, POSITION_EN, ROLE_EN } f
 import { ClubBadge } from './ClubBadge';
 import { MatchReportVisual } from './MatchReportVisual';
 import { PlayerAvatar } from './PlayerAvatar';
+import { PlayerTable } from './PlayerTable';
 
 interface ClubInspectorModalProps {
   club: Club;
@@ -60,7 +61,13 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
   const lang = useLang();
   const [tab, setTab] = useState<'squad' | 'youth' | 'fixtures' | 'analytics' | 'info' | 'transfers'>('squad');
   const [posFilter, setPosFilter] = useState<'ALL' | Position>('ALL');
-  const [sortKey, setSortKey] = useState<'ca' | 'value' | 'goals' | 'assists' | 'rating' | 'wage'>('ca');
+  const [sortKey, setSortKey] = useState<'ca' | 'value' | 'goals' | 'assists' | 'rating' | 'wage' | 'age'>('ca');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const handleSort = (key: string) => {
+    const k = key as typeof sortKey;
+    if (k === sortKey) setSortDir((d) => (d === 'desc' ? 'asc' : 'desc'));
+    else { setSortKey(k); setSortDir(k === 'age' ? 'asc' : 'desc'); }
+  };
   const [fixtureMode, setFixtureMode] = useState<'upcoming' | 'played'>('upcoming');
   const [selectedReportFixture, setSelectedReportFixture] = useState<Fixture | null>(null);
   const [transferSeasonFilter, setTransferSeasonFilter] = useState<string>('ALL');
@@ -92,24 +99,27 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
     return [...list]
       .filter((p) => posFilter === 'ALL' || p.position === posFilter)
       .sort((a, b) => {
+        const dir = sortDir === 'desc' ? 1 : -1;
         switch (sortKey) {
           case 'value':
-            return b.marketValue - a.marketValue;
+            return dir * (b.marketValue - a.marketValue);
           case 'goals':
-            return b.seasonStats.goals - a.seasonStats.goals;
+            return dir * (b.seasonStats.goals - a.seasonStats.goals);
           case 'assists':
-            return b.seasonStats.assists - a.seasonStats.assists;
+            return dir * (b.seasonStats.assists - a.seasonStats.assists);
           case 'rating':
-            return rOf(b) - rOf(a);
+            return dir * (rOf(b) - rOf(a));
           case 'wage':
-            return b.wage - a.wage;
+            return dir * (b.wage - a.wage);
+          case 'age':
+            return sortDir === 'asc' ? a.age - b.age : b.age - a.age;
           default:
-            return getCADisplay(b, isUserClub).sortEstimate - getCADisplay(a, isUserClub).sortEstimate;
+            return dir * (getCADisplay(b, isUserClub).sortEstimate - getCADisplay(a, isUserClub).sortEstimate);
         }
       });
   };
-  const firstTeam = useMemo(() => applyFilterSort(allClubPlayers.filter((p) => !p.isYouth)), [allClubPlayers, posFilter, sortKey]);
-  const youthTeam = useMemo(() => applyFilterSort(allClubPlayers.filter((p) => p.isYouth)), [allClubPlayers, posFilter, sortKey]);
+  const firstTeam = useMemo(() => applyFilterSort(allClubPlayers.filter((p) => !p.isYouth)), [allClubPlayers, posFilter, sortKey, sortDir]);
+  const youthTeam = useMemo(() => applyFilterSort(allClubPlayers.filter((p) => p.isYouth)), [allClubPlayers, posFilter, sortKey, sortDir]);
 
   const clubFixtures = useMemo(
     () =>
@@ -187,86 +197,69 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
       ca >= 180 ? 'World-Class' : ca >= 165 ? 'Elite' : ca >= 150 ? 'Star' : ca >= 135 ? 'Top-Flight' : ca >= 120 ? 'Squad' : ca >= 100 ? 'Backup' : 'Prospect';
     const caText = shouldHideCA()
       ? caDisp.unlockedExact
-        ? lang === 'en'
-          ? caGradeEn(p.ca)
-          : formatCALabel(p.ca, { compact: true })
-        : lang === 'en'
-          ? 'Unscouted'
-          : caDisp.shortLabel
-      : caDisp.unlockedExact
-        ? `CA ${p.ca}`
-        : tL(lang, caDisp.shortLabel, 'Unscouted');
+        ? lang === 'en' ? caGradeEn(p.ca) : formatCALabel(p.ca, { compact: true })
+        : lang === 'en' ? 'Unscouted' : caDisp.shortLabel
+      : caDisp.unlockedExact ? `${p.ca}` : tL(lang, caDisp.shortLabel, 'Unscouted');
     return (
-      <div
-        key={p.id}
-        onClick={() => onSelectPlayer(p)}
-        className="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-800/50 cursor-pointer"
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <PlayerAvatar
-            avatar={p.avatar}
-            primaryColor={club.primaryColor}
-            secondaryColor={club.secondaryColor}
-            size="sm"
-          />
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${positionColor(
-                  p.position
-                )}`}
-              >
-                {roleText}
-              </span>
-              <span className="text-xs font-bold text-white">{displayPlayerName(p, lang)}</span>
-              <span className="text-[10px] text-slate-400">#{p.squadNumber}</span>
-            </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">
-              {tL(
-                lang,
-                `${p.age}岁 · ${p.nationality} · ${p.seasonStats.appearances}场 ${p.seasonStats.goals}球${p.seasonStats.assists}助 · 均分 ${getAvgRating(p)} · ${formatWage(p.wage)}`,
-                `Age ${p.age} · ${displayCountry(p.nationality, lang)} · ${p.seasonStats.appearances}A ${p.seasonStats.goals}G ${p.seasonStats.assists}A · Avg ${getAvgRating(p)} · ${formatWage(p.wage)}`
-              )}
-            </div>
+      <tr key={p.id} onClick={() => onSelectPlayer(p)} className="fm-pt-row">
+        <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] px-1 rounded border font-bold ${positionColor(p.position)}`}>{roleText}</span></td>
+        <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
+          <span className="fm-pt-name-inner">
+            <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" /></span>
+            <span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span>
+          </span>
+        </td>
+        <td className="fm-col-number fm-num">#{p.squadNumber}</td>
+        <td className="fm-col-age fm-num">{p.age}</td>
+        <td className="fm-col-club">{displayCountry(p.nationality, lang)}</td>
+        <td className="fm-col-apps fm-num">{p.seasonStats.appearances}</td>
+        <td className="fm-col-goals fm-num">{p.seasonStats.goals}</td>
+        <td className="fm-col-assists fm-num">{p.seasonStats.assists}</td>
+        <td className="fm-col-rating fm-num">{getAvgRating(p)}</td>
+        <td className="fm-col-wage fm-num text-amber-300">{formatWage(p.wage).replace('/周', '').replace('/w', '')}</td>
+        <td className="fm-col-value fm-num font-bold text-emerald-400">{formatMoney(p.marketValue)}</td>
+        <td className={`fm-col-ca fm-num font-black ${caDisp.unlockedExact ? caColorClass(p.ca) : 'text-slate-300'}`}>{caText}</td>
+        <td className="fm-col-pa fm-num text-sky-400">{shouldHidePA() ? '-' : paInfo.range || paInfo.exact ? paInfo.label : tL(lang, '未探明', 'Unknown')}</td>
+        <td className="fm-col-actions fm-pt-actions" onClick={(e) => e.stopPropagation()}>
+          <div>
+            {!isUserClub && p.scoutProgress < 100 && (
+              <button onClick={() => onScoutPlayer(p.id)} className="bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold">
+                <Binoculars className="w-3 h-3 inline" /><span className="fm-pt-action-label"> {tL(lang, '考察', 'Scout')}</span>
+              </button>
+            )}
+            {!isUserClub && onOpenNegotiation && (
+              <button onClick={() => onOpenNegotiation(p, 'transfer')} className="bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-bold">{tL(lang, '报价', 'Bid')}</button>
+            )}
           </div>
-        </div>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <div className="text-right">
-            <div className={`text-xs font-black ${caDisp.unlockedExact ? caColorClass(p.ca) : 'text-slate-300'}`}>
-              {caText}
-            </div>
-            <div className="text-[10px] text-sky-400">
-              {shouldHidePA()
-                ? formatMoney(p.marketValue)
-                : `${paInfo.range || paInfo.exact ? `PA ${paInfo.label}` : tL(lang, '未探明', 'Unknown')} · ${formatMoney(p.marketValue)}`}
-            </div>
-          </div>
-          {!isUserClub && p.scoutProgress < 100 && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onScoutPlayer(p.id);
-              }}
-              className="px-2 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold flex items-center gap-1"
-            >
-              <Binoculars className="w-3 h-3" /> {tL(lang, '考察', 'Scout')}
-            </button>
-          )}
-          {!isUserClub && onOpenNegotiation && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenNegotiation(p, 'transfer');
-              }}
-              className="px-2 py-1.5 rounded-lg bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold"
-            >
-              {tL(lang, '报价', 'Bid')}
-            </button>
-          )}
-        </div>
-      </div>
+        </td>
+      </tr>
     );
   };
+
+  const renderPlayerTable = (rows: React.ReactNode) => (
+    <PlayerTable
+      className="fm-ptable-club"
+      sortKey={sortKey} sortDir={sortDir} onSort={handleSort}
+      columns={[
+        { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
+        { key: 'name', label: tL(lang, '姓名', 'Name') },
+        { key: 'number', label: tL(lang, '号码', 'No.'), align: 'right' },
+        { key: 'age', label: tL(lang, '年龄', 'Age'), align: 'right', sortKey: 'age' },
+        { key: 'club', label: tL(lang, '国籍', 'Nation') },
+        { key: 'apps', label: tL(lang, '出场', 'Apps'), align: 'right' },
+        { key: 'goals', label: tL(lang, '进球', 'Goals'), align: 'right', sortKey: 'goals' },
+        { key: 'assists', label: tL(lang, '助攻', 'Ast'), align: 'right', sortKey: 'assists' },
+        { key: 'rating', label: tL(lang, '均分', 'Avg'), align: 'right', sortKey: 'rating' },
+        { key: 'wage', label: tL(lang, '周薪', 'Wage'), align: 'right', sortKey: 'wage' },
+        { key: 'value', label: tL(lang, '身价', 'Value'), align: 'right', sortKey: 'value' },
+        { key: 'ca', label: 'CA', align: 'right', sortKey: 'ca' },
+        { key: 'pa', label: 'PA', align: 'right' },
+        { key: 'actions', label: tL(lang, '操作', 'Actions'), align: 'right' }
+      ]}
+    >
+      {rows}
+    </PlayerTable>
+  );
 
   return (
     <div className="fixed inset-0 z-[55] bg-[#0b111e] flex flex-col overflow-hidden">
@@ -374,29 +367,6 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                   </button>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-1">
-                <span className="text-slate-400 mr-1">{tL(lang, '排序:', 'Sort:')}</span>
-                {(
-                  [
-                    ['ca', tL(lang, 'CA能力', 'CA')],
-                    ['value', tL(lang, '身价', 'Value')],
-                    ['goals', tL(lang, '进球', 'Goals')],
-                    ['assists', tL(lang, '助攻', 'Assists')],
-                    ['rating', tL(lang, '均分', 'Rating')],
-                    ['wage', tL(lang, '周薪', 'Wage')]
-                  ] as const
-                ).map(([k, lbl]) => (
-                  <button
-                    key={k}
-                    onClick={() => setSortKey(k)}
-                    className={`px-2 py-0.5 rounded border font-semibold ${
-                      sortKey === k ? 'bg-sky-600 border-sky-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
-                    }`}
-                  >
-                    {lbl}
-                  </button>
-                ))}
-              </div>
             </div>
             <div className="bg-slate-900/90 border border-slate-800 rounded-2xl divide-y divide-slate-800/70 overflow-hidden">
               <div className="px-3.5 py-2 bg-slate-950/70 text-[11px] text-slate-400 flex justify-between">
@@ -414,13 +384,13 @@ export const ClubInspectorModal: React.FC<ClubInspectorModalProps> = ({
                 </span>
               </div>
               {tab === 'squad' ? (
-                firstTeam.map(renderPlayerRow)
+                renderPlayerTable(firstTeam.map(renderPlayerRow))
               ) : youthTeam.length === 0 ? (
                 <div className="p-6 text-center text-xs text-slate-500">
                   {tL(lang, '暂无登记梯队球员', 'No registered youth players')}
                 </div>
               ) : (
-                youthTeam.map(renderPlayerRow)
+                renderPlayerTable(youthTeam.map(renderPlayerRow))
               )}
             </div>
           </div>

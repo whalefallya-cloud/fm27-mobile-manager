@@ -181,9 +181,10 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(saka.ca).toBeGreaterThanOrEqual(160);
     expect(saka.ca).toBeLessThanOrEqual(200);
     expect(saka.pa).toBeLessThanOrEqual(200);
-  });
+  }, 180_000);
 
   it('enforces Fog-of-War on PA (1-200) until scoutingLevel === 5', () => {
+    updateUserPreferences({ caPaVisibility: 'show' }); // fog-of-war path (default is hide_pa)
     const state = createNewGameWorld('arsenal', '林教练');
     const club = state.clubs['arsenal'];
     expect(club.facilities.scoutingLevel).toBe(4);
@@ -204,7 +205,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(paAtLv5.unlockedExact).toBe(true);
     expect(paAtLv5.exact).toBe(saka.pa);
     expect(paAtLv5.label).toContain(String(saka.pa));
-  });
+  }, 180_000);
 
   it('runs real daily calendar with non-matchday training, player talks, mentoring, and 3D/2D match simulation', () => {
     const state = createNewGameWorld('arsenal', '林教练');
@@ -225,8 +226,29 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(holdPlayerTalk(state, youngStar.id, 'praise').ok).toBe(true);
     expect(assignMentoringPair(state, mentor.id, youngStar.id).ok).toBe(true);
 
-    // Continue until pre-season friendly matchday
-    const stop = continueCalendar(state, 10);
+    // Continue until pre-season friendly matchday. REQ-H1: Continue also
+    // stops on a NEW blocking decision (e.g. an incoming transfer offer
+    // landing the day before the friendly, ~30% of world seeds) — that is
+    // correct behaviour, so resolve the decision and keep advancing
+    // within the same 10-day window instead of assuming matchday is first.
+    let stop = continueCalendar(state, 10);
+    let advanced = stop.daysAdvanced;
+    for (let guard = 0; guard < 5 && stop.stopReason !== 'matchday'; guard++) {
+      expect(['decision', 'decision_pending']).toContain(stop.stopReason);
+      for (const offer of state.transferOffers.filter(
+        (o) => o.isIncomingToUser && (o.status === 'pending' || o.status === 'countered')
+      )) {
+        expect(respondToIncomingOffer(state, offer.id, false).ok).toBe(true);
+      }
+      for (const session of (state.pendingPressConferences ?? []).filter((s) => !s.completed)) {
+        expect(delegatePressConferenceToAssistant(state, session.id).ok).toBe(true);
+      }
+      if (state.pendingBoardMeeting && !state.pendingBoardMeeting.attended) {
+        attendBoardMeeting(state, state.pendingBoardMeeting.options[0].id);
+      }
+      stop = continueCalendar(state, 10 - advanced);
+      advanced += stop.daysAdvanced;
+    }
     expect(stop.stopReason).toBe('matchday');
 
     const fix = state.fixtures.find(
@@ -241,7 +263,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       stepLiveMatch(match, state.clubs, state.players, fix, 'arsenal');
     }
     expect(match.phase).toBe('fulltime');
-  });
+  }, 180_000);
 
   it('supports multi-round transfer negotiations, contract negotiations, and loan with buy-option', () => {
     const state = createNewGameWorld('arsenal', '林教练');
@@ -281,7 +303,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       weeklyWage: Math.max(target.wage * 2, 80_000),
       signingBonus: 300_000,
       years: 4,
-      squadStatus: '重要轮换' as const,
+      squadStatus: '轮换' as const,
       round: 1
     };
     expect(evaluateContractProposal(state, target.id, contractTerms).outcome).toBe('accepted');
@@ -307,7 +329,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       loanFee: Math.round((loanTarget.marketValue * 0.08) / 50_000) * 50_000,
       wagePct: 80,
       buyOptionFee: buyoutFee,
-      squadStatus: '重要轮换'
+      squadStatus: '轮换'
     });
     expect(loanRes.ok).toBe(true);
     expect(state.players[loanTarget.id].clubId).toBe('arsenal');
@@ -316,9 +338,9 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     const buyRes = exerciseLoanBuyOption(state, loanTarget.id);
     expect(buyRes.ok).toBe(true);
     expect(state.players[loanTarget.id].loanFromClubId).toBeUndefined();
-  });
+  }, 180_000);
 
-  it('supports manager RPG, staff bonuses, youth trial intake, and multi-season N-year rollover across 14 leagues', () => {
+  it('supports manager RPG, staff bonuses, youth trial intake, and multi-season N-year rollover across 14 leagues', async () => {
     const state = createNewGameWorld('leicester', '林教练');
     state.manager.reputation = 78;
     state.manager.personalWealth = 2_000_000;
@@ -353,6 +375,10 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
         applyMatchResult(state, uf, quickSimulateMatch(uf, state.clubs, state.players));
       }
       advanceDay(state);
+      // Yield periodically: a fully synchronous season blocks the vitest
+      // worker event loop past its RPC timeout on slow CI (exit 1 despite
+      // all tests passing).
+      if (guard % 10 === 0) await new Promise((resolve) => setImmediate(resolve));
     }
 
     expect(state.seasonEnded).toBe(true);
@@ -376,7 +402,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(state.currentDate).toBe('2027-07-15');
     expect(state.seasonEnded).toBe(false);
     expect(state.history).toHaveLength(1);
-  }, 40000);
+  }, 180_000);
 
   it('enforces v4 realistic market values, balanced scorelines, full 14+ U18 youth recruitment & league, and visual reports', () => {
     const state = createNewGameWorld('real_madrid', '林教练');
@@ -419,7 +445,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(avgGoals).toBeLessThan(3.7);
     expect(laLigaFixtures[0].statsSummary?.narrativeSummary.length).toBeGreaterThan(0);
     expect(laLigaFixtures[0].statsSummary?.homeBigChances).toBeGreaterThanOrEqual(0);
-  });
+  }, 180_000);
 
   it('implements v1.1 core systems: 15-role fit, PES condition arrows, balanced assists, veteran depreciation, counter-offers & 14-day cooldowns', () => {
     const state = createNewGameWorld('liverpool', '林教练');
@@ -500,7 +526,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     const counterRes = counterIncomingOffer(state, bid.id, Math.round(sellCandidate.marketValue * 1.08));
     expect(counterRes.ok).toBe(true);
     expect(counterRes.accepted).toBe(true);
-  });
+  }, 180_000);
 
   it('supports v1.1 5-Q press conferences, locker room talk, awards ceremony, UEFA bracket halves, sponsor finance, job interviews & 20 save slots', () => {
     const state = createNewGameWorld('arsenal', '林教练');
@@ -593,7 +619,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     const failInterview = evaluateClubInterview(state, 'real_madrid', [0, 1, 1], questions);
     expect(failInterview.passed).toBe(false);
     expect(state.lastFailedJobDates?.['real_madrid']).toBe(state.currentDate);
-  });
+  }, 180_000);
 
   it('validates v1.2 upgrades: 11-player TOTW without popup, 9-bench/5-subs, slow CA curve, staff severance, 25-man registration, U21/U18 & country-matched youth league, Lv.99 manager, 25 attrs & position training', () => {
     const state = createNewGameWorld('real_madrid', '林教练');
@@ -702,7 +728,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     grantManagerXP(state, 3500);
     expect(state.manager.level).toBeGreaterThanOrEqual(5);
     expect(state.manager.skillPoints).toBe(1);
-  });
+  }, 180_000);
 
   it('validates v1.3 upgrades: Coach creation presets, 60-day job switch cooldown, multi-day transfer pipeline, hourly Deadline Day (09:00-23:00) & FM27 Inbox', () => {
     // 1. Coach Creation: UEFA Pro + International vs Unlicensed + Sunday League
@@ -777,7 +803,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       agentFee: 400_000,
       goalBonus: 5_000,
       years: 4,
-      squadStatus: '核心主力',
+      squadStatus: '重要球员',
       round: 1
     });
     expect(submitContractRes.ok).toBe(true);
@@ -817,7 +843,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       (n) => n.category === 'deadline' || n.category === 'scouting' || n.category === 'rumour'
     );
     expect(hasDeadlineOrScoutingNews).toBe(true);
-  });
+  }, 180_000);
 
   it('validates v1.4 upgrades: diverse multi-league rumours & global AI transfers, bi-monthly valuation cycle, T-1/post-match press & assistant delegation, autoTraining, deep links & live starter swaps', () => {
     const state = createNewGameWorld('liverpool', '斯洛特');
@@ -974,7 +1000,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(step2.step).toBe('tie_completed');
     expect(state.european.ucl.pendingDrawPairs?.stagedSeedId).toBeUndefined();
     expect(state.european.ucl.pendingDrawPairs?.seededIds).toHaveLength(1);
-  });
+  }, 180_000);
 
   it('validates v2.0 upgrades: CA market value spread, Tier-2 youth leagues, installment obligations, sell-on settlement, sandbox modifiers & push news filter', () => {
     // 1. CA 180 -> 190 -> 200 valuation hierarchy without premature ceiling compression + contract discount
@@ -1015,7 +1041,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       state,
       target.id,
       { baseFee: 20_000_000, installmentsFee: 12_000_000, addOnFee: 5_000_000, sellOnPct: 15, round: 1 },
-      { weeklyWage: Math.max(target.wage, 90_000), signingBonus: 500_000, agentFee: 150_000, goalBonus: 10_000, years: 4, squadStatus: '重要轮换', round: 1 }
+      { weeklyWage: Math.max(target.wage, 90_000), signingBonus: 500_000, agentFee: 150_000, goalBonus: 10_000, years: 4, squadStatus: '轮换', round: 1 }
     );
     expect(signRes.ok).toBe(true);
     const obligations = state.transferObligations ?? [];
@@ -1069,7 +1095,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     } finally {
       updateUserPreferences(DEFAULT_USER_PREFERENCES);
     }
-  });
+  }, 180_000);
 
   it('enforces arch-rival transfer/loan bans, agent pitch brokerage cuts, and CA/PA hiding', () => {
     const state = createNewGameWorld('real_madrid', '安切洛蒂');
@@ -1097,7 +1123,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       loanFee: 5_000_000,
       wagePct: 100,
       buyOptionFee: 0,
-      squadStatus: '核心主力'
+      squadStatus: '重要球员'
     });
     expect(rivalLoan.ok).toBe(false);
     expect(rivalLoan.message).toContain('死敌');
@@ -1145,7 +1171,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
         signingBonus: 300_000,
         agentCommissionPct: firstPitch.commissionPct,
         years: 3,
-        squadStatus: '重要轮换',
+        squadStatus: '轮换',
         round: 1
       }
     );
@@ -1170,7 +1196,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     } finally {
       updateUserPreferences(DEFAULT_USER_PREFERENCES);
     }
-  });
+  }, 180_000);
 
   it('uses verified real club honours, authentic FM PC fog-of-war, and scout discovery reports', () => {
     const state = createNewGameWorld('arsenal', '林教练');
@@ -1257,7 +1283,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     reportedPlayer.attributes.composure = 20;
     const syncedReport = evaluatePlayerScoutReport(state, reportedPlayer);
     expect(syncedReport.priorityScore).toBeGreaterThan(beforeEditScore);
-  });
+  }, 180_000);
 
   it('validates clean matchday bench IDs, senior staff roles, proactive delegation & Medical Center care', () => {
     const state = createNewGameWorld('arsenal', '林教练');
@@ -1305,7 +1331,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     const lightRes = toggleMedicalLightLoad(state, star.id, true);
     expect(lightRes.ok).toBe(true);
     expect(star.medicalLightLoadUntil).toBeDefined();
-  });
+  }, 180_000);
 
   it('validates V2.1 attribute downward calibration (ceiling 20, CA/PA/value unchanged) & rare consortium takeover events (<5%)', () => {
     // 1. Exact V2.1 attribute piecewise formula
@@ -1359,7 +1385,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       expect(state.clubs['arsenal'].transferBudget).toBeGreaterThan(prevBudget);
       expect((state.clubs['arsenal'].takeoverHistory ?? []).length).toBeGreaterThanOrEqual(1);
     }
-  });
+  }, 180_000);
 
   it('validates V2.2 overhaul: board meetings, domestic cup draw, 75% retention, budget checks, loan counters, player release, youth 20 cap, awards & season archives', () => {
     const state = createNewGameWorld('arsenal', '林教练');
@@ -1375,10 +1401,14 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(state.pendingBoardMeeting).toBeNull();
     expect(state.completedBoardMeetings).toContain(`${state.season}_season_start`);
 
-    // #8 Domestic Cup interactive draw ready & supports 1-team, 1-tie, and full draw
+    // #8 Domestic Cup interactive draw supports 1-team, 1-tie, and full
+    // draw — but only once the real draw event opens (FA Cup third-round
+    // draw in early December), never at the July/August season start.
     const cupDraw = state.domesticCupDraws?.['cup_eng'];
     expect(cupDraw).toBeTruthy();
     expect(cupDraw!.completed).toBe(false);
+    expect(drawNextDomesticCupTeam(state, 'cup_eng').ok).toBe(false);
+    state.currentDate = cupDraw!.drawDate!;
     const oneTeam = drawNextDomesticCupTeam(state, 'cup_eng');
     expect(oneTeam.ok).toBe(true);
     const oneTie = drawNextDomesticCupTie(state, 'cup_eng');
@@ -1386,6 +1416,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     executeDomesticCupDraw(state, 'cup_eng');
     expect(state.domesticCupDraws?.['cup_eng']?.completed).toBe(true);
     expect(state.fixtures.some((f) => f.competitionId === 'cup_eng' && f.round === 1)).toBe(true);
+    state.currentDate = '2026-07-15'; // restore season start for later checks
 
     // #14 Transfer budget works based on transferBudget even if liquid balance dropped below transferBudget
     state.clubs['arsenal'].transferBudget = 55_000_000;
@@ -1537,7 +1568,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(Object.keys(state.history[0].leagueTables ?? {}).length).toBe(14);
     expect((state.history[0].topScorers ?? []).length).toBeGreaterThan(0);
     expect((state.history[0].cupWinners ?? []).length).toBeGreaterThan(0);
-  });
+  }, 180_000);
 
   it('V2.3 real career history database and save export/import round-trip', async () => {
     const mbappe = lookupRealCareerHistory('Kylian Mbappé', 'FWD', 190, 27, 180_000_000, 2026);
@@ -1578,7 +1609,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(parsed.state?.userClubId ?? parsed.userClubId).toBe('arsenal');
     // Import gracefully skips IndexedDB in node environment only if unavailable; verify function exists
     expect(typeof importSaveFromJson).toBe('function');
-  });
+  }, 180_000);
 
   it('validates V2.3.1 transfer integrity: same-window lock, window-open gate, countered accept, loan budget, free-agent caps & London rivalry fix', () => {
     const state = createNewGameWorld('arsenal', '测试主帅');
@@ -1610,7 +1641,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       loanFee: 1_000_000,
       wagePct: 80,
       buyOptionFee: 0,
-      squadStatus: '重要轮换'
+      squadStatus: '轮换'
     });
     expect(closedLoan.ok).toBe(false);
     expect(closedLoan.message).toContain('窗口已关闭');
@@ -1660,7 +1691,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       loanFee: 2_000_000,
       wagePct: 80,
       buyOptionFee: 0,
-      squadStatus: '重要轮换'
+      squadStatus: '轮换'
     });
     expect(loanRes.ok).toBe(true);
     expect(state.clubs.arsenal.transferBudget).toBe(budgetBefore - 2_000_000);
@@ -1694,7 +1725,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(freeRes.ok).toBe(true);
     expect((state.clubs.arsenal.transferLog ?? []).some((r) => r.playerId === freePlayer.id)).toBe(true);
     expect((state.globalTransfers ?? []).some((g) => g.playerId === freePlayer.id && g.kind === 'free')).toBe(true);
-  });
+  }, 180_000);
 });
 
 function randInt(min: number, max: number): number {

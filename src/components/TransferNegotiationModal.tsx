@@ -11,8 +11,10 @@ import {
 } from 'lucide-react';
 import type { GameState, Player, SquadStatus, TransferOffer } from '../types/game';
 import {
+  abandonPlayerPursuit,
   cancelPendingTransferDeal,
   counterIncomingOffer,
+  persuadePlayer,
   getActivePendingDealForPlayer,
   getClubExpectedValuation,
   getTransferCooldownRemaining,
@@ -27,7 +29,9 @@ import { areArchRivals, computeAgentCommissionFee, getRecommendedAgentPct } from
 import { pushBackHandler } from '../utils/nativeDisplay';
 import { displayClubName, displayPlayerName, tL, useLang } from '../i18n';
 import { displaySquadStatus } from '../i18n/gameLabels';
+import { SQUAD_STATUSES, deriveSquadStatus } from '../engine/squadStatusEngine';
 import { DualBidControl } from './DualBidControl';
+import { boardDecisionAttitudes, BOARD_FACTION_LABELS } from '../engine/managerReputationEngine';
 import { PlayerAvatar } from './PlayerAvatar';
 
 interface TransferNegotiationModalProps {
@@ -43,6 +47,17 @@ interface TransferNegotiationModalProps {
 }
 
 const parseNum = (raw: string) => parseInt(raw, 10) || 0;
+
+// Display-only fuzzy ranges (REQ-D2): show an indicative band, never the exact
+// expected / bottom-line figure the negotiation logic works from.
+const fuzzyFeeRange = (fee: number) =>
+  `${formatMoney(Math.floor((fee * 0.85) / 50_000) * 50_000)}–${formatMoney(
+    Math.ceil((fee * 1.15) / 50_000) * 50_000
+  )}`;
+const fuzzyWageRange = (wage: number) =>
+  `${formatWage(Math.floor((wage * 0.9) / 500) * 500)}–${formatWage(
+    Math.ceil((wage * 1.1) / 500) * 500
+  )}`;
 
 export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> = ({
   player,
@@ -76,7 +91,8 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
   const isWaitingReply =
     activeDeal?.stage === 'club_review' ||
     activeDeal?.stage === 'agent_review' ||
-    activeDeal?.stage === 'medical';
+    activeDeal?.stage === 'medical' ||
+    activeDeal?.stage === 'board_review';
 
   const initialStage =
     isArchRival || cooldownDays > 0
@@ -163,7 +179,11 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
   );
   const [years, setYears] = useState<number>(activeDeal?.contract?.years ?? 3);
   const [squadStatus, setSquadStatus] = useState<SquadStatus>(
-    activeDeal?.contract?.squadStatus ?? (player.ca >= 150 ? '核心主力' : '重要轮换')
+    activeDeal?.contract?.squadStatus ??
+      deriveSquadStatus(player, [
+        ...Object.values(state.players).filter((x) => x.clubId === state.userClubId),
+        player
+      ])
   );
   const [contractRound] = useState<number>(activeDeal?.contract?.round ?? 1);
 
@@ -200,7 +220,7 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
       return [
         tL(
           lang,
-          `⛔ 【德比死敌封锁协议】${sellingClub?.name ?? '对方俱乐部'} 与 ${userClub.name} 存在同城/百年世仇关系，双方董事会及球员严词拒绝任何直接转会或租借！`,
+          `⛔ 死敌之间不做交易：${sellingClub?.name ?? '对方俱乐部'} 与 ${userClub.name} 存在同城/百年世仇关系，双方董事会及球员严词拒绝任何直接转会或租借！`,
           `⛔ [Rivalry Embargo] ${sellingClubDisp} and ${userClubDisp} are fierce rivals — both boards and players refuse any direct transfer or loan.`
         )
       ];
@@ -209,16 +229,16 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
       return [
         tL(
           lang,
-          `⛔ 冷却期内：上次谈判破裂不久，${sellingClub?.name ?? '对方'} 拒绝再次会面，至少还需等待 ${cooldownDays} 天（满2周）方可重新报价。`,
-          `⛔ Cooldown active: ${sellingClubDisp} declined to reopen talks. Wait ${cooldownDays} more days.`
+          `⛔ 对方拒绝再谈：上次谈判破裂不久，${sellingClub?.name ?? '对方'} 不愿再次会面，至少还需等待 ${cooldownDays} 天方可重新报价。`,
+          `⛔ ${sellingClubDisp} declined to reopen talks after the last breakdown. Wait ${cooldownDays} more days.`
         )
       ];
     }
     return [
       tL(
         lang,
-        `【体育总监评估】${valStrategy.strategyHint}（预估成交价约 ${formatMoney(valStrategy.expectedFee)}）`,
-        `[Director of Football] Estimated asking fee: ~${formatMoney(valStrategy.expectedFee)}.`
+        `体育总监评估：${valStrategy.strategyHint}（预估成交区间约 ${fuzzyFeeRange(valStrategy.expectedFee)}，实际取决于谈判进程）`,
+        `[Director of Football] Estimated fee range: ${fuzzyFeeRange(valStrategy.expectedFee)}, depending on how talks progress.`
       ),
       state.deadlineDay?.participating
         ? tL(
@@ -269,7 +289,7 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
       return { ok: res.ok, message: res.message };
     }, tL(lang, '已提交反报价', 'Counter-offer submitted'));
 
-    appendLog(tL(lang, `【还价结果】${feedbackMsg}`, `[Response] ${feedbackMsg}`));
+    appendLog(tL(lang, `${feedbackMsg}`, `${feedbackMsg}`));
     if (closeModal) onClose();
     if (broken) setStage('failed');
   };
@@ -407,6 +427,43 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
 
       {/* Main Full-Screen Body */}
       <div className="flex-1 overflow-y-auto p-4 max-w-3xl w-full mx-auto space-y-4">
+        {/* v3.5 board faction attitudes toward this key decision */}
+        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 space-y-2">
+          <div className="text-[11px] font-black text-sky-300">
+            {tL(lang, '董事会三方对这笔决策的态度', 'Board factions on this decision')}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {boardDecisionAttitudes(state, {
+              kind: incomingOffer ? 'sale' : 'signing',
+              player,
+              amount: incomingOffer ? incomingOffer.fee : player.marketValue
+            }).map((a) => (
+              <div key={a.factionId} className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-black text-white">
+                    {lang === 'en' ? BOARD_FACTION_LABELS[a.factionId].en : BOARD_FACTION_LABELS[a.factionId].zh}
+                  </span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${
+                      a.stance === 'support'
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : a.stance === 'oppose'
+                          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                          : 'bg-slate-500/15 text-slate-300 border-slate-500/30'
+                    }`}
+                  >
+                    {a.stance === 'support'
+                      ? tL(lang, '支持', 'In favour')
+                      : a.stance === 'oppose'
+                        ? tL(lang, '反对', 'Against')
+                        : tL(lang, '中立', 'Neutral')}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400">{lang === 'en' ? a.reasonEn : a.reasonZh}</p>
+              </div>
+            ))}
+          </div>
+        </div>
         {/* Multi-stage progress bar */}
         {!incomingOffer && (
           <div className="grid grid-cols-3 gap-2">
@@ -451,8 +508,8 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
               {isArchRival
                 ? tL(lang, '⛔ 德比死敌封锁协议（严禁直接转会/租借）', '⛔ Rivalry Embargo (No Direct Deals)')
                 : cooldownDays > 0
-                  ? tL(lang, `转会冷却期限制（尚余 ${cooldownDays} 天）`, `Negotiation Cooldown (${cooldownDays}d left)`)
-                  : tL(lang, '本次谈判已破裂终止（冷却 14 天）', 'Talks Collapsed (14-Day Cooldown)')}
+                  ? tL(lang, `对方拒绝再谈（尚余 ${cooldownDays} 天）`, `They Will Not Reopen Talks Yet (${cooldownDays}d)`)
+                  : tL(lang, '本次谈判已破裂终止', 'Talks Have Collapsed')}
             </div>
             <div className="text-xs text-slate-300">
               {isArchRival
@@ -463,8 +520,8 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
                   )
                 : tL(
                     lang,
-                    '按照职业足球谈判规则，谈判谈崩后需间隔至少两周才可重新重启接触。',
-                    'After talks break down, you must wait at least two weeks before returning with a new offer.'
+                    '谈判谈崩后对方情绪未平，至少间隔两周才可能重新重启接触。',
+                    'After talks break down, give it at least two weeks before returning with a new offer.'
                   )}
             </div>
             <button
@@ -474,10 +531,55 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
               {tL(lang, '退出谈判桌', 'Leave Negotiations')}
             </button>
           </div>
+        ) : activeDeal?.stage === 'player_decision' ? (
+          <div className="p-6 rounded-2xl bg-rose-500/10 border border-rose-500/35 text-center space-y-3">
+            <ShieldAlert className="w-10 h-10 text-rose-400 mx-auto" />
+            <div className="text-base font-black text-white">
+              {tL(lang, `球员婉拒：说服 ${player.name}，还是放弃？`, `Player Hesitating: Persuade ${playerDisp} or Walk Away?`)}
+            </div>
+            <div className="text-xs text-slate-300 leading-relaxed max-w-md mx-auto">
+              {activeDeal.lastMessage}
+            </div>
+            <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+              {(
+                [
+                  ['project', tL(lang, '谈竞技规划', 'Sell the Project')],
+                  ['status', tL(lang, '承诺核心定位', 'Promise a Key Role')],
+                  ['wage', tL(lang, '薪资包加码', 'Improve the Wage Package')]
+                ] as const
+              ).map(([approach, label]) => (
+                <button
+                  key={approach}
+                  onClick={() => {
+                    let msg = '';
+                    onCommitState((draft) => {
+                      const res = persuadePlayer(draft, activeDeal.id, approach);
+                      msg = res.message;
+                      return { ok: res.ok, message: res.message };
+                    }, label);
+                    if (msg) appendLog(msg);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                >
+                  {label}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  onCommitState((draft) => abandonPlayerPursuit(draft, activeDeal.id), tL(lang, '已放弃求购', 'Pursuit abandoned'));
+                  onClose();
+                }}
+                className="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-rose-300 text-xs font-bold"
+              >
+                {tL(lang, '放弃求购', 'Walk Away')}
+              </button>
+            </div>
+          </div>
         ) : stage === 'waiting' && activeDeal ? (
           <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/35 text-center space-y-3">
             <Hourglass className="w-10 h-10 text-emerald-400 mx-auto animate-pulse" />
             <div className="text-base font-black text-white">
+              {activeDeal.stage === 'board_review' && tL(lang, '🏛️ 董事会特批审核中', '🏛️ Board Special Approval Pending')}
               {activeDeal.stage === 'club_review' && tL(lang, '⏳ 对方俱乐部审核报价中', '⏳ Club Reviewing Offer')}
               {activeDeal.stage === 'agent_review' && tL(lang, '⏳ 球员与经纪人评估合同条款中', '⏳ Agent Reviewing Contract')}
               {activeDeal.stage === 'medical' && tL(lang, '🩺 个人条款签字！明日安排体检并官宣', '🩺 Terms Agreed! Medical Scheduled')}
@@ -579,7 +681,7 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
                   unitHint="€"
                   presets={[
                     { label: tL(lang, '无买断', 'None'), value: 0 },
-                    { label: tL(lang, '1.15x身价', '1.15x Val.'), value: Math.round((player.marketValue * 1.15) / 50_000) * 50_000 }
+                    { label: tL(lang, '溢价买断', 'Premium Buyout'), value: Math.round((player.marketValue * 1.15) / 50_000) * 50_000 }
                   ]}
                 />
               </div>
@@ -597,8 +699,8 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
                   helperText={tL(lang, '支持拖动滑块快速增减，或直接点击输入框填写任意金额', 'Drag slider or type any exact amount')}
                   presets={[
                     { label: tL(lang, '市场估值', 'Market Val.'), value: Math.round(player.marketValue / 50_000) * 50_000 },
-                    { label: tL(lang, '+15%溢价', '+15%'), value: Math.round((player.marketValue * 1.15) / 50_000) * 50_000 },
-                    { label: tL(lang, '+30%强留', '+30%'), value: Math.round((player.marketValue * 1.3) / 50_000) * 50_000 }
+                    { label: tL(lang, '适度溢价', 'Modest Premium'), value: Math.round((player.marketValue * 1.15) / 50_000) * 50_000 },
+                    { label: tL(lang, '高价强留', 'Firm Price'), value: Math.round((player.marketValue * 1.3) / 50_000) * 50_000 }
                   ]}
                 />
 
@@ -681,8 +783,8 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
                   <div>
                     {tL(
                       lang,
-                      `参考直批买断总包：${formatMoney(activePitch.askingFee)}（经纪抽成约定 ${activePitch.commissionPct}%）·「${activePitch.reason}」`,
-                      `Indicative package: ${formatMoney(activePitch.askingFee)} (Agent fee ${activePitch.commissionPct}%)`
+                      `经纪人暗示的参考买断区间：${fuzzyFeeRange(activePitch.askingFee)}（经纪抽成约定 ${activePitch.commissionPct}%）·「${activePitch.reason}」`,
+                      `Agent-indicated fee range: ${fuzzyFeeRange(activePitch.askingFee)} (Agent fee ${activePitch.commissionPct}%)`
                     )}
                   </div>
                 </div>
@@ -698,13 +800,13 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
                 unitHint="€"
                 helperText={tL(
                   lang,
-                  `卖方预期参考价 ${formatMoney(valStrategy.expectedFee)} · 滑动或手动输入任意数额`,
-                  `Seller expects ~${formatMoney(valStrategy.expectedFee)} · Slide or type exact amount`
+                  `卖方预期区间约 ${fuzzyFeeRange(valStrategy.expectedFee)} · 滑动或手动输入任意数额`,
+                  `Seller's expected range is roughly ${fuzzyFeeRange(valStrategy.expectedFee)} · Slide or type exact amount`
                 )}
                 presets={[
-                  { label: '0.8x', value: Math.round((valStrategy.expectedFee * 0.8) / 50_000) * 50_000 },
-                  { label: tL(lang, '预期价', 'Expected'), value: valStrategy.expectedFee },
-                  { label: tL(lang, '1.15x秒过', '1.15x'), value: Math.round((valStrategy.expectedFee * 1.15) / 50_000) * 50_000 }
+                  { label: tL(lang, '试探报价', 'Tentative'), value: Math.round((valStrategy.expectedFee * 0.8) / 50_000) * 50_000 },
+                  { label: tL(lang, '接近预期', 'Near Expected'), value: valStrategy.expectedFee },
+                  { label: tL(lang, '强势报价', 'Strong Offer'), value: Math.round((valStrategy.expectedFee * 1.15) / 50_000) * 50_000 }
                 ]}
               />
 
@@ -791,13 +893,13 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
                 unitHint={tL(lang, '€/周', '€/wk')}
                 helperText={tL(
                   lang,
-                  `球员身价估值周薪 ${formatWage(fairWage)} · 滑动与手动双模式`,
-                  `Fair wage est. ${formatWage(fairWage)} · Slide or type`
+                  `同档球员周薪行情约 ${fuzzyWageRange(fairWage)} · 滑动与手动双模式`,
+                  `Market wage range roughly ${fuzzyWageRange(fairWage)} · Slide or type`
                 )}
                 presets={[
-                  { label: '0.9x', value: Math.round((fairWage * 0.9) / 1_000) * 1_000 },
-                  { label: tL(lang, '公平价', 'Fair'), value: fairWage },
-                  { label: tL(lang, '1.2x顶薪', '1.2x'), value: Math.round((fairWage * 1.2) / 1_000) * 1_000 }
+                  { label: tL(lang, '保守报价', 'Cautious'), value: Math.round((fairWage * 0.9) / 1_000) * 1_000 },
+                  { label: tL(lang, '市场行情', 'Market Rate'), value: fairWage },
+                  { label: tL(lang, '顶薪报价', 'Top Wage'), value: Math.round((fairWage * 1.2) / 1_000) * 1_000 }
                 ]}
               />
 
@@ -888,7 +990,7 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
                   onChange={(e) => setSquadStatus(e.target.value as SquadStatus)}
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold"
                 >
-                  {(['核心主力', '重要轮换', '替补球员', '未来新星'] as const).map((s) => (
+                  {SQUAD_STATUSES.map((s) => (
                     <option key={s} value={s}>
                       {displaySquadStatus(s, lang)}
                     </option>
@@ -981,7 +1083,7 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
                   unitHint="€"
                   presets={[
                     { label: tL(lang, '平价估值', 'Market Val.'), value: Math.round(player.marketValue / 50_000) * 50_000 },
-                    { label: tL(lang, '+10%溢价', '+10%'), value: Math.round((player.marketValue * 1.1) / 50_000) * 50_000 }
+                    { label: tL(lang, '适度溢价', 'Modest Premium'), value: Math.round((player.marketValue * 1.1) / 50_000) * 50_000 }
                   ]}
                 />
               )}
