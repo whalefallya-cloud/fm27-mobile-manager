@@ -340,7 +340,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(state.players[loanTarget.id].loanFromClubId).toBeUndefined();
   }, 180_000);
 
-  it('supports manager RPG, staff bonuses, youth trial intake, and multi-season N-year rollover across 14 leagues', () => {
+  it('supports manager RPG, staff bonuses, youth trial intake, and multi-season N-year rollover across 14 leagues', async () => {
     const state = createNewGameWorld('leicester', '林教练');
     state.manager.reputation = 78;
     state.manager.personalWealth = 2_000_000;
@@ -375,6 +375,10 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
         applyMatchResult(state, uf, quickSimulateMatch(uf, state.clubs, state.players));
       }
       advanceDay(state);
+      // Yield periodically: a fully synchronous season blocks the vitest
+      // worker event loop past its RPC timeout on slow CI (exit 1 despite
+      // all tests passing).
+      if (guard % 10 === 0) await new Promise((resolve) => setImmediate(resolve));
     }
 
     expect(state.seasonEnded).toBe(true);
