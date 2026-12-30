@@ -11,7 +11,7 @@
 **[简体中文](README.md) · English**
 
 [![Live Demo](https://img.shields.io/badge/🎮_Live_Demo-Play_Now-10b981?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
-[![Version](https://img.shields.io/badge/Version-v2.5.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.5.0)
+[![Version](https://img.shields.io/badge/Version-v3.0.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0)
 [![Language](https://img.shields.io/badge/Language-English%20%7C%20中文-6366f1?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
 [![Solo Dev](https://img.shields.io/badge/Developer-Solo_Indie-8b5cf6?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
 [![Discussions](https://img.shields.io/badge/Community-GitHub_Discussions-ec4899?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
@@ -21,7 +21,7 @@
 
 <sub>No install required · Native source-level <b>English / 中文</b> toggle (zero DOM hacks) · Play on phone or desktop</sub>
 
-**[🎮 Play Online](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 Download APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.5.0) · [📝 Changelog](CHANGELOG.md) · [📸 Screenshots](#-screenshots-swipe-horizontally) · [💬 Discussions](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
+**[🎮 Play Online](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 Download APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0) · [📝 Changelog](CHANGELOG.md) · [📸 Screenshots](#-screenshots-swipe-horizontally) · [💬 Discussions](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
 
 </div>
 
@@ -71,7 +71,7 @@ Every dedicated football-management fan knows the feeling:
 - **Taking a Tier-2 club to the Champions League**: uncover 16-year-old wonderkids through scouting fog-of-war, develop them in U18/U21 leagues, reinvest European prize money into stadium expansions, set ticket and shirt prices, and land global main sponsors.
 - **Real managerial pressure**: miss board expectations and you face ultimatums or the sack — unemployed and unpaid until you fight your way back through job interviews.
 
-> **Project status**: This game is currently **developed and maintained solo** in my spare time. Reaching `v2.5.0` with full native **English & Chinese** support across both the UI and all 18 simulation engines, I’ve open-sourced it under MIT so fellow fans, data researchers, artists, and engineers can play, critique, and shape it together.
+> **Project status**: This game is currently **developed and maintained solo** in my spare time. Reaching `v3.0.0` with full native **English & Chinese** support across both the UI and all 18 simulation engines, I’ve open-sourced it under MIT so fellow fans, data researchers, artists, and engineers can play, critique, and shape it together.
 
 ---
 
@@ -127,7 +127,7 @@ Every dedicated football-management fan knows the feeling:
 
 ---
 
-## 📊 Honest Completeness Overview (v2.5.0)
+## 📊 Honest Completeness Overview (v3.0.0)
 
 Every core loop is verified by **19 multi-season Vitest simulation tests**:
 
@@ -158,10 +158,10 @@ Every core loop is verified by **19 multi-season Vitest simulation tests**:
 ### Option 1: Play Online (Instant)
 Open **[whalefallya-cloud.github.io/football-manager-mobile](https://whalefallya-cloud.github.io/football-manager-mobile/)** in any modern phone or desktop browser.
 
-### Option 2: Mobile Packages (v2.5.0 · Full English & Chinese)
-Download from **[GitHub Releases · v2.5.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.5.0)**:
-- **Android**: `FM27_V2.5.0.apk` (`versionCode 11`, full English/Chinese support + new icon)
-- **iOS**: `FM27_V2.5.0_unsigned.ipa` (install via Sideloadly / AltStore / SideStore / i4Tools)
+### Option 2: Mobile Packages (v3.0.0 · Full English & Chinese)
+Download from **[GitHub Releases · v3.0.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0)**:
+- **Android**: `FM27_V3.0.0.apk` (`versionCode 12`, full English/Chinese support + new icon)
+- **iOS**: `FM27_V3.0.0_unsigned.ipa` (install via Sideloadly / AltStore / SideStore / i4Tools)
 
 ### Option 3: Run Locally
 ```bash

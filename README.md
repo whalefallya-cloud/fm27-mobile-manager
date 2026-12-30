@@ -11,7 +11,7 @@
 **简体中文 · [English README](README.en.md)**
 
 [![Live Demo](https://img.shields.io/badge/🎮_在线试玩-点击即玩-10b981?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
-[![Version](https://img.shields.io/badge/版本-v2.5.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.5.0)
+[![Version](https://img.shields.io/badge/版本-v3.0.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0)
 [![Language](https://img.shields.io/badge/语言-中文%20%7C%20English-6366f1?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
 [![Solo Dev](https://img.shields.io/badge/开发模式-个人独立开发-8b5cf6?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
 [![Discussions](https://img.shields.io/badge/社区-GitHub%20Discussions-ec4899?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
@@ -21,7 +21,7 @@
 
 <sub>免安装 · 源码级 <b>中文 / English</b> 原生双语界面切换（Zero-hack React i18n） · 手机/电脑打开即玩</sub>
 
-**[🎮 在线试玩](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 下载 APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.5.0) · [📝 更新日志](CHANGELOG.md) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [💬 参与讨论](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
+**[🎮 在线试玩](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 下载 APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0) · [📝 更新日志](CHANGELOG.md) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [💬 参与讨论](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
 
 </div>
 
@@ -185,10 +185,10 @@ npm run dev
 ```
 浏览器打开 `http://localhost:5173`，选一支你的主队（或者直接去二级联赛白手起家），第一场比赛两分钟后就能开哨。
 
-### 方式二：手机端安装包（v2.5.0 双端直装包已发布 · 含完整中英双语）
-前往 [GitHub Releases · v2.5.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.5.0) 下载对应平台包：
-- **Android**：下载 `FM27_V2.5.0.apk` 直接安装（`versionCode 11`，含完整中英双语与新应用图标）
-- **iOS**：下载 `FM27_V2.5.0_unsigned.ipa`，使用 Sideloadly / AltStore / SideStore / 爱思助手自签安装（免费 Apple ID 证书需每 7 天续签）
+### 方式二：手机端安装包（v3.0.0 双端直装包已发布 · 含完整中英双语）
+前往 [GitHub Releases · v3.0.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0) 下载对应平台包：
+- **Android**：下载 `FM27_V3.0.0.apk` 直接安装（`versionCode 12`，含完整中英双语与新应用图标）
+- **iOS**：下载 `FM27_V3.0.0_unsigned.ipa`，使用 Sideloadly / AltStore / SideStore / 爱思助手自签安装（免费 Apple ID 证书需每 7 天续签）
 
 > 💡 玩完觉得哪里爽、哪里离谱、或者发现某位球星的真实数据写错了，欢迎到 [GitHub Discussions 讨论区](https://github.com/whalefallya-cloud/football-manager-mobile/discussions) 畅聊攻略与脑洞，或到 [Issues](https://github.com/whalefallya-cloud/football-manager-mobile/issues) 反馈 Bug——**你的每一条反馈，都可能出现在下个版本里！**
 

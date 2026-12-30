@@ -1,6 +1,9 @@
+import { rng } from './rng';
+import { pushTemplatedNews } from './worldMemory';
 import type { GameState, StaffAttributes, StaffMember, StaffRole } from '../types/game';
 import { clamp, formatMoney, formatWage, pickRandom, randInt, uid } from './utils';
 import { displayClubName, isEnglish, t } from '../i18n';
+import { drawPairedName } from '../data/namePools';
 
 export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
   director_of_football: '体育/足球总监',
@@ -79,56 +82,14 @@ export const STAFF_ROLE_CAPS: Record<StaffRole, number> = {
 
 export const MAX_CLUB_STAFF = 22;
 
-const STAFF_NAMES_ZH = [
-  '卡洛斯·奎罗斯', '米克尔·贝尔纳特', '鲁本·法里亚', '保罗·克莱门特',
-  '史蒂夫·霍兰德', '朱塞佩·巴雷西', '马塞尔·布兰兹', '托马斯·格兰尼尔',
-  '大卫·韦伯', '埃里克·拉姆齐', '佩普·林德斯', '安德烈·博阿斯',
-  '克里斯·戴维斯', '约翰·海廷加', '阿尔伯特·斯图文伯格', '迈克·费兰',
-  '加里·奥德里斯科尔', '安东尼奥·平图斯', '伊尼戈·多明格斯', '马尔科·内佩',
-  '达维德·安切洛蒂', '胡安·卡洛斯·翁苏埃', '格雷厄姆·琼斯', '彼得·克劳维茨',
-  '雷内·马里奇', '马尔科·罗斯纳', '弗朗切斯科·卡尔佐纳', '保罗·萨尔瓦多',
-  '若昂·特拉良', '维托尔·布鲁诺', '蒂亚戈·门德斯', '路易斯·梅内塞斯',
-  '斯蒂芬·弗里德利希', '克里斯托夫·弗罗因德', '拉尔夫·鲍曼', '海科·布彻',
-  '罗伯托·桑佩里', '安东尼奥·加斯佩里', '马西莫·卡雷拉', '吉安卢卡·孔蒂',
-  '丹尼尔·法尔克', '克里斯·休顿', '史蒂夫·库珀', '凯文·基恩',
-  '亨里克·拉尔森', '托马斯·施密特', '约尔格·施马特克', '迈克尔·汉森',
-  '朱利安·沃德', '保罗·米切尔', '蒂姆·施泰德滕', '丹·阿什沃斯',
-  '李明哲', '陈志刚', '周海滨', '高洪波', '吴金贵', '徐正源',
-  '郑智', '邵佳一', '范志毅', '孙继海', '李霄鹏', '于根伟',
-  '让-吕克·瓦瑟', '克洛德·马凯莱莱', '维利·萨尼奥尔', '帕特里克·勒梅尔',
-  '弗兰克·德波尔', '丹尼·布林德', '帕特里克·克鲁伊维特', '温特·阿隆',
-  '塞尔吉奥·佩利西耶', '菲利波·隆巴多', '詹纳罗·加图索', '迭戈·马丁内斯',
-  '哈维尔·阿吉雷', '加布里埃尔·米利托', '埃尔南·克雷斯波', '马塞洛·加拉多',
-  '拉斐尔·贝尼特斯', '胡安·马努埃尔·利略', '多梅内克·托伦特', '劳尔·巴尔德斯'
+// REQ-C3: nationality first, then a paired zh/en name from that country's
+// pool — no zh/en mismatch, no celebrity composites, no duplicate combos.
+const STAFF_NATIONALITIES = [
+  '英格兰', '西班牙', '德国', '葡萄牙', '荷兰', '意大利', '法国', '巴西',
+  '阿根廷', '克罗地亚', '丹麦', '瑞典', '挪威', '比利时', '奥地利', '苏格兰',
+  '威尔士', '爱尔兰', '美国', '日本', '韩国', '中国', '尼日利亚', '塞内加尔',
+  '摩洛哥', '乌拉圭', '哥伦比亚'
 ];
-
-const STAFF_NAMES_EN = [
-  'Carlos Queiroz', 'Mikel Arteta', 'Rúben Faria', 'Paul Clement',
-  'Steve Holland', 'Giuseppe Baresi', 'Marcel Brands', 'Thomas Grønnemark',
-  'David Webb', 'Eric Ramsay', 'Pep Lijnders', 'André Boas',
-  'Chris Davies', 'John Heitinga', 'Albert Stuivenberg', 'Mike Phelan',
-  "Gary O'Driscoll", 'Antonio Pintus', 'Iñigo Dominguez', 'Marco Neppe',
-  'Davide Ancelotti', 'Juan Carlos Unzué', 'Graham Jones', 'Peter Krawietz',
-  'René Marić', 'Marco Rossi', 'Francesco Calzona', 'Paolo Salvador',
-  'João Tralhão', 'Vítor Bruno', 'Tiago Mendes', 'Luís Menezes',
-  'Stephan Freund', 'Christoph Freund', 'Ralph Hasenhüttl', 'Heiko Westermann',
-  'Roberto Samperi', 'Antonio Gasperi', 'Massimo Carrera', 'Gianluca Conti',
-  'Daniel Farke', 'Chris Hughton', 'Steve Cooper', 'Kevin Keegan',
-  'Henrik Larsson', 'Thomas Schmidt', 'Jörg Schmadtke', 'Michael Hansen',
-  'Julian Ward', 'Paul Mitchell', 'Tim Steidten', 'Dan Ashworth',
-  'Li Mingzhe', 'Chen Zhigang', 'Zhou Haibin', 'Gao Hongbo', 'Wu Jingui', 'Xu Zhengyuan',
-  'Zheng Zhi', 'Shao Jiayi', 'Fan Zhiyi', 'Sun Jihai', 'Li Xiaopeng', 'Yu Genwei',
-  'Jean-Luc Vasseur', 'Claude Makélélé', 'Willy Sagnol', 'Patrick Le Meur',
-  'Frank de Boer', 'Danny Blind', 'Patrick Kluivert', 'Arjen Winter',
-  'Sergio Pellissier', 'Filippo Lombardo', 'Gennaro Gattuso', 'Diego Martinez',
-  'Javier Aguirre', 'Gabriel Milito', 'Hernán Crespo', 'Marcelo Gallardo',
-  'Rafael Benítez', 'Juan Manuel Lillo', 'Domènec Torrent', 'Raúl Valdés'
-];
-
-const STAFF_FIRST_EN = ['Alexander', 'Marcus', 'Sebastian', 'Thomas', 'Lucas', 'Lorenzo', 'David', 'Daniel', 'Francisco', 'Roberto', 'Henrik', 'Gabriel', 'Julian', 'Andre', 'Stefan', 'Christian'];
-const STAFF_LAST_EN = ['Schneider', 'Hoffmann', 'Ribéry', 'Valdés', 'Capello', 'Sacchi', 'van Basten', 'Deschamps', 'Mendieta', 'Alonso', 'Carvalho', 'Solskjær', 'Pogba', 'Stojković', 'Hiddink', 'Rehhagel'];
-
-const NATIONALITIES = ['英格兰', '西班牙', '德国', '葡萄牙', '荷兰', '意大利', '法国', '巴西', '中国'];
 
 function generateStaffAttrs(role: StaffRole, baseLevel: number): StaffAttributes {
   const mk = (boost: number) => clamp(Math.round(baseLevel + boost + randInt(-2, 2)), 5, 20);
@@ -165,7 +126,11 @@ export function createStaffMember(
   clubId: string | null,
   reputation: number,
   season = 2026,
-  usedNames?: Set<string>
+  usedNames?: Set<string>,
+  opts?: {
+    nationality?: string;
+    nameOverride?: { name: string; englishName: string; nationality: string };
+  }
 ): StaffMember {
   const baseLevel = clamp(Math.round((reputation - 45) / 3.2) + 8, 7, 18);
   const attributes = generateStaffAttrs(role, baseLevel);
@@ -185,30 +150,22 @@ export function createStaffMember(
   const roleScale = isChief ? 38 : 26;
   const wage = Math.max(1_200, Math.round((avg * avg * roleScale) / 500) * 500);
 
-  let pickedNameZh = '';
-  let pickedNameEn = '';
-  for (let i = 0; i < 20; i++) {
-    const candZh = i < 10 ? pickRandom(STAFF_NAMES_ZH) : `${pickRandom(['亚历山大', '马库斯', '托马斯', '卢卡斯', '大卫'])}·${pickRandom(['施耐德', '霍夫曼', '巴尔德斯', '阿隆索'])}`;
-    const candEn = i < 10 ? pickRandom(STAFF_NAMES_EN) : `${pickRandom(STAFF_FIRST_EN)} ${pickRandom(STAFF_LAST_EN)}`;
-    if (!usedNames || !usedNames.has(candZh)) {
-      pickedNameZh = candZh;
-      pickedNameEn = candEn;
-      usedNames?.add(candZh);
-      break;
-    }
-  }
-  if (!pickedNameZh) {
-    pickedNameZh = `${pickRandom(['亚历山大', '托马斯'])}·${pickRandom(['施耐德', '霍夫曼'])}`;
-    pickedNameEn = `${pickRandom(STAFF_FIRST_EN)} ${pickRandom(STAFF_LAST_EN)}`;
-    usedNames?.add(pickedNameZh);
+  const nationality =
+    opts?.nameOverride?.nationality ?? opts?.nationality ?? pickRandom(STAFF_NATIONALITIES);
+  const drawn = opts?.nameOverride
+    ? { name: opts.nameOverride.name, englishName: opts.nameOverride.englishName }
+    : drawPairedName(nationality, usedNames, rng);
+  if (opts?.nameOverride) {
+    usedNames?.add(drawn.name);
+    usedNames?.add(drawn.englishName);
   }
 
   return {
     id: uid('stf'),
-    name: pickedNameZh,
-    englishName: pickedNameEn,
+    name: drawn.name,
+    englishName: drawn.englishName,
     age: randInt(29, 62),
-    nationality: pickRandom(NATIONALITIES),
+    nationality,
     role,
     clubId,
     wage,
@@ -425,7 +382,7 @@ export function hireStaffMember(
     amount: -totalCost
   });
 
-  state.news.unshift({
+  pushTemplatedNews(state, {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
@@ -485,7 +442,7 @@ export function fireStaffMember(
     amount: -terminationFee
   });
 
-  state.news.unshift({
+  pushTemplatedNews(state, {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,

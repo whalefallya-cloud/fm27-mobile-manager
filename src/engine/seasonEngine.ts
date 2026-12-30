@@ -1,5 +1,6 @@
+import { beginRngFromState, commitRngToState, rng } from './rng';
 import { displayClubName, displayPlayerName, formatDateLocalized, getLanguage, isEnglish, t } from '../i18n';
-import { displayLeague, displayStadium } from '../i18n/gameLabels';
+import { displayLeague, displaySquadStatus, displayStadium } from '../i18n/gameLabels';
 import { autoPickLineup, createPlayer, LEAGUE_CONFIGS } from '../data/worldGenerator';
 import type {
   Club,
@@ -16,13 +17,16 @@ import type {
   TrainingFocus,
   TrainingIntensity
 } from '../types/game';
-import { buildMatchReportData, fastSimulateAIMatch } from './matchEngine';
+import { buildMatchReportData, fastSimulateAIMatch, pickMatchMvp } from './matchEngine';
 import {
+  CUP_CALENDARS,
   createInitialStandings,
+  cupEntryBracket,
   generateDomesticCupRound1Fixtures,
   generateLeagueSchedule,
+  generateNextDomesticCupRoundFixtures,
   generatePreseasonFriendlies,
-  getCupDates,
+  getCupCalendar,
   sortStandings
 } from './scheduler';
 import {
@@ -34,7 +38,12 @@ import {
   resolveEuropeanTieIfComplete
 } from './uefaEngine';
 import { getClubStaffBonuses } from './staffEngine';
-import { areArchRivals, refreshAgentPitches } from './rivalryAndAgentEngine';
+import {
+  areArchRivals,
+  departureContextLines,
+  recruitmentContextLines,
+  refreshAgentPitches
+} from './rivalryAndAgentEngine';
 import {
   checkManagerMilestones,
   evaluateBoardJobSecurity,
@@ -57,11 +66,15 @@ import {
   runMonthlyAnalyticsAndValuationUpdate
 } from './pressAndReportsEngine';
 import { cleanupExpiredSponsorships, computeWeeklyCommercialRevenue, resolveStadiumExpansions } from './financeEngine';
+import { processPricingReaction, settleMatchdayFinance } from './ticketEngine';
+import { pendingDecisions } from './dailyAgenda';
 import {
   attendBoardMeeting,
   autoResolvePendingDomesticDraws,
   createDomesticCupDraw,
+  cupDrawDate,
   drawNextDomesticCupTeam,
+  seedCupPool,
   drawNextDomesticCupTie,
   executeDomesticCupDraw,
   recalibrateWindowTransferBudgets,
@@ -70,7 +83,27 @@ import {
 import { processDailyScoutingSystem } from './scoutingEngine';
 import { generateProactiveStaffDispatches } from './staffBriefingsEngine';
 import { processDailyTakeoverEvents } from './takeoverEngine';
+import { applyBoardDecision } from './managerReputationEngine';
+import { talkContext } from './playerPersona';
 import { enforceCompetitionLineup } from './registrationEngine';
+import {
+  applyResultMemory,
+  buildPostMatchReaction,
+  echoDueDate,
+  newsTier,
+  processLedgerEchoes,
+  recordWorldEvent,
+  shouldSuppressNews
+} from './worldMemory';
+import {
+  SQUAD_STATUS_EXPECTATIONS,
+  SQUAD_STATUS_RANK,
+  applySquadStatusChange,
+  deriveSquadStatus,
+  evaluatePlayingTime,
+  recordPlayingTime
+} from './squadStatusEngine';
+import type { SquadStatus } from '../types/game';
 import {
   checkPlayerWillingness,
   finalizeIncomingSale,
@@ -130,7 +163,7 @@ function rollGradedInjury(
   injuryReduction: number,
   intense = false
 ): { severity: 'minor' | 'light' | 'moderate' | 'severe'; label: string; labelEn: string; days: number; type: string; typeEn: string } {
-  const r = Math.random();
+  const r = rng();
   let severity: 'minor' | 'light' | 'moderate' | 'severe' = 'minor';
   let rawDays = randInt(1, 3);
   let label = '轻伤碰伤';
@@ -172,7 +205,7 @@ function rollGradedInjury(
       ['肌肉僵硬微损', 'Minor muscle strain']
     ];
   }
-  if (intense && severity === 'minor' && Math.random() < 0.35) {
+  if (intense && severity === 'minor' && rng() < 0.35) {
     severity = 'light';
     rawDays = randInt(4, 7);
     label = '轻度拉伤';
@@ -214,7 +247,24 @@ export function addNews(
   category: GameState['news'][number]['category'],
   extra?: Partial<GameState['news'][number]>
 ): void {
-  state.news.unshift({
+  // v3.0 REQ-A2: templated news goes through dedup/cooldown so the world
+  // never repeats itself verbatim; REQ-B1: stamp inbox tier on creation.
+  if (
+    shouldSuppressNews(state, {
+      dedupKey: extra?.dedupKey,
+      title,
+      subtitle: extra?.subtitle,
+      body,
+      category,
+      importance: extra?.importance,
+      tier: extra?.tier,
+      staffAction: extra?.staffAction,
+      pressChoices: extra?.pressChoices,
+      pressAnsweredIndex: extra?.pressAnsweredIndex
+    })
+  )
+    return;
+  const item: GameState['news'][number] = {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
@@ -226,9 +276,12 @@ export function addNews(
     importance: 'normal',
     read: false,
     ...extra
-  });
-  if (state.news.length > 160) {
-    state.news.length = 160;
+  };
+  if (item.paragraphs) item.paragraphs = item.paragraphs.filter((para) => para.trim().length > 0);
+  item.tier ??= newsTier(item, state.userClubId);
+  state.news.unshift(item);
+  if (state.news.length > 220) {
+    state.news.length = 220;
   }
 }
 
@@ -286,6 +339,551 @@ function updateTableRows(
   }
 }
 
+
+/** League table context for one club: rank, gaps to the lines that matter. */
+function leagueStakesLine(state: GameState, clubId: string): string | undefined {
+  const club = state.clubs[clubId];
+  if (!club) return undefined;
+  const league = state.leagues[club.leagueId];
+  const rows = sortStandings(Object.values(state.standings[club.leagueId] ?? {}));
+  const idx = rows.findIndex((r) => r.clubId === clubId);
+  if (!league || idx < 0) return undefined;
+  const row = rows[idx];
+  if (row.played < 3) return undefined;
+  const rank = idx + 1;
+  const totalRounds = (rows.length - 1) * 2;
+  const remaining = Math.max(0, totalRounds - row.played);
+  const leader = rows[0];
+  const uclSpots = league.uclSpots ?? 0;
+  const relegLine = rows.length - league.relegationSpots;
+  const clubShort = displayClubName(club, true);
+  if (rank === 1) {
+    const gap = row.points - (rows[1]?.points ?? row.points);
+    return t(
+      `积分榜上，${club.shortName} 以 ${row.points} 分领跑${gap > 0 ? `，领先第二名 ${gap} 分` : '，但与第二名同分，榜首并不稳固'}；联赛还剩 ${remaining} 轮。`,
+      `In the table, ${clubShort} lead on ${row.points} points${gap > 0 ? `, ${gap} clear of second` : ', level with second and far from secure'}; ${remaining} rounds remain.`
+    );
+  }
+  if (league.relegationSpots > 0 && rank > relegLine) {
+    const safety = rows[relegLine - 1];
+    const gap = safety ? safety.points - row.points : 0;
+    return t(
+      `利害很直接：${club.shortName} 排在第 ${rank}，身处降级区，距安全区 ${gap} 分，联赛还剩 ${remaining} 轮，每一场都是保级战。`,
+      `The stakes are plain: ${clubShort} sit ${rank}th, inside the relegation zone, ${gap} point(s) from safety with ${remaining} rounds left. Every match is now a relegation fight.`
+    );
+  }
+  if (league.relegationSpots > 0 && rank >= relegLine - 1) {
+    const drop = rows[relegLine];
+    const gap = drop ? row.points - drop.points : 0;
+    return t(
+      `${club.shortName} 排在第 ${rank}，只领先降级区 ${gap} 分；联赛还剩 ${remaining} 轮，保级警报远未解除。`,
+      `${clubShort} sit ${rank}th, only ${gap} point(s) above the drop zone with ${remaining} rounds left; relegation danger is far from over.`
+    );
+  }
+  if (uclSpots > 0 && rank <= uclSpots) {
+    const chaser = rows[uclSpots];
+    const gap = chaser ? row.points - chaser.points : 0;
+    return t(
+      `${club.shortName} 排在第 ${rank}，处在欧冠区内${gap > 0 ? `，领先区外第一名 ${gap} 分` : '，但与区外球队同分'}；距榜首 ${leader.points - row.points} 分，联赛还剩 ${remaining} 轮。`,
+      `${clubShort} sit ${rank}th, inside the Champions League places${gap > 0 ? `, ${gap} point(s) clear of the first team outside` : ', level with the team outside'}; ${leader.points - row.points} points off the top with ${remaining} rounds left.`
+    );
+  }
+  if (uclSpots > 0 && rank <= uclSpots + 3) {
+    const target = rows[uclSpots - 1];
+    const gap = target ? target.points - row.points : 0;
+    if (gap <= 9) {
+      return t(
+        `${club.shortName} 排在第 ${rank}，距欧冠区 ${gap} 分；联赛还剩 ${remaining} 轮，这条线就是接下来每轮的参照物。`,
+        `${clubShort} sit ${rank}th, ${gap} point(s) off the Champions League places with ${remaining} rounds left; that line is the reference point for every week now.`
+      );
+    }
+  }
+  if (league.tier === 2 && league.promotionSpots > 0 && rank <= league.promotionSpots + 3) {
+    const target = rows[league.promotionSpots - 1];
+    const gap = target ? target.points - row.points : 0;
+    return t(
+      `${club.shortName} 排在第 ${rank}，${rank <= league.promotionSpots ? '处在升级区内' : `距升级区 ${gap} 分`}；联赛还剩 ${remaining} 轮。`,
+      `${clubShort} sit ${rank}th, ${rank <= league.promotionSpots ? 'inside the promotion places' : `${gap} point(s) off promotion`} with ${remaining} rounds left.`
+    );
+  }
+  return t(
+    `${club.shortName} 目前排在第 ${rank}（${row.points} 分），距榜首 ${leader.points - row.points} 分，联赛还剩 ${remaining} 轮。`,
+    `${clubShort} sit ${rank}th on ${row.points} points, ${leader.points - row.points} off the top with ${remaining} rounds left.`
+  );
+}
+
+/** Current run (winning / unbeaten / winless / losing) from real fixtures. */
+function streakLine(state: GameState, clubId: string): string | undefined {
+  const results = state.fixtures
+    .filter(
+      (f) =>
+        f.played &&
+        f.competitionType !== 'friendly' &&
+        f.homeGoals !== undefined &&
+        f.awayGoals !== undefined &&
+        (f.homeClubId === clubId || f.awayClubId === clubId)
+    )
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((f) => {
+      const gf = f.homeClubId === clubId ? f.homeGoals! : f.awayGoals!;
+      const ga = f.homeClubId === clubId ? f.awayGoals! : f.homeGoals!;
+      return gf > ga ? 'W' : gf < ga ? 'L' : 'D';
+    });
+  if (results.length < 3) return undefined;
+  const club = state.clubs[clubId];
+  const clubShort = club ? displayClubName(club, true) : '';
+  const countRun = (pred: (r: string) => boolean) => {
+    let n = 0;
+    for (const r of results) {
+      if (!pred(r)) break;
+      n += 1;
+    }
+    return n;
+  };
+  const wins = countRun((r) => r === 'W');
+  const unbeaten = countRun((r) => r !== 'L');
+  const winless = countRun((r) => r !== 'W');
+  const losses = countRun((r) => r === 'L');
+  if (wins >= 3)
+    return t(
+      `这是${club?.shortName}的 ${wins} 连胜，势头已经不只是“状态不错”。`,
+      `That makes it ${wins} straight wins for ${clubShort} — this is more than a good week.`
+    );
+  if (losses >= 3)
+    return t(
+      `${club?.shortName} 已经 ${losses} 连败，问题从单场失利变成了趋势。`,
+      `${clubShort} have now lost ${losses} in a row; a bad day has become a trend.`
+    );
+  if (unbeaten >= 5)
+    return t(
+      `${club?.shortName} 已经 ${unbeaten} 场不败，稳定性正在变成他们的底气。`,
+      `${clubShort} are unbeaten in ${unbeaten}; consistency is becoming their foundation.`
+    );
+  if (winless >= 5)
+    return t(
+      `${club?.shortName} 已经 ${winless} 场不胜，急需一场胜利止血。`,
+      `${clubShort} are winless in ${winless} and badly need a win to stop the slide.`
+    );
+  return undefined;
+}
+
+/**
+ * Post-match report narrative: how the game unfolded, why it ended this
+ * way, and what it means — each layer only when the match, the table
+ * or the fixture list actually supports it. Data appears as one
+ * supporting clause, never as the story itself.
+ */
+function buildMatchReportParagraphs(
+  state: GameState,
+  fixture: Fixture,
+  match: LiveMatchState,
+  report: MatchReportData,
+  scorers: NonNullable<Fixture['goalScorers']>,
+  mvp: ReturnType<typeof pickMatchMvp>
+): string[] {
+  const homeClub = state.clubs[fixture.homeClubId];
+  const awayClub = state.clubs[fixture.awayClubId];
+  const userClub = state.clubs[state.userClubId];
+  const paragraphs: string[] = [];
+  const sorted = [...scorers].sort((a, b) => a.minute - b.minute);
+  const nameOf = (id: string, fallback: string) =>
+    state.players[id] ? displayPlayerName(state.players[id]) : fallback;
+  const shortOf = (clubId: string) => {
+    const c = state.clubs[clubId];
+    return c ? displayClubName(c, true) : '';
+  };
+
+  // --- Process: goal sequence, turning points, decisive moments.
+  const process: string[] = [];
+  if (sorted.length === 0) {
+    const totalXg = match.homeXG + match.awayXG;
+    process.push(
+      totalXg < 1.6
+        ? t(
+            `两队都没能真正撕开对方防线，机会寥寥的一场闷平——问题不在运气，而在进攻端缺少能改变局面的那一下。`,
+            `Neither side truly opened the other up. A goalless stalemate short on chances, and the problem was not luck but a lack of anyone able to change the game in attack.`
+          )
+        : t(
+            `互交白卷，但场面并不沉闷：机会摆在那里，只是临门一脚都差了些火候。`,
+            `Goalless, but not for want of trying — the chances were there, the finishing was not.`
+          )
+    );
+  } else {
+    let h = 0;
+    let a = 0;
+    let userTrailed = false;
+    const isUserHome = fixture.homeClubId === state.userClubId;
+    for (const goal of sorted) {
+      if (goal.clubId === fixture.homeClubId) h += 1;
+      else a += 1;
+      const userScore = isUserHome ? h : a;
+      const oppScore = isUserHome ? a : h;
+      if (userScore < oppScore) userTrailed = true;
+    }
+    const first = sorted[0];
+    process.push(
+      t(
+        `第 ${first.minute} 分钟，${nameOf(first.playerId, first.playerName)} 为${shortOf(first.clubId)}首开纪录，比赛的平衡先被打破。`,
+        `${nameOf(first.playerId, first.playerName)} broke the deadlock for ${shortOf(first.clubId)} in the ${first.minute}th minute, and the game's balance shifted from there.`
+      )
+    );
+    // Equaliser / lead change after the opener.
+    h = 0;
+    a = 0;
+    let equaliser: (typeof sorted)[number] | undefined;
+    for (const goal of sorted) {
+      const before = h - a;
+      if (goal.clubId === fixture.homeClubId) h += 1;
+      else a += 1;
+      if (before !== 0 && h === a && goal !== first) equaliser = goal;
+    }
+    if (equaliser) {
+      process.push(
+        t(
+          `${nameOf(equaliser.playerId, equaliser.playerName)} 在第 ${equaliser.minute} 分钟把比分扳平，比赛重新回到原点，先进球的一方没能守住优势。`,
+          `${nameOf(equaliser.playerId, equaliser.playerName)} levelled in the ${equaliser.minute}th minute, wiping out the lead the first goal had built.`
+        )
+      );
+    }
+    const last = sorted[sorted.length - 1];
+    const userWon =
+      (isUserHome && match.homeScore > match.awayScore) ||
+      (!isUserHome && match.awayScore > match.homeScore);
+    const userDrew = match.homeScore === match.awayScore;
+    if (last.minute >= 85 && last.clubId === state.userClubId && (userWon || userDrew)) {
+      process.push(
+        t(
+          `决定性时刻来得很晚：第 ${last.minute} 分钟 ${nameOf(last.playerId, last.playerName)} 的进球${userWon ? '绝杀了比赛' : '抢回了本已丢掉的一分'}，替补席和看台在那一刻一起沸腾。`,
+          `The decisive moment came late: ${nameOf(last.playerId, last.playerName)} struck in the ${last.minute}th minute to ${userWon ? 'win it at the death' : 'rescue a point that had looked lost'}.`
+        )
+      );
+    } else if (userTrailed && userWon) {
+      process.push(
+        t(
+          `${userClub.shortName} 一度落后，最终完成逆转——这场胜利的含金量不在比分，而在落后时没有散。`,
+          `${displayClubName(userClub, true)} trailed and still turned it around; the value of this win is less the scoreline than refusing to fold when behind.`
+        )
+      );
+    } else if (userTrailed && userDrew && sorted.length > 1) {
+      process.push(
+        t(
+          `${userClub.shortName} 是追赶的一方，这场平局是抢回来的，不是守下来的。`,
+          `${displayClubName(userClub, true)} spent the game chasing; this draw was recovered, not protected.`
+        )
+      );
+    }
+    // Brace / hat-trick and substitute impact: personnel turning points.
+    const byScorer = new Map<string, typeof sorted>();
+    for (const goal of sorted) {
+      byScorer.set(goal.playerId, [...(byScorer.get(goal.playerId) ?? []), goal]);
+    }
+    for (const [playerId, goals] of byScorer) {
+      if (goals.length >= 3) {
+        process.push(
+          t(
+            `${nameOf(playerId, goals[0].playerName)} 上演帽子戏法，一个人决定了这场比赛的走向。`,
+            `${nameOf(playerId, goals[0].playerName)} scored a hat-trick and decided this match almost on his own.`
+          )
+        );
+      } else if (goals.length === 2) {
+        process.push(
+          t(
+            `${nameOf(playerId, goals[0].playerName)} 梅开二度，是${shortOf(goals[0].clubId)}进攻端最可靠的终结点。`,
+            `${nameOf(playerId, goals[0].playerName)} scored twice, the reliable end point of ${shortOf(goals[0].clubId)}'s attack.`
+          )
+        );
+      }
+      const benchIds =
+        goals[0].clubId === fixture.homeClubId ? match.homeBenchIds : match.awayBenchIds;
+      if (benchIds?.includes(playerId)) {
+        process.push(
+          t(
+            `值得一提的是，${nameOf(playerId, goals[0].playerName)} 是替补登场后取得进球，换人调整收到了直接回报。`,
+            `Notably, ${nameOf(playerId, goals[0].playerName)} scored after coming off the bench — the substitution paid off directly.`
+          )
+        );
+      }
+    }
+  }
+  const red = match.events.find((e) => e.type === 'red');
+  if (red) {
+    process.push(
+      t(
+        `第 ${red.minute} 分钟的红牌改变了人数对比，之后的比赛进程很难再用常态衡量。`,
+        `The red card in the ${red.minute}th minute changed the numbers, and everything after it has to be read through that lens.`
+      )
+    );
+  }
+  const missedPen = match.events.find((e) => e.type === 'penalty_missed');
+  if (missedPen && missedPen.clubId) {
+    process.push(
+      t(
+        `${shortOf(missedPen.clubId)} 还罚丢了一粒点球，那是本可以改写比分的机会。`,
+        `${shortOf(missedPen.clubId)} also missed a penalty — a chance that could have rewritten the scoreline.`
+      )
+    );
+  }
+  if (process.length) paragraphs.push(process.join(''));
+
+  // --- Why: efficiency / dominance, one data clause, tactical line, MVP.
+  const why: string[] = [];
+  const winnerClub =
+    match.homeScore > match.awayScore ? homeClub : match.awayScore > match.homeScore ? awayClub : null;
+  if (winnerClub) {
+    const winnerXg = winnerClub === homeClub ? match.homeXG : match.awayXG;
+    const loserXg = winnerClub === homeClub ? match.awayXG : match.homeXG;
+    if (winnerXg + 0.4 < loserXg) {
+      why.push(
+        t(
+          `${displayClubName(winnerClub, true)} 赢在效率：机会不如对手，却把握住了关键的几次；输球一方的问题是把优势转化成进球的能力。`,
+          `${displayClubName(winnerClub, true)} won on efficiency, creating less but taking their moments; the losers' problem was turning superiority into goals.`
+        )
+      );
+    } else if (winnerXg >= loserXg + 1) {
+      why.push(
+        t(
+          `比分背后是机会质量的差距：${displayClubName(winnerClub, true)} 创造的威胁明显高出一档，胜利是场面压制的自然结果。`,
+          `Behind the scoreline sits a gap in chance quality: ${displayClubName(winnerClub, true)} created clearly better openings, and the win followed the performance.`
+        )
+      );
+    }
+  } else if (sorted.length > 0 && Math.abs(match.homeXG - match.awayXG) >= 0.8) {
+    const better = match.homeXG > match.awayXG ? homeClub : awayClub;
+    why.push(
+      t(
+        `${displayClubName(better, true)} 创造的机会更多，却没能把优势变成胜势，平局对他们更像是丢掉的两分。`,
+        `${displayClubName(better, true)} created the better chances without turning them into a win; for them this draw feels like two points dropped.`
+      )
+    );
+  }
+  why.push(
+    t(
+      `数据只作注脚：射门 ${match.homeShots}-${match.awayShots}、射正 ${match.homeShotsOnTarget}-${match.awayShotsOnTarget}，预期进球 ${match.homeXG.toFixed(2)} 比 ${match.awayXG.toFixed(2)}。`,
+      `The numbers, as a footnote: shots ${match.homeShots}-${match.awayShots} (${match.homeShotsOnTarget}-${match.awayShotsOnTarget} on target), xG ${match.homeXG.toFixed(2)} to ${match.awayXG.toFixed(2)}.`
+    )
+  );
+  if (report.tacticalExecutionLine) why.push(report.tacticalExecutionLine);
+  if (mvp) {
+    const mvpPlayer = state.players[mvp.playerId];
+    const mvpClubId = [...match.homePlayers, ...match.awayPlayers].find(
+      (mp) => mp.playerId === mvp.playerId
+    )
+      ? match.homePlayers.some((mp) => mp.playerId === mvp.playerId)
+        ? fixture.homeClubId
+        : fixture.awayClubId
+      : undefined;
+    const onLosingSide =
+      winnerClub && mvpClubId && mvpClubId !== winnerClub.id;
+    const seasonLine =
+      mvpPlayer && mvpPlayer.seasonStats.goals >= 3
+        ? t(
+            `他本赛季已打进 ${mvpPlayer.seasonStats.goals} 球，这不是偶然的一场爆发。`,
+            `He now has ${mvpPlayer.seasonStats.goals} goals this season; this was no one-off.`
+          )
+        : mvpPlayer && (mvpPlayer.seasonStats.motmCount ?? 0) >= 3
+          ? t(
+              `这已经是他本赛季第 ${mvpPlayer.seasonStats.motmCount} 次当选全场最佳，稳定性摆在那里。`,
+              `This is already his ${mvpPlayer.seasonStats.motmCount}th Player of the Match award this season — the consistency is the story.`
+            )
+          : mvpPlayer && mvpPlayer.seasonStats.appearances >= 15
+            ? t(
+                `他本赛季已出场 ${mvpPlayer.seasonStats.appearances} 次，是球队轮换里最稳定的那批人之一。`,
+                `With ${mvpPlayer.seasonStats.appearances} appearances this season, he is among the most ever-present players in the side.`
+              )
+            : '';
+    why.push(
+      t(
+        `${mvpPlayer ? displayPlayerName(mvpPlayer) : mvp.name} 当选全场最佳${mvp.goals > 0 ? `（${mvp.goals} 球）` : ''}${onLosingSide ? '，尽管他所在的球队输了球' : ''}。${seasonLine}`,
+        `${mvpPlayer ? displayPlayerName(mvpPlayer) : mvp.name} was Player of the Match${mvp.goals > 0 ? ` (${mvp.goals} goal(s))` : ''}${onLosingSide ? ', even in defeat' : ''}. ${seasonLine}`
+      )
+    );
+  }
+  paragraphs.push(why.join(''));
+
+  // --- Meaning: stakes, streak, derby, history, next fixture.
+  const meaning: string[] = [];
+  const oppClub = fixture.homeClubId === state.userClubId ? awayClub : homeClub;
+  if (areArchRivals(state.clubs, state.userClubId, oppClub.id)) {
+    meaning.push(
+      t(
+        `这是德比战，结果的重量超出积分本身：赢的一方拿到的是接下来几周的城市话语权。`,
+        `This was a derby, and the result weighs more than the points: the winners own the city's bragging rights for the weeks ahead.`
+      )
+    );
+  }
+  if (fixture.competitionType === 'league') {
+    const stakes = leagueStakesLine(state, state.userClubId);
+    if (stakes) meaning.push(stakes);
+  } else if (fixture.competitionType === 'cup') {
+    const userWonCup =
+      match.penaltiesResult?.winnerId === state.userClubId ||
+      (fixture.homeClubId === state.userClubId && match.homeScore > match.awayScore) ||
+      (fixture.awayClubId === state.userClubId && match.awayScore > match.homeScore);
+    const userLostCup =
+      match.penaltiesResult?.winnerId === oppClub.id ||
+      (fixture.homeClubId === state.userClubId && match.homeScore < match.awayScore) ||
+      (fixture.awayClubId === state.userClubId && match.awayScore < match.homeScore);
+    if (userWonCup)
+      meaning.push(
+        t(
+          `杯赛没有回头路：${userClub.shortName} 晋级下一轮，夺冠之路还活着。`,
+          `Cup football allows no second chances: ${displayClubName(userClub, true)} advance, and the road to the trophy stays alive.`
+        )
+      );
+    else if (userLostCup)
+      meaning.push(
+        t(
+          `${userClub.shortName} 的${fixture.competitionName}之旅就此结束，接下来只能把全部精力压回联赛。`,
+          `${displayClubName(userClub, true)}'s ${fixture.competitionName} run ends here; from now on, everything goes back into the league.`
+        )
+      );
+  } else if (
+    fixture.competitionType === 'ucl' ||
+    fixture.competitionType === 'uel' ||
+    fixture.competitionType === 'uecl'
+  ) {
+    const comp = state.european[fixture.competitionType];
+    if (comp && !fixture.tieId) {
+      const rows = sortStandings(Object.values(comp.standings));
+      const idx = rows.findIndex((r) => r.clubId === state.userClubId);
+      if (idx >= 0) {
+        meaning.push(
+          t(
+            `欧战联赛阶段，${userClub.shortName} 目前排在第 ${idx + 1}（${rows[idx].points} 分），每一分都在为淘汰赛席位与抽签顺位计价。`,
+            `In the European league phase, ${displayClubName(userClub, true)} sit ${idx + 1}th on ${rows[idx].points} points; every point prices into knockout qualification and seeding.`
+          )
+        );
+      }
+    }
+  }
+  const streak = streakLine(state, state.userClubId);
+  if (streak) meaning.push(streak);
+  const previousMeetings = state.fixtures
+    .filter(
+      (f) =>
+        f.played &&
+        f.id !== fixture.id &&
+        f.homeGoals !== undefined &&
+        ((f.homeClubId === fixture.homeClubId && f.awayClubId === fixture.awayClubId) ||
+          (f.homeClubId === fixture.awayClubId && f.awayClubId === fixture.homeClubId))
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
+  if (previousMeetings.length > 0) {
+    const last = previousMeetings[0];
+    meaning.push(
+      t(
+        `两队上一次交手是 ${last.date}，${shortOf(last.homeClubId)} ${last.homeGoals}-${last.awayGoals} ${shortOf(last.awayClubId)}；这一次的结果，是对那场账的回应。`,
+        `The previous meeting, on ${last.date}, finished ${shortOf(last.homeClubId)} ${last.homeGoals}-${last.awayGoals} ${shortOf(last.awayClubId)}; this result answers that account.`
+      )
+    );
+  }
+  const nextFx = state.fixtures
+    .filter(
+      (f) =>
+        !f.played &&
+        f.date > fixture.date &&
+        f.competitionType !== 'friendly' &&
+        (f.homeClubId === state.userClubId || f.awayClubId === state.userClubId)
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (nextFx) {
+    const nextOppId = nextFx.homeClubId === state.userClubId ? nextFx.awayClubId : nextFx.homeClubId;
+    meaning.push(
+      t(
+        `下一场是 ${nextFx.date} 对 ${shortOf(nextOppId)} 的${nextFx.competitionName}，这场暴露的问题和积累的信心，都会被带进那场比赛。`,
+        `Next comes ${shortOf(nextOppId)} in the ${nextFx.competitionName} on ${nextFx.date}; whatever this match exposed, and whatever confidence it built, travels into that one.`
+      )
+    );
+  }
+  if (meaning.length) paragraphs.push(meaning.join(''));
+  return paragraphs.filter((para) => para.trim().length > 0);
+}
+
+/** Injury / return context: cover at the position and fixtures affected. */
+function injuryContextLines(state: GameState, player: Player, daysOut: number): string[] {
+  const lines: string[] = [];
+  const cover = Object.values(state.players).filter(
+    (x) =>
+      x.clubId === state.userClubId &&
+      x.id !== player.id &&
+      !x.isYouth &&
+      x.position === player.position &&
+      x.injuryDays === 0
+  );
+  if (daysOut > 0) {
+    const missed = state.fixtures.filter(
+      (f) =>
+        !f.played &&
+        f.competitionType !== 'friendly' &&
+        f.date >= state.currentDate &&
+        f.date <= addDays(state.currentDate, daysOut) &&
+        (f.homeClubId === state.userClubId || f.awayClubId === state.userClubId)
+    );
+    if (missed.length > 0) {
+      const first = missed[0];
+      const oppId = first.homeClubId === state.userClubId ? first.awayClubId : first.homeClubId;
+      const oppShort = state.clubs[oppId] ? displayClubName(state.clubs[oppId], true) : '';
+      lines.push(
+        t(
+          `按这个周期，他将错过接下来 ${missed.length} 场比赛，包括 ${first.date} 对 ${state.clubs[oppId]?.shortName ?? ''} 的${first.competitionName}。`,
+          `On that timeline he misses the next ${missed.length} match(es), including ${oppShort} in the ${first.competitionName} on ${first.date}.`
+        )
+      );
+    }
+    if (cover.length === 0) {
+      lines.push(
+        t(
+          `棘手的是，该位置暂时没有其他健康的一线队球员顶上，教练组只能改位置或提拔梯队球员。`,
+          `The problem is cover: no other fit senior player plays his position, so the staff must reshuffle roles or promote from the academy.`
+        )
+      );
+    } else if (cover.length === 1) {
+      lines.push(
+        t(
+          `该位置只剩 ${cover[0].name} 一名健康的一线队球员，他的负荷需要一并管理。`,
+          `Only ${displayPlayerName(cover[0])} remains as fit senior cover there, and his load now needs managing too.`
+        )
+      );
+    }
+    if (player.seasonStats.appearances >= 10) {
+      lines.push(
+        t(
+          `他本赛季已出场 ${player.seasonStats.appearances} 次，定位「${player.squadStatus}」，这不是边缘人的缺阵，而是轮换骨架少了一块。`,
+          `With ${player.seasonStats.appearances} appearances this season as a ${displaySquadStatus(player.squadStatus, 'en')}, this is not a fringe absence — a piece of the rotation skeleton is missing.`
+        )
+      );
+    }
+  } else {
+    const nextFx = state.fixtures
+      .filter(
+        (f) =>
+          !f.played &&
+          f.date >= state.currentDate &&
+          f.competitionType !== 'friendly' &&
+          (f.homeClubId === state.userClubId || f.awayClubId === state.userClubId)
+      )
+      .sort((a, b) => a.date.localeCompare(b.date))[0];
+    if (nextFx) {
+      const oppId = nextFx.homeClubId === state.userClubId ? nextFx.awayClubId : nextFx.homeClubId;
+      lines.push(
+        t(
+          `他赶得上 ${nextFx.date} 对 ${state.clubs[oppId]?.shortName ?? ''} 的${nextFx.competitionName}，教练组在排兵布阵上多了一个真实选项。`,
+          `He is available for ${state.clubs[oppId] ? displayClubName(state.clubs[oppId], true) : ''} in the ${nextFx.competitionName} on ${nextFx.date}, giving the staff a real extra option.`
+        )
+      );
+    }
+    if (cover.length >= 2) {
+      lines.push(
+        t(
+          `不过该位置在他缺阵期间已有 ${cover.length} 名球员轮换站稳，首发位置需要重新竞争，而不是自动归还。`,
+          `That said, ${cover.length} players have rotated through his position in his absence; the starting spot must be won back, not simply returned.`
+        )
+      );
+    }
+  }
+  return lines;
+}
+
 export function applyMatchResult(
   state: GameState,
   fixture: Fixture,
@@ -299,7 +897,7 @@ export function applyMatchResult(
     fixture.penaltiesWinnerId = match.penaltiesResult.winnerId;
   }
 
-  const report = buildMatchReportData(match, state.clubs, state.players);
+  const report = buildMatchReportData(match, state.clubs, state.players, state.userClubId);
   fixture.statsSummary = report;
 
   const scorers: NonNullable<Fixture['goalScorers']> = [];
@@ -460,7 +1058,9 @@ export function applyMatchResult(
     clubId: string
   ) => {
     const club = state.clubs[clubId];
-    const mvpId = [...mps].sort((a, b) => b.rating - a.rating)[0]?.playerId;
+    // One Player of the Match per game, across both teams — the same
+    // pick the report and board briefing quote (pickMatchMvp).
+    const mvpId = pickMatchMvp(match)?.playerId;
     const bonuses = getClubStaffBonuses(state, clubId);
 
     for (const mp of mps) {
@@ -474,7 +1074,7 @@ export function applyMatchResult(
         p.seasonStats.shotsOnTarget =
           (p.seasonStats.shotsOnTarget ?? 0) + Math.max(mp.goals, Math.round(mp.shots * 0.4));
         p.seasonStats.keyPasses =
-          (p.seasonStats.keyPasses ?? 0) + mp.assists + (mp.position === 'MID' && Math.random() < 0.45 ? 1 : 0);
+          (p.seasonStats.keyPasses ?? 0) + mp.assists + (mp.position === 'MID' && rng() < 0.45 ? 1 : 0);
         p.seasonStats.xgSum = Number((p.seasonStats.xgSum + mp.xg).toFixed(2));
         p.seasonStats.tacklesWon += mp.tacklesWon;
         p.seasonStats.minutesPlayed += mp.subbedOut ? 65 : 90;
@@ -530,7 +1130,8 @@ export function applyMatchResult(
         if (mp.position === 'GK' && conceded === 0) p.careerTotals.cleanSheets += 1;
         if (mp.playerId === mvpId) p.careerTotals.motmCount += 1;
 
-        const minsThisMatch = mp.subbedOut ? 65 : 90;
+        const isStarter = club?.tactics.lineup.includes(p.id) ?? true;
+        const minsThisMatch = mp.subbedOut ? 65 : isStarter ? 90 : 25;
         p.recentMatchMinutes = [...(p.recentMatchMinutes ?? []), minsThisMatch].slice(-8);
 
         // Settle 25-appearance transfer add-on & per-goal contract bonus obligations
@@ -582,6 +1183,16 @@ export function applyMatchResult(
         p.injuryWeeks = Math.ceil(inj.days / 7);
         p.injuryType = inj.type;
         p.injurySeverity = inj.severity;
+        if (clubId === state.userClubId) {
+          recordWorldEvent(state, {
+            type: 'injury',
+            clubIds: [clubId],
+            playerIds: [p.id],
+            summary: `${p.name} injured, out ~${inj.days} days`,
+            importance: inj.days >= 28 ? 3 : inj.days >= 10 ? 2 : 1,
+            data: { days: inj.days }
+          });
+        }
         if (clubId === state.userClubId && inj.days >= 3) {
           addNews(
             state,
@@ -594,7 +1205,12 @@ export function applyMatchResult(
               `Medical staff confirmed ${displayPlayerName(p)} suffered a ${inj.typeEn} (${inj.labelEn}). He will undergo rehab and is expected to miss around ${inj.days} day(s).`
             ),
             'injury',
-            { senderName: t('运动医疗中心', 'Medical Department'), senderRole: t('医疗团队报告', 'Physio Report'), relatedPlayerIds: [p.id] }
+            {
+              senderName: t('运动医疗中心', 'Medical Department'),
+              senderRole: t('医疗团队报告', 'Physio Report'),
+              paragraphs: injuryContextLines(state, p, inj.days),
+              relatedPlayerIds: [p.id]
+            }
           );
         }
       }
@@ -615,10 +1231,30 @@ export function applyMatchResult(
   updateTeamPlayers(match.awayPlayers, match.homeScore, awayWon, homeWon, fixture.awayClubId);
 
   if (!isFriendly && (fixture.homeClubId === state.userClubId || fixture.awayClubId === state.userClubId)) {
-    const appearedIds = new Set([...match.homePlayers, ...match.awayPlayers].map((m) => m.playerId));
+    // Squad-status playing-time log: start / sub / bench-unused / not-in-squad
+    // are weighted differently per status (see squadStatusEngine). Injured or
+    // suspended players are not judged and get no entry.
+    const userClub = state.clubs[state.userClubId];
+    const appeared = new Map(
+      [...match.homePlayers, ...match.awayPlayers].map((m) => [m.playerId, m])
+    );
     for (const p of Object.values(state.players)) {
-      if (p.clubId === state.userClubId && !p.isYouth && p.injuryDays === 0 && !appearedIds.has(p.id)) {
-        p.recentMatchMinutes = [...(p.recentMatchMinutes ?? []), 0].slice(-8);
+      if (p.clubId !== state.userClubId || getSquadTier(p) !== 'first') continue;
+      const mp = appeared.get(p.id);
+      if (mp) {
+        const started = userClub.tactics.lineup.includes(p.id);
+        recordPlayingTime(p, {
+          kind: started ? 'start' : 'sub',
+          minutes: mp.subbedOut ? 65 : started ? 90 : 25
+        });
+      } else if (p.injuryDays === 0 && p.suspendedMatches === 0) {
+        if (!p.isYouth) {
+          p.recentMatchMinutes = [...(p.recentMatchMinutes ?? []), 0].slice(-8);
+        }
+        recordPlayingTime(p, {
+          kind: userClub.tactics.bench.includes(p.id) ? 'bench' : 'out',
+          minutes: 0
+        });
       }
     }
   }
@@ -630,47 +1266,9 @@ export function applyMatchResult(
     homeClub.tacticalFamiliarity = clamp(homeClub.tacticalFamiliarity + 0.6, 20, 100);
     homeClub.teamCohesion = clamp(homeClub.teamCohesion + (homeWon ? 0.8 : 0.3), 20, 100);
     if (!isFriendly) {
-      const leagueRow = state.standings[homeClub.leagueId]?.[homeClub.id];
-      const recentWins = (leagueRow?.form ?? []).filter((f) => f === 'W').length;
-      const attendanceRate = clamp(
-        0.65 +
-          (homeClub.reputation - 55) * 0.005 +
-          (awayClub.reputation - 60) * 0.003 +
-          recentWins * 0.025 +
-          (fixture.competitionType === 'ucl' ? 0.12 : 0),
-        0.65,
-        1.0
-      );
-      const ticketPrice = state.leagues[homeClub.leagueId]?.tier === 1 ? 38 : 22;
-      const capFactor = Math.max(10_000, Math.round(homeClub.stadiumCapacity * attendanceRate)) * ticketPrice;
-      const mult =
-        fixture.competitionType === 'ucl'
-          ? 1.55
-          : fixture.competitionType === 'uel'
-            ? 1.25
-            : fixture.competitionType === 'cup'
-              ? 1.15
-              : 1.0;
-      const ticketIncome =
-        Math.round(((capFactor + homeClub.facilities.stadiumLevel * 220_000) * mult) / 10_000) *
-        10_000;
-      homeClub.balance += ticketIncome;
-      if (homeClub.id === state.userClubId) {
-        const attRaw = Math.round(homeClub.stadiumCapacity * attendanceRate);
-        const attCount = attRaw.toLocaleString(isEnglish() ? 'en-US' : 'zh-CN');
-        homeClub.financeHistory.unshift({
-          id: uid('fin'),
-          date: state.currentDate,
-          season: state.season,
-          category: 'matchday',
-          description: t(
-            `${homeClub.stadiumName} 主场门票 (${awayClub.shortName} · 上座 ${attCount}人)`,
-            `Gate receipts: ${displayStadium(homeClub.stadiumName, getLanguage())} vs ${displayClubName(awayClub, true)} (${attCount} att.)`
-          ),
-          amount: ticketIncome
-        });
-        homeClub.financeHistory = homeClub.financeHistory.slice(0, 60);
-      }
+      // REQ-H3: tiered gate + catering/retail settled per match with a
+      // traceable breakdown (replaces the old flat-price estimate).
+      settleMatchdayFinance(state, fixture, homeWon, awayWon);
     }
   }
   if (awayClub) {
@@ -713,8 +1311,8 @@ export function applyMatchResult(
         state.manager.draws += 1;
         grantManagerXP(state, 14);
       }
-      userClub.boardConfidence = clamp(userClub.boardConfidence + (userWon ? 3 : userLost ? -4 : 0), 10, 100);
-      evaluateBoardJobSecurity(state);
+      // REQ-B3: board confidence + fan satisfaction are applied in the
+      // ledger block below, once the streak (incl. this result) is known.
     } else {
       grantManagerXP(state, 8);
     }
@@ -722,23 +1320,19 @@ export function applyMatchResult(
     const homeShortEn = displayClubName(homeClub, true);
     const awayShortEn = displayClubName(awayClub, true);
     const homeEn = displayClubName(homeClub);
+    const awayEn = displayClubName(awayClub);
     const compEn = displayLeague(fixture.competitionName, getLanguage());
     const stadiumEn = displayStadium(homeClub.stadiumName, getLanguage());
 
     const scorerSummary =
       scorers.length > 0
         ? t(
-            `进球球员：${scorers.map((s) => `${s.playerName}(${s.minute}')`).join('、')}`,
-            `Scorers: ${scorers.map((s) => `${displayPlayerName(state.players[s.playerId] ?? { name: s.playerName })} (${s.minute}')`).join(', ')}`
+            `进球球员：${[...scorers].sort((a, b) => a.minute - b.minute).map((s) => `${s.playerName}(${s.minute}')`).join('、')}`,
+            `Scorers: ${[...scorers].sort((a, b) => a.minute - b.minute).map((s) => `${displayPlayerName(state.players[s.playerId] ?? { name: s.playerName })} (${s.minute}')`).join(', ')}`
           )
-        : t(
-            '本场比赛双方门将表现出色，均未能攻破十指关。',
-            'Both goalkeepers stood tall as neither side could break the deadlock.'
-          );
+        : t('', '');
 
-    const mvp = [...(isUserHome ? match.homePlayers : match.awayPlayers)].sort(
-      (a, b) => b.rating - a.rating
-    )[0];
+    const mvp = pickMatchMvp(match);
     const mvpPlayer = mvp ? state.players[mvp.playerId] : undefined;
 
     addNews(
@@ -748,45 +1342,97 @@ export function applyMatchResult(
         `Match Report: ${homeShortEn} ${match.homeScore}-${match.awayScore} ${awayShortEn}`
       ),
       t(
-        `${fixture.competitionName} 在${homeClub.stadiumName}落下帷幕，${homeClub.name} ${
-          userWon === isUserHome ? '全取胜利' : userLost === isUserHome ? '遗憾告负' : '握手言和'
-        }。`,
-        `${compEn} full-time at ${stadiumEn}: ${homeEn} ${
-          userWon === isUserHome ? 'claim all three points' : userLost === isUserHome ? 'suffer a defeat' : 'share the spoils'
-        }.`
+        `${fixture.competitionName}，${homeClub.name} ${match.homeScore}-${match.awayScore} ${
+          match.homeScore > match.awayScore ? '击败' : match.homeScore < match.awayScore ? '不敌' : '战平'
+        }${awayClub.name}（${homeClub.stadiumName}）。${scorerSummary ? `${scorerSummary}。` : ''}`,
+        `${compEn} at ${stadiumEn}: ${homeEn} ${
+          match.homeScore > match.awayScore
+            ? `beat ${awayEn}`
+            : match.homeScore < match.awayScore
+              ? `lost to ${awayEn}`
+              : `drew with ${awayEn}`
+        } ${match.homeScore}-${match.awayScore}.${scorerSummary ? ` ${scorerSummary}.` : ''}`
       ),
       'match',
       {
         subtitle: t(
-          `${fixture.competitionName} · ${formatChineseDate(state.currentDate)} · ${report.matchToneLabel ?? ''}`,
+          `${fixture.competitionName} · ${formatChineseDate(state.currentDate)}`,
           `${compEn} · ${formatDateLocalized(state.currentDate, getLanguage())}`
         ),
         senderName: t('BBC Sport 战地记者', 'BBC Sport Correspondent'),
         senderRole: t('赛后技术与战术复盘报告', 'Post-Match Tactical Report'),
-        paragraphs: [
-          scorerSummary,
-          ...(isEnglish() ? [] : report.narrativeSummary),
-          mvp
-            ? t(
-                `我方全场最佳球员：${mvp.name}（赛后评分 ${mvp.rating.toFixed(1)}）。`,
-                `Our Player of the Match: ${mvpPlayer ? displayPlayerName(mvpPlayer) : mvp.name} (rating ${mvp.rating.toFixed(1)}).`
-              )
-            : ''
-        ].filter(Boolean),
-        quote: userWon
-          ? t(
-              `“这是属于团队战术纪律的胜利，我们的战术熟练度正稳步攀升！”`,
-              `"This win belongs to our tactical discipline—our understanding of the system is growing every week!"`
-            )
-          : t(
-              `“我们需要从比赛中总结防守站位与攻防转换细节，在接下来的训练日迅速调整。”`,
-              `"We need to review our defensive shape and transitions and respond sharply on the training pitch."`
-            ),
+        paragraphs: buildMatchReportParagraphs(state, fixture, match, report, scorers, mvp),
         relatedClubIds: [homeClub.id, awayClub.id],
         relatedFixtureId: fixture.id,
         matchReport: report
       }
     );
+
+    // v3.0 REQ-A1/B2: record the match in the world ledger, then publish a
+    // stance-bearing reaction that references concrete facts (score, MVP,
+    // clean sheet, late winner, streak) so the match leaves a trace.
+    {
+      const oppClub = isUserHome ? awayClub : homeClub;
+      const userGoals = isUserHome ? match.homeScore : match.awayScore;
+      const oppGoals = isUserHome ? match.awayScore : match.homeScore;
+      const result = userWon ? 'W' : userLost ? 'L' : 'D';
+      const isDerby = areArchRivals(state.clubs, userClub.id, oppClub.id);
+      recordWorldEvent(state, {
+        type: 'match',
+        clubIds: [homeClub.id, awayClub.id],
+        playerIds: mvp ? [mvp.playerId] : [],
+        summary: `${homeClub.shortName} ${match.homeScore}-${match.awayScore} ${awayClub.shortName} (${fixture.competitionName})`,
+        importance: isDerby || fixture.competitionType === 'cup' ? 3 : isFriendly ? 1 : 2,
+        data: {
+          forClubId: userClub.id,
+          resultFor: result,
+          userGoals,
+          oppGoals,
+          competitionType: fixture.competitionType,
+          derby: isDerby,
+          mvpRating: mvp ? Number(mvp.rating.toFixed(1)) : 0
+        }
+      });
+      // REQ-B3: fans and board remember the run, not just the result.
+      applyResultMemory(state, { result, isDerby, isFriendly });
+      if (!isFriendly) evaluateBoardJobSecurity(state);
+      const lateWinner =
+        result === 'W' &&
+        scorers.some((s) => s.clubId === userClub.id && s.minute >= 85);
+      const reaction = buildPostMatchReaction(state, {
+        userClubName: userClub.name,
+        userClubShort: userClub.shortName,
+        oppShort: oppClub.shortName,
+        competitionName: fixture.competitionName,
+        userGoals,
+        oppGoals,
+        result,
+        isFriendly,
+        isDerby,
+        isCup: fixture.competitionType === 'cup',
+        mvpName: mvpPlayer ? displayPlayerName(mvpPlayer) : mvp?.name,
+        mvpRating: mvp?.rating,
+        cleanSheet: oppGoals === 0,
+        lateWinner
+      });
+      addNews(state, reaction.title, reaction.body, 'match', {
+        senderName: reaction.senderName,
+        senderRole: reaction.senderRole,
+        tier: 'notable',
+        dedupKey: `postmatch-reaction:${fixture.id}`,
+        relatedClubIds: [homeClub.id, awayClub.id],
+        relatedFixtureId: fixture.id
+      });
+      // Keep report + reaction at the top of the inbox: advancing the day
+      // generates routine dispatches that must not bury the match trace.
+      const matchNews = state.news.filter((n) => n.relatedFixtureId === fixture.id);
+      if (matchNews.length > 0) {
+        state.news = [
+          ...matchNews,
+          ...state.news.filter((n) => n.relatedFixtureId !== fixture.id)
+        ];
+      }
+    }
 
     // Independent Post-Match Press Conference queued after user match (Req #8!)
     state.pendingPressConferences ??= [];
@@ -804,69 +1450,87 @@ export function applyMatchResult(
   checkManagerMilestones(state);
 }
 
-function maybeProgressDomesticCupsOnDate(state: GameState): void {
-  const cupDates = getCupDates(state.season);
-  const roundIdx = cupDates.indexOf(state.currentDate);
-  if (roundIdx === -1) return;
-
-  const currentRound = roundIdx + 1;
-  const cupIds = new Set(
-    state.fixtures
-      .filter((f) => f.competitionType === 'cup' && f.round === currentRound)
-      .map((f) => f.competitionId)
+/** Pool of tier-1/2 clubs for a cup (main cups by config, EFL by leagues). */
+function cupPoolClubIds(state: GameState, cupId: string): string[] {
+  if (cupId === 'cup_eng_lg') {
+    return ['premier_league', 'championship'].flatMap(
+      (id) => state.leagues[id]?.clubIds ?? []
+    );
+  }
+  return LEAGUE_CONFIGS.filter((l) => l.cupId === cupId).flatMap(
+    (l) => state.leagues[l.id]?.clubIds ?? []
   );
+}
 
-  for (const cupId of cupIds) {
+function isUserCup(state: GameState, cupId: string): boolean {
+  const userLeagueId = state.clubs[state.userClubId]?.leagueId;
+  const mainCup = LEAGUE_CONFIGS.find((l) => l.id === userLeagueId)?.cupId;
+  return cupId === mainCup || (cupId === 'cup_eng_lg' && cupPoolClubIds(state, cupId).includes(state.userClubId));
+}
+
+/**
+ * Calendar-driven cup progression: when a stage's real match date has
+ * been played, the next stage's draw is created with its real draw date
+ * (after this round, before the next match). The player's cups get an
+ * interactive draw; other cups' fixtures are generated directly so
+ * foreign draws never nag. Cups without a calendar (Taça da Liga
+ * opening round) do not progress here.
+ */
+function maybeProgressDomesticCupsOnDate(state: GameState): void {
+  for (const cupId of Object.keys(CUP_CALENDARS)) {
+    const calendar = getCupCalendar(cupId, state.season);
+    if (!calendar) continue;
+    const stageIdx = calendar.findIndex((st) => st.matchDate === state.currentDate);
+    if (stageIdx === -1) continue;
+    const currentRound = stageIdx + 1;
     const roundFixtures = state.fixtures.filter(
-      (f) => f.competitionId === cupId && f.round === currentRound
+      (f) => f.competitionId === cupId && f.round === currentRound && f.date === state.currentDate
     );
     if (roundFixtures.length === 0 || roundFixtures.some((f) => !f.played)) continue;
 
     const cfg = LEAGUE_CONFIGS.find((l) => l.cupId === cupId);
-    const cupName = cfg?.cupName ?? '国内杯赛';
+    const cupName = CUP_CALENDARS[cupId].nameZh;
     const winners = roundFixtures.map((f) => {
       if ((f.homeGoals ?? 0) > (f.awayGoals ?? 0)) return f.homeClubId;
       if ((f.awayGoals ?? 0) > (f.homeGoals ?? 0)) return f.awayClubId;
       return f.penaltiesWinnerId ?? f.homeClubId;
     });
 
-    if (currentRound < 5 && winners.length >= 2) {
-      const nextRound = currentRound + 1;
-      const nextMatchDate = getCupDates(state.season)[currentRound] ?? addDays(state.currentDate, 28);
-      const draw = createDomesticCupDraw(state, {
-        cupId,
-        cupName,
-        country: cfg?.country ?? '欧洲',
-        round: nextRound,
-        teams: winners,
-        matchDate: nextMatchDate
-      });
-      const userLeagueCup = LEAGUE_CONFIGS.find((l) => l.id === state.clubs[state.userClubId]?.leagueId)?.cupId;
-      if (winners.includes(state.userClubId) || cupId === userLeagueCup) {
-        const cupNameEn = displayLeague({ id: cupId, name: cupName }, getLanguage());
-        addNews(
-          state,
-          t(
-            `🎱 ${cupName} ${draw.roundName} 抽签仪式开启！`,
-            `🎱 ${cupNameEn} Round ${nextRound} Draw Is Live!`
-          ),
-          t(
-            `${cupName} 上轮战罢，${winners.length} 支晋级球队已进入抽签池。主教练可立即前往「赛事 → 国内杯赛」主持现场抽签，决定 ${draw.roundName} 上下半区对阵！`,
-            `${winners.length} advancing clubs are in the pot for the next round of the ${cupNameEn}. Head to Competitions → Domestic Cup to run the live draw!`
-          ),
-          'match',
-          {
-            senderName: t(`${cupName}组委会`, `${cupNameEn} Committee`),
-            senderRole: t('杯赛抽签官', 'Draw Official'),
-            importance: 'breaking',
-            relatedClubIds: winners.includes(state.userClubId) ? [state.userClubId] : [],
-            actionTab: 'competitions',
-            actionSubTab: 'cup',
-            actionLabel: t('进入杯赛抽签大厅', 'Open Cup Draw Hall')
-          }
+    if (currentRound < calendar.length && winners.length >= 1) {
+      // Entry-stage winners are joined by the bye clubs into the
+      // 32-team second stage.
+      let teams = winners;
+      if (currentRound === 1) {
+        const prevDraw = state.domesticCupDraws?.[cupId];
+        const participants = new Set(
+          roundFixtures.flatMap((f) => [f.homeClubId, f.awayClubId])
+        );
+        const byes =
+          prevDraw?.byeTeamIds ??
+          cupPoolClubIds(state, cupId).filter((id) => !participants.has(id));
+        teams = [...winners, ...byes];
+      }
+      if (teams.length < 2) continue;
+      if (isUserCup(state, cupId)) {
+        createDomesticCupDraw(state, {
+          cupId,
+          cupName,
+          country: cfg?.country ?? CUP_CALENDARS[cupId].countryZh,
+          round: currentRound + 1,
+          teams
+        });
+      } else {
+        state.fixtures.push(
+          ...generateNextDomesticCupRoundFixtures(
+            cupId,
+            cupName,
+            teams,
+            currentRound + 1,
+            state.season
+          )
         );
       }
-    } else if (currentRound === 5 && winners[0]) {
+    } else if (currentRound === calendar.length && winners[0]) {
       const champ = state.clubs[winners[0]];
       if (champ) {
         champ.balance += 5_000_000;
@@ -889,6 +1553,39 @@ function maybeProgressDomesticCupsOnDate(state: GameState): void {
         );
       }
     }
+  }
+}
+
+/** Announce a cup draw on its real draw date (not before, not at seeding). */
+function maybeAnnounceCupDrawDay(state: GameState): void {
+  for (const draw of Object.values(state.domesticCupDraws ?? {})) {
+    if (draw.completed) continue;
+    if (cupDrawDate(draw, state.season) !== state.currentDate) continue;
+    const cupNameEn = displayLeague({ id: draw.cupId, name: draw.cupName }, getLanguage());
+    const stage = getCupCalendar(draw.cupId, state.season)?.[draw.round - 1];
+    const roundEn = stage?.nameEn ?? draw.roundName;
+    addNews(
+      state,
+      t(
+        `🎱 ${draw.cupName} ${draw.roundName} 抽签今日进行！`,
+        `🎱 ${cupNameEn} ${roundEn} Draw Takes Place Today!`
+      ),
+      t(
+        `${draw.cupName} ${draw.roundName} 抽签仪式今日开启，比赛将于 ${draw.matchDate} 进行。主教练可前往「赛事 → 杯赛/日程」主持现场抽签。`,
+        `The ${cupNameEn} ${roundEn} draw is held today, with ties played on ${draw.matchDate}. Head to Competitions → Cups to run the live draw.`
+      ),
+      'match',
+      {
+        senderName: t(`${draw.cupName}组委会`, `${cupNameEn} Committee`),
+        senderRole: t('杯赛抽签官', 'Draw Official'),
+        importance: 'breaking',
+        relatedClubIds: [state.userClubId],
+        dedupKey: `cup-draw:${draw.cupId}:${draw.round}`,
+        actionTab: 'competitions',
+        actionSubTab: 'cup',
+        actionLabel: t('进入杯赛抽签大厅', 'Open Cup Draw Hall')
+      }
+    );
   }
 }
 
@@ -1002,7 +1699,7 @@ function applyDailyClubTrainingAndGrowth(
   for (const p of clubPlayers) {
     if (p.injuryDays > 0) {
       const bonusHealChance = bonuses.recoverySpeedBonus + (medicalFundBonus > 0 ? 0.15 : 0);
-      const fastHealed = bonusHealChance > 0 && Math.random() < bonusHealChance;
+      const fastHealed = bonusHealChance > 0 && rng() < bonusHealChance;
       const step = fastHealed ? 2 : 1;
       if (isUser && fastHealed && club.budgetPools && club.budgetPools.medicalFund >= 12_000) {
         club.budgetPools.medicalFund = Math.max(0, club.budgetPools.medicalFund - 12_000);
@@ -1017,11 +1714,15 @@ function applyDailyClubTrainingAndGrowth(
           addNews(
             state,
             t(`医疗团队放行：${p.name} 伤愈复出`, `Medical Clearance: ${displayPlayerName(p)} Returns to Training`),
-            t(`${p.name} 已恢复全面合练。`, `${displayPlayerName(p)} has resumed full first-team training.`),
+            t(
+              `${p.name} 已恢复全面合练，医疗组正式放行。`,
+              `${displayPlayerName(p)} has resumed full first-team training and been cleared by the medical staff.`
+            ),
             'injury',
             {
               senderName: t('运动医疗中心', 'Medical Department'),
               senderRole: t('医疗中心', 'Physio Team'),
+              paragraphs: injuryContextLines(state, p, 0),
               relatedPlayerIds: [p.id]
             }
           );
@@ -1039,7 +1740,7 @@ function applyDailyClubTrainingAndGrowth(
       (p.age >= 32 ? 1.25 : 1.0) *
       (p.medicalLightLoadUntil && p.medicalLightLoadUntil >= state.currentDate ? 0.35 : 1.0);
 
-    if (Math.random() < Math.max(0.00012, playerRisk)) {
+    if (rng() < Math.max(0.00012, playerRisk)) {
       const inj = rollGradedInjury(bonuses.injuryReduction, intensity === 'intense');
       p.injuryDays = inj.days;
       p.injuryWeeks = Math.ceil(inj.days / 7);
@@ -1060,6 +1761,7 @@ function applyDailyClubTrainingAndGrowth(
           {
             senderName: t('运动医疗中心', 'Medical Department'),
             senderRole: t('医疗团队', 'Physio Team'),
+            paragraphs: injuryContextLines(state, p, inj.days),
             relatedPlayerIds: [p.id]
           }
         );
@@ -1196,7 +1898,7 @@ function applyDailyClubTrainingAndGrowth(
       p.seasonStats.appearances >= 10 &&
       p.seasonStats.ratingCount > 0 &&
       p.seasonStats.ratingSum / p.seasonStats.ratingCount >= 7.15 &&
-      Math.random() < 0.004
+      rng() < 0.004
     ) {
       const boost = randInt(3, 6);
       p.pa = clamp(p.pa + boost, p.ca, 200);
@@ -1252,13 +1954,27 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
       league?.tier === 2 && club.pastRankHistory?.[club.pastRankHistory.length - 1]?.tier === 1;
     const broadcastIncome =
       Math.round((tvBase + club.reputation * 5_500 + (isParachute ? 650_000 : 0)) / 1000) * 1000;
+    // REQ-H4 audit: unscaled sponsor base let every club accumulate
+    // ~€50M/yr regardless of league. Scale by league commercial level.
+    const sponsorLeagueMult =
+      league?.id === 'premier_league'
+        ? 1
+        : league?.id === 'la_liga' || league?.id === 'bundesliga'
+          ? 0.72
+          : league?.id === 'serie_a' || league?.id === 'ligue_1'
+            ? 0.6
+            : league?.tier === 1
+              ? 0.34
+              : league?.tier === 2
+                ? 0.13
+                : 0.28;
     const sponsorBase =
       club.sponsorships && club.sponsorships.length > 0
         ? club.sponsorships.reduce((s, d) => s + d.weeklyIncome, 0)
-        : Math.round((club.reputation * 12_000) / 1000) * 1000;
+        : Math.round((club.reputation * 12_000 * sponsorLeagueMult) / 1000) * 1000;
     const sponsorIncome = sponsorBase + broadcastIncome;
     const comRev = computeWeeklyCommercialRevenue(club);
-    const totalWeeklyIncome = sponsorIncome + comRev.ticketIncome + comRev.merchIncome;
+    const totalWeeklyIncome = sponsorIncome + comRev.merchIncome; // gate settled per match (REQ-H3)
     const youthMaint =
       league?.tier === 1
         ? club.facilities.youthLevel * club.facilities.youthLevel * 10_000
@@ -1266,7 +1982,11 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
     const maintenanceCost =
       club.facilities.stadiumLevel * 28_000 +
       club.facilities.trainingLevel * 18_000 +
-      youthMaint;
+      youthMaint +
+      // REQ-H4: matchday/operations overhead scales with the business,
+      // so rich clubs cannot compound cash forever.
+      Math.round(totalWeeklyIncome * 0.24) +
+      Math.round(club.stadiumCapacity * 1.6);
     club.balance += totalWeeklyIncome - totalWages - maintenanceCost;
 
     if (club.id === state.userClubId) {
@@ -1284,8 +2004,8 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         season: state.season,
         category: 'sponsor',
         description: t(
-          `周度营收：转播 ${formatMoney(broadcastIncome)} + 赞助 ${formatMoney(sponsorBase)} + 门票 ${formatMoney(comRev.ticketIncome)} + 周边 ${formatMoney(comRev.merchIncome)}`,
-          `Weekly revenue: TV ${formatMoney(broadcastIncome)} + Sponsors ${formatMoney(sponsorBase)} + Tickets ${formatMoney(comRev.ticketIncome)} + Merch ${formatMoney(comRev.merchIncome)}`
+          `周度营收：转播 ${formatMoney(broadcastIncome)} + 赞助 ${formatMoney(sponsorBase)} + 周边 ${formatMoney(comRev.merchIncome)}（门票按比赛日逐场结算）`,
+          `Weekly revenue: TV ${formatMoney(broadcastIncome)} + Sponsors ${formatMoney(sponsorBase)} + Merch ${formatMoney(comRev.merchIncome)} (gate settled per match)`
         ),
         amount: totalWeeklyIncome
       });
@@ -1301,7 +2021,7 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         amount: -(totalWages + maintenanceCost)
       });
       if (club.financeHistory.length > 120) {
-        club.financeHistory.length = 120;
+        club.financeHistory.length = 400;
       }
 
       // Replenish operational funds proportionally to league commercial scale & facility level
@@ -1367,76 +2087,113 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         }
       }
 
-      // Playing-time unhappiness & promise resolution
+      // Playing-time satisfaction vs squad-status expectation (FM agreed
+      // playing time): weighted start/sub/bench/out involvement share over a
+      // rolling window; discontent accumulates only below the status floor,
+      // so backups/rotation satisfied with occasional minutes do not complain,
+      // while a benched star escalates to a transfer request.
       for (const p of clubPlayers) {
-        if (p.isYouth || p.injuryDays > 0) continue;
-        const minsList = p.recentMatchMinutes ?? [];
-        if (minsList.length >= 6) {
-          const avgMins = minsList.reduce((a, b) => a + b, 0) / minsList.length;
-          const wantsMore =
-            (p.squadStatus === '核心主力' && avgMins < 45) ||
-            (p.squadStatus === '重要轮换' && avgMins < 25);
-          if (wantsMore && !p.unhappiness) {
-            p.unhappiness = {
-              reason: t(
-                `近几轮平均仅出战 ${Math.round(avgMins)} 分钟，与「${p.squadStatus}」定位严重不符`,
-                `Averaging only ${Math.round(avgMins)} mins/match recently, below expected squad role.`
-              ),
-              sinceDate: state.currentDate,
-              severity: 1
-            };
-            p.morale = clamp(p.morale - 6, 15, 100);
-            addNews(
-              state,
-              t(
-                `更衣室不满预警：${p.name} 对出场时间表达失望`,
-                `Squad Concern: ${displayPlayerName(p)} Unhappy With Playing Time`
-              ),
-              t(
-                `${p.name} 的经纪团队向教练组反映近期出场率过低，若后续仍无明显改善，球员可能提出转会离队申请。`,
-                `${displayPlayerName(p)}'s agent raised concerns about his lack of minutes. Without improvement, he may submit a transfer request.`
-              ),
-              'staff',
-              {
-                senderName: t(`${club.shortName} 更衣室沟通报告`, `${displayClubName(club, true)} Squad Report`),
-                senderRole: t('助理教练', 'Assistant Manager'),
-                relatedClubIds: [club.id],
-                relatedPlayerIds: [p.id],
-                actionTab: 'tactics',
-                actionSubTab: 'squad',
-                actionLabel: t('查看球员状态与沟通', 'Check Squad & Speak to Player')
-              }
-            );
-          } else if (!wantsMore && avgMins >= 58 && p.unhappiness) {
-            p.unhappiness = undefined;
-            p.playingTimePromise = undefined;
-            p.morale = clamp(p.morale + 7, 15, 100);
-          }
+        const event = evaluatePlayingTime(p, state.currentDate);
+        if (!event) continue;
+        void event.share;
+        void event.floorShare;
+        if (event.type === 'resolved') {
+          addNews(
+            state,
+            t(
+              `更衣室缓和：${displayPlayerName(p, 'zh')} 对近期出场安排表示满意`,
+              `Dressing Room Settled: ${displayPlayerName(p)} Content With Playing Time`
+            ),
+            t(
+              `随着出场机会回升（近 ${event.summary.matches} 个比赛日首发 ${event.summary.starts} 次、替补出场 ${event.summary.subApps} 次），${displayPlayerName(p, 'zh')} 已撤回此前的不满，专注于球队比赛。定位「${p.squadStatus}」与实际出场重新对上了，这场风波暂时平息。`,
+              `With minutes restored (${event.summary.starts} starts and ${event.summary.subApps} substitute appearances in the last ${event.summary.matches} matchdays), ${displayPlayerName(p)} has withdrawn his complaint. His "${displaySquadStatus(p.squadStatus, 'en')}" role and his actual playing time match again, for now.`
+            ),
+            'staff',
+            {
+              senderName: t(`${displayClubName(club, true, 'zh')} 更衣室沟通报告`, `${displayClubName(club, true)} Squad Report`),
+              senderRole: t('助理教练', 'Assistant Manager'),
+              relatedClubIds: [club.id],
+              relatedPlayerIds: [p.id],
+              dedupKey: `playing-time-resolved:${p.id}`
+            }
+          );
+          continue;
         }
+        if (p.unhappiness && !p.unhappiness.reason) {
+          p.unhappiness.reason = t(
+            `近 ${event.summary.matches} 个比赛日首发 ${event.summary.starts} 次、替补出场 ${event.summary.subApps} 次、未用替补 ${event.summary.benchUnused} 次、未进名单 ${event.summary.notInSquad} 次，与「${p.squadStatus}」定位不符`,
+            `In the last ${event.summary.matches} matchdays: ${event.summary.starts} starts, ${event.summary.subApps} sub apps, ${event.summary.benchUnused} unused, ${event.summary.notInSquad} omitted — short of a ${displaySquadStatus(p.squadStatus, 'en')} role.`
+          );
+        }
+        const isTransferRequest = event.type === 'transfer_request';
+        addNews(
+          state,
+          isTransferRequest
+            ? t(
+                `转会申请：${displayPlayerName(p, 'zh')} 要求离队寻求出场机会`,
+                `Transfer Request: ${displayPlayerName(p)} Asks to Leave for Playing Time`
+              )
+            : t(
+                `经纪人来电：${displayPlayerName(p, 'zh')} 对出场时间表达不满`,
+                `Agent Call: ${displayPlayerName(p)} Unhappy With Playing Time`
+              ),
+          t(
+            `${displayPlayerName(p, 'zh')} 的经纪团队致电教练组：球员定位为「${p.squadStatus}」，但近 ${event.summary.matches} 个比赛日只首发 ${event.summary.starts} 次、替补出场 ${event.summary.subApps} 次，还有 ${event.summary.benchUnused} 次坐满替补席、${event.summary.notInSquad} 次没进名单。定位写在合同里，出场却没有跟上，这是矛盾的根源。${
+              isTransferRequest
+                ? '球员已正式提交转会申请并被挂牌，除非出场安排立即改善，否则希望冬窗/夏窗离队。'
+                : event.type === 'escalation'
+                  ? '不满正在升级，若出场仍无改善，球员可能提出转会申请。'
+                  : '若后续出场仍无明显改善，不满将进一步累积。'
+            }`,
+            `${displayPlayerName(p)}'s agent called the coaching staff: as a ${displaySquadStatus(p.squadStatus, 'en')}, his last ${event.summary.matches} matchdays brought only ${event.summary.starts} starts and ${event.summary.subApps} substitute appearances, with ${event.summary.benchUnused} unused bench days and ${event.summary.notInSquad} omissions. The role is written into his deal; the minutes have not followed. ${
+              isTransferRequest
+                ? 'He has submitted a transfer request and been listed; only an immediate change in playing time will keep him.'
+                : event.type === 'escalation'
+                  ? 'Frustration is escalating and may become a transfer request.'
+                  : 'Without improvement, discontent will keep building.'
+            }`
+          ),
+          'staff',
+          {
+            senderName: t(`${displayPlayerName(p, 'zh')} 经纪团队`, `${displayPlayerName(p)}'s Agent`),
+            senderRole: t('出场时间沟通', 'Playing-Time Talks'),
+            importance: isTransferRequest ? 'breaking' : 'normal',
+            relatedClubIds: [club.id],
+            relatedPlayerIds: [p.id],
+            paragraphs: (() => {
+              const lines: string[] = [];
+              const rivals = clubPlayers
+                .filter((x) => x.id !== p.id && x.position === p.position && !x.isYouth)
+                .sort((a, b) => b.seasonStats.appearances - a.seasonStats.appearances);
+              if (rivals[0] && rivals[0].seasonStats.appearances > p.seasonStats.appearances) {
+                lines.push(
+                  t(
+                    `挡在他前面的是 ${rivals[0].name}：同位置本季已出场 ${rivals[0].seasonStats.appearances} 次，而他只有 ${p.seasonStats.appearances} 次。给他机会，意味着要从队友那里匀出场时间。`,
+                    `Ahead of him is ${displayPlayerName(rivals[0])}: ${rivals[0].seasonStats.appearances} appearances this season in the same position, against his ${p.seasonStats.appearances}. Giving him minutes means taking them from a teammate.`
+                  )
+                );
+              }
+              if (p.contractEndSeason <= state.season + 1) {
+                lines.push(
+                  t(
+                    `他的合同 ${p.contractEndSeason} 年到期，出场问题拖得越久，续约和出售的筹码就越少。`,
+                    `His contract runs to ${p.contractEndSeason}; the longer the minutes issue drags on, the less leverage remains for a renewal or a sale.`
+                  )
+                );
+              }
+              return lines;
+            })(),
+            actionTab: 'tactics',
+            actionSubTab: 'squad',
+            actionLabel: t('查看球员状态与沟通', 'Check Squad & Speak to Player'),
+            dedupKey: `playing-time:${p.id}:${event.type}:${event.severity}`
+          }
+        );
       }
 
-      club.financeHistory.unshift(
-        {
-          id: uid('fin'),
-          date: state.currentDate,
-          season: state.season,
-          category: 'sponsor',
-          description: t(
-            `商业赞助与联赛转播分成${isParachute ? '(含降级保护)' : ''}`,
-            `Sponsorship & TV broadcast share${isParachute ? ' (incl. parachute)' : ''}`
-          ),
-          amount: sponsorIncome
-        },
-        {
-          id: uid('fin'),
-          date: state.currentDate,
-          season: state.season,
-          category: 'wages',
-          description: t(`周薪支出与基地维护费`, `Weekly wages & facility upkeep`),
-          amount: -(totalWages + maintenanceCost)
-        }
-      );
-      club.financeHistory = club.financeHistory.slice(0, 60);
+      // v3.0 REQ-C1: weekly P&L is already recorded above with full
+      // breakdown; do not double-book a second summary pair here or the
+      // ledger stops reconciling with the balance.
     }
   }
 
@@ -1444,7 +2201,7 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
   if (state.transferWindowOpen) {
     refreshAgentPitches(state);
   }
-  if (state.transferWindowOpen && Math.random() < 0.35) {
+  if (state.transferWindowOpen && rng() < 0.35) {
     const userPlayers = (playersByClub[state.userClubId] ?? []).filter((p) => !p.isYouth);
     const transferTargets = userPlayers.filter((p) => p.transferListed || p.ca >= 145);
     if (transferTargets.length > 0) {
@@ -1457,7 +2214,7 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
       );
       if (buyers.length > 0) {
         const buyer = buyers[randInt(0, buyers.length - 1)];
-        const fee = Math.round((target.marketValue * (0.95 + Math.random() * 0.3)) / 50_000) * 50_000;
+        const fee = Math.round((target.marketValue * (0.95 + rng() * 0.3)) / 50_000) * 50_000;
         state.transferOffers.unshift({
           id: uid('offer'),
           kind: 'transfer',
@@ -1483,6 +2240,21 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
           {
             senderName: t(`${buyer.shortName} 体育总监`, `${displayClubName(buyer, true)} Sporting Director`),
             senderRole: t('正式转会函', 'Formal Offer'),
+            paragraphs: [
+              t(
+                fee >= target.marketValue * 1.15
+                  ? `报价高于估值约 ${Math.round((fee / Math.max(1, target.marketValue) - 1) * 100)}%，${buyer.shortName} 是带着诚意来的；拒绝的代价是留住一个${target.transferListed ? '已被挂牌' : '被豪门盯上'}的球员，并承担他心态变化的风险。`
+                  : fee <= target.marketValue * 0.95
+                    ? `报价低于估值，${buyer.shortName} 更像是在试探我们的底线；这个价格放人，等于承认我们急于出售。`
+                    : `报价与估值基本持平，谈判的焦点会落在付款结构和附加条款上，而不是总价本身。`,
+                fee >= target.marketValue * 1.15
+                  ? `The bid sits about ${Math.round((fee / Math.max(1, target.marketValue) - 1) * 100)}% above valuation — ${displayClubName(buyer, true)} mean business. Rejecting means keeping a ${target.transferListed ? 'listed' : 'coveted'} player and managing his mindset.`
+                  : fee <= target.marketValue * 0.95
+                    ? `The bid is below valuation; ${displayClubName(buyer, true)} are testing our resolve, and accepting would signal we are keen to sell.`
+                    : `The bid matches valuation, so talks will turn on payment structure and add-ons rather than the headline fee.`
+              ),
+              ...departureContextLines(state, target)
+            ],
             relatedClubIds: [buyer.id],
             relatedPlayerIds: [target.id],
             actionTab: 'transfers',
@@ -1495,7 +2267,7 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
 
     // Outgoing loan offer for loan-listed young players
     const loanTargets = userPlayers.filter((p) => p.loanListed || (p.age <= 21 && p.ca < 130));
-    if (loanTargets.length > 0 && Math.random() < 0.5) {
+    if (loanTargets.length > 0 && rng() < 0.5) {
       const target = loanTargets[randInt(0, loanTargets.length - 1)];
       const borrowers = Object.values(state.clubs).filter(
         (c) =>
@@ -1532,6 +2304,7 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
           {
             senderName: t(`${borrower.shortName} 主教练`, `${displayClubName(borrower, true)} Manager`),
             senderRole: t('租借问询', 'Loan Inquiry'),
+            paragraphs: departureContextLines(state, target),
             relatedPlayerIds: [target.id],
             actionTab: 'transfers',
             actionSubTab: 'offers',
@@ -1597,7 +2370,7 @@ function checkYouthAcademyMilestones(state: GameState): void {
       const yLvl = userClub.facilities.youthLevel;
       const targetCA = clamp(62 + yLvl * 5 + randInt(0, 12), 60, 108);
       // Realistic pyramid PA distribution: mostly squad/prospect tier, rare generational wonderkid (<5%)
-      const roll = Math.random();
+      const roll = rng();
       const baseGap =
         roll < 0.045
           ? randInt(62, 82) + Math.round(yLvl * 1.5) // rare wonderkid
@@ -1652,6 +2425,15 @@ function checkYouthAcademyMilestones(state: GameState): void {
  * Advances the calendar by 1 day, simulating any matches scheduled on currentDate.
  */
 export function advanceDay(state: GameState): void {
+  beginRngFromState(state);
+  try {
+    advanceDayInner(state);
+  } finally {
+    commitRngToState(state);
+  }
+}
+
+function advanceDayInner(state: GameState): void {
   if (state.seasonEnded) return;
 
   // Resolve any overdue interactive domestic cup draws before today's kickoff
@@ -1671,6 +2453,16 @@ export function advanceDay(state: GameState): void {
     tactical: state.manager.attributes.tactical,
     fitnessCoaching: state.manager.attributes.fitnessCoaching
   };
+  // REQ-B4 perf: index played fixtures by pairing once per day instead of
+  // scanning the whole fixture list for every AI match's commentary context.
+  const playedByPair = new Map<string, typeof state.fixtures>();
+  for (const pf of state.fixtures) {
+    if (!pf.played) continue;
+    const key = [pf.homeClubId, pf.awayClubId].sort().join('|');
+    const list = playedByPair.get(key);
+    if (list) list.push(pf);
+    else playedByPair.set(key, [pf]);
+  }
   for (const f of todayFixtures) {
     clubsPlayedToday.add(f.homeClubId);
     clubsPlayedToday.add(f.awayClubId);
@@ -1679,7 +2471,8 @@ export function advanceDay(state: GameState): void {
       enforceCompetitionLineup(state, f.homeClubId, compScope, playersByClub[f.homeClubId]);
       enforceCompetitionLineup(state, f.awayClubId, compScope, playersByClub[f.awayClubId]);
     }
-    const result = fastSimulateAIMatch(f, state.clubs, state.players, state.userClubId, mgrAttrs);
+    const pairKey = [f.homeClubId, f.awayClubId].sort().join('|');
+    const result = fastSimulateAIMatch(f, state.clubs, state.players, state.userClubId, mgrAttrs, playedByPair.get(pairKey) ?? []);
     applyMatchResult(state, f, result);
   }
 
@@ -1747,6 +2540,9 @@ export function advanceDay(state: GameState): void {
   // Move to next day
   state.currentDate = addDays(state.currentDate, 1);
   state.dailyTraining.todayCompleted = false;
+  // REQ-B3: delayed dressing-room / terrace echoes from the ledger
+  // (captain sale, youth promotion) land within a week of the event.
+  processLedgerEchoes(state);
   if (state.deadlineDay && state.deadlineDay.date !== state.currentDate) {
     state.deadlineDay = null;
   }
@@ -1758,8 +2554,26 @@ export function advanceDay(state: GameState): void {
       state,
       t(`转会窗口正式开启！`, `Transfer Window Is Now Open!`),
       t(
-        `各国联赛转会窗现已开放，您可以展开转会与租借谈判。`,
-        `The transfer window is open across Europe. You may now begin transfer and loan negotiations.`
+        `各国联赛转会窗现已开放。${(() => {
+          const uc = state.clubs[state.userClubId];
+          const expiring = Object.values(state.players).filter(
+            (x) => x.clubId === state.userClubId && !x.isYouth && x.contractEndSeason <= state.season + 1
+          ).length;
+          const injured = Object.values(state.players).filter(
+            (x) => x.clubId === state.userClubId && !x.isYouth && x.injuryDays > 0
+          ).length;
+          return `我队可用转会预算 ${formatMoney(uc?.transferBudget ?? 0)}${expiring > 0 ? `，队内有 ${expiring} 名球员合同进入最后两年，续约与出售的决策要在这个窗口里排好顺序` : ''}${injured > 0 ? `；另有 ${injured} 名一线队球员在养伤，补强优先级需要结合复出时间判断` : ''}。`;
+        })()}`,
+        `The transfer window is open across Europe. ${(() => {
+          const uc = state.clubs[state.userClubId];
+          const expiring = Object.values(state.players).filter(
+            (x) => x.clubId === state.userClubId && !x.isYouth && x.contractEndSeason <= state.season + 1
+          ).length;
+          const injured = Object.values(state.players).filter(
+            (x) => x.clubId === state.userClubId && !x.isYouth && x.injuryDays > 0
+          ).length;
+          return `Our transfer budget is ${formatMoney(uc?.transferBudget ?? 0)}${expiring > 0 ? `, with ${expiring} player(s) inside the last two years of their contracts — renewals and sales need sequencing this window` : ''}${injured > 0 ? `; ${injured} senior player(s) are injured, so recruitment priorities hinge on return dates` : ''}.`;
+        })()}`
       ),
       'transfer',
       { importance: 'breaking' }
@@ -1772,7 +2586,9 @@ export function advanceDay(state: GameState): void {
         `本阶段转会截止日已过，各队大名单尘埃落定。`,
         `The transfer deadline has passed and squads are now locked until the next window.`
       ),
-      'transfer'
+      'transfer',
+      // A pure notice: folds into the background digest (newsTier).
+      { dedupKey: 'transfer-window-closed', tier: 'background' }
     );
   }
 
@@ -1833,6 +2649,33 @@ export function advanceDay(state: GameState): void {
       'deadline',
       {
         importance: 'breaking',
+        paragraphs: (() => {
+          const uc = state.clubs[state.userClubId];
+          const pending = (state.pendingTransfers ?? []).filter(
+            (d) => d.stage !== 'completed' && d.stage !== 'collapsed'
+          );
+          const lines: string[] = [
+            t(
+              `我队还剩 ${formatMoney(uc?.transferBudget ?? 0)} 转会预算${pending.length > 0 ? `，另有 ${pending.length} 笔谈判尚未落定，截止日正是它们被迫给出答案的时候` : '，目前没有进行中的谈判，今天更适合处理压哨出售或租借补位'}。`,
+              `We have ${formatMoney(uc?.transferBudget ?? 0)} of transfer budget left${pending.length > 0 ? ` and ${pending.length} negotiation(s) still unresolved — deadline day forces answers` : ' and no live negotiations, so today suits late sales or loan cover'}.`
+            )
+          ];
+          const thin = (['GK', 'DEF', 'MID', 'FWD'] as Position[]).filter((pos) => {
+            const fit = Object.values(state.players).filter(
+              (x) => x.clubId === state.userClubId && !x.isYouth && x.position === pos && x.injuryDays === 0
+            ).length;
+            return fit <= (pos === 'GK' ? 1 : 2);
+          });
+          if (thin.length > 0) {
+            lines.push(
+              t(
+                `阵容最薄的是${thin.map((pos) => positionLabel(pos)).join('、')}位置；关窗之后再伤人，就只能靠内部挖潜撑到下个窗口。`,
+                `Our thinnest area is at ${thin.join('/')} ; once the window shuts, another injury there means internal solutions until the next window.`
+              )
+            );
+          }
+          return lines;
+        })(),
         actionTab: 'transfers',
         actionLabel: t('前往转会截止日大厅', 'Enter Deadline Day Hub')
       }
@@ -1918,11 +2761,14 @@ export function advanceDay(state: GameState): void {
     generateFollowedAndAmbientNews(state);
   }
 
+  maybeAnnounceCupDrawDay(state);
+
   // Daily FM27 Inbox ecosystem (T-2 opponent dossiers, rumours, training notes, contract alerts)
   generateDailyFMInboxNews(state);
   generateProactiveStaffDispatches(state);
   processDailyTakeoverEvents(state);
   resolveStadiumExpansions(state);
+  processPricingReaction(state);
 
   // T-3 Derby & Former Player Reunion Narrative
   const plus3Date = addDays(state.currentDate, 3);
@@ -1988,12 +2834,12 @@ export function advanceDay(state: GameState): void {
     addNews(
       state,
       t(
-        `🎙️ 赛前发布会就绪：${preSession.title}`,
-        `🎙️ Pre-Match Press Conference Ready`
+        preSession.title,
+        preSession.title
       ),
       t(
-        `距离明日焦点战还剩 24 小时，跟队记者已齐聚发布厅！您可选择亲自出席应对 5 轮提问，或委托助理教练代为出席。`,
-        `Kickoff is 24 hours away and journalists have gathered. Attend the 5-question presser yourself or delegate it to your assistant manager.`
+        `明天的比赛前将举行赛前发布会，共 5 个问题。可以亲自出席，或委托助理教练代为出席。`,
+        `The pre-match press conference takes place before tomorrow's match, with five questions. Attend yourself or delegate to your assistant.`
       ),
       'press',
       {
@@ -2026,7 +2872,45 @@ export function advanceDay(state: GameState): void {
         `The campaign is over! ${displayClubName(userClub)} finished #${rank || '-'} in ${displayLeague(userLeague ?? '联赛', getLanguage())}. Attend the end-of-season board review and start the new season to settle prize money, promotions, and archives!`
       ),
       'award',
-      { importance: 'breaking' }
+      {
+        importance: 'breaking',
+        paragraphs: (() => {
+          const lines: string[] = [];
+          const row = sorted[rank - 1];
+          const champion = sorted[0];
+          if (row && champion) {
+            lines.push(
+              t(
+                `最终战绩 ${row.won} 胜 ${row.drawn} 平 ${row.lost} 负、${row.points} 分，进 ${row.goalsFor} 球失 ${row.goalsAgainst} 球${rank > 1 ? `，距冠军 ${state.clubs[champion.clubId]?.shortName ?? ''} ${champion.points - row.points} 分` : '，以冠军身份结束赛季'}。这个名次就是董事会评估与下季预算的起点。`,
+                `Final record: ${row.won}W ${row.drawn}D ${row.lost}L, ${row.points} points, ${row.goalsFor} scored and ${row.goalsAgainst} conceded${rank > 1 ? `, ${champion.points - row.points} points behind champions ${champion.clubId ? displayClubName(state.clubs[champion.clubId], true) : ''}` : ' — champions'}. This finish is the starting point for the board review and next season's budget.`
+              )
+            );
+          }
+          const topScorer = Object.values(state.players)
+            .filter((x) => x.clubId === userClub.id && !x.isYouth)
+            .sort((a, b) => b.seasonStats.goals - a.seasonStats.goals)[0];
+          if (topScorer && topScorer.seasonStats.goals > 0) {
+            lines.push(
+              t(
+                `队内进球最多的是 ${topScorer.name}（${topScorer.seasonStats.goals} 球）；他的合同 ${topScorer.contractEndSeason} 年到期，留住核心产出是夏窗的第一道题。`,
+                `Our top scorer was ${displayPlayerName(topScorer)} with ${topScorer.seasonStats.goals} goals; his contract runs to ${topScorer.contractEndSeason}, so keeping that output is the summer's first question.`
+              )
+            );
+          }
+          const expiring = Object.values(state.players).filter(
+            (x) => x.clubId === userClub.id && !x.isYouth && x.contractEndSeason <= state.season + 1
+          ).length;
+          if (expiring > 0) {
+            lines.push(
+              t(
+                `另有 ${expiring} 名一线队球员合同进入最后一年，夏窗的续约与出售顺序将直接决定下季阵容骨架。`,
+                `Another ${expiring} senior player(s) enter the final year of their contracts; the order of renewals and sales this summer will shape next season's core.`
+              )
+            );
+          }
+          return lines;
+        })()
+      }
     );
     triggerBoardMeeting(state, 'season_end');
   }
@@ -2139,7 +3023,7 @@ export function advanceDeadlineHour(state: GameState): {
   );
 
   // 1) Rival confirmed buzzer transfer (~45% chance per hour)
-  if (otherClubs.length >= 2 && activePool.length > 0 && Math.random() < 0.45) {
+  if (otherClubs.length >= 2 && activePool.length > 0 && rng() < 0.45) {
     const buyer = otherClubs[randInt(0, Math.min(40, otherClubs.length - 1))];
     const target = activePool[randInt(0, activePool.length - 1)];
     const sellerSquadCount = target.clubId
@@ -2154,7 +3038,7 @@ export function advanceDeadlineHour(state: GameState): {
       buyer.balance >= target.marketValue * 0.85
     ) {
       const seller = state.clubs[target.clubId];
-      const fee = Math.round((target.marketValue * (0.95 + Math.random() * 0.2)) / 50_000) * 50_000;
+      const fee = Math.round((target.marketValue * (0.95 + rng() * 0.2)) / 50_000) * 50_000;
       const winLabel = getTransferWindowLabel(state.currentDate, state.season);
       if (seller) {
         seller.balance += fee;
@@ -2239,7 +3123,7 @@ export function advanceDeadlineHour(state: GameState): {
   }
 
   // 2) Last-minute panic incoming bid for a user squad player (~25% chance between 13:00-21:00)
-  if (h >= 13 && h <= 21 && Math.random() < 0.25) {
+  if (h >= 13 && h <= 21 && rng() < 0.25) {
     const userAssets = Object.values(state.players).filter(
       (p) => p.clubId === userClub.id && !p.isYouth && p.ca >= 120
     );
@@ -2251,7 +3135,7 @@ export function advanceDeadlineHour(state: GameState): {
     if (userAssets.length > 0 && buyers.length > 0) {
       const target = userAssets[randInt(0, userAssets.length - 1)];
       const buyer = buyers[randInt(0, buyers.length - 1)];
-      const panicFee = Math.round((target.marketValue * (1.08 + Math.random() * 0.2)) / 50_000) * 50_000;
+      const panicFee = Math.round((target.marketValue * (1.08 + rng() * 0.2)) / 50_000) * 50_000;
       if (buyer.transferBudget >= panicFee) {
         state.transferOffers.unshift({
           id: uid('offer'),
@@ -2289,10 +3173,10 @@ export function advanceDeadlineHour(state: GameState): {
         });
       }
     }
-  } else if (activePool.length > 0 && h < 23 && Math.random() < 0.55) {
+  } else if (activePool.length > 0 && h < 23 && rng() < 0.55) {
     const p = activePool[randInt(0, activePool.length - 1)];
     const pc = p.clubId ? state.clubs[p.clubId] : null;
-    const isPitch = Math.random() < 0.45;
+    const isPitch = rng() < 0.45;
     ddl.feed.unshift({
       id: uid('ddl'),
       hour: h,
@@ -2400,6 +3284,15 @@ export function advanceDeadlineHour(state: GameState): {
  * pending draw, deadline day opt-in/hourly loop, season end, or important news stop.
  */
 export function continueCalendar(state: GameState, maxDays = 7): { daysAdvanced: number; stopReason: string } {
+  // REQ-H1: never advance past a decision that is already waiting —
+  // Continue stops here so nothing expires unseen.
+  // Board meetings never expire and already block advancing in the UI;
+  // everything else here (press, offers, loans, jobs, draws) can lapse.
+  const waiting = pendingDecisions(state).filter(
+    (i) =>
+      i.blocking && i.kind !== 'matchday' && i.kind !== 'deadline' && i.kind !== 'board'
+  );
+  if (waiting.length > 0) return { daysAdvanced: 0, stopReason: 'decision_pending' };
   let days = 0;
   while (days < maxDays && !state.seasonEnded) {
     if (
@@ -2417,9 +3310,20 @@ export function continueCalendar(state: GameState, maxDays = 7): { daysAdvanced:
     if (userMatchToday) {
       return { daysAdvanced: days, stopReason: 'matchday' };
     }
+    // v3.0 REQ-H1: remember decision queues so we can stop when a NEW
+    // decision appears during the advance (press conference, incoming
+    // offer, board meeting, loan decision) instead of skipping past it.
+    const decisionSnapshot = new Map(
+      pendingDecisions(state).map((i) => [i.kind, i.count])
+    );
     advanceDay(state);
     days++;
-
+    const newDecision = pendingDecisions(state).some(
+      (i) =>
+        i.blocking &&
+        i.kind !== 'matchday' &&
+        i.count > (decisionSnapshot.get(i.kind) ?? 0)
+    );
     if (
       state.deadlineDay &&
       (state.deadlineDay.promptPending || (state.deadlineDay.participating && !state.deadlineDay.completed))
@@ -2434,6 +3338,9 @@ export function continueCalendar(state: GameState, maxDays = 7): { daysAdvanced:
     );
     if (newMatchToday) {
       return { daysAdvanced: days, stopReason: 'matchday' };
+    }
+    if (newDecision) {
+      return { daysAdvanced: days, stopReason: 'decision' };
     }
     const pendingDraw = (['ucl', 'uel', 'uecl'] as const).some(
       (id) =>
@@ -2519,20 +3426,35 @@ export function holdPlayerTalk(
     return {
       ok: false,
       message: t(
-        `近期已与 ${p.name} 谈话过（需间隔14天以上）。`,
-        `You spoke with ${pEn} recently (wait at least 14 days).`
+        `近期已与 ${p.name} 谈话过，过些天再找他聊更合适。`,
+        `You spoke with ${pEn} recently — give it a few days before the next chat.`
       )
     };
   }
 
   p.talkedOnDay = state.currentDate;
   const manMgmtBonus = state.manager.attributes.manManagement >= 13 ? 3 : 0;
+  const ctxZh = talkContext(state, p, 'zh');
+  const ctxEn = talkContext(state, p, 'en');
+  // REQ-B5: the interaction and its context enter the ledger, so the
+  // player page (and later press/fan stories) can quote it back.
+  recordWorldEvent(state, {
+    type: 'interaction',
+    clubIds: [state.userClubId],
+    playerIds: [p.id],
+    summary: `Manager one-to-one with ${pEn}: ${topic}`,
+    importance: 1,
+    data: { topic, playerName: p.name, playerNameEn: pEn }
+  });
 
   if (topic === 'praise') {
     p.morale = clamp(p.morale + 7 + manMgmtBonus, 0, 100);
     return {
       ok: true,
-      message: t(`${p.name} 非常开心收到主帅的肯定，士气大幅提升！`, `${pEn} was delighted with your praise — morale boosted!`)
+      message: t(
+        `您当面肯定了 ${p.name} 的表现（${ctxZh.praiseHint}），他非常开心，士气明显提升！`,
+        `You praised ${pEn} face to face (${ctxEn.praiseHint}) — he was delighted and his morale lifted!`
+      )
     };
   }
   if (topic === 'encourage') {
@@ -2541,18 +3463,130 @@ export function holdPlayerTalk(
     return {
       ok: true,
       message: t(
-        `${p.name} 表示会在训练中加倍努力回报主教练的信任！`,
-        `${pEn} vowed to work even harder in training to repay your faith!`
+        `您和 ${p.name} 聊了聊近况（${ctxZh.encourageHint}），他表示会加倍努力回报主教练的信任！`,
+        `You checked in with ${pEn} (${ctxEn.encourageHint}) — he vowed to work even harder to repay your faith!`
       )
     };
   }
-  p.squadStatus = '重要轮换';
+  const exp = SQUAD_STATUS_EXPECTATIONS[p.squadStatus];
+  p.playingTimePromise = {
+    targetMinutesLast8: Math.max(15, Math.round(exp.targetShare * 90)),
+    expiresDate: addDays(state.currentDate, 45)
+  };
   p.morale = clamp(p.morale + 8 + manMgmtBonus, 0, 100);
+  // Soothing selection frustration visibly cools the discontent.
+  if (p.unhappiness?.kind === 'playing_time') {
+    p.playingTimeDiscontent = Math.max(0, (p.playingTimeDiscontent ?? 0) - 25);
+    if (p.playingTimeDiscontent < 30) p.unhappiness = undefined;
+  }
   return {
     ok: true,
     message: t(
-      `您向 ${p.name} 承诺了更多出场机会，球员干劲十足！`,
-      `You promised ${pEn} more playing time — he is fired up!`
+      `您向 ${p.name} 承诺了符合「${p.squadStatus}」定位的出场机会（${ctxZh.promiseHint}），球员干劲十足！`,
+      `You promised ${pEn} minutes befitting a ${displaySquadStatus(p.squadStatus, 'en')} (${ctxEn.promiseHint}) — he is fired up!`
+    )
+  };
+}
+
+/**
+ * Manager manually adjusts a player's squad status (player page / contract).
+ * Downgrades hurt morale and can trigger an agent call (worse if it breaks a
+ * contract/negotiation promise or drops him below his ability-derived level);
+ * upgrades please the player. News goes through the existing addNews gate.
+ */
+export function changePlayerSquadStatus(
+  state: GameState,
+  playerId: string,
+  next: SquadStatus
+): { ok: boolean; message: string } {
+  const p = state.players[playerId];
+  const club = state.clubs[state.userClubId];
+  if (!p || p.clubId !== state.userClubId) {
+    return { ok: false, message: t('未找到队内球员。', 'Player not found in squad.') };
+  }
+  if (p.squadStatus === next) {
+    return {
+      ok: false,
+      message: t(`${displayPlayerName(p, 'zh')} 当前定位已是「${next}」。`, `${displayPlayerName(p)} is already a ${displaySquadStatus(next, 'en')}.`)
+    };
+  }
+  const squad = Object.values(state.players).filter((x) => x.clubId === club.id);
+  const reaction = applySquadStatusChange(p, next, {
+    date: state.currentDate,
+    source: 'manual',
+    context: 'manual',
+    squad
+  });
+  const pEn = displayPlayerName(p);
+  if (reaction.agentReaction === 'agent_call' || reaction.agentReaction === 'concern') {
+    if (p.unhappiness?.kind === 'squad_status' && !p.unhappiness.reason) {
+      p.unhappiness.reason = t(
+        `队内定位由「${reaction.previous}」下调为「${next}」${reaction.breaksPromise ? '，违背合同承诺定位' : ''}`,
+        `Squad role cut from ${displaySquadStatus(reaction.previous, 'en')} to ${displaySquadStatus(next, 'en')}${reaction.breaksPromise ? ', breaking the agreed contract role' : ''}.`
+      );
+    }
+    addNews(
+      state,
+      reaction.agentReaction === 'agent_call'
+        ? t(`经纪人来电：${displayPlayerName(p, 'zh')} 对定位下调强烈不满`, `Agent Call: ${pEn} Protests Role Demotion`)
+        : t(`更衣室动向：${displayPlayerName(p, 'zh')} 对定位调整感到失望`, `Dressing Room: ${pEn} Disappointed by Role Change`),
+      t(
+        `${displayPlayerName(p, 'zh')} 的队内定位由「${reaction.previous}」调整为「${next}」。${
+          reaction.breaksPromise
+            ? '经纪人指出这违背了合同中承诺的定位，要求俱乐部作出解释，否则将寻求离队方案。'
+            : reaction.belowDerived
+              ? '经纪人认为以球员的能力理应获得更高定位，已致电教练组表达不满。'
+              : '球员对此感到失望，士气受到影响，期待用表现重新赢回定位。'
+        }`,
+        `${pEn}'s squad role has been cut from ${displaySquadStatus(reaction.previous, 'en')} to ${displaySquadStatus(next, 'en')}. ${
+          reaction.breaksPromise
+            ? 'His agent says this breaks the role agreed in his contract and wants answers, or an exit route.'
+            : reaction.belowDerived
+              ? 'His agent argues his ability merits a bigger role and has called the coaching staff to protest.'
+              : 'He is disappointed and his morale has dipped; he hopes to win his role back on the pitch.'
+        }`
+      ),
+      'staff',
+      {
+        senderName: t(`${displayPlayerName(p, 'zh')} 经纪团队`, `${pEn}'s Agent`),
+        senderRole: t('定位沟通', 'Squad Role Talks'),
+        relatedClubIds: [club.id],
+        relatedPlayerIds: [p.id],
+        actionTab: 'tactics',
+        actionSubTab: 'squad',
+        actionLabel: t('查看球员状态与沟通', 'Check Squad & Speak to Player'),
+        dedupKey: `squad-status-change:${p.id}:${next}`
+      }
+    );
+    return {
+      ok: true,
+      message: t(
+        `${displayPlayerName(p, 'zh')} 定位已下调为「${next}」，球员${reaction.agentReaction === 'agent_call' ? '及经纪人强烈不满' : '感到失望'}。`,
+        `${pEn} demoted to ${displaySquadStatus(next, 'en')} — ${reaction.agentReaction === 'agent_call' ? 'player and agent are furious' : 'he is disappointed'}.`
+      )
+    };
+  }
+  addNews(
+    state,
+    t(`定位提升：${displayPlayerName(p, 'zh')} 成为「${next}」`, `Role Upgrade: ${pEn} Now a ${displaySquadStatus(next, 'en')}`),
+    t(
+      `教练组将 ${displayPlayerName(p, 'zh')} 的队内定位由「${reaction.previous}」提升为「${next}」，球员非常满意，干劲十足，并期待出场时间与新定位相匹配。`,
+      `The coaching staff raised ${pEn}'s squad role from ${displaySquadStatus(reaction.previous, 'en')} to ${displaySquadStatus(next, 'en')}. He is delighted and expects minutes to match.`
+    ),
+    'staff',
+    {
+      senderName: t(`${displayClubName(club, true, 'zh')} 更衣室沟通报告`, `${displayClubName(club, true)} Squad Report`),
+      senderRole: t('助理教练', 'Assistant Manager'),
+      relatedClubIds: [club.id],
+      relatedPlayerIds: [p.id],
+      dedupKey: `squad-status-change:${p.id}:${next}`
+    }
+  );
+  return {
+    ok: true,
+    message: t(
+      `${displayPlayerName(p, 'zh')} 定位已提升为「${next}」，球员非常满意！`,
+      `${pEn} promoted to ${displaySquadStatus(next, 'en')} — delighted!`
     )
   };
 }
@@ -2668,7 +3702,7 @@ function simulateYouthLeagueRound(state: GameState, playersByClub: Record<string
     let p = 1;
     do {
       k++;
-      p *= Math.random();
+      p *= rng();
     } while (p > L && k < 5);
     return k - 1;
   };
@@ -2737,7 +3771,7 @@ function simulateYouthLeagueRound(state: GameState, playersByClub: Record<string
             p.position === 'FWD' ? 4.2 : p.position === 'MID' ? 2.1 : 0.45
           );
           const totalW = weights.reduce((s, w) => s + w, 0);
-          let roll = Math.random() * totalW;
+          let roll = rng() * totalW;
           let scorer = outfieldScorers[0];
           for (let i = 0; i < outfieldScorers.length; i++) {
             roll -= weights[i];
@@ -2748,13 +3782,13 @@ function simulateYouthLeagueRound(state: GameState, playersByClub: Record<string
           }
           goalCounts.set(scorer.id, (goalCounts.get(scorer.id) ?? 0) + 1);
 
-          if (outfieldScorers.length > 1 && Math.random() < 0.74) {
+          if (outfieldScorers.length > 1 && rng() < 0.74) {
             const creators = outfieldScorers.filter((p) => p.id !== scorer.id);
             const aWeights = creators.map((p) =>
               p.position === 'MID' ? 3.2 : p.position === 'FWD' ? 2.1 : 1.0
             );
             const totalA = aWeights.reduce((s, w) => s + w, 0);
-            let aRoll = Math.random() * totalA;
+            let aRoll = rng() * totalA;
             let assister = creators[0];
             for (let i = 0; i < creators.length; i++) {
               aRoll -= aWeights[i];
@@ -2774,7 +3808,7 @@ function simulateYouthLeagueRound(state: GameState, playersByClub: Record<string
           const gScored = goalCounts.get(yp.id) ?? 0;
           const aMade = assistCounts.get(yp.id) ?? 0;
           const base = won ? 6.95 : drew ? 6.6 : 6.25;
-          const jitter = (Math.random() - 0.42) * 0.65;
+          const jitter = (rng() - 0.42) * 0.65;
           const rating = Number(clamp(base + jitter + gScored * 0.65 + aMade * 0.4, 5.5, 9.5).toFixed(2));
 
           yp.seasonStats.appearances += 1;
@@ -2802,14 +3836,14 @@ function simulateYouthLeagueRound(state: GameState, playersByClub: Record<string
             yp.ca < yp.pa &&
             (yp.caMonthlyGain ?? 0) < 2 &&
             (yp.caSeasonGain ?? 0) < 7 &&
-            Math.random() < growthChance
+            rng() < growthChance
           ) {
             const keys: (keyof Player['attributes'])[] = ['passing', 'dribbling', 'decisions', 'pace', 'stamina'];
             const k = keys[randInt(0, keys.length - 1)];
             yp.attributes[k] = clamp(yp.attributes[k] + 1, 1, 20);
             yp.attrDeltas ??= {};
             yp.attrDeltas[k] = (yp.attrDeltas[k] ?? 0) + 1;
-            if (Math.random() < 0.65 && yp.ca < yp.pa) {
+            if (rng() < 0.65 && yp.ca < yp.pa) {
               yp.ca = Math.min(yp.pa, yp.ca + 1);
               yp.caDelta = (yp.caDelta ?? 0) + 1;
               yp.caMonthlyGain = (yp.caMonthlyGain ?? 0) + 1;
@@ -2891,7 +3925,7 @@ function generateMonthlyAcademyBatch(
     const pick = roleOptions[randInt(0, roleOptions.length - 1)];
     const targetCA = clamp(58 + club.facilities.youthLevel * 4 + reg.caBonus + randInt(-5, 6), 54, 98);
     // Rare ~10% club-wide breakout gem, otherwise grounded realistic PA
-    const isRareGem = Math.random() < 0.08 + club.facilities.youthLevel * 0.015;
+    const isRareGem = rng() < 0.08 + club.facilities.youthLevel * 0.015;
     const gemBoost = isRareGem ? randInt(10, 18) : 0;
     const minPA = clamp(basePACeil - 22, 102, 145);
     const maxPA = clamp(basePACeil + gemBoost, minPA + 8, 184);
@@ -2937,13 +3971,44 @@ function generateMonthlyAcademyBatch(
       state,
       t(`月度青训选才报告：球探团队发掘 3 名试训小将`, `Monthly Youth Intake: 3 New Trialists Scouted`),
       t(
-        `结合俱乐部声望（${club.reputation}）、青训学院 Lv.${club.facilities.youthLevel} 与球探/青训团队综合评估，本月已于「${reg.label}」筛选出 3 名试训学员供您考察签约。`,
-        `Based on club reputation (${club.reputation}), Academy Lv.${club.facilities.youthLevel}, and youth staff evaluations, 3 prospects were scouted from ${regEnMap[reg.id] || reg.label}.`
+        `青训团队本月从「${reg.label}」选出 3 名试训学员：${batch
+          .map((kid) => `${kid.name}（${kid.age}岁${positionLabel(kid.position)}，${kid.nationality}）`)
+          .join('、')}。三人将随梯队试训，考察后决定是否签约。`,
+        `The academy staff have picked out 3 trialists from ${regEnMap[reg.id] || reg.label} this month: ${batch
+          .map((kid) => `${displayPlayerName(kid, 'en')} (${kid.age}, ${kid.position}, ${kid.nationality})`)
+          .join(', ')}. They will train with the academy before a signing decision.`
       ),
       'youth',
       {
         senderName: t('青训主管与球探团队', 'Youth & Scouting Dept.'),
         senderRole: t('月度选材固定汇报', 'Monthly Intake Report'),
+        paragraphs: (() => {
+          const lines: string[] = [];
+          for (const kid of batch) {
+            const seniorFit = Object.values(state.players).filter(
+              (x) => x.clubId === club.id && !x.isYouth && x.position === kid.position && x.injuryDays === 0
+            ).length;
+            if (seniorFit <= (kid.position === 'GK' ? 1 : 2)) {
+              lines.push(
+                t(
+                  `其中 ${kid.name} 的${positionLabel(kid.position)}位置正是我们一线队最薄的环节之一；哪怕他离一线队还有距离，这个位置的梯队储备也值得提前押注。`,
+                  `${displayPlayerName(kid, 'en')} plays ${kid.position}, one of our thinnest senior areas; even if he is years from the first team, academy cover there is worth backing early.`
+                )
+              );
+              break;
+            }
+          }
+          const oldest = [...batch].sort((a, b) => b.age - a.age)[0];
+          if (oldest && oldest.age >= 17) {
+            lines.push(
+              t(
+                `${oldest.name} 已经 ${oldest.age} 岁，试训结论不能拖太久：签或不签，都会影响他下个赛季的去向。`,
+                `${displayPlayerName(oldest, 'en')} is already ${oldest.age}; the trial verdict cannot drift, as it shapes where he plays next season.`
+              )
+            );
+          }
+          return lines;
+        })(),
         actionTab: 'tactics',
         actionSubTab: 'youth',
         actionLabel: t('前往青训选才查看', 'Review Youth Trialists')
@@ -3110,7 +4175,7 @@ export function startNextSeason(state: GameState): void {
 
   const userCupCfg = LEAGUE_CONFIGS.find((l) => l.id === userClub.leagueId);
   const domCupFinal = state.fixtures.find(
-    (f) => f.competitionId === (userCupCfg?.cupId ?? 'cup_eng') && f.round === 5 && f.played
+    (f) => f.competitionId === (userCupCfg?.cupId ?? 'cup_eng') && f.round === (getCupCalendar(userCupCfg?.cupId ?? 'cup_eng', state.season)?.length ?? 6) && f.played
   );
   const domCupWinnerId =
     domCupFinal?.penaltiesWinnerId ??
@@ -3124,6 +4189,37 @@ export function startNextSeason(state: GameState): void {
     archivedLeagueTables[lg.id] = sortStandings(Object.values(state.standings[lg.id] ?? {})).map(
       (r) => ({ ...r, form: [...r.form] })
     );
+  }
+  // REQ-H4 audit: reputation range and mentality distribution were
+  // frozen for 5 seasons. Drift both from actual league performance.
+  for (const table of Object.values(archivedLeagueTables)) {
+    const n = table.length;
+    if (n < 8) continue;
+    table.forEach((row, idx) => {
+      const club = state.clubs[row.clubId];
+      if (!club) return;
+      const expected = clamp(
+        Math.round(n * (1 - (club.reputation - 55) / 55)),
+        1,
+        n
+      );
+      const delta = clamp(Math.round((expected - (idx + 1)) * 0.22), -3, 3);
+      club.reputation = clamp(club.reputation + delta, 42, 97);
+      if (club.id !== state.userClubId && rng() < 0.16) {
+        if (idx < 4 && club.tactics.mentality === 'balanced') {
+          club.tactics.mentality = 'attacking';
+          club.tactics.pressing = 'high';
+        } else if (idx >= n - 4 && club.tactics.mentality !== 'defensive') {
+          club.tactics.mentality = 'defensive';
+          club.tactics.pressing = 'low';
+          club.tactics.defensiveLine = 'deep';
+        } else if (idx >= 4 && idx < n - 4 && club.tactics.mentality === 'defensive') {
+          club.tactics.mentality = 'balanced';
+          club.tactics.pressing = 'medium';
+          club.tactics.defensiveLine = 'standard';
+        }
+      }
+    });
   }
   const playedSeasonPlayers = Object.values(state.players).filter(
     (p) => !p.isYouth && p.seasonStats.appearances > 0
@@ -3178,7 +4274,7 @@ export function startNextSeason(state: GameState): void {
     if (seenCupIds.has(cfg.cupId)) continue;
     seenCupIds.add(cfg.cupId);
     const fin = state.fixtures.find(
-      (f) => f.competitionId === cfg.cupId && f.round === 5 && f.played
+      (f) => f.competitionId === cfg.cupId && f.round === (getCupCalendar(cfg.cupId, state.season)?.length ?? 6) && f.played
     );
     const wid =
       fin?.penaltiesWinnerId ??
@@ -3441,13 +4537,18 @@ export function startNextSeason(state: GameState): void {
     };
     p.periodWeekStats = createEmptyPeriodStats();
     p.periodMonthStats = createEmptyPeriodStats();
+    // New season, clean playing-time slate (status & contract promise remain)
+    p.playingTimeLog = [];
+    p.playingTimeDiscontent = 0;
+    p.recentMatchMinutes = [];
+    if (p.unhappiness?.kind === 'playing_time') p.unhappiness = undefined;
     p.caMonthlyGain = 0;
     p.caSeasonGain = 0;
 
     if (p.age >= 31) {
       const oldCA = p.ca;
-      const paceDrop = p.age >= 33 ? 1 : Math.random() < 0.65 ? 1 : 0;
-      const stamDrop = p.age >= 33 ? 1 : Math.random() < 0.6 ? 1 : 0;
+      const paceDrop = p.age >= 33 ? 1 : rng() < 0.65 ? 1 : 0;
+      const stamDrop = p.age >= 33 ? 1 : rng() < 0.6 ? 1 : 0;
       p.attributes.pace = clamp(p.attributes.pace - paceDrop, 3, 20);
       p.attributes.stamina = clamp(p.attributes.stamina - stamDrop, 3, 20);
       p.attrDeltas ??= {};
@@ -3486,13 +4587,17 @@ export function startNextSeason(state: GameState): void {
     });
     if (p.valueHistory.length > 10) p.valueHistory.shift();
 
-    if (p.age >= 37 && Math.random() < 0.65) {
+    // REQ-H4 audit: mean age climbed 24.0 -> 27.9 in 5 seasons with
+    // 952 players aged 35+ (mostly unsigned free agents never leaving).
+    const retireP =
+      p.age >= 39 ? 1 : p.age >= 37 ? 0.78 : p.age >= 35 ? 0.38 : !p.clubId && p.age >= 33 ? 0.45 : 0;
+    if (retireP > 0 && rng() < retireP) {
       delete state.players[p.id];
       continue;
     }
     if (p.contractEndSeason < newSeason) {
       if (p.clubId && p.clubId !== state.userClubId) {
-        if (Math.random() < 0.78) {
+        if (rng() < 0.78) {
           p.contractEndSeason = newSeason + randInt(1, 3);
         } else {
           p.clubId = null;
@@ -3539,6 +4644,69 @@ export function startNextSeason(state: GameState): void {
     }
   }
 
+  // REQ-H4 audit: AI clubs had no youth intake at all — the player
+  // pool only shrank and aged (mean age 24.0 -> 27.9 in 5 seasons).
+  // Every AI club now brings through 2-3 academy players per season,
+  // and contracted wages index upward so cash cannot compound forever.
+  for (const p of Object.values(state.players)) {
+    if (p.clubId) p.wage = Math.round(p.wage * 1.06);
+  }
+  {
+    const positions = ['GK', 'DEF', 'DEF', 'MID', 'MID', 'FWD'] as const;
+    for (const club of Object.values(state.clubs)) {
+      if (club.id === state.userClubId) continue;
+      const intake = 2 + (rng() < 0.5 ? 1 : 0);
+      for (let i = 0; i < intake; i++) {
+        const pos = positions[Math.floor(rng() * positions.length)];
+        const targetCA = clamp(
+          Math.round(club.reputation * 0.78 + club.facilities.youthLevel * 2 + randInt(-6, 8)),
+          52,
+          96
+        );
+        const youth = createPlayer({
+          clubId: club.id,
+          clubName: club.name,
+          compName: `${club.country} U18梯队`,
+          pos,
+          targetCA,
+          targetPA: clamp(targetCA + randInt(12, 42), targetCA, 168),
+          age: randInt(16, 18),
+          nationality: club.country,
+          squadNumber: 60 + i,
+          isYouth: true,
+          squadTier: 'u18',
+          season: newSeason,
+          scouted: false
+        });
+        state.players[youth.id] = youth;
+      }
+    }
+  }
+
+  // REQ-H4 audit: free agents piled up (1,264 by season 5) while AI
+  // squads thinned. Thin AI squads sign the best available free agents.
+  {
+    const freeAgents = Object.values(state.players)
+      .filter((p) => !p.clubId && !p.isYouth && p.age <= 34)
+      .sort((a, b) => b.ca - a.ca);
+    const squadCount = new Map<string, number>();
+    for (const p of Object.values(state.players)) {
+      if (p.clubId && !p.isYouth) squadCount.set(p.clubId, (squadCount.get(p.clubId) ?? 0) + 1);
+    }
+    for (const club of Object.values(state.clubs)) {
+      if (club.id === state.userClubId) continue;
+      let count = squadCount.get(club.id) ?? 0;
+      while (count < 21 && freeAgents.length > 0) {
+        const idx = freeAgents.findIndex((p) => p.ca <= club.reputation + 55);
+        if (idx < 0) break;
+        const [signed] = freeAgents.splice(idx, 1);
+        signed.clubId = club.id;
+        signed.contractEndSeason = newSeason + randInt(1, 3);
+        count++;
+      }
+    }
+  }
+
   // Group players by club & refresh lineups
   const playersByClub: Record<string, Player[]> = {};
   for (const p of Object.values(state.players)) {
@@ -3572,11 +4740,51 @@ export function startNextSeason(state: GameState): void {
         cupName: cupInfo.name,
         country: userCountryNow,
         round: 1,
-        teams: cupInfo.clubIds.slice(0, 32),
-        matchDate: getCupDates(newSeason)[0]
+        teams: cupInfo.clubIds
       });
     } else {
-      newFixtures.push(...generateDomesticCupRound1Fixtures(cupId, cupInfo.name, cupInfo.clubIds, newSeason));
+      const { participants } = cupEntryBracket(seedCupPool(state, cupInfo.clubIds));
+      newFixtures.push(
+        ...generateDomesticCupRound1Fixtures(cupId, cupInfo.name, participants, newSeason)
+      );
+    }
+  }
+  // EFL Cup follows its own calendar; Taça da Liga opening round fixture-only.
+  {
+    const englandPool = cupPoolClubIds(state, 'cup_eng_lg');
+    if (englandPool.includes(state.userClubId)) {
+      createDomesticCupDraw(state, {
+        cupId: 'cup_eng_lg',
+        cupName: '英格兰联赛杯',
+        country: '英格兰',
+        round: 1,
+        teams: englandPool
+      });
+    } else {
+      const { participants } = cupEntryBracket(seedCupPool(state, englandPool));
+      newFixtures.push(
+        ...generateDomesticCupRound1Fixtures('cup_eng_lg', '英格兰联赛杯', participants, newSeason)
+      );
+    }
+    const porPool = ['primeira_liga', 'liga_portugal_2'].flatMap(
+      (id) => state.leagues[id]?.clubIds ?? []
+    );
+    const r1Entrants = [...porPool].sort(() => rng() - 0.5).slice(0, 16);
+    if (porPool.includes(state.userClubId) && !r1Entrants.includes(state.userClubId)) {
+      r1Entrants[r1Entrants.length - 1] = state.userClubId;
+    }
+    for (let i = 0; i + 1 < r1Entrants.length; i += 2) {
+      newFixtures.push({
+        id: uid('lgc'),
+        competitionType: 'cup',
+        competitionId: 'cup_por_lg',
+        competitionName: '葡萄牙联赛杯 (Taça da Liga) 第1轮（欧战球队轮空）',
+        round: 1,
+        date: `${newSeason}-09-23`,
+        homeClubId: r1Entrants[i],
+        awayClubId: r1Entrants[i + 1],
+        played: false
+      });
     }
   }
 
@@ -3597,9 +4805,15 @@ export function startNextSeason(state: GameState): void {
     }
     return res;
   };
-  const uclList = takeUnique([...newEuroUCL, ...otherEuro], 36);
-  const uelList = takeUnique([...newEuroUEL, ...otherEuro], 36);
-  const ueclList = takeUnique([...newEuroUECL, ...otherEuro], 36);
+  // REQ-H4 audit fix: the non-top-7 pool runs dry by the UECL list in
+  // later seasons, which produced fixtures with undefined clubs and
+  // crashed season 2. Fall back to the strongest unused clubs overall.
+  const anyClubByRep = Object.values(state.clubs)
+    .sort((a, b) => b.reputation - a.reputation)
+    .map((c) => c.id);
+  const uclList = takeUnique([...newEuroUCL, ...otherEuro, ...anyClubByRep], 36);
+  const uelList = takeUnique([...newEuroUEL, ...otherEuro, ...anyClubByRep], 36);
+  const ueclList = takeUnique([...newEuroUECL, ...otherEuro, ...anyClubByRep], 36);
 
   const clubCountryMap: Record<string, string> = {};
   for (const c of Object.values(state.clubs)) {
@@ -3758,6 +4972,15 @@ export function signFreeAgent(
   player.squadTier = 'first';
   player.registeredLeague = true;
   player.registeredEurope = true;
+  {
+    const squad = Object.values(state.players).filter((x) => x.clubId === userClub.id);
+    applySquadStatusChange(player, deriveSquadStatus(player, squad), {
+      date: state.currentDate,
+      source: 'contract',
+      context: 'contract',
+      squad
+    });
+  }
 
   (userClub.transferLog ??= []).unshift({
     id: uid('tr'),
@@ -3802,11 +5025,11 @@ export function signFreeAgent(
     state,
     t(`免签成功：${player.name} 加盟`, `Free Transfer Completed: ${pEn} Joins`),
     t(
-      `${userClub.name} 免费签下自由球员 ${player.name}（CA ${player.ca}），周薪 €${wage}，合同 ${years} 年。`,
-      `${displayClubName(userClub)} signed free agent ${pEn} (CA ${player.ca}) on ${formatWage(wage)} for ${years} year(s).`
+      `${userClub.name} 免签自由球员 ${player.name}（${player.age}岁${positionLabel(player.position)}），周薪 ${formatWage(wage)}，合同 ${years} 年。没有转会费，成本全在薪资结构里，这笔签约的成败取决于他能否真正进入轮换。`,
+      `${displayClubName(userClub)} signed free agent ${pEn} (${player.age}, ${player.position}) on ${formatWage(wage)} for ${years} year(s). With no transfer fee, the cost sits entirely in the wage bill — the deal works only if he genuinely enters the rotation.`
     ),
     'transfer',
-    { relatedPlayerIds: [player.id] }
+    { relatedPlayerIds: [player.id], paragraphs: recruitmentContextLines(state, player) }
   );
 
   return { ok: true, message: t(`签约成功！${player.name} 已加入一线队。`, `Signed! ${pEn} has joined the first team.`) };
@@ -3875,14 +5098,8 @@ export function renewPlayerContract(
   // 2) Signing bonus amortizes across contract length to legitimately lower weekly wage ask
   const bonusWeeklyOffset = (signingBonus / Math.max(1, years * 52)) * 0.85;
   // 3) Squad role commitment & contract length discount/premium
-  const roleRank: Record<Player['squadStatus'], number> = {
-    核心主力: 3,
-    重要轮换: 2,
-    替补球员: 1,
-    未来新星: 0
-  };
-  const roleDelta = (roleRank[promisedStatus] ?? 1) - (roleRank[player.squadStatus] ?? 1);
-  const roleMult = roleDelta > 0 ? Math.max(0.88, 1 - roleDelta * 0.05) : roleDelta < 0 ? Math.min(1.14, 1 + Math.abs(roleDelta) * 0.05) : 1.0;
+  const roleDelta = SQUAD_STATUS_RANK[promisedStatus] - SQUAD_STATUS_RANK[player.squadStatus];
+  const roleMult = roleDelta > 0 ? Math.max(0.85, 1 - roleDelta * 0.04) : roleDelta < 0 ? Math.min(1.2, 1 + Math.abs(roleDelta) * 0.06) : 1.0;
   const yearMult = years >= 4 ? 0.95 : years === 1 ? 1.06 : 1.0;
 
   const requiredWage = Math.max(
@@ -3953,14 +5170,21 @@ export function renewPlayerContract(
     });
   }
   player.wage = newWage;
-  player.squadStatus = promisedStatus;
+  const squad = Object.values(state.players).filter((x) => x.clubId === userClub.id);
+  const reaction = applySquadStatusChange(player, promisedStatus, {
+    date: state.currentDate,
+    source: 'contract',
+    context: 'contract',
+    squad
+  });
   player.contractEndSeason = state.season + years;
   player.morale = clamp(player.morale + 10, 0, 100);
+  applyBoardDecision(state, { kind: 'renewal', player, amount: newWage });
   return {
     ok: true,
     message: t(
-      `续约达成！${player.name} 签约 ${years} 年（周薪 ${formatWage(newWage)}${signingBonus > 0 ? `，签字费 ${formatMoney(signingBonus)}` : ''}，定位：${promisedStatus}）！`,
-      `Contract renewed! ${pEn} signed for ${years} year(s) (${formatWage(newWage)}${signingBonus > 0 ? `, bonus ${formatMoney(signingBonus)}` : ''}).`
+      `续约达成！${player.name} 签约 ${years} 年（周薪 ${formatWage(newWage)}${signingBonus > 0 ? `，签字费 ${formatMoney(signingBonus)}` : ''}，合同承诺定位：${promisedStatus}${reaction.rankDelta < 0 ? '，球员对定位下调略有微词，经纪人表示将密切关注出场兑现' : reaction.rankDelta > 0 ? '，球员对定位提升非常满意' : ''}）！`,
+      `Contract renewed! ${pEn} signed for ${years} year(s) (${formatWage(newWage)}${signingBonus > 0 ? `, bonus ${formatMoney(signingBonus)}` : ''}, agreed role: ${displaySquadStatus(promisedStatus, 'en')}${reaction.rankDelta < 0 ? '; his agent will watch that minutes match the deal' : reaction.rankDelta > 0 ? '; delighted with the bigger role' : ''}).`
     )
   };
 }
@@ -3977,18 +5201,35 @@ export function promoteYouthPlayer(
   const pEn = displayPlayerName(p);
   p.isYouth = false;
   p.squadTier = 'first';
+  if (SQUAD_STATUS_RANK[p.squadStatus] < SQUAD_STATUS_RANK['突破新星']) {
+    p.squadStatus = '突破新星';
+    p.squadStatusSource = 'derived';
+    p.squadStatusChangedDate = state.currentDate;
+    p.playingTimeLog = [];
+    p.playingTimeDiscontent = 0;
+  }
   p.morale = clamp(p.morale + 12, 0, 100);
   const firstCount = Object.values(state.players).filter(
     (x) => x.clubId === club.id && getSquadTier(x) === 'first' && x.registeredLeague !== false
   ).length;
   p.registeredLeague = firstCount < 25 || p.age <= 21;
   p.registeredEurope = firstCount < 25 || p.age <= 21;
+  // REQ-B3: the promotion enters the ledger; press and fans quote it back
+  // over the following days (echo fires within the week).
+  recordWorldEvent(state, {
+    type: 'youth',
+    clubIds: [club.id],
+    playerIds: [p.id],
+    summary: `Academy promotion: ${pEn} called up to the first team`,
+    importance: 2,
+    data: { kind: 'promotion', echoDue: echoDueDate(state), playerName: p.name, playerNameEn: pEn }
+  });
   addNews(
     state,
     t(`青训提拔：${p.name} 升入一线队`, `Academy Promotion: ${pEn} Called Up to First Team`),
     t(
-      `梯队新星 ${p.name}（${p.age}岁，CA ${p.ca}）获正式提拔进入一线队大名单！`,
-      `Academy prospect ${pEn} (${p.age}yo, CA ${p.ca}) has been promoted to the senior squad!`
+      `梯队新星 ${p.name}（${p.age}岁）获正式提拔进入一线队大名单，自家青训的孩子走到了聚光灯下！`,
+      `Academy prospect ${pEn} (${p.age}yo) has been promoted to the senior squad — one of our own steps into the spotlight!`
     ),
     'youth',
     { relatedPlayerIds: [p.id] }
@@ -4030,6 +5271,11 @@ export function demotePlayerToTier(
 
   p.squadTier = targetTier;
   p.isYouth = true;
+  p.squadStatus = deriveSquadStatus(p);
+  p.squadStatusSource = 'derived';
+  p.squadStatusChangedDate = state.currentDate;
+  p.playingTimeDiscontent = 0;
+  if (p.unhappiness?.kind === 'playing_time') p.unhappiness = undefined;
   p.registeredLeague = false;
   p.registeredEurope = false;
   const isPromotionFromU18 = prevTier === 'u18' && targetTier === 'u21';
@@ -4293,8 +5539,8 @@ export function assignPositionTraining(
     return {
       ok: false,
       message: t(
-        `${p.name} 对 ${targetRole} 已处于卓越胜任状态（熟练度 ${currentProf}%），无需额外改造！`,
-        `${pEn} is already natural at ${targetRole} (${currentProf}% proficiency).`
+        `${p.name} 对 ${targetRole} 已处于卓越胜任状态，无需额外改造！`,
+        `${pEn} is already natural at ${targetRole}.`
       )
     };
   }
@@ -4422,7 +5668,7 @@ export function runInteractiveEuropeanDrawTeamStep(
   const halfLbl = t(tie.bracketHalf === 'lower' ? '蓝色下半区' : '银色上半区', tie.bracketHalf === 'lower' ? 'Blue Lower' : 'Silver Upper');
   const hName = state.clubs[tie.homeClubId] ? displayClubName(state.clubs[tie.homeClubId]) : tie.homeClubId;
   const aName = state.clubs[tie.awayClubId] ? displayClubName(state.clubs[tie.awayClubId]) : tie.awayClubId;
-  const pairText = `【${halfLbl}】${hName} vs ${aName}`;
+  const pairText = `${halfLbl}：${hName} vs ${aName}`;
   if (completed) {
     const stageTies = comp.ties.filter((tItem) => tItem.stage === tie.stage);
     addNews(
@@ -4434,7 +5680,7 @@ export function runInteractiveEuropeanDrawTeamStep(
         importance: 'breaking',
         paragraphs: stageTies.map((tItem) =>
           t(
-            `${tItem.bracketHalf === 'lower' ? '[下半区]' : '[上半区]'} ${state.clubs[tItem.homeClubId]?.name ?? tItem.homeClubId} vs ${state.clubs[tItem.awayClubId]?.name ?? tItem.awayClubId}`,
+            `${tItem.bracketHalf === 'lower' ? '下半区' : '上半区'}：${state.clubs[tItem.homeClubId]?.name ?? tItem.homeClubId} vs ${state.clubs[tItem.awayClubId]?.name ?? tItem.awayClubId}`,
             `${tItem.bracketHalf === 'lower' ? '[Lower]' : '[Upper]'} ${state.clubs[tItem.homeClubId] ? displayClubName(state.clubs[tItem.homeClubId]) : tItem.homeClubId} vs ${state.clubs[tItem.awayClubId] ? displayClubName(state.clubs[tItem.awayClubId]) : tItem.awayClubId}`
           )
         )
@@ -4461,7 +5707,7 @@ export function runInteractiveEuropeanDrawSingleStep(
   const tie = drawNextEuropeanTie(comp, state.fixtures, state.season);
   if (!tie) return { ok: false, remaining: 0, completed: true };
   const halfLbl = t(tie.bracketHalf === 'lower' ? '蓝色下半区' : '银色上半区', tie.bracketHalf === 'lower' ? 'Blue Lower' : 'Silver Upper');
-  const pairText = `【${halfLbl}】${displayClubName(state.clubs[tie.homeClubId])} vs ${displayClubName(state.clubs[tie.awayClubId])}`;
+  const pairText = `${halfLbl}：${displayClubName(state.clubs[tie.homeClubId])} vs ${displayClubName(state.clubs[tie.awayClubId])}`;
   const remaining = comp.pendingDrawPairs ? comp.pendingDrawPairs.seededIds.length : 0;
   const completed = remaining === 0;
   if (completed) {
@@ -4477,7 +5723,7 @@ export function runInteractiveEuropeanDrawSingleStep(
         importance: 'breaking',
         paragraphs: stageTies.map((tItem) =>
           t(
-            `${tItem.bracketHalf === 'lower' ? '[下半区]' : '[上半区]'} ${state.clubs[tItem.homeClubId].shortName} vs ${state.clubs[tItem.awayClubId].shortName}`,
+            `${tItem.bracketHalf === 'lower' ? '下半区' : '上半区'}：${state.clubs[tItem.homeClubId].shortName} vs ${state.clubs[tItem.awayClubId].shortName}`,
             `${tItem.bracketHalf === 'lower' ? '[Lower]' : '[Upper]'} ${displayClubName(state.clubs[tItem.homeClubId], true)} vs ${displayClubName(state.clubs[tItem.awayClubId], true)}`
           )
         )

@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Building2, CheckCircle2, ClipboardCheck, ShieldAlert } from 'lucide-react';
 import type { BoardMeetingSession, GameState } from '../types/game';
 import { formatMoney } from '../engine/utils';
-import { displayClubName, tL, useLang } from '../i18n';
+import { displayClubName, displayText, tL, useLang } from '../i18n';
 import { ClubBadge } from './ClubBadge';
+import { playBoardAmbience, playSuccess } from '../utils/sound';
+import { agendaLabel, BOARD_FACTION_LABELS, boardFactionView } from '../engine/managerReputationEngine';
 
 interface BoardMeetingModalProps {
   session: BoardMeetingSession;
@@ -57,6 +59,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
   const lang = useLang();
   const club = state.clubs[state.userClubId];
   const [selectedId, setSelectedId] = useState<string>(session.options[0]?.id ?? '');
+  useEffect(() => { playBoardAmbience(); }, []);
 
   const phaseLabel =
     session.phase === 'season_start'
@@ -109,7 +112,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
             <h2 className="text-sm sm:text-base font-black text-white">
               {lang === 'en'
                 ? `${session.season}/${String(session.season + 1).slice(-2)} ${phaseLabel}`
-                : session.title}
+                : displayText(session.title)}
             </h2>
           </div>
         </div>
@@ -123,7 +126,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
           <p className="text-xs text-slate-300 leading-relaxed">
             {lang === 'en'
               ? `${displayClubName(club, false, lang)} board requests your presence to review and confirm key objectives for the season.`
-              : session.subtitle}
+              : displayText(session.subtitle)}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
@@ -137,7 +140,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
               <div className="text-[10px] text-slate-400">{tL(lang, '既定核心目标', 'Core Objective')}</div>
               <div className="font-bold text-amber-300 mt-0.5 truncate">
-                {lang === 'en' ? 'Confirm Season Objective' : session.objectiveTarget}
+                {lang === 'en' ? 'Confirm Season Objective' : displayText(session.objectiveTarget)}
               </div>
             </div>
             <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 col-span-2 sm:col-span-1">
@@ -153,14 +156,30 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
             {(lang === 'en' ? agendaEn : session.agendaItems).map((ag, idx) => (
               <div key={idx} className="text-xs text-slate-200 flex items-start gap-1.5">
                 <span className="text-amber-400 font-bold">{idx + 1}.</span>
-                <span>{ag}</span>
+                <span>{displayText(ag)}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {boardFactionView(state).map((f) => (
+              <div key={f.id} className="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-black text-white">
+                    {lang === 'en' ? BOARD_FACTION_LABELS[f.id].en : BOARD_FACTION_LABELS[f.id].zh}
+                  </span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${f.support >= 58 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : f.support >= 42 ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'}`}>
+                    {lang === 'en' ? f.stanceEn : f.stanceZh}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400">{lang === 'en' ? agendaLabel(f.agenda).en : agendaLabel(f.agenda).zh}</p>
               </div>
             ))}
           </div>
 
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200">
             <span className="font-bold">{tL(lang, '董事局述职评价：', 'Board Assessment: ')}</span>
-            {lang === 'en' ? assessmentEn : session.achievementSummary}
+            {lang === 'en' ? assessmentEn : displayText(session.achievementSummary)}
           </div>
         </div>
 
@@ -171,8 +190,8 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
           {session.options.map((opt) => {
             const active = selectedId === opt.id;
             const en = OPTION_EN[opt.id];
-            const label = lang === 'en' && en ? en.label : opt.label;
-            const objectiveText = lang === 'en' && en?.objective ? en.objective : opt.objectiveText;
+            const label = lang === 'en' && en ? en.label : displayText(opt.label);
+            const objectiveText = lang === 'en' && en?.objective ? en.objective : opt.objectiveText ? displayText(opt.objectiveText) : opt.objectiveText;
             return (
               <button
                 key={opt.id}
@@ -201,7 +220,13 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
                         : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
                     }`}
                   >
-                    {tL(lang, '信心', 'Confidence')} {opt.confidenceDelta >= 0 ? `+${opt.confidenceDelta}` : opt.confidenceDelta}%
+                    {opt.confidenceDelta >= 4
+                      ? tL(lang, '董事会颇为满意', 'Board well pleased')
+                      : opt.confidenceDelta > 0
+                        ? tL(lang, '董事会态度积极', 'Board receptive')
+                        : opt.confidenceDelta === 0
+                          ? tL(lang, '董事会保持观望', 'Board watchful')
+                          : tL(lang, '董事会略有保留', 'Board reserved')}
                   </span>
                   {typeof opt.budgetDelta === 'number' && opt.budgetDelta !== 0 && (
                     <span
@@ -211,7 +236,9 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
                           : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
                       }`}
                     >
-                      {tL(lang, '预算', 'Budget')} {opt.budgetDelta > 0 ? `+${formatMoney(opt.budgetDelta)}` : formatMoney(opt.budgetDelta)}
+                      {opt.budgetDelta > 0
+                        ? tL(lang, '追加引援预算', 'Extra transfer funds')
+                        : tL(lang, '部分预算转向青训', 'Funds shifted to youth')}
                     </span>
                   )}
                 </div>
@@ -226,7 +253,7 @@ export const BoardMeetingModal: React.FC<BoardMeetingModalProps> = ({
           <button
             type="button"
             disabled={!selectedId}
-            onClick={() => onAttend(selectedId)}
+            onClick={() => { playSuccess(); onAttend(selectedId); }}
             className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg"
           >
             {tL(lang, '签署会议纪要并继续执教', 'Confirm & Continue')}

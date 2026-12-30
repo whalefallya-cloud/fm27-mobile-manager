@@ -2,6 +2,9 @@ import type { GameState } from '../types/game';
 import { displayClubName, t } from '../i18n';
 import { createStaffMember } from './staffEngine';
 import { lookupRealCareerHistory } from '../data/realCareerHistory';
+import { normalizePlayerSquadStatus } from './squadStatusEngine';
+import { dedupeBoardMeetingNews } from './boardAndCupDrawEngine';
+import { seedRng, getRngSnapshot } from './rng';
 import {
   createEmptyPeriodStats,
   defaultPersonalityFromSeed,
@@ -105,7 +108,14 @@ function hydrateSavedState(raw: GameState | null): GameState | null {
     realCareerBackfilledV23: raw.realCareerBackfilledV23 ?? false,
     youthLeaguesTier2: raw.youthLeaguesTier2 ?? {},
     sandbox: raw.sandbox ?? {},
+    // REQ-A3: pre-v3 saves get a deterministic seed from their identity,
+    // so from the first load onward the stream is recorded and replayable.
+    rng: raw.rng
   };
+  if (!s.rng) {
+    seedRng(hashString(`legacy:${s.userClubId}:${s.currentDate}:${s.season}`) || 1);
+    s.rng = getRngSnapshot();
+  }
   if (s.dailyTraining && s.dailyTraining.autoTraining === undefined) {
     s.dailyTraining.autoTraining = true;
   }
@@ -141,6 +151,27 @@ function hydrateSavedState(raw: GameState | null): GameState | null {
       p.clubTrained = p.isYouth || p.squadTier !== 'first';
     }
   }
+  // Squad status migration: old saves carry the 4-tier scale; normalize onto
+  // the 7-tier FM scale using CA relative to each club's squad. Current
+  // manual/contract statuses are preserved by normalizePlayerSquadStatus.
+  {
+    const byClub = new Map<string, typeof s.players[string][]>();
+    for (const p of Object.values(s.players ?? {})) {
+      const key = p.clubId ?? '__free__';
+      byClub.set(key, [...(byClub.get(key) ?? []), p]);
+    }
+    for (const squad of byClub.values()) {
+      for (const p of squad) normalizePlayerSquadStatus(p, squad);
+    }
+    for (const deal of s.pendingTransfers ?? []) {
+      const target = s.players[deal.playerId];
+      if (deal.contract && target) {
+        const holder = { ...target, squadStatus: deal.contract.squadStatus };
+        normalizePlayerSquadStatus(holder, byClub.get(target.clubId ?? '__free__'));
+        deal.contract.squadStatus = holder.squadStatus;
+      }
+    }
+  }
   if (!s.youthLeagues && s.youthLeague) {
     const c = s.clubs[s.userClubId];
     if (c) s.youthLeagues = { [c.country]: { ...s.youthLeague, country: c.country } };
@@ -149,12 +180,21 @@ function hydrateSavedState(raw: GameState | null): GameState | null {
   const uc = s.clubs[s.userClubId];
   if (uc) {
     const userStaff = Object.values(s.staff ?? {}).filter((st) => st.clubId === uc.id);
+    const usedStaffNames = new Set<string>();
+    for (const st of Object.values(s.staff ?? {})) {
+      usedStaffNames.add(st.name);
+      if (st.englishName) usedStaffNames.add(st.englishName);
+    }
     if (!userStaff.some((st) => st.role === 'director_of_football')) {
-      const dof = createStaffMember('director_of_football', uc.id, uc.reputation - 4, s.season);
+      const dof = createStaffMember('director_of_football', uc.id, uc.reputation - 4, s.season, usedStaffNames, {
+        nationality: uc.country
+      });
       s.staff[dof.id] = dof;
     }
     if (!userStaff.some((st) => st.role === 'head_physio')) {
-      const hp = createStaffMember('head_physio', uc.id, uc.reputation - 4, s.season);
+      const hp = createStaffMember('head_physio', uc.id, uc.reputation - 4, s.season, usedStaffNames, {
+        nationality: uc.country
+      });
       s.staff[hp.id] = hp;
     }
   }
@@ -199,6 +239,9 @@ function hydrateSavedState(raw: GameState | null): GameState | null {
     }
     s.realCareerBackfilledV23 = true;
   }
+  // Saves made before the board-news dedupe carry both the meeting
+  // invitation and its minutes; drop the superseded invitation on load.
+  if (Array.isArray(s.news)) s.news = dedupeBoardMeetingNews(s.news);
   s.attrsCalibratedV21 = true;
   return s;
 }

@@ -1,4 +1,5 @@
-import type { LanguageCode } from '../utils/userPreferences';
+import { loadUserPreferences, type LanguageCode } from '../utils/userPreferences';
+import { fictionalLeagueName, registerFictionalTextMapping } from '../utils/fictionalNames';
 import type {
   DetailedRole,
   FormationId,
@@ -189,10 +190,21 @@ export const ROLE_EN: Record<DetailedRole, string> = {
 };
 
 export const SQUAD_STATUS_EN: Record<SquadStatus, string> = {
-  '核心主力': 'Key Player',
-  '重要轮换': 'Squad Player',
-  '替补球员': 'Backup',
-  '未来新星': 'Hot Prospect',
+  '明星球员': 'Star Player',
+  '重要球员': 'Important Player',
+  '常规首发': 'Regular Starter',
+  '轮换': 'Squad Rotation',
+  '替补': 'Backup',
+  '突破新星': 'Breakthrough Prospect',
+  '青训': 'Youth Prospect',
+};
+
+/** Legacy 4-tier values (old saves, pre-normalization) still display sensibly. */
+const LEGACY_SQUAD_STATUS_LABEL: Record<string, { zh: string; en: string }> = {
+  '核心主力': { zh: '重要球员', en: 'Important Player' },
+  '重要轮换': { zh: '轮换', en: 'Squad Rotation' },
+  '替补球员': { zh: '替补', en: 'Backup' },
+  '未来新星': { zh: '突破新星', en: 'Breakthrough Prospect' }
 };
 
 export const STAFF_ROLE_EN: Record<StaffRole, string> = {
@@ -250,6 +262,18 @@ export const displayLeague = (
   lang: LanguageCode
 ): string => {
   if (!league) return '';
+  if ((loadUserPreferences().nameMode ?? 'real') === 'fictional') {
+    let key = typeof league === 'string' ? league : league.id || league.name;
+    if (!(key in LEAGUE_EN)) {
+      const en = LEAGUE_ZH_TO_EN[key];
+      const byEn = en && Object.entries(LEAGUE_EN).find(([, v]) => v === en);
+      if (byEn) key = byEn[0];
+    }
+    const fic = fictionalLeagueName(key);
+    if (typeof league !== 'string') registerFictionalTextMapping(league.name, fic.zh);
+    else registerFictionalTextMapping(league, fic.zh);
+    return lang === 'en' ? fic.en : fic.zh;
+  }
   if (typeof league === 'string') {
     return lang === 'en' ? LEAGUE_EN[league] || LEAGUE_ZH_TO_EN[league] || league : league;
   }
@@ -257,8 +281,11 @@ export const displayLeague = (
   return (league.id && LEAGUE_EN[league.id]) || LEAGUE_ZH_TO_EN[league.name] || league.name;
 };
 
-export const displaySquadStatus = (status: string, lang: LanguageCode): string =>
-  lang === 'en' ? SQUAD_STATUS_EN[status as SquadStatus] || status : status;
+export const displaySquadStatus = (status: string, lang: LanguageCode): string => {
+  const legacy = LEGACY_SQUAD_STATUS_LABEL[status];
+  if (legacy) return lang === 'en' ? legacy.en : legacy.zh;
+  return lang === 'en' ? SQUAD_STATUS_EN[status as SquadStatus] || status : status;
+};
 
 export const displayStaffRole = (role: StaffRole, zhLabel: string, lang: LanguageCode): string =>
   lang === 'en' ? STAFF_ROLE_EN[role] || zhLabel : zhLabel;
@@ -288,6 +315,9 @@ export const displayCity = (city: string, lang: LanguageCode): string => {
 
 /** Extract clean English stadium name from "酋长球场 (Emirates Stadium)" when available. */
 export const displayStadium = (stadiumName: string, lang: LanguageCode): string => {
+  if ((loadUserPreferences().nameMode ?? 'real') === 'fictional') {
+    return lang === 'en' ? 'Home Stadium' : '主场球场';
+  }
   if (lang !== 'en') return stadiumName;
   const STADIUM_EN: Record<string, string> = {
     '托特纳姆热刺球场': 'Tottenham Hotspur Stadium',

@@ -253,6 +253,30 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 max-w-3xl w-full mx-auto space-y-5">
+          {saves.length > 0 && (() => {
+            const latest = [...saves].sort((a, b) => b.savedAt - a.savedAt)[0];
+            return (
+              <button
+                onClick={() => onLoadSlot(latest.slotId)}
+                className="w-full p-5 rounded-2xl bg-gradient-to-r from-amber-500/30 via-orange-600/20 to-slate-900 border border-amber-400/60 hover:border-amber-300 text-left flex items-center justify-between gap-4 shadow-lg transition"
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-black text-amber-300">
+                    <Play className="w-4 h-4" /> {tL(lang, '继续执教', 'CONTINUE CAREER')}
+                  </div>
+                  <div className="text-lg font-black text-white truncate">{displayClubString(latest.clubName, lang)}</div>
+                  <div className="text-xs text-slate-300 truncate">
+                    {tL(
+                      lang,
+                      `主帅 ${latest.managerName} · 第 ${latest.season} 赛季 · ${latest.currentDate} · 保存于 ${formatSaveTimestamp(latest.savedAt)}`,
+                      `${latest.managerName === '林教练' ? 'Coach Lin' : latest.managerName} · Season ${latest.season} · ${latest.currentDate} · Saved ${formatSaveTimestamp(latest.savedAt)}`
+                    )}
+                  </div>
+                </div>
+                <ChevronRight className="w-6 h-6 text-amber-400 shrink-0" />
+              </button>
+            );
+          })()}
           <button
             onClick={() => onChangeStage('coach')}
             className="w-full p-5 rounded-2xl bg-gradient-to-r from-emerald-600/25 via-teal-600/20 to-slate-900 border border-emerald-400/50 hover:border-emerald-300 text-left flex items-center justify-between gap-4 shadow-lg transition"
@@ -744,7 +768,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2"
           >
             <Shield className="w-5 h-5" />
-            <span>{tL(lang, `签约执教 ${selectedSeed.name}，开启主帅生涯`, `Manage ${displayClubString(selectedSeed.name, lang)}`)}</span>
+            <span>{tL(lang, `签约执教 ${displayClubString(selectedSeed.name, lang)}，开启主帅生涯`, `Manage ${displayClubString(selectedSeed.name, lang)}`)}</span>
           </button>
         </div>
       </div>

@@ -184,6 +184,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
   });
 
   it('enforces Fog-of-War on PA (1-200) until scoutingLevel === 5', () => {
+    updateUserPreferences({ caPaVisibility: 'show' }); // fog-of-war path (default is hide_pa)
     const state = createNewGameWorld('arsenal', '林教练');
     const club = state.clubs['arsenal'];
     expect(club.facilities.scoutingLevel).toBe(4);
@@ -281,7 +282,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       weeklyWage: Math.max(target.wage * 2, 80_000),
       signingBonus: 300_000,
       years: 4,
-      squadStatus: '重要轮换' as const,
+      squadStatus: '轮换' as const,
       round: 1
     };
     expect(evaluateContractProposal(state, target.id, contractTerms).outcome).toBe('accepted');
@@ -307,7 +308,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       loanFee: Math.round((loanTarget.marketValue * 0.08) / 50_000) * 50_000,
       wagePct: 80,
       buyOptionFee: buyoutFee,
-      squadStatus: '重要轮换'
+      squadStatus: '轮换'
     });
     expect(loanRes.ok).toBe(true);
     expect(state.players[loanTarget.id].clubId).toBe('arsenal');
@@ -777,7 +778,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       agentFee: 400_000,
       goalBonus: 5_000,
       years: 4,
-      squadStatus: '核心主力',
+      squadStatus: '重要球员',
       round: 1
     });
     expect(submitContractRes.ok).toBe(true);
@@ -1015,7 +1016,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       state,
       target.id,
       { baseFee: 20_000_000, installmentsFee: 12_000_000, addOnFee: 5_000_000, sellOnPct: 15, round: 1 },
-      { weeklyWage: Math.max(target.wage, 90_000), signingBonus: 500_000, agentFee: 150_000, goalBonus: 10_000, years: 4, squadStatus: '重要轮换', round: 1 }
+      { weeklyWage: Math.max(target.wage, 90_000), signingBonus: 500_000, agentFee: 150_000, goalBonus: 10_000, years: 4, squadStatus: '轮换', round: 1 }
     );
     expect(signRes.ok).toBe(true);
     const obligations = state.transferObligations ?? [];
@@ -1097,7 +1098,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       loanFee: 5_000_000,
       wagePct: 100,
       buyOptionFee: 0,
-      squadStatus: '核心主力'
+      squadStatus: '重要球员'
     });
     expect(rivalLoan.ok).toBe(false);
     expect(rivalLoan.message).toContain('死敌');
@@ -1145,7 +1146,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
         signingBonus: 300_000,
         agentCommissionPct: firstPitch.commissionPct,
         years: 3,
-        squadStatus: '重要轮换',
+        squadStatus: '轮换',
         round: 1
       }
     );
@@ -1375,10 +1376,14 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(state.pendingBoardMeeting).toBeNull();
     expect(state.completedBoardMeetings).toContain(`${state.season}_season_start`);
 
-    // #8 Domestic Cup interactive draw ready & supports 1-team, 1-tie, and full draw
+    // #8 Domestic Cup interactive draw supports 1-team, 1-tie, and full
+    // draw — but only once the real draw event opens (FA Cup third-round
+    // draw in early December), never at the July/August season start.
     const cupDraw = state.domesticCupDraws?.['cup_eng'];
     expect(cupDraw).toBeTruthy();
     expect(cupDraw!.completed).toBe(false);
+    expect(drawNextDomesticCupTeam(state, 'cup_eng').ok).toBe(false);
+    state.currentDate = cupDraw!.drawDate!;
     const oneTeam = drawNextDomesticCupTeam(state, 'cup_eng');
     expect(oneTeam.ok).toBe(true);
     const oneTie = drawNextDomesticCupTie(state, 'cup_eng');
@@ -1386,6 +1391,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     executeDomesticCupDraw(state, 'cup_eng');
     expect(state.domesticCupDraws?.['cup_eng']?.completed).toBe(true);
     expect(state.fixtures.some((f) => f.competitionId === 'cup_eng' && f.round === 1)).toBe(true);
+    state.currentDate = '2026-07-15'; // restore season start for later checks
 
     // #14 Transfer budget works based on transferBudget even if liquid balance dropped below transferBudget
     state.clubs['arsenal'].transferBudget = 55_000_000;
@@ -1610,7 +1616,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       loanFee: 1_000_000,
       wagePct: 80,
       buyOptionFee: 0,
-      squadStatus: '重要轮换'
+      squadStatus: '轮换'
     });
     expect(closedLoan.ok).toBe(false);
     expect(closedLoan.message).toContain('窗口已关闭');
@@ -1660,7 +1666,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       loanFee: 2_000_000,
       wagePct: 80,
       buyOptionFee: 0,
-      squadStatus: '重要轮换'
+      squadStatus: '轮换'
     });
     expect(loanRes.ok).toBe(true);
     expect(state.clubs.arsenal.transferBudget).toBe(budgetBefore - 2_000_000);

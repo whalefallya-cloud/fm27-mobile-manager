@@ -1,3 +1,4 @@
+import { getRngSnapshot, rng } from './rng';
 import type {
   ConditionArrow,
   DetailedRole,
@@ -54,19 +55,19 @@ export function clamp(val: number, min: number, max: number): number {
 }
 
 export function randInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  return Math.floor(rng() * (max - min + 1)) + min;
 }
 
 export function randFloat(min: number, max: number): number {
-  return Math.random() * (max - min) + min;
+  return rng() * (max - min) + min;
 }
 
 export function pickRandom<T>(arr: readonly T[]): T {
-  return arr[Math.floor(Math.random() * arr.length)];
+  return arr[Math.floor(rng() * arr.length)];
 }
 
 export function uid(prefix = 'id'): string {
-  return `${prefix}_${Math.random().toString(36).slice(2, 9)}_${Date.now().toString(36).slice(-4)}`;
+  return `${prefix}_${rng().toString(36).slice(2, 9)}_${getRngSnapshot().draws.toString(36)}`;
 }
 
 export function hashString(str: string): number {
@@ -364,7 +365,10 @@ export function calculateMarketValue(
             : 1.0;
 
   const raw = Math.min(205_000_000, (base * ageMult + potBonus) * formMult * contractMult);
-  return Math.max(100_000, Math.round(raw / 50_000) * 50_000);
+  // v3.0 REQ-C2: deterministic individual jitter so market lists do not show
+  // rows of identical round values (80M / 75M / 70M...).
+  const jitter = 0.96 + ((hashString(`${ca}:${pa}:${age}:${pos ?? ''}`) % 81) / 1000);
+  return Math.max(100_000, Math.round((raw * jitter) / 100_000) * 100_000);
 }
 
 export function getLeagueWageMultiplier(leagueId?: string): number {
@@ -395,10 +399,12 @@ export function getLeagueWageMultiplier(leagueId?: string): number {
 }
 
 export function calculateFairWage(ca: number, leagueId?: string): number {
-  // Steeper realistic star curve (~€450k-500k/w for CA 192 superstars in PL/La Liga)
-  // scaled by league commercial/wage tier so Eredivisie/Primeira/Tier-2 stay realistic
+  // v3.0 REQ-C2: exponential curve calibrated to real wage levels —
+  // CA 190 ≈ €450k/wk, CA 165 ≈ €175k, CA 150 ≈ €100k, CA 135 ≈ €57k,
+  // CA 120 ≈ €32k (before league multiplier), with a clear intra-squad
+  // gradient instead of a flat €150-240k band for every starter.
   const mult = getLeagueWageMultiplier(leagueId);
-  const raw = Math.pow(Math.max(1, ca - 60), 2.15) * 11.2 * mult;
+  const raw = 356 * Math.exp(0.0376 * ca) * mult;
   return Math.max(1_000, Math.round(raw / 500) * 500);
 }
 
@@ -841,6 +847,90 @@ export function rollPlayerConditionArrow(p: Player): ConditionArrow {
   if (score <= -1.15) return 1;
   if (score <= -0.4) return 2;
   return 3;
+}
+
+/* ------------------------------------------------------------------ */
+/* Colour contrast (WCAG 2.x) — reusable by any themed UI surface.     */
+/* Team colours are chosen for kits, not text: a sky-blue or yellow    */
+/* primary is illegible as text on a light panel, and a claret primary */
+/* is illegible on a dark one. These helpers adjust a colour toward    */
+/* black/white (scaling RGB, which preserves hue) until it meets the   */
+/* requested contrast ratio against a known background.                */
+/* ------------------------------------------------------------------ */
+
+/** Parse #rgb / #rrggbb / #rrggbbaa into [r, g, b] (0-255), else null. */
+export function parseHexColor(hex: string): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(hex.trim());
+  if (!m) return null;
+  let h = m[1];
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h.slice(0, 6), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function rgbToHex([r, g, b]: [number, number, number]): string {
+  const part = (v: number) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0');
+  return `#${part(r)}${part(g)}${part(b)}`;
+}
+
+/** WCAG relative luminance (0 = black, 1 = white); null if unparseable. */
+export function relativeLuminance(hex: string): number | null {
+  const rgb = parseHexColor(hex);
+  if (!rgb) return null;
+  const [r, g, b] = rgb.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two hex colours (1..21); 1 if unparseable. */
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  if (la === null || lb === null) return 1;
+  const [hi, lo] = la >= lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Return `color` adjusted until it reaches `minRatio` contrast against
+ * `background` (default WCAG AA body text, 4.5:1). Light backgrounds
+ * darken the colour, dark backgrounds lighten it; scaling RGB toward
+ * black/white preserves hue, so a sky-blue club stays recognisably
+ * sky-blue, just deep enough to read. Already-legible colours and
+ * unparseable inputs are returned unchanged.
+ */
+export function ensureContrastOnBackground(
+  color: string,
+  background: string,
+  minRatio = 4.5
+): string {
+  const rgb = parseHexColor(color);
+  const bgLum = relativeLuminance(background);
+  if (!rgb || bgLum === null) return color;
+  if (contrastRatio(color, background) >= minRatio) return rgbToHex(rgb);
+  // Whichever pole (black/white) contrasts more with the background is
+  // the direction that can always reach AA (max ratio >= sqrt(21)).
+  const towardBlack = contrastRatio('#000000', background) >= contrastRatio('#ffffff', background);
+  let cur: [number, number, number] = [...rgb];
+  for (let i = 0; i < 60; i++) {
+    cur = towardBlack
+      ? [cur[0] * 0.92, cur[1] * 0.92, cur[2] * 0.92]
+      : [
+          cur[0] + (255 - cur[0]) * 0.12,
+          cur[1] + (255 - cur[1]) * 0.12,
+          cur[2] + (255 - cur[2]) * 0.12
+        ];
+    const hex = rgbToHex(cur);
+    if (contrastRatio(hex, background) >= minRatio) return hex;
+  }
+  return towardBlack ? '#000000' : '#ffffff';
+}
+
+/** Darken-for-contrast shorthand for text on a light background. */
+export function darkenForContrast(color: string, background = '#ffffff', minRatio = 4.5): string {
+  return ensureContrastOnBackground(color, background, minRatio);
 }
 
 export function positionColor(pos: Position): string {

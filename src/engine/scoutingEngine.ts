@@ -1,3 +1,5 @@
+import { rng } from './rng';
+import { pushTemplatedNews } from './worldMemory';
 import type {
   GameState,
   Player,
@@ -11,7 +13,7 @@ import type {
 } from '../types/game';
 import { displayClubName, displayPlayerName, isEnglish, t } from '../i18n';
 import { POSITION_EN, ROLE_EN } from '../i18n/gameLabels';
-import { areArchRivals } from './rivalryAndAgentEngine';
+import { areArchRivals, recruitmentContextLines } from './rivalryAndAgentEngine';
 import { getClubStaffBonuses } from './staffEngine';
 import { checkPlayerWillingness, getClubExpectedValuation } from './transferEngine';
 import { clamp, formatMoney, getDetailedRoleLabel, positionLabel, uid } from './utils';
@@ -347,6 +349,14 @@ export function evaluatePlayerScoutReport(
     );
   }
 
+  // Squad-need fit & the player's own situation (depth, injuries,
+  // expiring cover, minutes, contract clock, budget share) — the
+  // "why him, why now" layer, gated on real facts only.
+  for (const line of recruitmentContextLines(state, player, expectedFee)) {
+    if (/风险|超|坦白说|Honestly|risk|exceeds|concentration/.test(line)) concerns.push(line);
+    else strengths.push(line);
+  }
+
   if (concerns.length === 0) {
     concerns.push(
       t(
@@ -512,7 +522,7 @@ function executeDiscoveryResults(state: GameState, task: ScoutDiscoveryAssignmen
   // Sample across the whole pool (shuffle) so later leagues (Bundesliga/Ligue 1/NL/PT/Tier-2) are represented fairly
   const shuffledPool = [...pool];
   for (let i = shuffledPool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rng() * (i + 1));
     const tmp = shuffledPool[i];
     shuffledPool[i] = shuffledPool[j];
     shuffledPool[j] = tmp;
@@ -575,7 +585,7 @@ export function processDailyScoutingSystem(state: GameState): void {
         const pNameEn = displayPlayerName(p);
         const pClubZh = pClub?.shortName ?? '自由身';
         const pClubEn = pClub ? displayClubName(pClub, true) : 'Free Agent';
-        state.news.unshift({
+        pushTemplatedNews(state, {
           id: uid('news'),
           date: state.currentDate,
           season: state.season,
@@ -590,12 +600,12 @@ export function processDailyScoutingSystem(state: GameState): void {
           senderName: rep.scoutName,
           senderRole: t('首席球探深度评估', 'Chief Scout Dossier'),
           body: t(
-            `${p.name}（${p.age}岁 ${positionLabel(p.position)}，估值 ${formatMoney(p.marketValue)}）的球探考察已全面完成，具体能力属性已全部探明。`,
-            `Full scouting report on ${pNameEn} (${p.age}yo ${localPosLabel(p.position)}, value ${formatMoney(p.marketValue)}) is complete. All attributes are now revealed.`
+            `${p.name}（${p.age}岁 ${positionLabel(p.position)}，估值 ${formatMoney(p.marketValue)}）的球探考察已全面完成。结论先行：${rep.headlineVerdict}。`,
+            `Full scouting report on ${pNameEn} (${p.age}yo ${localPosLabel(p.position)}, value ${formatMoney(p.marketValue)}) is complete. Verdict first: ${rep.headlineVerdict}.`
           ),
           paragraphs: [
             t(
-              `【评估结论】推荐等级 ${rep.grade} 级（优先级 ${rep.priorityScore}/100）—— ${rep.squadComparisonNote}。`,
+              `评估结论：推荐等级 ${rep.grade} 级（优先级 ${rep.priorityScore}/100）—— ${rep.squadComparisonNote}。`,
               `Verdict: Grade ${rep.grade} (Priority ${rep.priorityScore}/100) — ${rep.squadComparisonNote}`
             ),
             ...rep.strengths.map((s) => `✅ ${s}`),
@@ -640,7 +650,7 @@ export function processDailyScoutingSystem(state: GameState): void {
           return `${displayPlayerName(fp)} (${r?.grade ?? 'B'})`;
         })
         .join(', ');
-      state.news.unshift({
+      pushTemplatedNews(state, {
         id: uid('news'),
         date: state.currentDate,
         season: state.season,
@@ -664,6 +674,12 @@ export function processDailyScoutingSystem(state: GameState): void {
                 `外派小组在「${SCOUT_REGION_LABELS[task.region]}」未能筛出满足当前预算与条件的目标，建议适当放宽预算或更换考察赛区。`,
                 `Our scouts found no players in ${scoutRegionLabel(task.region)} matching your budget and filters. Try widening your budget or selecting another region.`
               ),
+        paragraphs:
+          found.length > 0
+            ? recruitmentContextLines(state, found[0], found[0].marketValue).map((line) =>
+                t(`头号推荐 ${found[0].name}：${line}`, `Top pick ${displayPlayerName(found[0])}: ${line}`)
+              )
+            : undefined,
         relatedPlayerIds: found.map((x) => x.id),
         category: 'scouting',
         read: false,

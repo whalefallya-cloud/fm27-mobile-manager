@@ -7,6 +7,7 @@ export type FontScaleMode = 'compact' | 'standard' | 'large';
 export type DensityMode = 'compact' | 'comfortable';
 export type AttrColorMode = 'standard' | 'fm_classic' | 'colorblind';
 export type CAPAVisibilityMode = 'show' | 'hide_pa' | 'hide_all';
+export type NameMode = 'real' | 'fictional';
 
 export interface PushCategorySettings {
   match: boolean;
@@ -27,6 +28,9 @@ export interface UserPreferences {
   density: DensityMode;
   attrColorMode: AttrColorMode;
   caPaVisibility: CAPAVisibilityMode;
+  nameMode: NameMode;
+  soundEnabled: boolean;
+  soundVolume: number;
   defaultMatchSpeed: 1 | 2;
   autoDelegatePrePress: boolean;
   stopOnMinorNews: boolean;
@@ -46,7 +50,10 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   fontScale: 'standard',
   density: 'comfortable',
   attrColorMode: 'standard',
-  caPaVisibility: 'show',
+  caPaVisibility: 'hide_pa', // REQ-D3 (wang 2026-12-29): PA hidden by default, switchable in settings
+  nameMode: 'real', // real names by default; fictional mode is a display-layer rename
+  soundEnabled: true,
+  soundVolume: 0.5,
   defaultMatchSpeed: 1,
   autoDelegatePrePress: false,
   stopOnMinorNews: false,

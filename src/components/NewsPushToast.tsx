@@ -2,28 +2,31 @@ import React, { useEffect } from 'react';
 import { Bell, ChevronRight, X } from 'lucide-react';
 import type { NewsItem } from '../types/game';
 import type { UserPreferences } from '../utils/userPreferences';
-import { useLang, tL, type LanguageCode } from '../i18n';
+import { displayText, useLang, tL, type LanguageCode } from '../i18n';
+import { newsTier } from '../engine/worldMemory';
 
 export function shouldPushNewsItem(item: NewsItem, prefs: UserPreferences): boolean {
   if (!prefs.pushNotifications || item.read || item.pushSent) return false;
+  // Background-digest templating never pushes; everything in the visible
+  // inbox layer may, subject to the user's category switches. (Previously
+  // transfer/rumour pushes additionally required 'breaking', so most done
+  // deals and nearly all rumours never pushed at all.)
+  if (newsTier(item) === 'background') return false;
   const cat = item.category;
   if (cat === 'match' || cat === 'europe_draw') return prefs.pushCategories.match;
   if (cat === 'transfer' || cat === 'loan' || cat === 'contract' || cat === 'deadline') {
-    return item.importance === 'breaking' && prefs.pushCategories.transfer;
+    return prefs.pushCategories.transfer;
   }
+  if (cat === 'rumour') return prefs.pushCategories.rumors;
   if (cat === 'board' || cat === 'finance' || cat === 'staff' || cat === 'manager') {
-    return item.importance === 'breaking' && prefs.pushCategories.board;
+    return (
+      (item.importance === 'breaking' || newsTier(item) === 'must') &&
+      prefs.pushCategories.board
+    );
   }
   if (cat === 'injury') return prefs.pushCategories.injury;
   if (cat === 'award' || cat === 'record') return prefs.pushCategories.award;
-  if (
-    cat === 'rumour' ||
-    cat === 'scouting' ||
-    cat === 'press' ||
-    cat === 'youth' ||
-    cat === 'training' ||
-    cat === 'analytics'
-  ) {
+  if (cat === 'press' || cat === 'youth' || cat === 'analytics' || cat === 'scouting') {
     return item.importance === 'breaking' && prefs.pushCategories.rumors;
   }
   return item.importance === 'breaking';
@@ -33,8 +36,8 @@ export function triggerWebNotificationIfEnabled(item: NewsItem, prefs: UserPrefe
   if (!prefs.browserNotifications) return;
   try {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      new Notification(item.title, {
-        body: item.body.slice(0, 90),
+      new Notification(displayText(item.title), {
+        body: displayText(item.subtitle ?? item.body).slice(0, 90),
         tag: item.id
       });
     }
@@ -97,7 +100,7 @@ export const NewsPushToast: React.FC<NewsPushToastProps> = ({
 
   useEffect(() => {
     if (!current) return;
-    const timer = window.setTimeout(() => onDismissCurrent(current.id), 1000);
+    const timer = window.setTimeout(() => onDismissCurrent(current.id), 6000);
     return () => window.clearTimeout(timer);
   }, [current?.id, onDismissCurrent]);
 
@@ -123,7 +126,7 @@ export const NewsPushToast: React.FC<NewsPushToastProps> = ({
               {badge.text}
             </span>
             <span className="text-[10px] text-slate-400 truncate">
-              {current.senderName} · {current.date}
+              {displayText(current.senderName)} · {current.date}
             </span>
             {queue.length > 1 && (
               <span className="ml-auto px-1.5 py-0.5 rounded-full bg-slate-800 text-[10px] font-bold text-slate-300">
@@ -132,13 +135,13 @@ export const NewsPushToast: React.FC<NewsPushToastProps> = ({
             )}
           </div>
           <div className="text-[12.5px] font-bold text-white leading-snug line-clamp-1">
-            {current.title}
+            {displayText(current.title)}
           </div>
           <div className="text-[11px] text-slate-300 leading-snug line-clamp-2">
-            {current.body}
+            {displayText(current.subtitle ?? current.body)}
           </div>
           <div className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-400 pt-0.5">
-            <span>{current.actionLabel ?? tL(lang, '点击阅读报道详情', 'Tap to read full story')}</span>
+            <span>{current.actionLabel ? displayText(current.actionLabel) : tL(lang, '点击阅读报道详情', 'Tap to read full story')}</span>
             <ChevronRight className="w-3 h-3" />
           </div>
         </button>

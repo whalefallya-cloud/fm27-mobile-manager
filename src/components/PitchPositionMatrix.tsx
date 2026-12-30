@@ -11,6 +11,7 @@ import {
 import { displayPlayerName, tL, useLang } from '../i18n';
 import { ROLE_EN } from '../i18n/gameLabels';
 import { PlayerAvatar } from './PlayerAvatar';
+import { PlayerTable } from './PlayerTable';
 
 interface PitchPositionMatrixProps {
   players: Player[];
@@ -227,63 +228,39 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
             )}
           </div>
         ) : (
-          <div className="divide-y divide-slate-800/70">
+          <PlayerTable
+            className="fm-ptable-matrix"
+            columns={[
+              { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
+              { key: 'name', label: tL(lang, '姓名', 'Name') },
+              { key: 'age', label: tL(lang, '年龄', 'Age'), align: 'right' },
+              { key: 'progress', label: tL(lang, '熟练度', 'Familiarity'), align: 'right' },
+              { key: 'fitness', label: tL(lang, '体能', 'Cond'), align: 'right' },
+              { key: 'ca', label: 'CA', align: 'right' }
+            ]}
+          >
             {selectedList.map((p) => {
               const prof = getPlayerRoleMap(p)[activeRole] ?? 0;
               return (
-                <div
-                  key={p.id}
-                  onClick={() => onSelectPlayer?.(p)}
-                  className="py-2 px-2 flex items-center justify-between hover:bg-slate-800/40 rounded-lg cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <PlayerAvatar
-                      avatar={p.avatar}
-                      primaryColor={primaryColor}
-                      secondaryColor={secondaryColor}
-                      size="sm"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${positionColor(
-                            p.position
-                          )}`}
-                        >
-                          {roleLabel(p.primaryRole ?? 'CM')}
-                        </span>
-                        <span className="text-xs font-bold text-white truncate">{displayPlayerName(p, lang)}</span>
-                        {p.isYouth && (
-                          <span className="text-[9px] px-1 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold">
-                            U18
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
-                        {tL(
-                          lang,
-                          `${p.age}岁 · 位置熟练度 ${prof}% ${p.primaryRole === activeRole || prof >= 95 ? '(卓越)' : '(兼任)'}`,
-                          `Age ${p.age} · Familiarity ${prof}% ${p.primaryRole === activeRole || prof >= 95 ? '(Natural)' : '(Accomplished)'}`
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <div className={`text-xs font-black ${caColorClass(p.ca)}`}>
-                      {shouldHideCA()
-                        ? lang === 'en'
-                          ? caGradeEn(p.ca)
-                          : formatCALabel(p.ca, { compact: true })
-                        : `CA ${p.ca}`}
-                    </div>
-                    <div className="text-[10px] text-slate-400">
-                      {tL(lang, `体能 ${p.fitness}%`, `Cond ${p.fitness}%`)}
-                    </div>
-                  </div>
-                </div>
+                <tr key={p.id} onClick={() => onSelectPlayer?.(p)} className="fm-pt-row">
+                  <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] px-1 rounded border font-bold ${positionColor(p.position)}`}>{roleLabel(p.primaryRole ?? 'CM')}</span></td>
+                  <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
+                    <span className="fm-pt-name-inner">
+                      <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={primaryColor} secondaryColor={secondaryColor} size="sm" /></span>
+                      <span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span>
+                      {p.isYouth && <span className="fm-pt-flag text-sky-300">U18</span>}
+                    </span>
+                  </td>
+                  <td className="fm-col-age fm-num">{p.age}</td>
+                  <td className="fm-col-progress fm-num" title={p.primaryRole === activeRole || prof >= 95 ? tL(lang, '卓越', 'Natural') : tL(lang, '兼任', 'Accomplished')}>{prof}%</td>
+                  <td className="fm-col-fitness fm-num">{p.fitness}%</td>
+                  <td className={`fm-col-ca fm-num font-black ${caColorClass(p.ca)}`}>
+                    {shouldHideCA() ? (lang === 'en' ? caGradeEn(p.ca) : formatCALabel(p.ca, { compact: true })) : p.ca}
+                  </td>
+                </tr>
               );
             })}
-          </div>
+          </PlayerTable>
         )}
       </div>
     </div>

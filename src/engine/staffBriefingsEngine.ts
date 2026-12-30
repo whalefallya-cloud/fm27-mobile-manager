@@ -1,3 +1,4 @@
+import { rng } from './rng';
 import type {
   Club,
   Fixture,
@@ -10,11 +11,18 @@ import type {
 } from '../types/game';
 import { displayClubName, displayPlayerName, t } from '../i18n';
 import { POSITION_EN } from '../i18n/gameLabels';
-import { addDays, clamp, formatMoney, formatWage, positionLabel, randInt, uid } from './utils';
-import { areArchRivals } from './rivalryAndAgentEngine';
+import { addDays, clamp, daysBetween, formatMoney, formatWage, positionLabel, randInt, uid } from './utils';
+import { areArchRivals, recruitmentContextLines } from './rivalryAndAgentEngine';
 import { evaluatePlayerScoutReport } from './scoutingEngine';
 import { getClubStaffBonuses } from './staffEngine';
 import { assignScout } from './seasonEngine';
+import { NEWS_COOLDOWN_RULES, pushTemplatedNews } from './worldMemory';
+import {
+  cohesionLabel,
+  familiarityLabel,
+  fitnessLabel,
+  scoutKnowledgeLabel
+} from './qualitativeLabels';
 
 const INJURY_TYPE_EN: Record<string, string> = {
   '硬伤挫伤': 'bruising / impact knock',
@@ -73,6 +81,14 @@ function getUserNextOfficialFixture(state: GameState): Fixture | undefined {
     .sort((a, b) => a.date.localeCompare(b.date))[0];
 }
 
+/**
+ * Editorial slot pacing for routine staff reports (how often that desk
+ * files), NOT a news cooldown: it never applies to important items
+ * (injured-player physio updates, contract-renewal escalations bypass
+ * their slot), and within a slot the subject rotates — a different
+ * player is never blocked because another player was reported on.
+ * Same-subject repeats are governed by NEWS_COOLDOWN_RULES.
+ */
 function recentlyDispatched(
   state: GameState,
   taskType: StaffActionPrompt['taskType'],
@@ -109,8 +125,8 @@ function buildDofDispatch(state: GameState, club: Club): NewsItem | null {
       date: state.currentDate,
       season: state.season,
       title: t(
-        `💼 体育总监简报：${expiring.name} 合同进入关键续约窗口`,
-        `💼 DoF Briefing: ${expEn} Enters Crucial Renewal Window`
+        `体育总监简报：${expiring.name} 合同 ${expiring.contractEndSeason} 年到期`,
+        `DoF Briefing: ${expEn} Out of Contract in ${expiring.contractEndSeason}`
       ),
       subtitle: t(
         `${dofName} 请求确认：先行委派总监磋商续约，或由主教练亲自定夺`,
@@ -122,15 +138,40 @@ function buildDofDispatch(state: GameState, club: Club): NewsItem | null {
         `${expiring.name}（${expiring.age}岁，当前周薪 ${formatWage(expiring.wage)}）合约将于 ${expiring.contractEndSeason} 年到期。为避免球员进入合同年身价贬损或遭豪门免签挖角，建议尽早展开续约谈判。`,
         `${expEn} (${expiring.age}, currently on ${formatWage(expiring.wage)}) is out of contract in ${expiring.contractEndSeason}. Opening talks early helps protect his valuation and fend off pre-contract approaches.`
       ),
-      paragraphs: [
-        t(
-          `您可以选择先委派我以俱乐部常规结构尝试压薪续约；若对方经纪团队在薪资或核心定位上态度强硬、超出总监权限范围，我会第一时间向您汇报，再由主教练亲自出面拍板。`,
-          `You can delegate me to test the waters within our standard wage structure. If his camp pushes too hard on salary or squad status, I will escalate straight back to you to step in.`
-        )
-      ],
+      paragraphs: (() => {
+        const peers = Object.values(state.players).filter(
+          (x) => x.clubId === club.id && x.id !== expiring.id && !x.isYouth && x.position === expiring.position
+        );
+        const lines: string[] = [];
+        if (expiring.seasonStats.appearances >= 8) {
+          lines.push(
+            t(
+              `他不是可以随手放走的边缘人：本赛季已出场 ${expiring.seasonStats.appearances} 次，定位「${expiring.squadStatus}」。真让他免费走人，同位置引援的市场价大概率高于续约涨薪的成本。`,
+              `He is no fringe player to wave goodbye: ${expiring.seasonStats.appearances} appearances this season as a ${expiring.squadStatus}. Replacing him on the market would very likely cost more than a pay rise to keep him.`
+            )
+          );
+        } else if (peers.length >= 3) {
+          lines.push(
+            t(
+              `不过该位置我们已有 ${peers.length} 名一线队球员，他本季只出场 ${expiring.seasonStats.appearances} 次；如果续约要价离谱，放人并把薪资空间让给更急需的位置也是合理选项。`,
+              `That said, we already carry ${peers.length} senior players in his position and he has played only ${expiring.seasonStats.appearances} time(s) this season; if his demands are excessive, letting him go and spending the wages elsewhere is a defensible call.`
+            )
+          );
+        }
+        if (expiring.contractEndSeason <= state.season) {
+          lines.push(
+            t(
+              `时间已经不站在我们这边：合同本季到期，冬窗起他就能与海外俱乐部谈预合同，拖延只会削弱我们的筹码。`,
+              `Time is not on our side: the deal expires this season and from January he can talk pre-contracts abroad, so delay only weakens our hand.`
+            )
+          );
+        }
+        return lines;
+      })(),
       relatedClubIds: [club.id],
       relatedPlayerIds: [expiring.id],
       category: 'staff',
+      dedupKey: `dof-contract:${expiring.id}`,
       read: false,
       actionTab: 'tactics',
       actionSubTab: 'staff',
@@ -196,28 +237,24 @@ function buildDofDispatch(state: GameState, club: Club): NewsItem | null {
     date: state.currentDate,
     season: state.season,
     title: t(
-      `💼 体育总监市场提案：可重点评估 ${target.name} 引援窗口`,
-      `💼 DoF Market Proposal: Evaluate ${targetEn} Move`
+      `体育总监提案：评估引进 ${target.name}`,
+      `DoF Proposal: Evaluate Signing ${targetEn}`
     ),
     subtitle: t(
-      `${dofName} 已与对方经纪人建立初步沟通通道`,
-      `${dofName} has opened initial contact with the player's agent`
+      `${seller?.shortName ?? ''} · 估值 ${formatMoney(target.marketValue)} · 我队预算 ${formatMoney(club.transferBudget)}`,
+      `${sellerShortEn} · Valued ${formatMoney(target.marketValue)} · Our budget ${formatMoney(club.transferBudget)}`
     ),
     senderName: dofName,
     senderRole: t('体育/足球总监', 'Director of Football'),
     body: t(
-      `结合我队本赛季多线轮换预算（可用转会费 ${formatMoney(club.transferBudget)}），${seller?.shortName ?? ''} 阵中的 ${target.name}（${target.age}岁，${positionLabel(target.position)}，估值 ${formatMoney(target.marketValue)}）具备较高性价比操作空间。`,
-      `With our current transfer budget of ${formatMoney(club.transferBudget)}, ${targetEn} (${target.age}, ${POSITION_EN[target.position]}, valued at ${formatMoney(target.marketValue)})${sellerShortEn ? ` at ${sellerShortEn}` : ''} looks like a strong value target to deepen our rotation.`
+      `总监办公室建议评估 ${seller?.name ?? ''} 的 ${target.name}（${target.age}岁，${positionLabel(target.position)}）：本赛季出场 ${target.seasonStats.appearances} 次，${target.seasonStats.goals} 球 ${target.seasonStats.assists} 助攻，估值 ${formatMoney(target.marketValue)}，合同 ${target.contractEndSeason} 年到期。我队可用转会预算 ${formatMoney(club.transferBudget)}。`,
+      `The DoF's office recommends assessing ${targetEn} (${target.age}, ${POSITION_EN[target.position]})${sellerShortEn ? ` at ${sellerShortEn}` : ''}: ${target.seasonStats.goals} goal(s) and ${target.seasonStats.assists} assist(s) in ${target.seasonStats.appearances} appearances this season, valued at ${formatMoney(target.marketValue)}, contract to ${target.contractEndSeason}. Our transfer budget is ${formatMoney(club.transferBudget)}.`
     ),
-    paragraphs: [
-      t(
-        `若您点头授权，我可先行接洽对方体育总监摸底心理底价并将球员锁定至关注清单；若谈判条件棘手，再请主教练您亲自拨通电话拍板。`,
-        `With your go-ahead, I can sound out their director on an asking price and add him to our shortlist. If terms get tough, I will bring it back to you.`
-      )
-    ],
+    paragraphs: recruitmentContextLines(state, target, target.marketValue),
     relatedClubIds: seller ? [club.id, seller.id] : [club.id],
     relatedPlayerIds: [target.id],
     category: 'staff',
+    dedupKey: `dof-target:${target.id}`,
     read: false,
     actionTab: 'transfers',
     actionSubTab: 'market',
@@ -276,11 +313,27 @@ function buildChiefScoutDispatch(state: GameState, club: Club): NewsItem | null 
         !alreadyQueued.has(p.id) &&
         (!p.clubId || !areArchRivals(state.clubs, club.id, p.clubId)) &&
         p.age <= 25 &&
-        p.ca >= 125
+        p.ca >= 125 &&
+        // A fit player with zero appearances deep into the season is
+        // not a scouting recommendation, he is a question mark. An
+        // injured one can be tracked, but the report must say so.
+        !(
+          p.seasonStats.appearances === 0 &&
+          p.injuryDays === 0 &&
+          (p.clubId
+            ? (state.standings[state.clubs[p.clubId]?.leagueId ?? '']?.[p.clubId]?.played ?? 0) >= 8
+            : false)
+        ) &&
+        // Same player only: rule-table window. Other players never block.
+        !state.news.some(
+          (n) =>
+            n.dedupKey === `scout-track:${p.id}` &&
+            n.date >= addDays(state.currentDate, -NEWS_COOLDOWN_RULES['scout-track'].sameSubjectDays)
+        )
     )
     .map((p) => {
       const approxScore =
-        p.ca + (25 - p.age) * 3.5 + (Math.random() - 0.5) * noiseRange * 2;
+        p.ca + (25 - p.age) * 3.5 + (rng() - 0.5) * noiseRange * 2;
       return { p, approxScore };
     })
     .sort((a, b) => b.approxScore - a.approxScore)
@@ -297,28 +350,28 @@ function buildChiefScoutDispatch(state: GameState, club: Club): NewsItem | null 
     date: state.currentDate,
     season: state.season,
     title: t(
-      `🔭 首席球探专线情报：建议重点追踪 ${pick.name}`,
-      `🔭 Chief Scout Tip: Priority Tracking on ${pickEn}`
+      `球探报告：建议追踪 ${pick.name}`,
+      `Scout Report: Track ${pickEn}`
     ),
     subtitle: t(
-      `${scoutName} 发现高潜力年轻考察目标`,
-      `${scoutName} flagged a high-upside young target`
+      `${seller?.shortName ?? '自由身'} · ${pick.age}岁${positionLabel(pick.position)} · 估值 ${formatMoney(pick.marketValue)}`,
+      `${sellerEn} · ${pick.age}-year-old ${posWordEn(pick.position)} · Valued ${formatMoney(pick.marketValue)}`
     ),
     senderName: scoutName,
     senderRole: t('首席球探办公室', 'Chief Scout Office'),
     body: t(
-      `外派球探网络近期留意到效力于 ${seller?.name ?? '自由身'} 的 ${pick.age} 岁${positionLabel(pick.position)} ${pick.name}（市场参考估值 ${formatMoney(pick.marketValue)}）。目前档案尚处球探迷雾阶段（了解度 ${pick.scoutProgress}%），但多名资深球探对其球场意识与跑动覆盖评价极高。`,
-      `Our scouting network recently flagged ${pick.age}-year-old ${posWordEn(pick.position)} ${pickEn} (${sellerEn}, estimated value ${formatMoney(pick.marketValue)}). Knowledge is currently at ${pick.scoutProgress}%, but several senior scouts rate his awareness and work rate very highly.`
+      pick.injuryDays > 0 && pick.seasonStats.appearances === 0
+        ? `${seller?.name ?? '自由身'} 的 ${pick.age} 岁${positionLabel(pick.position)} ${pick.name} 本赛季因伤尚未出场，预计还需休养 ${pick.injuryDays} 天；伤前表现值得跟踪，估值 ${formatMoney(pick.marketValue)}。目前${scoutKnowledgeLabel(pick.scoutProgress)}，复出后再评估他的状态恢复程度。`
+        : `${seller?.name ?? '自由身'} 的 ${pick.age} 岁${positionLabel(pick.position)} ${pick.name} 本赛季出场 ${pick.seasonStats.appearances} 次，${pick.seasonStats.goals} 球 ${pick.seasonStats.assists} 助攻，估值 ${formatMoney(pick.marketValue)}。${pick.age <= 21 ? '这个年龄段能在一线队站住脚的球员不多，值得提前跟踪。' : pick.seasonStats.appearances <= 6 ? '本季出场不多，若他寻求更多机会，提前跟踪能占先机。' : '他的出场与产出都稳定，是可以认真评估的目标。'}目前${scoutKnowledgeLabel(pick.scoutProgress)}，需要继续跟踪才能给出完整评估。`,
+      pick.injuryDays > 0 && pick.seasonStats.appearances === 0
+        ? `${pick.age}-year-old ${posWordEn(pick.position)} ${pickEn} (${sellerEn}) has not played yet this season through injury (about ${pick.injuryDays} more day(s) out); his pre-injury form makes him worth tracking at an estimated ${formatMoney(pick.marketValue)}. So far ${scoutKnowledgeLabel(pick.scoutProgress)}; reassess once he is back.`
+        : `${pick.age}-year-old ${posWordEn(pick.position)} ${pickEn} (${sellerEn}) has ${pick.seasonStats.goals} goal(s) and ${pick.seasonStats.assists} assist(s) in ${pick.seasonStats.appearances} appearances this season and is valued at ${formatMoney(pick.marketValue)}. ${pick.age <= 21 ? 'Few players his age hold a first-team place; worth tracking early.' : pick.seasonStats.appearances <= 6 ? 'Minutes have been limited; tracking him now could give us a head start if he looks to move.' : 'Regular minutes and steady output make him a serious target to assess.'} So far ${scoutKnowledgeLabel(pick.scoutProgress)}; more coverage is needed for a full assessment.`
     ),
-    paragraphs: [
-      t(
-        `主教练，您可委派球探组立即将其列为最高优先级深度跟踪，解锁精准能力/潜力并产出深度推荐评级报告；也可直接先纳入关注列表备用。`,
-        `Boss, you can assign a scout immediately for priority coverage to reveal full attributes and a graded report, or simply add him to your shortlist for later.`
-      )
-    ],
+    paragraphs: recruitmentContextLines(state, pick, pick.marketValue),
     relatedClubIds: seller ? [seller.id] : [club.id],
     relatedPlayerIds: [pick.id],
     category: 'scouting',
+    dedupKey: `scout-track:${pick.id}`,
     read: false,
     actionTab: 'transfers',
     actionSubTab: 'scouting',
@@ -364,12 +417,35 @@ function buildHeadPhysioDispatch(state: GameState, club: Club): NewsItem | null 
   const physioName = headPhysio?.name ?? t(`${club.shortName} 首席队医`, `${clubShortEn} Head Physio`);
 
   const squad = Object.values(state.players).filter((p) => p.clubId === club.id && !p.isYouth);
-  const injured = squad.filter((p) => p.injuryDays > 0).sort((a, b) => b.injuryDays - a.injuryDays);
+  // Subject rotation: a player whose physio update is still pending, or
+  // who was reported inside the same-subject window, yields to the next
+  // player instead of blocking a different player's update.
+  const physioDays = NEWS_COOLDOWN_RULES.physio.sameSubjectDays;
+  const alreadyReported = new Set(
+    state.news
+      .filter(
+        (n) =>
+          n.dedupKey?.startsWith('physio:') &&
+          (n.date >= addDays(state.currentDate, -physioDays) ||
+            (n.staffAction && n.staffAction.resolvedIndex === undefined))
+      )
+      .map((n) => n.dedupKey!.slice('physio:'.length))
+  );
+  const injured = squad
+    .filter((p) => p.injuryDays > 0 && !alreadyReported.has(p.id))
+    .sort((a, b) => b.injuryDays - a.injuryDays);
   const highRisk = squad
-    .filter((p) => p.injuryDays === 0 && (p.fitness < 84 || (p.injuryProneness ?? 5) >= 13))
+    .filter(
+      (p) =>
+        p.injuryDays === 0 &&
+        !alreadyReported.has(p.id) &&
+        (p.fitness < 84 || ((p.injuryProneness ?? 5) >= 13 && p.fitness < 90))
+    )
     .sort((a, b) => a.fitness - b.fitness);
 
-  const focus = injured[0] ?? highRisk[0] ?? [...squad].sort((a, b) => b.ca - a.ca)[0];
+  // No injured or high-risk player, no dispatch: a load alert about a
+  // healthy player is filler, not medical news.
+  const focus = injured[0] ?? highRisk[0];
   if (!focus) return null;
 
   const isInjured = focus.injuryDays > 0;
@@ -380,13 +456,18 @@ function buildHeadPhysioDispatch(state: GameState, club: Club): NewsItem | null 
     season: state.season,
     title: isInjured
       ? t(
-          `🏥 首席队医伤情简报：${focus.name} 康复疗程评估`,
-          `🏥 Medical Briefing: ${focusEn} Rehab Assessment`
+          `队医简报：${focus.name} 预计还需休养 ${focus.injuryDays} 天`,
+          `Medical Briefing: ${focusEn} Out for ~${focus.injuryDays} More Day(s)`
         )
-      : t(
-          `🏥 首席队医负荷预警：${focus.name} 体能/肌肉疲劳提示`,
-          `🏥 Load Alert: ${focusEn} Fatigue & Injury Risk`
-        ),
+      : focus.fitness < 84
+        ? t(
+            `队医预警：${focus.name} ${fitnessLabel(focus.fitness)}`,
+            `Load Alert: ${focusEn} ${fitnessLabel(focus.fitness)}`
+          )
+        : t(
+            `队医提醒：${focus.name} 需注意肌肉负荷`,
+            `Medical Note: ${focusEn}'s Muscle Load Needs Watching`
+          ),
     subtitle: t(
       `${physioName} 提请确认医疗干预与训练减负方案`,
       `${physioName} requests sign-off on treatment & light load`
@@ -399,18 +480,69 @@ function buildHeadPhysioDispatch(state: GameState, club: Club): NewsItem | null 
           `${focusEn} is currently recovering from a ${injuryEn(focus.injuryType)} and is expected to miss another ${focus.injuryDays} day(s). Our medical staff have prepared an intensive physio and cryotherapy schedule.`
         )
       : t(
-          `本轮身体监测显示，${focus.name} 当前体能为 ${focus.fitness}%${(focus.injuryProneness ?? 5) >= 13 ? '，且肌肉反复劳损风险偏高' : ''}。建议尽早启动运动康复中心减负理疗，防止连场高强度对抗诱发拉伤。`,
-          `Latest monitoring shows ${focusEn} is at ${focus.fitness}% fitness${(focus.injuryProneness ?? 5) >= 13 ? ' with elevated recurring strain risk' : ''}. We recommend early recovery physio and a lighter workload to prevent soft-tissue injury.`
+          focus.fitness < 84
+            ? `本轮身体监测显示，${focus.name} ${fitnessLabel(focus.fitness)}${(focus.injuryProneness ?? 5) >= 13 ? '，且肌肉反复劳损风险偏高' : ''}。建议尽早启动运动康复中心减负理疗，防止连场高强度对抗诱发拉伤。`
+            : `${focus.name} 目前${fitnessLabel(focus.fitness)}，但他的肌肉反复劳损风险偏高，连场高强度对抗时需要控制负荷。建议提前安排减负理疗，把风险压在伤病发生之前。`,
+          focus.fitness < 84
+            ? `Latest monitoring shows ${focusEn} is ${fitnessLabel(focus.fitness)}${(focus.injuryProneness ?? 5) >= 13 ? ' with elevated recurring strain risk' : ''}. We recommend early recovery physio and a lighter workload to prevent soft-tissue injury.`
+            : `${focusEn} is currently ${fitnessLabel(focus.fitness)}, but his recurring strain risk is elevated and his load needs managing through congested weeks. We recommend preventive physio before it becomes an injury.`
         ),
-    paragraphs: [
-      t(
-        `若您委派医疗团队全权执行保守理疗与7日训练减负，我们将自动统筹恢复周期；若逢关键硬仗必须带风险出战，建议前往医学中心由您亲自裁夺。`,
-        `Delegate us to run intensive physio and a 7-day light-load plan automatically, or step into the Medical Centre yourself if a must-win fixture calls for a tougher decision.`
-      )
-    ],
+    paragraphs: (() => {
+      const lines: string[] = [];
+      const cover = Object.values(state.players).filter(
+        (x) => x.clubId === club.id && x.id !== focus.id && !x.isYouth && x.position === focus.position && x.injuryDays === 0
+      );
+      const nextFx = getUserNextOfficialFixture(state);
+      if (isInjured && nextFx) {
+        const daysToFx = daysBetween(state.currentDate, nextFx.date);
+        const oppId = nextFx.homeClubId === club.id ? nextFx.awayClubId : nextFx.homeClubId;
+        const opp = state.clubs[oppId];
+        if (opp && focus.injuryDays > daysToFx) {
+          lines.push(
+            t(
+              `按目前进度，他赶不上 ${nextFx.date} 对 ${opp.shortName} 的${nextFx.competitionName}，教练组需要提前按没有他的阵容备战。`,
+              `On the current timeline he will miss the ${nextFx.competitionName} against ${displayClubName(opp, true)} on ${nextFx.date}; plan the side without him.`
+            )
+          );
+        } else if (opp && focus.injuryDays > 0) {
+          lines.push(
+            t(
+              `若恢复顺利，他有机会赶上 ${nextFx.date} 对 ${opp.shortName} 的比赛，但医疗组不建议为这一场压缩康复周期。`,
+              `If recovery stays on track he could make the ${displayClubName(opp, true)} match on ${nextFx.date}, but we advise against compressing rehab for one game.`
+            )
+          );
+        }
+      }
+      if (isInjured && cover.length === 0) {
+        lines.push(
+          t(
+            `更棘手的是深度：该位置暂时没有其他健康的一线队球员顶上，排兵布阵只能靠改位置或提拔梯队。`,
+            `Depth makes it worse: no other fit senior player covers his position, so selection means reshuffling roles or promoting from the academy.`
+          )
+        );
+      } else if (isInjured && cover.length === 1) {
+        lines.push(
+          t(
+            `该位置只剩 ${cover[0].name} 一名健康的一线队球员顶替，他的负荷也需要一并监控。`,
+            `Only ${displayPlayerName(cover[0])} remains as fit senior cover there, so his load needs monitoring too.`
+          )
+        );
+      }
+      if (!isInjured && focus.seasonStats.appearances >= 10) {
+        lines.push(
+          t(
+            `他本赛季已出场 ${focus.seasonStats.appearances} 次，是轮换里很难替代的一环；现在减负，是为了避免在更关键的比赛前真正倒下。`,
+            `He has already played ${focus.seasonStats.appearances} times this season and is hard to replace in the rotation; easing his load now is about not losing him before a bigger match.`
+          )
+        );
+      }
+      return lines;
+    })(),
     relatedClubIds: [club.id],
     relatedPlayerIds: [focus.id],
     category: 'injury',
+    tier: isInjured ? 'notable' : 'background',
+    dedupKey: `physio:${focus.id}`,
     read: false,
     actionTab: 'tactics',
     actionSubTab: 'medical',
@@ -456,7 +588,9 @@ function buildChiefAnalystDispatch(state: GameState, club: Club): NewsItem | nul
   const analystName = analyst?.name ?? t(`${club.shortName} 首席数据分析师`, `${clubShortEn} Chief Analyst`);
 
   const nextFx = getUserNextOfficialFixture(state);
-  if (nextFx) {
+  // v3.0 REQ-C1: only break down an opponent when the match is actually near;
+  // a report about a fixture weeks away reads as the wrong opponent.
+  if (nextFx && nextFx.date <= addDays(state.currentDate, 10)) {
     const oppId = nextFx.homeClubId === club.id ? nextFx.awayClubId : nextFx.homeClubId;
     const opp = state.clubs[oppId];
     if (opp) {
@@ -497,18 +631,83 @@ function buildChiefAnalystDispatch(state: GameState, club: Club): NewsItem | nul
         senderName: analystName,
         senderRole: t('首席战术数据分析师', 'Chief Tactical Analyst'),
         body: t(
-          `下轮我们将对阵 ${opp.name}（声望 ${opp.reputation}，惯用 ${opp.tactics.formation} 阵型，倾向「${mentZh}」）。${oppTop ? `需重点限制其锋线核心 ${oppTop.name}（本季 ${oppTop.seasonStats.goals} 球）。` : ''}`,
-          `Next up is ${oppEn} (reputation ${opp.reputation}, favoured ${opp.tactics.formation} shape, leaning toward ${mentEn}).${oppTop ? ` Watch out for key threat ${oppTopEn} (${oppTop.seasonStats.goals} goal(s) this season).` : ''}`
+          `下轮我们将对阵 ${opp.name}（惯用 ${opp.tactics.formation} 阵型，倾向「${mentZh}」）。${oppTop && oppTop.seasonStats.goals > 0 ? `他们的进球主要来自 ${oppTop.name}（本季 ${oppTop.seasonStats.goals} 球），限制他的接球区域是防守的第一优先级。` : ''}`,
+          `Next up is ${oppEn} (favoured ${opp.tactics.formation} shape, leaning toward ${mentEn}).${oppTop && oppTop.seasonStats.goals > 0 ? ` Their goals run through ${oppTopEn} (${oppTop.seasonStats.goals} this season); denying him receiving zones is the first defensive priority.` : ''}`
         ),
-        paragraphs: [
-          t(
-            `分析师团队已整理出压迫触发点与肋部防区微调方案。您可一键委派分析室联合助教提前演练针对性细节，或亲自进入战术板微调阵型站位。`,
-            `Our team has mapped pressing triggers and half-space adjustments. Delegate us to run focused drills with the assistant, or tweak the shape yourself on the tactics board.`
-          )
-        ],
+        paragraphs: (() => {
+          const lines: string[] = [];
+          const oppRow = state.standings[opp.leagueId]?.[opp.id];
+          const ourRow = state.standings[club.leagueId]?.[club.id];
+          const rankOf = (leagueId: string, clubId: string) => {
+            const rows = Object.values(state.standings[leagueId] ?? {}).sort(
+              (a, b) => b.points - a.points || b.goalsFor - b.goalsAgainst - (a.goalsFor - a.goalsAgainst)
+            );
+            const idx = rows.findIndex((r) => r.clubId === clubId);
+            return idx >= 0 ? idx + 1 : undefined;
+          };
+          if (oppRow && oppRow.played >= 3) {
+            const formZh = oppRow.form.map((f) => (f === 'W' ? '胜' : f === 'D' ? '平' : '负')).join('');
+            const oppRank = rankOf(opp.leagueId, opp.id);
+            const unbeaten = oppRow.form.length >= 3 && oppRow.form.slice(-3).every((f) => f !== 'L');
+            const winless = oppRow.form.length >= 3 && oppRow.form.slice(-3).every((f) => f !== 'W');
+            lines.push(
+              t(
+                `${opp.shortName} 目前${oppRank ? `排在联赛第 ${oppRank}，` : ''}近 ${oppRow.form.length} 场${formZh}${unbeaten ? '，势头正盛，开局阶段顶住他们的压迫很关键' : winless ? '，状态低迷，先进球的一方很可能掌控比赛' : ''}。他们 ${oppRow.played} 场进 ${oppRow.goalsFor} 球、失 ${oppRow.goalsAgainst} 球。`,
+                `${oppShortEn} sit ${oppRank ? `${oppRank}th in their league, ` : ''}with recent form ${oppRow.form.join('')}${unbeaten ? ' — momentum is with them, so surviving their early pressure matters' : winless ? ' — short on confidence, so the first goal may decide the mood of the game' : ''}. They have scored ${oppRow.goalsFor} and conceded ${oppRow.goalsAgainst} in ${oppRow.played} games.`
+              )
+            );
+          }
+          const lastMeeting = state.fixtures
+            .filter(
+              (f) =>
+                f.played &&
+                f.id !== nextFx.id &&
+                ((f.homeClubId === club.id && f.awayClubId === opp.id) ||
+                  (f.homeClubId === opp.id && f.awayClubId === club.id))
+            )
+            .sort((a, b) => b.date.localeCompare(a.date))[0];
+          if (lastMeeting && lastMeeting.homeGoals !== undefined) {
+            const homeShort = state.clubs[lastMeeting.homeClubId]?.shortName ?? '';
+            const awayShort = state.clubs[lastMeeting.awayClubId]?.shortName ?? '';
+            lines.push(
+              t(
+                `两队本季上一次交手是 ${lastMeeting.date}，${homeShort} ${lastMeeting.homeGoals}-${lastMeeting.awayGoals} ${awayShort}；那场暴露的问题，这次大概率还会被对方针对。`,
+                `The last meeting this season finished ${homeShort} ${lastMeeting.homeGoals}-${lastMeeting.awayGoals} ${awayShort} on ${lastMeeting.date}; whatever hurt us then, expect them to target it again.`
+              )
+            );
+          }
+          if (areArchRivals(state.clubs, club.id, opp.id)) {
+            lines.push(
+              t(
+                `这是德比：积分之外还有球迷情绪与更衣室信心，输掉的代价会被放大，赢下的收益也一样。`,
+                `This is a derby: beyond the points, fan mood and dressing-room belief swing harder on this result than on a routine fixture.`
+              )
+            );
+          } else if (ourRow && oppRow && club.leagueId === opp.leagueId && Math.abs(ourRow.points - oppRow.points) <= 3 && ourRow.played >= 5) {
+            lines.push(
+              t(
+                `两队积分只差 ${Math.abs(ourRow.points - oppRow.points)} 分，这是一场直接的排名对话：赢下来不只是拿 3 分，还把对手压在身后。`,
+                `Only ${Math.abs(ourRow.points - oppRow.points)} point(s) separate the sides — a direct table duel where winning also keeps a rival behind us.`
+              )
+            );
+          }
+          const ourInjured = Object.values(state.players).filter(
+            (x) => x.clubId === club.id && !x.isYouth && x.injuryDays > 0 && x.seasonStats.appearances >= 5
+          );
+          if (ourInjured.length > 0) {
+            lines.push(
+              t(
+                `我方备战的变量在伤停：${ourInjured.slice(0, 3).map((x) => x.name).join('、')} 还在养伤，首发需要在现有人员里重新平衡攻守。`,
+                `Our own preparation has a caveat: ${ourInjured.slice(0, 3).map((x) => displayPlayerName(x)).join(', ')} ${ourInjured.length > 1 ? 'are' : 'is'} still out, so the XI needs rebalancing with who is available.`
+              )
+            );
+          }
+          return lines;
+        })(),
         relatedClubIds: [club.id, opp.id],
         relatedFixtureId: nextFx.id,
         category: 'analytics',
+            dedupKey: `analyst:${nextFx.id}`,
         read: false,
         actionTab: 'tactics',
         actionSubTab: 'board',
@@ -564,8 +763,8 @@ function buildChiefAnalystDispatch(state: GameState, club: Club): NewsItem | nul
     senderName: analystName,
     senderRole: t('首席战术数据分析师', 'Chief Tactical Analyst'),
     body: t(
-      `截至目前，我队整体战术熟练度为 ${club.tacticalFamiliarity}%、团队默契度 ${club.teamCohesion}%。分析组已将这套 ${club.tactics.formation} 体系的跑动分配模型录入门户，随时可展开定向战术微调。`,
-      `Tactical familiarity currently stands at ${club.tacticalFamiliarity}% with team cohesion at ${club.teamCohesion}%. Our running-load models for the ${club.tactics.formation} setup are ready for targeted fine-tuning.`
+      `截至目前，我队这套 ${club.tactics.formation} 体系${familiarityLabel(club.tacticalFamiliarity)}，${cohesionLabel(club.teamCohesion)}。分析组已将跑动分配模型录入门户，随时可展开定向战术微调。`,
+      `The ${club.tactics.formation} system is currently ${familiarityLabel(club.tacticalFamiliarity)}, with ${cohesionLabel(club.teamCohesion)}. Our running-load models are ready for targeted fine-tuning.`
     ),
     relatedClubIds: [club.id],
     category: 'analytics',
@@ -618,7 +817,7 @@ export function seedInitialStaffBriefings(state: GameState): void {
   ].filter((x): x is NewsItem => Boolean(x));
 
   for (const item of items) {
-    state.news.unshift(item);
+    pushTemplatedNews(state, item);
   }
 }
 
@@ -626,36 +825,52 @@ export function generateProactiveStaffDispatches(state: GameState): void {
   const club = state.clubs[state.userClubId];
   if (!club) return;
 
-  // 1. Pre-match Chief Analyst report within 2 days of official match
+  // 1. Pre-match Chief Analyst report within 2 days of official match.
+  //    Per-fixture identity key: a different fixture is never blocked by
+  //    the previous fixture's report (no task-type cooldown).
   const nextFx = getUserNextOfficialFixture(state);
   if (
     nextFx &&
     nextFx.date <= addDays(state.currentDate, 2) &&
-    !recentlyDispatched(state, 'analyst_tactical_prep', 3)
+    // The T-2 opponent dossier already covers this fixture; a second
+    // analyst breakdown of the same opponent is duplicate templating.
+    !state.news.some((n) => n.dedupKey === `dossier:${nextFx.id}`)
   ) {
     const aItem = buildChiefAnalystDispatch(state, club);
-    if (aItem) state.news.unshift(aItem);
+    if (aItem) pushTemplatedNews(state, aItem);
   }
 
-  // 2. Head Physio check when players injured or fatigued every ~5 days
+  // 2. Head Physio: an injured player's update is important and files
+  //    immediately (subject rotation inside the builder means a different
+  //    injured player is never blocked by the previous report). Only the
+  //    routine load-warning variant keeps an editorial slot.
   const hasMedicalAlert = Object.values(state.players).some(
     (p) => p.clubId === club.id && !p.isYouth && (p.injuryDays > 0 || p.fitness < 78)
   );
-  if (hasMedicalAlert && !recentlyDispatched(state, 'physio_injury_risk', 5)) {
+  if (hasMedicalAlert) {
     const pItem = buildHeadPhysioDispatch(state, club);
-    if (pItem) state.news.unshift(pItem);
+    if (pItem && (pItem.tier === 'notable' || !recentlyDispatched(state, 'physio_injury_risk', 5))) {
+      pushTemplatedNews(state, pItem);
+    }
   }
 
-  // 3. Chief Scout weekly proactive target discovery
+  // 3. Chief Scout target discovery: routine desk, 4-day editorial slot;
+  //    the subject rotates and same-player repeats use the rule table.
   if (!recentlyDispatched(state, 'scout_gem_discovery', 6)) {
     const sItem = buildChiefScoutDispatch(state, club);
-    if (sItem) state.news.unshift(sItem);
+    if (sItem) pushTemplatedNews(state, sItem);
   }
 
-  // 4. Director of Football weekly contract / transfer target report
-  if (!recentlyDispatched(state, 'dof_contract_renewal', 7) && !recentlyDispatched(state, 'dof_transfer_target', 7)) {
-    const dItem = buildDofDispatch(state, club);
-    if (dItem) state.news.unshift(dItem);
+  // 4. Director of Football: contract-renewal escalations are important
+  //    and bypass the slot; routine market proposals file every ~5 days.
+  const dItem = buildDofDispatch(state, club);
+  if (
+    dItem &&
+    (dItem.staffAction?.taskType === 'dof_contract_renewal' ||
+      (!recentlyDispatched(state, 'dof_contract_renewal', 7) &&
+        !recentlyDispatched(state, 'dof_transfer_target', 7)))
+  ) {
+    pushTemplatedNews(state, dItem);
   }
 }
 
@@ -748,7 +963,7 @@ export function resolveStaffDelegationAction(
       );
       return { ok: true, message: act.outcomeNote, openPlayerId: player.id };
     }
-    if (Math.random() < successChance) {
+    if (rng() < successChance) {
       player.wage += bump;
       player.contractEndSeason = Math.max(player.contractEndSeason + 2, state.season + 3);
       player.morale = clamp(player.morale + 6, 0, 100);
@@ -765,7 +980,7 @@ export function resolveStaffDelegationAction(
       `⚠️ 总监洽谈受阻：${player.name} 经纪人认为总监提出的报价诚意不足，要求必须与主教练 ${state.manager.name} 亲自沟通核心战术承诺才肯续约！`,
       `⚠️ Talks stalled: ${playerEn}'s agent rejected the DoF's terms and requested a direct conversation with ${state.manager.name} about his role before signing.`
     );
-    state.news.unshift({
+    pushTemplatedNews(state, {
       id: uid('news'),
       date: state.currentDate,
       season: state.season,
@@ -808,14 +1023,14 @@ export function resolveStaffDelegationAction(
     if (seller && seller.reputation >= club.reputation + 4) {
       act.needsManagerFollowUp = true;
       act.outcomeNote = t(
-        `⚠️ 总监已将 ${player.name} 加关注并推进了解度至 ${player.scoutProgress}% ，但 ${seller.shortName} 要价强硬，后续须由主教练亲自发起正式谈判！`,
-        `⚠️ ${playerEn} has been shortlisted (knowledge ${player.scoutProgress}%), but ${displayClubName(seller, true, 'en')} are holding firm. Direct manager talks will be needed.`
+        `⚠️ 总监已将 ${player.name} 加入关注名单（${scoutKnowledgeLabel(player.scoutProgress)}），但 ${seller.shortName} 要价强硬，后续须由主教练亲自发起正式谈判！`,
+        `⚠️ ${playerEn} has been shortlisted (${scoutKnowledgeLabel(player.scoutProgress)}), but ${displayClubName(seller, true, 'en')} are holding firm. Direct manager talks will be needed.`
       );
       return { ok: true, message: act.outcomeNote, openPlayerId: player.id };
     }
     act.outcomeNote = t(
-      `✅ ${staff?.name ?? '体育总监'} 已完成初步询价并将 ${player.name} 纳入关注名单（档案了解度提升至 ${player.scoutProgress}%）。`,
-      `✅ ${staff?.name ?? 'Director of Football'} completed an initial enquiry and shortlisted ${playerEn} (knowledge ${player.scoutProgress}%).`
+      `✅ ${staff?.name ?? '体育总监'} 已完成初步询价并将 ${player.name} 纳入关注名单（${scoutKnowledgeLabel(player.scoutProgress)}）。`,
+      `✅ ${staff?.name ?? 'Director of Football'} completed an initial enquiry and shortlisted ${playerEn} (${scoutKnowledgeLabel(player.scoutProgress)}).`
     );
     return { ok: true, message: act.outcomeNote };
   }
@@ -830,8 +1045,8 @@ export function resolveStaffDelegationAction(
         state.scoutReports = [rep, ...state.scoutReports.filter((r) => r.playerId !== player.id)].slice(0, 80);
       }
       act.outcomeNote = t(
-        `✅ ${staff?.name ?? '首席球探'} 已抽调专员启动全天候追踪，初步档案已提速至 ${player.scoutProgress}%。`,
-        `✅ ${staff?.name ?? 'Chief Scout'} dispatched a scout for priority tracking. Knowledge is now ${player.scoutProgress}%.`
+        `✅ ${staff?.name ?? '首席球探'} 已抽调专员启动全天候追踪，${scoutKnowledgeLabel(player.scoutProgress)}。`,
+        `✅ ${staff?.name ?? 'Chief Scout'} dispatched a scout for priority tracking; ${scoutKnowledgeLabel(player.scoutProgress)}.`
       );
       return { ok: true, message: act.outcomeNote };
     }
@@ -867,8 +1082,8 @@ export function resolveStaffDelegationAction(
       club.tacticalFamiliarity = clamp(club.tacticalFamiliarity + 1, 0, 100);
       act.needsManagerFollowUp = true;
       act.outcomeNote = t(
-        `⚠️ 分析室与助教已微调基础跑位（熟练度 +1%），但面对 ${targetOpp.shortName} 这样顶级的对手，分析室无法替您决定核心阵型博弈，强烈建议主教练亲自进战术板针对部署！`,
-        `⚠️ Basic movement drills completed (familiarity +1%), but against an elite side like ${displayClubName(targetOpp, true, 'en')}, please open the tactics board to set your match plan personally.`
+        `⚠️ 分析室与助教已微调基础跑位，但面对 ${targetOpp.shortName} 这样顶级的对手，分析室无法替您决定核心阵型博弈，强烈建议主教练亲自进战术板针对部署！`,
+        `⚠️ Basic movement drills completed, but against an elite side like ${displayClubName(targetOpp, true, 'en')}, please open the tactics board to set your match plan personally.`
       );
       return {
         ok: true,
@@ -879,8 +1094,8 @@ export function resolveStaffDelegationAction(
     club.tacticalFamiliarity = clamp(club.tacticalFamiliarity + 2, 0, 100);
     club.teamCohesion = clamp(club.teamCohesion + 1, 0, 100);
     act.outcomeNote = t(
-      `✅ ${staff?.name ?? '首席数据分析师'} 联合助教完成针对性演练（战术熟练度 +2%，团队默契度 +1%）。`,
-      `✅ ${staff?.name ?? 'Chief Analyst'} completed targeted prep with the assistant (familiarity +2%, cohesion +1%).`
+      `✅ ${staff?.name ?? '首席数据分析师'} 联合助教完成针对性演练，球队体系${familiarityLabel(club.tacticalFamiliarity)}。`,
+      `✅ ${staff?.name ?? 'Chief Analyst'} completed targeted prep with the assistant; the system is ${familiarityLabel(club.tacticalFamiliarity)}.`
     );
     return { ok: true, message: act.outcomeNote };
   }
@@ -949,8 +1164,8 @@ export function applyMedicalTreatment(
   return {
     ok: true,
     message: t(
-      `已对 ${player.name} 完成赛前疲劳恢复理疗（体能 +${fitGain}%，士气 +4%）。`,
-      `Completed pre-match recovery treatment for ${playerEn} (fitness +${fitGain}%, morale +4%).`
+      `已对 ${player.name} 完成赛前疲劳恢复理疗，他现在${fitnessLabel(player.fitness)}。`,
+      `Completed pre-match recovery treatment for ${playerEn}; he is now ${fitnessLabel(player.fitness)}.`
     )
   };
 }

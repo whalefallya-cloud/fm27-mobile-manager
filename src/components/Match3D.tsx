@@ -5,7 +5,7 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Radio } from 'lucide-react';
 import type { Club, LiveMatchState } from '../types/game';
 import { Pitch2D } from './Pitch2D';
-import { displayClubName, tL, useLang } from '../i18n';
+import { displayClubName, displayPlayerName, tL, useLang } from '../i18n';
 import { displayStadium } from '../i18n/gameLabels';
 import { assetUrl } from '../utils/assetUrl';
 import {
@@ -14,6 +14,15 @@ import {
   sampleInterpolatedPlayer,
   type MatchFrameBuffer
 } from '../utils/ballInterpolation';
+import {
+  blendWeights,
+  createBodyState,
+  kickPulse,
+  stepBody,
+  type BodyState,
+  type LocoClip
+} from '../utils/locomotion';
+import { KIT_PATTERN_ID, kitSpecFor, resolveKitClash, type KitSpec } from '../utils/kit';
 
 interface Match3DProps {
   match: LiveMatchState;
@@ -21,6 +30,8 @@ interface Match3DProps {
   awayClub: Club;
   speed?: number;
   frameRef?: React.MutableRefObject<MatchFrameBuffer>;
+  /** REQ-G3 replay: force a camera angle (multi-angle cuts). */
+  forcedCameraMode?: MatchCameraMode | null;
 }
 
 interface HumanPlayerRig {
@@ -33,6 +44,11 @@ interface HumanPlayerRig {
   prevX: number;
   prevZ: number;
   stridePhase: number;
+  /** Render-layer body (velocity/accel/turn limits), see utils/locomotion. */
+  body: BodyState;
+  locoPhase: number;
+  locoWeights: Record<LocoClip, number>;
+  specialClip?: 'slide' | 'jump' | 'dive' | 'celebrate' | 'gk_ready' | null;
   mixer?: THREE.AnimationMixer;
   actions?: {
     idle?: THREE.AnimationAction;
@@ -47,11 +63,14 @@ interface HumanPlayerRig {
   };
   activeClip?: 'idle' | 'walk' | 'jog' | 'run' | 'slide' | 'jump' | 'dive' | 'celebrate' | 'gk_ready';
   glbReady?: boolean;
+  /** REQ-E3/G4 procedural bone overlays on the existing skeleton. */
+  bones?: Record<string, THREE.Object3D>;
+  boneRestore?: { bone: THREE.Object3D; quat: THREE.Quaternion }[];
 }
 
 const clampVal = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-function createPitchTexture(): THREE.CanvasTexture {
+function createPitchTexture(variant = 0): THREE.CanvasTexture {
   const w = 1024;
   const h = 696;
   const canvas = document.createElement('canvas');
@@ -63,12 +82,31 @@ function createPitchTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#4c8b30';
   ctx.fillRect(0, 0, w, h);
 
-  // 18 crisp alternating mowed grass stripes
+  // REQ-E5: mowing pattern differs by ground — vertical stripes,
+  // checkerboard, or horizontal bands, seeded by the home club.
   const stripes = 18;
   const sw = w / stripes;
-  for (let i = 0; i < stripes; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#5c9d3c' : '#4a852e';
-    ctx.fillRect(i * sw, 0, sw + 0.6, h);
+  if (variant === 1) {
+    const rows = 12;
+    const rh = h / rows;
+    for (let i = 0; i < stripes; i++) {
+      for (let j = 0; j < rows; j++) {
+        ctx.fillStyle = (i + j) % 2 === 0 ? '#5c9d3c' : '#4a852e';
+        ctx.fillRect(i * sw, j * rh, sw + 0.6, rh + 0.6);
+      }
+    }
+  } else if (variant === 2) {
+    const bands = 12;
+    const bh = h / bands;
+    for (let j = 0; j < bands; j++) {
+      ctx.fillStyle = j % 2 === 0 ? '#5c9d3c' : '#4a852e';
+      ctx.fillRect(0, j * bh, w, bh + 0.6);
+    }
+  } else {
+    for (let i = 0; i < stripes; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#5c9d3c' : '#4a852e';
+      ctx.fillRect(i * sw, 0, sw + 0.6, h);
+    }
   }
 
   // Floodlight center glow & subtle depth vignette toward touchlines
@@ -335,6 +373,115 @@ function createFloodlightMatrixTexture(): THREE.CanvasTexture {
   return tex;
 }
 
+/** REQ-E5: big club-name banner across the main stand fascia. */
+function createStandBannerTexture(
+  clubName: string,
+  primaryHex: string,
+  secondaryHex: string
+): THREE.CanvasTexture {
+  const w = 1024;
+  const h = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = primaryHex;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = secondaryHex;
+  ctx.fillRect(0, 0, w, 6);
+  ctx.fillRect(0, h - 6, w, 6);
+  ctx.font = '900 40px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 6;
+  const label = clubName.toUpperCase();
+  ctx.fillText(`${label}  ★  ${label}`, w / 2, h / 2 + 2, w - 40);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Ball panel texture so roll/spin reads on camera (REQ-E4). */
+function createBallTexture(): THREE.CanvasTexture {
+  const s = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = s;
+  canvas.height = s / 2;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, s, s / 2);
+  ctx.fillStyle = '#111827';
+  for (let i = 0; i < 10; i++) {
+    const x = (i % 5) * (s / 5) + s / 10;
+    const y = i < 5 ? s / 8 : (3 * s) / 8;
+    ctx.beginPath();
+    for (let k = 0; k < 5; k++) {
+      const ang = (k / 5) * Math.PI * 2 - Math.PI / 2;
+      const px = x + Math.cos(ang) * 15;
+      const py = y + Math.sin(ang) * 15;
+      if (k === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(100,116,139,0.6)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= 5; i++) {
+    ctx.beginPath();
+    ctx.moveTo((i * s) / 5, 0);
+    ctx.lineTo((i * s) / 5, s / 2);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Placeholder-rig shirt texture with the club's kit pattern (REQ-E5). */
+function createKitTexture(kit: KitSpec): THREE.CanvasTexture {
+  const s = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = s;
+  canvas.height = s;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = kit.body;
+  ctx.fillRect(0, 0, s, s);
+  ctx.fillStyle = kit.accent;
+  switch (kit.pattern) {
+    case 'stripes':
+      for (let i = 0; i < 6; i += 2) ctx.fillRect((i * s) / 6, 0, s / 6, s);
+      break;
+    case 'hoops':
+      for (let i = 0; i < 6; i += 2) ctx.fillRect(0, (i * s) / 6, s, s / 6);
+      break;
+    case 'halves':
+      ctx.fillRect(s / 2, 0, s / 2, s);
+      break;
+    case 'sash':
+      ctx.save();
+      ctx.translate(s / 2, s / 2);
+      ctx.rotate(-0.6);
+      ctx.fillRect(-s, -13, s * 2, 26);
+      ctx.restore();
+      break;
+    case 'band':
+      ctx.fillRect(s / 2 - 13, 0, 26, s);
+      break;
+    case 'sleeves':
+      ctx.fillRect(0, 0, 16, s);
+      ctx.fillRect(s - 16, 0, 16, s);
+      break;
+    default:
+      ctx.fillRect(0, 0, s, 10);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export type MatchCameraMode = 'broadcast' | 'aerial' | 'sideline' | 'goal';
 
 export const Match3D: React.FC<Match3DProps> = ({
@@ -342,7 +489,8 @@ export const Match3D: React.FC<Match3DProps> = ({
   homeClub,
   awayClub,
   speed = 1,
-  frameRef
+  frameRef,
+  forcedCameraMode
 }) => {
   const lang = useLang();
   const mountRef = useRef<HTMLDivElement>(null);
@@ -368,7 +516,7 @@ export const Match3D: React.FC<Match3DProps> = ({
 
   const [cameraMode, setCameraMode] = useState<MatchCameraMode>('broadcast');
   const cameraModeRef = useRef<MatchCameraMode>('broadcast');
-  cameraModeRef.current = cameraMode;
+  cameraModeRef.current = forcedCameraMode ?? cameraMode;
 
   const [webglFailed, setWebglFailed] = useState(false);
   const lastFlashTsRef = useRef<number>(0);
@@ -409,8 +557,9 @@ export const Match3D: React.FC<Match3DProps> = ({
       scene.fog = new THREE.FogExp2('#112038', 0.0032);
 
       // Dramatic TV Broadcast Camera showing FULL stadium bowl, roof trusses, floodlights & night sky!
-      const camera = new THREE.PerspectiveCamera(42, width / height, 0.5, 420);
-      camera.position.set(0, 19.5, 55);
+      const fovForAspect = (a: number) => (a < 1 ? 58 : a < 1.5 ? 50 : 42);
+      const camera = new THREE.PerspectiveCamera(fovForAspect(width / height), width / height, 0.5, 420);
+      camera.position.set(0, 27, 74);
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -428,6 +577,7 @@ export const Match3D: React.FC<Match3DProps> = ({
         const nw = container.clientWidth || 640;
         const nh = container.clientHeight || 340;
         camera.aspect = nw / nh;
+        camera.fov = fovForAspect(camera.aspect);
         camera.updateProjectionMatrix();
         renderer.setSize(nw, nh);
       });
@@ -477,8 +627,9 @@ export const Match3D: React.FC<Match3DProps> = ({
       turfApron.position.y = 0.015;
       scene.add(turfApron);
 
-      // Warm realistic procedural mowed turf pitch
-      const pitchTex = trackTex(createPitchTexture());
+      // Warm realistic procedural mowed turf pitch (pattern varies by ground)
+      const clubSeed = [...homeClub.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+      const pitchTex = trackTex(createPitchTexture(clubSeed % 3));
       const pitchMesh = new THREE.Mesh(
         trackGeo(new THREE.PlaneGeometry(102, 69)),
         trackMat(new THREE.MeshLambertMaterial({ map: pitchTex }))
@@ -599,8 +750,13 @@ export const Match3D: React.FC<Match3DProps> = ({
       );
       const concreteMat = trackMat(new THREE.MeshLambertMaterial({ color: '#475569' }));
       const darkConcourseMat = trackMat(new THREE.MeshLambertMaterial({ color: '#1e293b' }));
+      // Roof tinted toward the home club's colour (REQ-E5 ground identity)
+      const roofColor = new THREE.Color('#cbd5e1').lerp(
+        new THREE.Color(homeClub.primaryColor),
+        0.38
+      );
       const roofTopMat = trackMat(
-        new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.42, metalness: 0.35 })
+        new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.42, metalness: 0.35 })
       );
       const roofUnderMat = trackMat(
         new THREE.MeshLambertMaterial({ color: '#64748b', side: THREE.DoubleSide })
@@ -649,6 +805,32 @@ export const Match3D: React.FC<Match3DProps> = ({
 
         buildStandSlope(122, 12.2, 7.4, 10.6, 57.6, 0);
       }
+
+      // REQ-E5: club-name banner across the main stand + away-end block
+      // in the visitors' colours, so the ground reads as this club's home.
+      const bannerTex = trackTex(
+        createStandBannerTexture(
+          displayClubName(homeClub, false),
+          homeClub.primaryColor,
+          homeClub.secondaryColor || '#f8fafc'
+        )
+      );
+      const banner = new THREE.Mesh(
+        trackGeo(new THREE.PlaneGeometry(72, 2.1)),
+        trackMat(new THREE.MeshBasicMaterial({ map: bannerTex }))
+      );
+      banner.position.set(0, numTiers >= 2 ? 9.6 : 8.4, numTiers >= 2 ? -51.05 : -50.6);
+      scene.add(banner);
+      const awayCrowdTex = trackTex(
+        createCrowdBowlTexture(awayClub.primaryColor, awayClub.secondaryColor || '#f8fafc')
+      );
+      const awayBlock = new THREE.Mesh(
+        trackGeo(new THREE.PlaneGeometry(20, 8.6)),
+        trackMat(new THREE.MeshLambertMaterial({ map: awayCrowdTex, side: THREE.DoubleSide }))
+      );
+      awayBlock.rotation.x = -Math.PI / 2 + Math.atan2(7.2, 12.5);
+      awayBlock.position.set(46, 5.0, -45.4);
+      scene.add(awayBlock);
 
       // Sweeping cantilevered curved roof + visible steel radial trusses
       const roofY = numTiers >= 2 ? 19.6 : 11.4;
@@ -830,10 +1012,17 @@ export const Match3D: React.FC<Match3DProps> = ({
       const headGeo = trackGeo(new THREE.SphereGeometry(0.32, 10, 10));
       const hairGeo = trackGeo(new THREE.SphereGeometry(0.33, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55));
 
-      const homeJerseyMat = trackMat(new THREE.MeshLambertMaterial({ color: homeClub.primaryColor }));
-      const awayJerseyMat = trackMat(new THREE.MeshLambertMaterial({ color: awayClub.primaryColor }));
-      const homeShortsMat = trackMat(new THREE.MeshLambertMaterial({ color: homeClub.secondaryColor }));
-      const awayShortsMat = trackMat(new THREE.MeshLambertMaterial({ color: awayClub.secondaryColor }));
+      // REQ-E5 kit identity: pattern + colours per club, clash-resolved.
+      const homeKit = kitSpecFor(homeClub);
+      const awayKit = resolveKitClash(homeKit, kitSpecFor(awayClub));
+      const homeJerseyMat = trackMat(
+        new THREE.MeshLambertMaterial({ map: trackTex(createKitTexture(homeKit)) })
+      );
+      const awayJerseyMat = trackMat(
+        new THREE.MeshLambertMaterial({ map: trackTex(createKitTexture(awayKit)) })
+      );
+      const homeShortsMat = trackMat(new THREE.MeshLambertMaterial({ color: homeKit.shorts }));
+      const awayShortsMat = trackMat(new THREE.MeshLambertMaterial({ color: awayKit.shorts }));
       const gkHomeMat = trackMat(new THREE.MeshLambertMaterial({ color: '#f59e0b' }));
       const gkAwayMat = trackMat(new THREE.MeshLambertMaterial({ color: '#84cc16' }));
       const skinPalettes = ['#f3ccb0', '#c88d5d', '#6e432b'].map((hex) =>
@@ -876,10 +1065,15 @@ export const Match3D: React.FC<Match3DProps> = ({
         collarBand.position.y = 1.94;
         placeholder.add(collarBand);
 
+        const socksMat = trackMat(
+          new THREE.MeshLambertMaterial({
+            color: isGK ? '#111827' : isHome ? homeKit.socks : awayKit.socks
+          })
+        );
         const buildLeg = (xOff: number) => {
           const pivot = new THREE.Group();
           pivot.position.set(xOff, 0.96, 0);
-          const leg = new THREE.Mesh(legGeo, jerseyMat);
+          const leg = new THREE.Mesh(legGeo, socksMat);
           leg.position.y = -0.36;
           pivot.add(leg);
           const boot = new THREE.Mesh(bootGeo, bootMat);
@@ -891,10 +1085,21 @@ export const Match3D: React.FC<Match3DProps> = ({
         const leftLeg = buildLeg(-0.22);
         const rightLeg = buildLeg(0.22);
 
+        const sleeveMat = trackMat(
+          new THREE.MeshLambertMaterial({
+            color: isGK
+              ? isHome
+                ? '#f59e0b'
+                : '#84cc16'
+              : (isHome ? homeKit : awayKit).pattern === 'sleeves'
+                ? (isHome ? homeKit : awayKit).accent
+                : (isHome ? homeKit : awayKit).body
+          })
+        );
         const buildArm = (xOff: number) => {
           const pivot = new THREE.Group();
           pivot.position.set(xOff, 1.92, 0);
-          const sleeve = new THREE.Mesh(sleeveGeo, jerseyMat);
+          const sleeve = new THREE.Mesh(sleeveGeo, sleeveMat);
           sleeve.position.y = -0.16;
           pivot.add(sleeve);
           const forearm = new THREE.Mesh(forearmGeo, isGK ? (isHome ? gkHomeMat : gkAwayMat) : skinMat);
@@ -923,7 +1128,11 @@ export const Match3D: React.FC<Match3DProps> = ({
           rightArm,
           prevX: 0,
           prevZ: 0,
-          stridePhase: variantIdx
+          stridePhase: variantIdx,
+          body: createBodyState(),
+          locoPhase: Math.random(),
+          locoWeights: { idle: 1, walk: 0, jog: 0, run: 0 },
+          specialClip: null
         };
       };
 
@@ -940,17 +1149,27 @@ export const Match3D: React.FC<Match3DProps> = ({
       );
       const skinPalette = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#f6d5b8'];
       // GPU bind-pose kit shader: paints realistic boots, socks, skin calves/arms/head, shorts & jersey!
-      const makeKitMaterial = (shirtHex: string, shortsHex: string, socksHex: string, skinHex: string, isGK: boolean) => {
+      const makeKitMaterial = (
+        shirtHex: string,
+        accentHex: string,
+        shortsHex: string,
+        socksHex: string,
+        skinHex: string,
+        isGK: boolean,
+        patternId = 0
+      ) => {
         const mat = trackMat(
           new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.68, metalness: 0.04 })
         );
         mat.onBeforeCompile = (shader) => {
           shader.uniforms.uShirt = { value: new THREE.Color(shirtHex) };
+          shader.uniforms.uAccent = { value: new THREE.Color(accentHex) };
           shader.uniforms.uShorts = { value: new THREE.Color(shortsHex) };
           shader.uniforms.uSocks = { value: new THREE.Color(socksHex) };
           shader.uniforms.uSkin = { value: new THREE.Color(skinHex) };
           shader.uniforms.uBoots = { value: new THREE.Color('#18181b') };
           shader.uniforms.uKeeper = { value: isGK ? 1.0 : 0.0 };
+          shader.uniforms.uPattern = { value: patternId };
           shader.vertexShader = shader.vertexShader
             .replace(
               '#include <common>',
@@ -966,11 +1185,13 @@ export const Match3D: React.FC<Match3DProps> = ({
               `#include <common>
               varying vec3 vKitPos;
               uniform vec3 uShirt;
+              uniform vec3 uAccent;
               uniform vec3 uShorts;
               uniform vec3 uSocks;
               uniform vec3 uSkin;
               uniform vec3 uBoots;
-              uniform float uKeeper;`
+              uniform float uKeeper;
+              uniform float uPattern;`
             )
             .replace(
               '#include <color_fragment>',
@@ -987,16 +1208,38 @@ export const Match3D: React.FC<Match3DProps> = ({
               } else if (ky >= 0.66 && ky < 0.99 && kax < 0.26) {
                 kitCol = uShorts;
               } else if (kax >= 0.19 && kax < sleeveEnd && ky > 1.28 && ky < 1.56) {
-                kitCol = uShirt;
+                // Sleeves: accent for the 'sleeves' pattern (Arsenal),
+                // body colour otherwise.
+                kitCol = uPattern > 4.5 && uPattern < 5.5 ? uAccent : uShirt;
               } else if (ky >= 0.985 && ky < neckY && kax < 0.24) {
+                // REQ-E5 shirt pattern in bind-pose torso space.
                 kitCol = uShirt;
+                if (uPattern > 0.5 && uPattern < 1.5) {
+                  // vertical stripes
+                  if (fract((vKitPos.x + 0.24) * 12.5) < 0.5) kitCol = uAccent;
+                } else if (uPattern > 1.5 && uPattern < 2.5) {
+                  // hoops
+                  if (fract(ky * 6.5) < 0.5) kitCol = uAccent;
+                } else if (uPattern > 2.5 && uPattern < 3.5) {
+                  // halves
+                  if (vKitPos.x > 0.0) kitCol = uAccent;
+                } else if (uPattern > 3.5 && uPattern < 4.5) {
+                  // diagonal sash
+                  if (abs((ky - 1.24) - vKitPos.x * 0.95) < 0.085) kitCol = uAccent;
+                } else if (uPattern > 5.5) {
+                  // central band (Ajax / PSG)
+                  if (kax < 0.075) kitCol = uAccent;
+                }
+                // collar trim
+                if (ky > neckY - 0.035) kitCol = uAccent;
               } else if (uKeeper > 0.5 && kax > 0.665 && ky > 1.22) {
                 kitCol = vec3(0.95, 0.96, 0.98);
               }
               diffuseColor.rgb = kitCol;`
             );
         };
-        mat.customProgramCacheKey = () => `ocx_kit_${shirtHex}_${shortsHex}_${socksHex}_${skinHex}_${isGK ? 1 : 0}`;
+        mat.customProgramCacheKey = () =>
+          `ocx_kit_${shirtHex}_${accentHex}_${shortsHex}_${socksHex}_${skinHex}_${isGK ? 1 : 0}_${patternId}`;
         return mat;
       };
 
@@ -1027,25 +1270,21 @@ export const Match3D: React.FC<Match3DProps> = ({
               const isGK = idx === 0;
               const clone = SkeletonUtils.clone(playerGltf.scene);
               clone.scale.setScalar(1.42);
-              const shirtHex = isGK
-                ? isHome
-                  ? '#f59e0b'
-                  : '#84cc16'
-                : isHome
-                  ? homeClub.primaryColor
-                  : awayClub.primaryColor;
-              const shortsHex = isGK
-                ? '#111827'
-                : isHome
-                  ? homeClub.secondaryColor || '#f8fafc'
-                  : awayClub.secondaryColor || '#0f172a';
-              const socksHex = isGK
-                ? '#111827'
-                : isHome
-                  ? homeClub.primaryColor
-                  : awayClub.primaryColor;
+              const kit = isHome ? homeKit : awayKit;
+              const shirtHex = isGK ? (isHome ? '#f59e0b' : '#84cc16') : kit.body;
+              const accentHex = isGK ? '#111827' : kit.accent;
+              const shortsHex = isGK ? '#111827' : kit.shorts;
+              const socksHex = isGK ? '#111827' : kit.socks;
               const skinHex = skinPalette[(idx + (isHome ? 0 : 2)) % skinPalette.length];
-              const kitMat = makeKitMaterial(shirtHex, shortsHex, socksHex, skinHex, isGK);
+              const kitMat = makeKitMaterial(
+                shirtHex,
+                accentHex,
+                shortsHex,
+                socksHex,
+                skinHex,
+                isGK,
+                isGK ? 0 : KIT_PATTERN_ID[kit.pattern]
+              );
               const hairVariant = trackMat(
                 new THREE.MeshStandardMaterial({
                   color: ['#1e293b', '#3b2416', '#5a3a22', '#09090b', '#785a32'][(idx + (isHome ? 1 : 3)) % 5],
@@ -1076,6 +1315,20 @@ export const Match3D: React.FC<Match3DProps> = ({
               });
               rig.group.add(clone);
               rig.placeholder.visible = false;
+              // Collect bones for procedural action overlays (REQ-E3/G4).
+              const bones: Record<string, THREE.Object3D> = {};
+              clone.traverse((child) => {
+                if (
+                  [
+                    'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r',
+                    'thigh_l', 'thigh_r', 'calf_l', 'calf_r',
+                    'spine_01', 'spine_02', 'Head'
+                  ].includes(child.name)
+                ) {
+                  bones[child.name] = child;
+                }
+              });
+              rig.bones = bones;
 
               const mixer = new THREE.AnimationMixer(clone);
               glbMixers.push(mixer);
@@ -1090,11 +1343,22 @@ export const Match3D: React.FC<Match3DProps> = ({
                 celebrate: clips.celebrate ? mixer.clipAction(clips.celebrate) : undefined,
                 gk_ready: clips.gk_ready ? mixer.clipAction(clips.gk_ready) : undefined
               };
-              const initial = isGK && actions.gk_ready ? actions.gk_ready : actions.idle;
-              if (initial) {
-                initial.play();
-                mixer.update(Math.random() * 1.2);
+              // Locomotion clips all play continuously; weights blend by speed
+              // (REQ-E2). Special clips fade in/out on top.
+              (['idle', 'walk', 'jog', 'run'] as LocoClip[]).forEach((key) => {
+                const a = actions[key];
+                if (a) {
+                  a.enabled = true;
+                  a.setEffectiveWeight(key === 'idle' ? 1 : 0);
+                  a.play();
+                }
+              });
+              if (isGK && actions.gk_ready) {
+                actions.gk_ready.enabled = true;
+                actions.gk_ready.setEffectiveWeight(0);
+                actions.gk_ready.play();
               }
+              mixer.update(Math.random() * 1.2);
               rig.mixer = mixer;
               rig.actions = actions;
               rig.activeClip = isGK && actions.gk_ready ? 'gk_ready' : 'idle';
@@ -1116,16 +1380,169 @@ export const Match3D: React.FC<Match3DProps> = ({
       halo.position.y = 0.07;
       scene.add(halo);
 
+      // Ball-carrier / receiver name label (canvas sprite, team-colour pill)
+      const labelCanvas = document.createElement('canvas');
+      labelCanvas.width = 512;
+      labelCanvas.height = 112;
+      const labelTex = new THREE.CanvasTexture(labelCanvas);
+      labelTex.colorSpace = THREE.SRGBColorSpace;
+      textures.push(labelTex);
+      const carrierLabel = new THREE.Sprite(
+        trackMat(new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthTest: false }))
+      );
+      carrierLabel.scale.set(11, 2.4, 1);
+      carrierLabel.renderOrder = 20;
+      carrierLabel.visible = false;
+      scene.add(carrierLabel);
+      let labelKey = '';
+      let labelPop = 0;
+      const drawCarrierLabel = (name: string, color: string) => {
+        const c = labelCanvas.getContext('2d');
+        if (!c) return;
+        c.clearRect(0, 0, 512, 112);
+        c.font = '700 44px system-ui, sans-serif';
+        const tw = Math.min(470, c.measureText(name).width + 56);
+        const x0 = (512 - tw) / 2;
+        c.fillStyle = color;
+        c.beginPath();
+        c.roundRect(x0, 18, tw, 68, 34);
+        c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.9)';
+        c.lineWidth = 4;
+        c.stroke();
+        c.fillStyle = '#ffffff';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(name, 256, 54, 450);
+        labelTex.needsUpdate = true;
+      };
+
       // Realistic smaller 3D Football & Shadow
       const ball = new THREE.Mesh(
         trackGeo(new THREE.SphereGeometry(0.38, 16, 16)),
-        trackMat(new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.3 }))
+        trackMat(
+          new THREE.MeshStandardMaterial({
+            map: trackTex(createBallTexture()),
+            roughness: 0.3
+          })
+        )
       );
       scene.add(ball);
       const ballShadow = new THREE.Mesh(trackGeo(new THREE.CircleGeometry(0.46, 12)), shadowMat);
       ballShadow.rotation.x = -Math.PI / 2;
       ballShadow.position.y = 0.05;
       scene.add(ballShadow);
+
+      // ---- REQ-G2/G4 touchline cast: referee, physios, sub pair,
+      // fourth official, managers. Simple articulated figures animated
+      // procedurally from match cues; they never affect the sim.
+      interface Figure {
+        group: THREE.Group;
+        armL: THREE.Group;
+        armR: THREE.Group;
+        legL: THREE.Group;
+        legR: THREE.Group;
+        torsoMat: THREE.MeshLambertMaterial;
+        phase: number;
+      }
+      const makeFigure = (shirt: string, shorts: string): Figure => {
+        const group = new THREE.Group();
+        const torsoMat = trackMat(new THREE.MeshLambertMaterial({ color: shirt }));
+        const shortsMatF = trackMat(new THREE.MeshLambertMaterial({ color: shorts }));
+        const skinMatF = skinPalettes[1];
+        const torso = new THREE.Mesh(torsoGeo, torsoMat);
+        torso.position.y = 1.62;
+        group.add(torso);
+        const shortsMesh = new THREE.Mesh(shortsGeo, shortsMatF);
+        shortsMesh.position.y = 1.05;
+        group.add(shortsMesh);
+        const head = new THREE.Mesh(headGeo, skinMatF);
+        head.position.y = 2.34;
+        group.add(head);
+        const mkLimb = (x: number, y: number, geo: THREE.BufferGeometry, mat: THREE.Material, dy: number) => {
+          const pivot = new THREE.Group();
+          pivot.position.set(x, y, 0);
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.y = dy;
+          pivot.add(mesh);
+          group.add(pivot);
+          return pivot;
+        };
+        const armL = mkLimb(-0.54, 1.92, forearmGeo, torsoMat, -0.42);
+        const armR = mkLimb(0.54, 1.92, forearmGeo, torsoMat, -0.42);
+        const legL = mkLimb(-0.22, 0.96, legGeo, shortsMatF, -0.4);
+        const legR = mkLimb(0.22, 0.96, legGeo, shortsMatF, -0.4);
+        group.scale.setScalar(1.08);
+        group.visible = false;
+        scene.add(group);
+        return { group, armL, armR, legL, legR, torsoMat, phase: Math.random() * 6 };
+      };
+      const refereeFig = makeFigure('#facc15', '#111827');
+      refereeFig.group.visible = true;
+      const physioFigs = [makeFigure('#f8fafc', '#dc2626'), makeFigure('#f8fafc', '#dc2626')];
+      const subInFig = makeFigure(homeKit.body, homeKit.shorts);
+      const subOutFig = makeFigure(homeKit.body, homeKit.shorts);
+      const fourthFig = makeFigure('#111827', '#111827');
+      const managerFigs = [makeFigure('#1e3a5f', '#111827'), makeFigure('#3f3f46', '#111827')];
+      managerFigs.forEach((f) => (f.group.visible = true));
+      const runCycle = (fig: Figure, speed: number, dt: number) => {
+        fig.phase += dt * (4 + speed * 2.2);
+        const amp = Math.min(0.85, 0.18 + speed * 0.16);
+        fig.legL.rotation.x = Math.sin(fig.phase) * amp;
+        fig.legR.rotation.x = -Math.sin(fig.phase) * amp;
+        fig.armL.rotation.x = -Math.sin(fig.phase) * amp * 0.8;
+        fig.armR.rotation.x = Math.sin(fig.phase) * amp * 0.8;
+      };
+      const moveFigureToward = (
+        fig: Figure,
+        tx: number,
+        tz: number,
+        speed: number,
+        dt: number
+      ): number => {
+        const dx = tx - fig.group.position.x;
+        const dz = tz - fig.group.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d > 0.15) {
+          const step = Math.min(d, speed * dt);
+          fig.group.position.x += (dx / d) * step;
+          fig.group.position.z += (dz / d) * step;
+          fig.group.rotation.y = Math.atan2(dx, dz);
+          runCycle(fig, speed, dt);
+        } else {
+          runCycle(fig, 0, dt);
+        }
+        return d;
+      };
+
+      // REQ-G2 weather: rain streaks when the matchday forecast says so.
+      const weatherKind = match.matchday?.weatherKind;
+      let rain: THREE.Points | null = null;
+      let rainPos: Float32Array | null = null;
+      if (weatherKind === 'light_rain' || weatherKind === 'heavy_rain') {
+        const count = weatherKind === 'heavy_rain' ? 1400 : 700;
+        rainPos = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          rainPos[i * 3] = (Math.random() - 0.5) * 130;
+          rainPos[i * 3 + 1] = Math.random() * 26;
+          rainPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+        }
+        const rainGeo = trackGeo(new THREE.BufferGeometry());
+        rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+        rain = new THREE.Points(
+          rainGeo,
+          trackMat(
+            new THREE.PointsMaterial({
+              color: '#bae6fd',
+              size: 0.16,
+              transparent: true,
+              opacity: 0.55
+            })
+          )
+        );
+        scene.add(rain);
+        scene.fog = new THREE.FogExp2('#112038', 0.0048);
+      }
 
       // Goal Fireworks Spark Pool
       const sparkGeo = trackGeo(new THREE.SphereGeometry(0.28, 6, 6));
@@ -1153,6 +1570,7 @@ export const Match3D: React.FC<Match3DProps> = ({
       let lastNow = performance.now();
       let elapsed = 0;
       const targetCam = new THREE.Vector3();
+      const smoothedLook = new THREE.Vector3(0, 2, -10);
 
       const animateRigs = (
         rigs: HumanPlayerRig[],
@@ -1165,16 +1583,21 @@ export const Match3D: React.FC<Match3DProps> = ({
         bx: number,
         bz: number,
         dt: number,
-        animSpeedMult: number
+        animSpeedMult: number,
+        neighbourBodies: BodyState[] = []
       ): { x: number; y: number; wx: number; wz: number } | null => {
         let foundCarrier: { x: number; y: number; wx: number; wz: number } | null = null;
         const isFlight = Boolean(curState.ballFlight);
         const flashAgeMs = curState.lastEventFlash ? Date.now() - curState.lastEventFlash.timestamp : 9999;
-        const isCelebrating = Boolean(curState.pendingKickoff && !curState.pendingKickoff.goalData);
-        const celebrationTeamIsHome = curState.pendingKickoff?.side === 'away';
+        const isCelebrating =
+          curState.lastEventFlash?.type === 'goal' && flashAgeMs < 2200;
+        const celebrationTeamIsHome = curState.lastEventFlash?.clubId === curState.homeClubId;
         const teamFlashClub = curState.lastEventFlash?.clubId;
         const isSaveFlash = curState.lastEventFlash?.type === 'save' && flashAgeMs < 900;
         const isGoalFlash = curState.lastEventFlash?.type === 'goal' && flashAgeMs < 950;
+        // REQ-G2/G4/E3 performance cue (celebration, dispute, header...)
+        const cue = curState.matchCue;
+        const cueAge = cue ? (Date.now() - cue.startedAt) / 1000 : 99;
 
         rigs.forEach((rig, idx) => {
           const mp = list[idx];
@@ -1184,44 +1607,55 @@ export const Match3D: React.FC<Match3DProps> = ({
           }
           rig.group.visible = true;
           const interp = sampleInterpolatedPlayer(prevSnap, mp, alpha);
-          const wx = interp.x - 50;
-          const wz = interp.y - 34;
+          const targetWx = interp.x - 50;
+          const targetWz = interp.y - 34;
+          // REQ-E1: render-layer body with velocity/accel/turn limits chasing
+          // the engine's interpolated target. Results/stats are unaffected.
+          const idleFacing = Math.atan2(bx - rig.body.x, bz - rig.body.z);
+          const neighbours = neighbourBodies
+            .filter((b) => b !== rig.body && b.initialized)
+            .map((b) => ({ x: b.x, z: b.z }));
+          const { speed: moveSpeed, heading } = stepBody(
+            rig.body,
+            targetWx,
+            targetWz,
+            dt,
+            {
+              pace: mp.pace ?? 11,
+              acceleration: mp.acceleration ?? 11,
+              agility: mp.agility ?? 11
+            },
+            { idleFacing, neighbours, timeScale: Math.max(0.45, animSpeedMult) }
+          );
+          const wx = rig.body.x;
+          const wz = rig.body.z;
           rig.group.position.x = wx;
           rig.group.position.z = wz;
+          rig.group.rotation.y = heading;
+          rig.prevX = wx;
+          rig.prevZ = wz;
           let extraY = 0;
           let targetPitch = 0;
           let targetRoll = 0;
           let targetScaleY = 1.0;
-
-          const vx = rig.group.position.x - rig.prevX;
-          const vz = rig.group.position.z - rig.prevZ;
-          const moveSpeed = Math.hypot(vx, vz) / Math.max(0.008, dt); // world units/sec
-          rig.prevX = rig.group.position.x;
-          rig.prevZ = rig.group.position.z;
-
-          // Smooth facing rotation
-          const targetRot =
-            moveSpeed > 0.9
-              ? Math.atan2(vx, vz)
-              : Math.atan2(bx - rig.group.position.x, bz - rig.group.position.z);
-          let diff = targetRot - rig.group.rotation.y;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          rig.group.rotation.y += diff * Math.min(1, dt * 10);
+          let kickYaw = 0;
 
           // Procedural football action overlays:
           // 1) Sprint forward lean (at ~5-min match pacing, real sprints sit around 2.8+ units/sec)
           if (moveSpeed > 2.8) {
             targetPitch = 0.14;
           }
-          // 2) Kick / Pass / Shoot follow-through lunge right as a pass or shot leaves the boot
-          if (curState.ballFlight && curState.ballFlight.progress <= 0.65) {
+          // 2) Kick placeholder (Mixamo kick clip pending): torso twist +
+          // lean with the contact frame aligned to ball flight start.
+          // Replace with a real kick clip via actions.kick when assets land.
+          if (curState.ballFlight && curState.ballFlight.progress <= 0.75) {
             const distFromOrigin = Math.hypot(mp.x - curState.ballFlight.fromX, mp.y - curState.ballFlight.fromY);
             if (distFromOrigin < 4.8) {
-              const kickPulse = Math.sin((1 - curState.ballFlight.progress / 0.65) * Math.PI);
-              targetPitch = 0.34 * kickPulse;
-              extraY = Math.max(extraY, 0.35 * kickPulse);
-              targetScaleY = 1.0 - 0.05 * kickPulse;
+              const { swing } = kickPulse(curState.ballFlight.progress);
+              targetPitch = Math.max(targetPitch, 0.3 * swing);
+              kickYaw = -0.55 * swing;
+              extraY = Math.max(extraY, 0.12 * swing);
+              targetScaleY = 1.0 - 0.04 * swing;
             }
           }
           // 3) Goalkeeper diving save / desperate lunge on goals & saves
@@ -1249,10 +1683,120 @@ export const Match3D: React.FC<Match3DProps> = ({
             targetPitch = -0.12;
           }
 
-          rig.group.position.y = interp.z + extraY;
+          // 6) REQ-G4/E3 cue overlays: scorer's own celebration style,
+          // hands-on-head mistake, referee dispute, header jump, GK
+          // claim/punch, standing-tackle lunge, shield lean, first
+          // touch, injured player down while physios work.
+          const isCuePlayer = Boolean(cue && cue.playerId === mp.playerId);
+          const overlay = {
+            armLx: 0, armLz: 0, armRx: 0, armRz: 0,
+            thighLx: 0, thighRx: 0, spineX: 0, spineZ: 0
+          };
+          let lyingDown = false;
+          if (cue && cueAge < 3.2) {
+            const pulse = Math.sin(Math.min(1, cueAge / 0.45) * Math.PI * 0.5);
+            const wave = Math.sin(elapsed * 9 + idx);
+            if (isCuePlayer && cue.kind === 'celebrate') {
+              switch (cue.style) {
+                case 'knee_slide':
+                  targetPitch = -0.55 * pulse;
+                  extraY = Math.max(extraY, 0.1);
+                  overlay.armLz = 1.9 * pulse;
+                  overlay.armRz = -1.9 * pulse;
+                  break;
+                case 'dance':
+                  extraY = Math.max(extraY, Math.abs(Math.sin(elapsed * 10)) * 0.5);
+                  overlay.spineZ = wave * 0.35;
+                  overlay.armLz = 2.2 * pulse;
+                  overlay.armRz = -1.4 * pulse + wave * 0.4;
+                  break;
+                case 'fist_pump':
+                  extraY = Math.max(extraY, Math.abs(Math.sin(elapsed * 8)) * 0.35);
+                  overlay.armRx = -2.6 * pulse + wave * 0.35;
+                  break;
+                case 'point_to_fans':
+                  overlay.armRx = -1.5 * pulse;
+                  overlay.armLz = 0.7 * pulse;
+                  targetPitch = -0.08;
+                  break;
+                case 'calm':
+                  overlay.armLx = -0.9 * pulse + wave * 0.25;
+                  overlay.armRx = -0.9 * pulse - wave * 0.25;
+                  break;
+                default: // arms_wide
+                  overlay.armLz = 2.4 * pulse;
+                  overlay.armRz = -2.4 * pulse;
+                  targetPitch = -0.18 * pulse;
+              }
+            } else if (isCuePlayer && cue.kind === 'mistake') {
+              // Hands on head, staring at the turf.
+              overlay.armLz = 2.7 * pulse;
+              overlay.armRz = -2.7 * pulse;
+              overlay.armLx = -0.5 * pulse;
+              overlay.armRx = -0.5 * pulse;
+              overlay.spineX = 0.32 * pulse;
+              targetPitch = Math.max(targetPitch, 0.16 * pulse);
+            } else if (cue.kind === 'dispute' && (isCuePlayer || distToBall < 9)) {
+              // Arms spread / pointing at the referee, hopping protest.
+              const amp = isCuePlayer ? 1 : 0.55;
+              overlay.armRx = (-1.7 + wave * 0.45) * amp * pulse;
+              overlay.armLz = 1.1 * amp * pulse;
+              extraY = Math.max(extraY, Math.abs(Math.sin(elapsed * 7 + idx)) * 0.16 * amp);
+            } else if (isCuePlayer && cue.kind === 'header') {
+              const jump = Math.sin(Math.min(1, cueAge / 0.8) * Math.PI);
+              extraY = Math.max(extraY, jump * 0.85);
+              overlay.spineX = 0.45 * jump;
+              overlay.armLz = 1.2 * jump;
+              overlay.armRz = -1.2 * jump;
+            } else if (isCuePlayer && cue.kind === 'gk_claim') {
+              const jump = Math.sin(Math.min(1, cueAge / 0.9) * Math.PI);
+              extraY = Math.max(extraY, jump * 0.7);
+              overlay.armLx = -2.9 * jump;
+              overlay.armRx = -2.9 * jump;
+            } else if (isCuePlayer && cue.kind === 'gk_punch') {
+              const jump = Math.sin(Math.min(1, cueAge / 0.8) * Math.PI);
+              extraY = Math.max(extraY, jump * 0.75);
+              overlay.armRx = -3.0 * jump;
+              overlay.armLz = 0.8 * jump;
+            } else if (isCuePlayer && cue.kind === 'tackle') {
+              if (cue.style === 'standing') {
+                const lunge = Math.sin(Math.min(1, cueAge / 0.55) * Math.PI);
+                overlay.thighRx = -1.15 * lunge;
+                overlay.spineX = 0.4 * lunge;
+                targetPitch = Math.max(targetPitch, 0.3 * lunge);
+                targetScaleY = Math.min(targetScaleY, 1 - 0.12 * lunge);
+              }
+            } else if (isCuePlayer && cue.kind === 'shield') {
+              // Back into the defender, arm out for balance.
+              targetPitch = -0.22 * pulse;
+              overlay.armLz = 1.3 * pulse;
+              overlay.spineX = -0.25 * pulse;
+            } else if (isCuePlayer && cue.kind === 'first_touch') {
+              const reach = Math.sin(Math.min(1, cueAge / 0.6) * Math.PI);
+              overlay.thighRx = -0.85 * reach;
+              overlay.spineX = 0.22 * reach;
+            } else if (isCuePlayer && cue.kind === 'injury' && cueAge < 4.5) {
+              lyingDown = cueAge > 0.25;
+            }
+          }
+          // Kick swing leg (contact-frame aligned, REQ-E3).
+          if (curState.ballFlight && curState.ballFlight.progress <= 0.75) {
+            const dOrigin = Math.hypot(
+              mp.x - curState.ballFlight.fromX,
+              mp.y - curState.ballFlight.fromY
+            );
+            if (dOrigin < 4.8) {
+              const { swing } = kickPulse(curState.ballFlight.progress);
+              overlay.thighRx = Math.min(overlay.thighRx, -1.25 * swing);
+              overlay.armLz = Math.max(overlay.armLz, 0.9 * swing);
+            }
+          }
+          rig.group.position.y = interp.z + extraY + (lyingDown ? -0.55 : 0);
+          if (lyingDown) targetPitch = 1.25;
           rig.group.rotation.x += (targetPitch - rig.group.rotation.x) * Math.min(1, dt * 12);
           rig.group.rotation.z += (targetRoll - rig.group.rotation.z) * Math.min(1, dt * 12);
           rig.group.scale.y += (targetScaleY - rig.group.scale.y) * Math.min(1, dt * 12);
+          rig.group.rotation.y = heading + kickYaw;
 
           if (rig.glbReady && rig.mixer && rig.actions) {
             const myClubId = isHomeTeam ? curState.homeClubId : curState.awayClubId;
@@ -1273,7 +1817,9 @@ export const Match3D: React.FC<Match3DProps> = ({
             const isGoalDance =
               isCelebrating && isHomeTeam === celebrationTeamIsHome && mp.position !== 'GK' && distToBall < 24;
 
-            let desiredClip: NonNullable<HumanPlayerRig['activeClip']> =
+            // Special clips (dive/slide/jump/celebrate/GK-ready) fade over
+            // the locomotion blend; locomotion itself blends continuously.
+            const special: HumanPlayerRig['specialClip'] =
               gkDiving && rig.actions.dive
                 ? 'dive'
                 : isGoalDance && rig.actions.celebrate
@@ -1282,51 +1828,87 @@ export const Match3D: React.FC<Match3DProps> = ({
                     ? 'slide'
                     : isKickJump && rig.actions.jump
                       ? 'jump'
-                      : mp.position === 'GK' && moveSpeed < 1.2 && rig.actions.gk_ready
+                      : mp.position === 'GK' && moveSpeed < 0.7 && rig.actions.gk_ready
                         ? 'gk_ready'
-                        : moveSpeed > 3.2 && rig.actions.run
-                          ? 'run'
-                          : moveSpeed > 1.7 && rig.actions.jog
-                            ? 'jog'
-                            : moveSpeed > 0.55 && rig.actions.walk
-                              ? 'walk'
-                              : 'idle';
-
-            if (rig.activeClip !== desiredClip) {
-              const prevAction = rig.activeClip ? rig.actions[rig.activeClip] : undefined;
-              const nextAction = rig.actions[desiredClip] ?? rig.actions.idle;
-              if (nextAction) {
-                nextAction.reset().fadeIn(0.16).play();
-                if (prevAction && prevAction !== nextAction) {
-                  prevAction.fadeOut(0.16);
-                }
-                rig.activeClip = desiredClip;
+                        : null;
+            if (rig.specialClip !== special) {
+              const prevSpecial = rig.specialClip ? rig.actions[rig.specialClip] : undefined;
+              if (prevSpecial) prevSpecial.fadeOut(0.18);
+              if (special) {
+                const next = rig.actions[special];
+                if (next) next.reset().setEffectiveWeight(1).fadeIn(0.18).play();
               }
+              rig.specialClip = special;
             }
-            const curAction = rig.actions[rig.activeClip ?? 'idle'];
-            if (curAction) {
-              curAction.timeScale =
-                rig.activeClip === 'run'
-                  ? clampVal(moveSpeed * 0.25 * animSpeedMult, 0.9, 2.2)
-                  : rig.activeClip === 'jog'
-                    ? clampVal(moveSpeed * 0.34 * animSpeedMult, 0.85, 2.0)
-                    : rig.activeClip === 'walk'
-                      ? clampVal(moveSpeed * 0.48 * animSpeedMult, 0.8, 1.8)
-                      : 1.0;
+
+            // REQ-E2: continuous speed blend + phase-locked stride matching.
+            // Phase advances by ground distance / stride length, and every
+            // locomotion clip is sampled at the same normalized phase, so
+            // planted feet stay planted through blends (no skating).
+            const targetWeights = blendWeights(moveSpeed);
+            const blendRate = Math.min(1, dt * 7);
+            const strideLength = moveSpeed > 2.9 ? 3.0 : moveSpeed > 1.6 ? 2.2 : 1.35;
+            if (moveSpeed > 0.12) {
+              rig.locoPhase = (rig.locoPhase + (moveSpeed * dt * animSpeedMult) / strideLength) % 1;
+            }
+            const locoScale = special ? 0 : 1;
+            (['idle', 'walk', 'jog', 'run'] as LocoClip[]).forEach((key) => {
+              rig.locoWeights[key] += (targetWeights[key] - rig.locoWeights[key]) * blendRate;
+              const action = rig.actions?.[key];
+              if (!action) return;
+              action.enabled = true;
+              action.setEffectiveWeight(rig.locoWeights[key] * locoScale);
+              if (key !== 'idle' && moveSpeed > 0.12) {
+                const dur = action.getClip().duration;
+                action.time = rig.locoPhase * dur;
+                action.timeScale = 0; // phase is driven manually above
+              } else {
+                action.timeScale = 1;
+              }
+            });
+            // Restore last frame's procedural bone offsets before the
+            // mixer writes fresh poses, then apply this frame's.
+            if (rig.boneRestore) {
+              for (const r of rig.boneRestore) r.bone.quaternion.copy(r.quat);
+              rig.boneRestore = undefined;
             }
             rig.mixer.update(dt);
+            if (rig.bones) {
+              const restore: { bone: THREE.Object3D; quat: THREE.Quaternion }[] = [];
+              const applyBone = (
+                name: string,
+                ex: number,
+                ey: number,
+                ez: number
+              ) => {
+                if (Math.abs(ex) < 0.01 && Math.abs(ey) < 0.01 && Math.abs(ez) < 0.01) return;
+                const bone = rig.bones?.[name];
+                if (!bone) return;
+                restore.push({ bone, quat: bone.quaternion.clone() });
+                const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(ex, ey, ez));
+                bone.quaternion.multiply(q);
+              };
+              applyBone('upperarm_l', overlay.armLx, 0, overlay.armLz);
+              applyBone('upperarm_r', overlay.armRx, 0, overlay.armRz);
+              applyBone('thigh_l', overlay.thighLx, 0, 0);
+              applyBone('thigh_r', overlay.thighRx, 0, 0);
+              applyBone('spine_02', overlay.spineX, 0, overlay.spineZ);
+              if (restore.length) rig.boneRestore = restore;
+            }
           } else {
             const strideSpeed = moveSpeed > 0.8 ? clampVal(moveSpeed * 1.6 * dt, 0.1, 0.5) : 0.02;
             rig.stridePhase += strideSpeed;
             const swingAmp = moveSpeed > 2.8 ? 0.85 : moveSpeed > 0.8 ? 0.52 : 0.05;
-            rig.leftLeg.rotation.x = Math.sin(rig.stridePhase) * swingAmp;
-            rig.rightLeg.rotation.x = -Math.sin(rig.stridePhase) * swingAmp;
-            rig.leftArm.rotation.x = -Math.sin(rig.stridePhase) * swingAmp * 0.75;
-            rig.rightArm.rotation.x = Math.sin(rig.stridePhase) * swingAmp * 0.75;
+            rig.leftLeg.rotation.x = Math.sin(rig.stridePhase) * swingAmp + overlay.thighLx;
+            rig.rightLeg.rotation.x = -Math.sin(rig.stridePhase) * swingAmp + overlay.thighRx;
+            rig.leftArm.rotation.x = -Math.sin(rig.stridePhase) * swingAmp * 0.75 + overlay.armLx;
+            rig.rightArm.rotation.x = Math.sin(rig.stridePhase) * swingAmp * 0.75 + overlay.armRx;
+            rig.leftArm.rotation.z = overlay.armLz * 0.8;
+            rig.rightArm.rotation.z = overlay.armRz * 0.8;
           }
 
           if (!isFlight && mp.playerId === carrierId) {
-            foundCarrier = { x: interp.x, y: interp.y, wx, wz };
+            foundCarrier = { x: wx + 50, y: wz + 34, wx, wz };
           }
         });
         return foundCarrier;
@@ -1342,7 +1924,7 @@ export const Match3D: React.FC<Match3DProps> = ({
         elapsed += dt;
 
         const curSpeed = speedRef.current;
-        const simSpeedFactor = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 0.45 : curSpeed === 1 ? 0.85 : curSpeed === 2 ? 1.35 : 2.0;
+        const simSpeedFactor = curSpeed === 0 ? 0 : curSpeed <= 0.5 ? 0.62 : curSpeed === 1 ? 1.18 : curSpeed === 2 ? 2.25 : 4.3;
 
         // Smooth scrolling LED perimeter boards
         ledTex.offset.x = (ledTex.offset.x + dt * 0.08 * Math.max(0.4, simSpeedFactor)) % 1;
@@ -1367,6 +1949,7 @@ export const Match3D: React.FC<Match3DProps> = ({
         const activeHome = cur.homePlayers.filter((p) => !p.subbedOut && !p.redCard);
         const activeAway = cur.awayPlayers.filter((p) => !p.subbedOut && !p.redCard);
 
+        const allBodies = [...homeRigs, ...awayRigs].map((r) => r.body);
         const cHome = animateRigs(
           homeRigs,
           activeHome,
@@ -1378,7 +1961,8 @@ export const Match3D: React.FC<Match3DProps> = ({
           ball.position.x,
           ball.position.z,
           dt,
-          Math.max(0.5, simSpeedFactor)
+          Math.max(0.5, simSpeedFactor),
+          allBodies
         );
         const cAway = animateRigs(
           awayRigs,
@@ -1391,7 +1975,8 @@ export const Match3D: React.FC<Match3DProps> = ({
           ball.position.x,
           ball.position.z,
           dt,
-          Math.max(0.5, simSpeedFactor)
+          Math.max(0.5, simSpeedFactor),
+          allBodies
         );
         const carrierInfo = cHome ?? cAway;
 
@@ -1401,6 +1986,35 @@ export const Match3D: React.FC<Match3DProps> = ({
           halo.position.z = carrierInfo.wz;
         } else {
           halo.visible = false;
+        }
+
+        // Name label: carrier, or the receiver while the ball is in flight.
+        const labelTargetId = cur.ballFlight ? cur.ballFlight.recipientId : cur.ballCarrierId;
+        const labelPlayer =
+          cur.homePlayers.find((p) => p.playerId === labelTargetId && !p.subbedOut && !p.redCard) ??
+          cur.awayPlayers.find((p) => p.playerId === labelTargetId && !p.subbedOut && !p.redCard);
+        if (labelPlayer) {
+          const isHomeLabel = cur.homePlayers.some((p) => p.playerId === labelPlayer.playerId);
+          const key = `${labelPlayer.playerId}|${displayPlayerName({ id: labelPlayer.playerId, name: labelPlayer.name })}`;
+          if (key !== labelKey) {
+            labelKey = key;
+            labelPop = 1;
+            drawCarrierLabel(
+              displayPlayerName({ id: labelPlayer.playerId, name: labelPlayer.name }),
+              isHomeLabel ? homeClub.primaryColor : awayClub.primaryColor
+            );
+          }
+          const lx = carrierInfo && !cur.ballFlight ? carrierInfo.wx : labelPlayer.x - 50;
+          const lz = carrierInfo && !cur.ballFlight ? carrierInfo.wz : labelPlayer.y - 34;
+          carrierLabel.visible = true;
+          carrierLabel.position.set(lx, 4.6, lz);
+          labelPop = Math.max(0, labelPop - dt * 3.2);
+          const popScale = 1 + labelPop * 0.35;
+          carrierLabel.scale.set(11 * popScale, 2.4 * popScale, 1);
+          carrierLabel.material.opacity = cur.ballFlight ? 0.75 : 1;
+        } else {
+          carrierLabel.visible = false;
+          labelKey = '';
         }
 
         // Analytic 60fps ball trajectory (continuous X, Y, Z altitude — zero stair-stepping!)
@@ -1446,38 +2060,149 @@ export const Match3D: React.FC<Match3DProps> = ({
           }
         }
 
+        // ---- REQ-G2/G4 touchline cast animation ----
+        {
+          const cue = cur.matchCue;
+          const cueAge = cue ? (Date.now() - cue.startedAt) / 1000 : 99;
+          // Referee shadows play from a diagonal, closing in on disputes.
+          const dispute = cue?.kind === 'dispute' && cueAge < 3.2;
+          const refTx = dispute && cue
+            ? cue.x - 50 + 2.6
+            : Math.max(-42, Math.min(42, ball.position.x * 0.82 + 9));
+          const refTz = dispute && cue
+            ? cue.y - 34 + 2.2
+            : Math.max(-27, Math.min(27, ball.position.z * 0.7 - 13));
+          moveFigureToward(refereeFig, refTx, refTz, dispute ? 6.5 : 4.6, dt);
+          if (dispute) {
+            // Card / calming gesture toward the protesting players.
+            refereeFig.armR.rotation.x = -2.4 + Math.sin(elapsed * 6) * 0.25;
+            refereeFig.armL.rotation.x = -0.7;
+          }
+          // Physios sprint to the injured player and kneel beside him.
+          const injury = cue?.kind === 'injury' && cueAge < 7;
+          physioFigs.forEach((fig, i) => {
+            fig.group.visible = Boolean(injury);
+            if (!injury || !cue) return;
+            if (cueAge < 0.05) fig.group.position.set(i * 1.6 - 0.8, 0, -36.5);
+            const tx = cue.x - 50 + (i === 0 ? 1.4 : -1.4);
+            const tz = cue.y - 34 + 1.1;
+            const d = moveFigureToward(fig, tx, tz, 7.5, dt);
+            if (d < 0.4) {
+              fig.group.scale.y = 0.78; // kneeling treatment
+              fig.armL.rotation.x = -1.1 + Math.sin(elapsed * 5 + i) * 0.3;
+              fig.armR.rotation.x = -1.1 - Math.sin(elapsed * 5 + i) * 0.3;
+            } else {
+              fig.group.scale.y = 1.08;
+            }
+          });
+          // Substitution handover at halfway: board up, out walks off,
+          // in jogs on, they high-five as they cross.
+          const sub = cue?.kind === 'sub' && cueAge < 5.5;
+          fourthFig.group.visible = Boolean(sub);
+          subInFig.group.visible = Boolean(sub);
+          subOutFig.group.visible = Boolean(sub);
+          if (sub && cue) {
+            const kit = cue.clubId === cur.awayClubId ? awayKit : homeKit;
+            subInFig.torsoMat.color.set(kit.body);
+            subOutFig.torsoMat.color.set(kit.body);
+            fourthFig.group.position.set(0, 0, -36.6);
+            fourthFig.group.rotation.y = 0;
+            fourthFig.armL.rotation.x = -2.7; // board held overhead
+            fourthFig.armR.rotation.x = -2.7;
+            const k = Math.min(1, cueAge / 4.2);
+            const outX = 14 - k * 15;
+            const inX = -1 + k * 13;
+            subOutFig.group.position.set(outX, 0, -34.6 + k * -1.6);
+            subOutFig.group.rotation.y = Math.atan2(-1, -0.2);
+            runCycle(subOutFig, 2.2, dt);
+            subInFig.group.position.set(inX, Math.abs(Math.sin(elapsed * 9)) * 0.12, -36.2 + k * 3.4);
+            subInFig.group.rotation.y = Math.atan2(1, 0.35);
+            runCycle(subInFig, 4.5, dt);
+            if (Math.abs(outX - inX) < 2.4) {
+              subOutFig.armR.rotation.x = -2.2; // high-five
+              subInFig.armL.rotation.x = -2.2;
+            }
+          }
+          // Managers in the technical areas: gesturing when their side
+          // is chasing the game late, applauding after a goal.
+          managerFigs.forEach((fig, i) => {
+            const isHomeMgr = i === 0;
+            fig.group.position.x = isHomeMgr ? -9 : 9;
+            fig.group.position.z = -36.4;
+            fig.group.rotation.y = 0.25 * (isHomeMgr ? 1 : -1);
+            const myScore = isHomeMgr ? cur.homeScore : cur.awayScore;
+            const oppScore = isHomeMgr ? cur.awayScore : cur.homeScore;
+            const chasing = myScore < oppScore && cur.minute >= 60;
+            const justScored =
+              cur.lastEventFlash?.type === 'goal' &&
+              Date.now() - cur.lastEventFlash.timestamp < 2600 &&
+              (cur.lastEventFlash.clubId === cur.homeClubId) === isHomeMgr;
+            if (justScored) {
+              fig.armL.rotation.x = -2.6 + Math.sin(elapsed * 10) * 0.4;
+              fig.armR.rotation.x = -2.6 - Math.sin(elapsed * 10) * 0.4;
+              fig.group.position.y = Math.abs(Math.sin(elapsed * 8)) * 0.3;
+            } else if (chasing) {
+              // Touchline指挥： waving the team forward.
+              fig.armR.rotation.x = -1.9 + Math.sin(elapsed * 5.5) * 0.7;
+              fig.armL.rotation.x = -0.6 + Math.cos(elapsed * 5.5) * 0.4;
+              fig.group.position.y = 0;
+            } else {
+              fig.armL.rotation.x = Math.sin(elapsed * 1.4 + i) * 0.12;
+              fig.armR.rotation.x = -Math.sin(elapsed * 1.4 + i) * 0.12;
+              fig.group.position.y = 0;
+            }
+          });
+          // Rain falls and recycles.
+          if (rain && rainPos) {
+            for (let i = 0; i < rainPos.length; i += 3) {
+              rainPos[i + 1] -= dt * 17;
+              rainPos[i] += dt * 2.2;
+              if (rainPos[i + 1] < 0) rainPos[i + 1] = 26;
+            }
+            rain.geometry.attributes.position.needsUpdate = true;
+          }
+        }
+
         // Multi-mode selectable 3D camera (Broadcast / Aerial / Sideline / Behind Goal)
         const mode = cameraModeRef.current;
-        const boxDepth = Math.min(1, Math.max(0, (Math.abs(ball.position.x) - 24) / 22));
-        let lookX = ball.position.x * 0.36;
-        let lookY = 5.2;
-        let lookZ = -16;
+        const portrait = camera.aspect < 1.25;
+        const clampX = (v: number, lim: number) => Math.max(-lim, Math.min(lim, v));
+        let lookX = clampX(ball.position.x * 0.62, 30);
+        let lookY = 2.0;
+        let lookZ = -10;
 
         if (mode === 'aerial') {
-          targetCam.set(ball.position.x * 0.2, 54, 28);
-          lookX = ball.position.x * 0.25;
+          targetCam.set(ball.position.x * 0.12, portrait ? 82 : 68, portrait ? 40 : 32);
+          lookX = ball.position.x * 0.15;
           lookY = 0;
           lookZ = 0;
         } else if (mode === 'sideline') {
-          targetCam.set(ball.position.x * 0.78, 12.5, 36);
-          lookX = ball.position.x * 0.85;
+          targetCam.set(clampX(ball.position.x * 0.8, 38), 14, 46);
+          lookX = clampX(ball.position.x * 0.88, 42);
           lookY = 1.6;
-          lookZ = ball.position.z * 0.35;
+          lookZ = ball.position.z * 0.3;
         } else if (mode === 'goal') {
           const attackRight = cur.possessionSide === 'home';
-          targetCam.set(attackRight ? -56 : 56, 13.5, ball.position.z * 0.32);
-          lookX = attackRight ? 28 : -28;
+          targetCam.set(attackRight ? 63 : -63, 16, ball.position.z * 0.3);
+          lookX = attackRight ? 30 : -30;
           lookY = 2.0;
-          lookZ = ball.position.z * 0.22;
+          lookZ = ball.position.z * 0.2;
         } else {
+          // Broadcast: at least a half-pitch (~55-60m) in frame, GK visible.
           targetCam.set(
-            ball.position.x * 0.28,
-            19.5 - boxDepth * 1.8,
-            55 - boxDepth * 4.5
+            clampX(ball.position.x * 0.5, 26),
+            portrait ? 30 : 26,
+            portrait ? 82 : 72
           );
         }
 
-        camera.position.lerp(targetCam, 1 - Math.exp(-3.8 * dt));
+        camera.position.lerp(targetCam, 1 - Math.exp(-2.6 * dt));
+        smoothedLook.x += (lookX - smoothedLook.x) * (1 - Math.exp(-3.2 * dt));
+        smoothedLook.y += (lookY - smoothedLook.y) * (1 - Math.exp(-3.2 * dt));
+        smoothedLook.z += (lookZ - smoothedLook.z) * (1 - Math.exp(-3.2 * dt));
+        lookX = smoothedLook.x;
+        lookY = smoothedLook.y;
+        lookZ = smoothedLook.z;
         if (shake > 0.02) {
           camera.position.x += (Math.random() - 0.5) * shake;
           camera.position.y += (Math.random() - 0.5) * shake;
@@ -1509,11 +2234,15 @@ export const Match3D: React.FC<Match3DProps> = ({
     homeClub.shortName,
     homeClub.name,
     homeClub.stadiumCapacity,
+    homeClub.crestPattern,
     awayClub.primaryColor,
     awayClub.secondaryColor,
     awayClub.shortName,
+    awayClub.crestPattern,
+    awayClub.id,
     homeClub.id,
-    match.stadiumName
+    match.stadiumName,
+    match.matchday?.weatherKind
   ]);
 
   if (webglFailed) {
@@ -1521,8 +2250,11 @@ export const Match3D: React.FC<Match3DProps> = ({
   }
 
   return (
-    <div className="fm-preserve-dark relative rounded-xl overflow-hidden border border-emerald-500/35 bg-[#0c182c] shadow-2xl">
-      <div ref={mountRef} className="w-full h-[300px] sm:h-[360px]" />
+    <div className="fm-preserve-dark relative rounded-xl overflow-hidden border border-emerald-500/35 bg-[#0c182c] shadow-2xl landscape:h-full landscape:flex landscape:flex-col">
+      <div
+        ref={mountRef}
+        className="w-full h-[300px] sm:h-[360px] landscape:h-auto landscape:flex-1 landscape:min-h-[300px]"
+      />
 
       {/* Locked Broadcast TV Bug */}
       <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-white/15 text-[10px] font-bold text-emerald-300 backdrop-blur-sm">

@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
-  Building2,
-  Home,
+  ChevronDown,
+  Clapperboard,
+  FastForward,
+  Newspaper,
+  Play,
   Save,
   Settings,
-  Trophy,
-  Users
+  Shield,
+  Shirt,
+  Trophy
 } from 'lucide-react';
 import { autoPickLineup, createNewGameWorld } from './data/worldGenerator';
 import { createLiveMatch, quickSimulateMatch } from './engine/matchEngine';
@@ -52,6 +56,10 @@ import {
   togglePlayerRegistration,
   upgradeFacility
 } from './engine/seasonEngine';
+import { actionableUnreadCount } from './engine/worldMemory';
+import { resolveBoardSaleDemand } from './engine/managerReputationEngine';
+import { beginRngFromState, commitRngToState, resetRngSync } from './engine/rng';
+import { isCupDrawBannerVisible } from './engine/boardAndCupDrawEngine';
 import { acceptOutgoingLoanOffer, exerciseLoanBuyOption, resolvePendingLoanDecision } from './engine/transferEngine';
 import {
   answerPressConference,
@@ -72,6 +80,7 @@ import {
   updateClubTransferSharePct,
   upgradeMerchandiseEmpire
 } from './engine/financeEngine';
+import { setTicketPricing } from './engine/ticketEngine';
 import {
   answerPressConferenceQuestion,
   delegatePressConferenceToAssistant
@@ -83,7 +92,7 @@ import {
   toggleMedicalLightLoad
 } from './engine/staffBriefingsEngine';
 import { formatChineseDate, formatMoney } from './engine/utils';
-import { displayClubName, formatDateLocalized, tL, useLang } from './i18n';
+import { displayClubName, formatDateLocalized, displayText, registerFictionalEntities, tL, useLang } from './i18n';
 import type {
   ClubFacilities,
   Fixture,
@@ -105,6 +114,7 @@ import { ClubInspectorModal } from './components/ClubInspectorModal';
 import { ClubTab } from './components/ClubTab';
 import { CompetitionsTab } from './components/CompetitionsTab';
 import { DashboardTab } from './components/DashboardTab';
+import { DocumentaryModal } from './components/DocumentaryModal';
 import { DomesticCupDrawModal } from './components/DomesticCupDrawModal';
 import { EuropeanDrawModal } from './components/EuropeanDrawModal';
 import { GameSettingsModal } from './components/GameSettingsModal';
@@ -125,6 +135,7 @@ import {
   syncNativeInsetsOnce,
   type DisplaySettings
 } from './utils/nativeDisplay';
+import { playError, playNotify, playUiClick, unlockSound } from './utils/sound';
 import { OnboardingGuideModal } from './components/OnboardingGuideModal';
 import { PlayerComparisonModal } from './components/PlayerComparisonModal';
 import { PlayerModal } from './components/PlayerModal';
@@ -143,8 +154,26 @@ export function App() {
   const [displaySettings, setDisplaySettings] = useState<DisplaySettings>(() => loadDisplaySettings());
   const [userPrefs, setUserPrefs] = useState<UserPreferences>(() => loadUserPreferences());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [documentaryOpen, setDocumentaryOpen] = useState(false);
   const [activeSlot, setActiveSlot] = useState<string>(() => getActiveSlotId());
   const [activeTab, setActiveTab] = useState<MainTab>('home');
+  // Landscape rail: per-tab sub-page selection + accordion expansion.
+  // Lifted here so the rail's second-level menu and each tab's own
+  // (portrait) sub-nav always agree.
+  const [subTabs, setSubTabs] = useState<Record<MainTab, string>>({
+    home: 'all',
+    tactics: 'squad',
+    competitions: 'leagues',
+    transfers: 'market',
+    club: 'dossier'
+  });
+  const [newsChannel, setNewsChannel] = useState<'all' | 'inbox' | 'portal'>('inbox');
+  const [expandedTab, setExpandedTab] = useState<MainTab | null>('home');
+  const goToTab = (tab: MainTab, sub?: string) => {
+    setActiveTab(tab);
+    setExpandedTab(tab);
+    if (sub) setSubTabs((prev) => ({ ...prev, [tab]: sub }));
+  };
   const [loanModalOpen, setLoanModalOpen] = useState(false);
   const [deepLinkRoute, setDeepLinkRoute] = useState<{
     tab: MainTab;
@@ -183,6 +212,12 @@ export function App() {
     const c = gameState.clubs[gameState.userClubId];
     return c ? { primary: c.primaryColor, secondary: c.secondaryColor } : undefined;
   }, [gameState?.userClubId, gameState?.clubs]);
+
+  // Register fictional text mappings synchronously during render so
+  // already-generated news text fictionalizes in the same paint.
+  if (gameState && (userPrefs.nameMode ?? 'real') === 'fictional') {
+    registerFictionalEntities(gameState.clubs, gameState.players, gameState.staff);
+  }
 
   useEffect(() => {
     applyPreferencesToDocument(userPrefs, activeUserClubColors);
@@ -256,7 +291,19 @@ export function App() {
   const showToast = (message: string, ok = true) => {
     if (!message || !message.trim()) return;
     setToast({ message, ok });
+    if (ok) playNotify();
+    else playError();
   };
+
+  // Sound: unlock AudioContext on first gesture; subtle UI click feedback.
+  useEffect(() => {
+    const onPointer = (e: PointerEvent) => {
+      unlockSound();
+      if ((e.target as HTMLElement)?.closest?.('button')) playUiClick();
+    };
+    window.addEventListener('pointerdown', onPointer, { passive: true });
+    return () => window.removeEventListener('pointerdown', onPointer);
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -282,8 +329,13 @@ export function App() {
     setGameState((prev) => {
       if (!prev) return prev;
       const draft = structuredClone(prev);
-      mutator(draft);
-      applyAutoPressDelegation(draft);
+      beginRngFromState(draft);
+      try {
+        mutator(draft);
+        applyAutoPressDelegation(draft);
+      } finally {
+        commitRngToState(draft);
+      }
       enqueuePushNews(draft);
       if (autoSave) {
         if (immediateSave) void saveGameToSlot(activeSlot, draft);
@@ -296,8 +348,13 @@ export function App() {
   const commitDraftSync = (mutator: (draft: GameState) => void, autoSave = true, immediateSave = false) => {
     if (!gameState) return;
     const draft = structuredClone(gameState);
-    mutator(draft);
-    applyAutoPressDelegation(draft);
+    beginRngFromState(draft);
+    try {
+      mutator(draft);
+      applyAutoPressDelegation(draft);
+    } finally {
+      commitRngToState(draft);
+    }
     enqueuePushNews(draft);
     setGameState(draft);
     if (autoSave) {
@@ -311,6 +368,7 @@ export function App() {
     managerConfig: string | ManagerCreationConfig,
     sandboxConfig?: SandboxConfig
   ) => {
+    resetRngSync();
     const world = createNewGameWorld(clubId, managerConfig, sandboxConfig);
     void saveGameToSlot(activeSlot, world);
     setGameState(world);
@@ -327,7 +385,12 @@ export function App() {
 
   const navigateWithDeepLink = (tab: 'tactics' | 'competitions' | 'transfers' | 'club', subTab?: string) => {
     setActiveTab(tab);
+    setExpandedTab(tab);
     if (subTab) {
+      // Normalise aliases the tabs accept so the rail highlight matches.
+      const normalised =
+        subTab === 'youth_intake' ? 'youth' : subTab === 'career' ? 'jobs' : subTab;
+      setSubTabs((prev) => ({ ...prev, [tab]: normalised }));
       setDeepLinkRoute({ tab, subTab, nonce: Date.now() });
     }
   };
@@ -338,6 +401,7 @@ export function App() {
       showToast('读取存档失败', false);
       return;
     }
+    resetRngSync();
     setActiveSlot(slotId);
     setGameState(loaded);
     setActiveTab('home');
@@ -402,7 +466,7 @@ export function App() {
   }
 
   const userClub = gameState.clubs[gameState.userClubId];
-  const unreadNewsCount = gameState.news.filter((n) => !n.read).length;
+  const unreadNewsCount = actionableUnreadCount(gameState);
   const pendingOffersCount = gameState.transferOffers.filter(
     (o) => o.isIncomingToUser && (o.status === 'pending' || o.status === 'countered')
   ).length;
@@ -411,7 +475,11 @@ export function App() {
     (['ucl', 'uel', 'uecl'] as const).filter(
       (id) => Boolean(gameState.european[id]?.pendingDrawPairs)
     ).length +
-    Object.values(gameState.domesticCupDraws ?? {}).filter((d) => !d.completed).length;
+    // Badge follows the banner rule: a seeded-but-not-yet-held cup draw
+    // (e.g. round 1 at an August season start) must not nag.
+    Object.values(gameState.domesticCupDraws ?? {}).filter((d) =>
+      isCupDrawBannerVisible(d, gameState.currentDate, gameState.season)
+    ).length;
 
   const selectedPlayer = selectedPlayerId ? gameState.players[selectedPlayerId] ?? null : null;
   const inspectedClub = inspectClubId ? gameState.clubs[inspectClubId] ?? null : null;
@@ -477,7 +545,20 @@ export function App() {
   };
 
   const handlePlayMatch = (fixture: Fixture) => {
-    const initialMatch = createLiveMatch(fixture, gameState.clubs, gameState.players, true);
+    // REQ-G2: real table context so derby/final/relegation stakes are
+    // classified from the actual standings, not guessed.
+    beginRngFromState(gameState);
+    const initialMatch = createLiveMatch(
+      fixture,
+      gameState.clubs,
+      gameState.players,
+      true,
+      gameState.fixtures,
+      {
+        standings: gameState.standings[fixture.competitionId],
+        relegationSpots: gameState.leagues[fixture.competitionId]?.relegationSpots
+      }
+    );
     setActiveMatch({ fixture, initialMatch });
   };
 
@@ -498,6 +579,15 @@ export function App() {
     );
     if (!moreToday) {
       advanceDay(draft);
+    }
+    // v3.0 REQ-B2: routine next-day dispatches must not bury the match
+    // report + reaction; float them back to the top of the inbox.
+    const matchNews = draft.news.filter((n) => n.relatedFixtureId === fixId);
+    if (matchNews.length > 0) {
+      draft.news = [
+        ...matchNews,
+        ...draft.news.filter((n) => n.relatedFixtureId !== fixId)
+      ];
     }
   };
 
@@ -562,10 +652,311 @@ export function App() {
     showToast(tL(lang, '已按当前阵型与球员状态智能排定最佳阵容', 'Best XI auto-picked by formation & form'));
   };
 
+
+  // Shared by Dashboard (portrait) and the landscape rail so both entry
+  // points run identical continue/advance logic.
+  const handleAdvanceOneDay = () => {
+    if (gameState.pendingBoardMeeting && !gameState.pendingBoardMeeting.attended) {
+      showToast(tL(lang, '请先出席本次俱乐部董事会会议并签署决议！', 'Please attend the board meeting first!'), false);
+      return;
+    }
+    if (
+      gameState.deadlineDay &&
+      (gameState.deadlineDay.promptPending ||
+        (gameState.deadlineDay.participating && !gameState.deadlineDay.completed))
+    ) {
+      showToast(tL(lang, '当前为转会截止日，请先选择加入按小时大厅或跳过截止日！', 'Deadline Day active — join the lobby or skip!'), false);
+      return;
+    }
+    commitDraftSync((draft) => advanceDay(draft), true, true);
+    showToast(tL(lang, '日程已推进 1 天', 'Advanced 1 day'));
+  };
+
+  const handleContinueToNextEvent = () => {
+    if (gameState.pendingBoardMeeting && !gameState.pendingBoardMeeting.attended) {
+      showToast(tL(lang, '请先出席本次俱乐部董事会会议并签署决议！', 'Please attend the board meeting first!'), false);
+      return;
+    }
+    let res = { daysAdvanced: 0, stopReason: '' };
+    commitDraftSync((draft) => {
+      res = continueCalendar(draft, 7);
+    }, true, true);
+    if (res.stopReason === 'matchday') {
+      showToast(tL(lang, `已推进 ${res.daysAdvanced} 天，今天迎来比赛日！`, `Advanced ${res.daysAdvanced}d — Matchday!`));
+    } else if (res.stopReason === 'deadline_day') {
+      showToast(tL(lang, '⏰ 今日迎来转会截止日！请选择按小时推进或跳过', '⏰ Transfer Deadline Day! Join hourly lobby or skip'));
+    } else if (res.stopReason === 'decision_pending') {
+      showToast(tL(lang, '有待处理的决策事项，先处理再继续推进', 'A decision is waiting — handle it before continuing'), false);
+    } else if (res.stopReason === 'decision') {
+      showToast(tL(lang, `已推进 ${res.daysAdvanced} 天，有待处理的决策事项（发布会/报价/会议）`, `Advanced ${res.daysAdvanced}d — a decision needs your attention`));
+    } else if (res.stopReason === 'draw') {
+      showToast(tL(lang, '欧战抽签仪式开启！', 'UEFA Draw ceremony is open!'));
+    } else {
+      showToast(tL(lang, `已推进 ${res.daysAdvanced} 天训练日程`, `Advanced ${res.daysAdvanced}d of training`));
+    }
+  };
+
+  const handleStartNextSeason = () => {
+    let hasLoanDec = false;
+    commitDraftSync((draft) => {
+      startNextSeason(draft);
+      hasLoanDec = (draft.pendingLoanDecisions?.length ?? 0) > 0;
+    }, true, true);
+    if (hasLoanDec) setLoanModalOpen(true);
+    showToast('新赛季正式开幕！');
+  };
+
+  const handleSaveGame = async () => {
+    await saveGameToSlot(activeSlot, gameState);
+    showToast(tL(lang, '已保存至 IndexedDB 大容量存档', 'Game saved'));
+  };
+
+  const navItems = [
+    { key: 'home', label: tL(lang, '新闻', 'News'), icon: Newspaper, badge: unreadNewsCount },
+    { key: 'tactics', label: tL(lang, '球队', 'Squad'), icon: Shirt, badge: 0 },
+    { key: 'competitions', label: tL(lang, '赛事', 'Comps'), icon: Trophy, badge: pendingDrawCount },
+    { key: 'transfers', label: tL(lang, '转会', 'Deals'), icon: ArrowLeftRight, badge: pendingOffersCount },
+    { key: 'club', label: tL(lang, '俱乐部', 'Club'), icon: Shield, badge: pendingJobsCount }
+  ] as const;
+
+
+  // Second-level menu shown in the landscape rail under each primary tab.
+  // Mirrors each tab's real sub-pages; badges keep the same meaning as
+  // the in-page sub-navs.
+  const injuredCount = Object.values(gameState.players).filter(
+    (pl) => pl.clubId === gameState.userClubId && pl.injuryDays > 0
+  ).length;
+  const subNavItems: Record<MainTab, { key: string; label: string; badge?: number }[]> = {
+    home: [
+      { key: 'ch:inbox', label: tL(lang, '收件箱', 'Inbox'), badge: unreadNewsCount },
+      { key: 'ch:portal', label: tL(lang, '背景日报', 'Digest') },
+      { key: 'all', label: tL(lang, '全部', 'All') },
+      { key: 'unread', label: tL(lang, '未读', 'Unread'), badge: unreadNewsCount },
+      { key: 'match', label: tL(lang, '战报', 'Matches') },
+      { key: 'transfer', label: tL(lang, '转会流言', 'Transfers') },
+      { key: 'staff', label: tL(lang, '职员医疗', 'Staff/Med') },
+      { key: 'scouting', label: tL(lang, '球探训练', 'Scouting') },
+      { key: 'analytics', label: tL(lang, '数据分析', 'Analytics') },
+      { key: 'finance', label: tL(lang, '财务商务', 'Finance') },
+      { key: 'award', label: tL(lang, '荣誉奖项', 'Awards') },
+      { key: 'europe_draw', label: tL(lang, '欧战抽签', 'Euro Draws') },
+      { key: 'press', label: tL(lang, '发布会', 'Press') },
+      { key: 'manager', label: tL(lang, '合约管理', 'Admin') }
+    ],
+    tactics: [
+      { key: 'squad', label: tL(lang, '一线队', 'First Team') },
+      { key: 'board', label: tL(lang, '战术板', 'Tactics') },
+      { key: 'matrix', label: tL(lang, '位置分布', 'Pos Map') },
+      { key: 'training', label: tL(lang, '训练', 'Training') },
+      { key: 'medical', label: tL(lang, '医学', 'Medical'), badge: injuredCount },
+      { key: 'staff', label: tL(lang, '职员', 'Staff') },
+      {
+        key: 'youth',
+        label: tL(lang, '青训', 'Youth'),
+        badge: gameState.youthTrial?.intakeReady ? 1 : 0
+      },
+      { key: 'finance', label: tL(lang, '财务商务', 'Finance') }
+    ],
+    competitions: [
+      { key: 'leagues', label: tL(lang, '联赛', 'Leagues') },
+      { key: 'europe', label: tL(lang, '欧冠/欧联', 'Europe') },
+      { key: 'draw', label: tL(lang, '抽签', 'Draws'), badge: pendingDrawCount },
+      { key: 'cup', label: tL(lang, '杯赛/日程', 'Cups') },
+      { key: 'leaders', label: tL(lang, '全欧榜', 'Leaders') }
+    ],
+    transfers: [
+      { key: 'market', label: tL(lang, '转会市场', 'Market') },
+      { key: 'shortlist', label: tL(lang, '关注', 'Shortlist') },
+      { key: 'agent', label: tL(lang, '推销', 'Agents') },
+      { key: 'free', label: tL(lang, '自由', 'Free') },
+      { key: 'scouting', label: tL(lang, '球探', 'Scouting') },
+      { key: 'offers', label: tL(lang, '报价', 'Offers'), badge: pendingOffersCount },
+      { key: 'chronicle', label: tL(lang, '专栏', 'Deals') }
+    ],
+    club: [
+      { key: 'dossier', label: tL(lang, '资料荣誉', 'Profile') },
+      { key: 'stadium', label: tL(lang, '3D球场', 'Stadium') },
+      { key: 'manager', label: tL(lang, '名帅', 'Manager') },
+      { key: 'jobs', label: tL(lang, '跳槽存档', 'Jobs & Saves'), badge: pendingJobsCount }
+    ]
+  };
+  const railSubActive = (tab: MainTab, key: string) =>
+    key.startsWith('ch:')
+      ? newsChannel === key.slice(3) && subTabs.home === 'all'
+      : subTabs[tab] === key;
+  const railSubClick = (tab: MainTab, key: string) => {
+    if (key.startsWith('ch:')) {
+      setNewsChannel(key.slice(3) as 'all' | 'inbox' | 'portal');
+      goToTab('home', 'all');
+    } else {
+      goToTab(tab, key);
+    }
+  };
+
+  const railAccent = activeUserClubColors?.primary || '#10b981';
+  const deadlineDayActive = Boolean(
+    gameState.deadlineDay &&
+      (gameState.deadlineDay.promptPending ||
+        (gameState.deadlineDay.participating && !gameState.deadlineDay.completed))
+  );
+  // Rail primary action mirrors Dashboard's contextual main button.
+  const railPrimary = gameState.seasonEnded
+    ? { label: tL(lang, '开启新赛季', 'Start New Season'), icon: Play, onClick: handleStartNextSeason }
+    : todayUserFixture
+      ? {
+          label: tL(lang, '进入 3D 比赛日', 'Play 3D Match'),
+          icon: Play,
+          onClick: () => handlePlayMatch(todayUserFixture)
+        }
+      : deadlineDayActive
+        ? {
+            label: tL(lang, '处理转会截止日', 'Deadline Day'),
+            icon: FastForward,
+            onClick: () => setActiveTab('home')
+          }
+        : {
+            label: tL(lang, '继续推进', 'Continue'),
+            icon: FastForward,
+            onClick: handleContinueToNextEvent
+          };
+  const RailPrimaryIcon = railPrimary.icon;
+
   return (
-    <div className="min-h-screen bg-[#0b111e] text-slate-100 flex flex-col">
+    <div className="fm-app-shell min-h-screen bg-[#0b111e] text-slate-100 flex flex-col">
+      {/* Landscape rail: always in DOM, shown/hidden purely by CSS so
+          rotating never remounts or loses state. Portrait: display:none. */}
+      <aside className="fm-rail" aria-label={tL(lang, '主导航', 'Main navigation')}>
+        <div className="fm-rail__club">
+          <ClubBadge club={userClub} size="sm" />
+          <div className="fm-rail__club-text">
+            <div className="fm-rail__club-name">{displayClubName(userClub, false, lang)}</div>
+            <div className="fm-rail__muted">
+              {lang === 'en'
+                ? `${formatDateLocalized(gameState.currentDate, lang)} · ${gameState.season}/${String(gameState.season + 1).slice(-2)}`
+                : `${formatChineseDate(gameState.currentDate)} · ${gameState.season}/${String(gameState.season + 1).slice(-2)}赛季`}
+            </div>
+          </div>
+        </div>
+
+        <nav className="fm-rail__nav">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.key;
+            const expanded = expandedTab === item.key;
+            return (
+              <div key={item.key} className="fm-rail__group">
+                <div
+                  className={`fm-rail__nav-item${active ? ' fm-rail__nav-item--active' : ''}`}
+                  style={
+                    active
+                      ? { backgroundColor: `${railAccent}26`, boxShadow: `inset 3px 0 0 ${railAccent}` }
+                      : undefined
+                  }
+                >
+                  <button
+                    type="button"
+                    onClick={() => goToTab(item.key)}
+                    aria-label={item.label}
+                    aria-current={active ? 'page' : undefined}
+                    className="fm-rail__nav-main"
+                  >
+                    <Icon
+                      className="w-5 h-5 shrink-0"
+                      strokeWidth={active ? 2.6 : 1.9}
+                      style={{ color: active ? railAccent : undefined }}
+                      fill={active ? `${railAccent}55` : 'none'}
+                    />
+                    <span className="fm-rail__nav-label">{item.label}</span>
+                    {item.badge > 0 && (
+                      <span className="fm-rail__badge">{item.badge > 9 ? '9+' : item.badge}</span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setExpandedTab(expanded ? null : item.key)}
+                    aria-expanded={expanded}
+                    aria-label={tL(lang, '展开/折叠子菜单', 'Expand/collapse submenu')}
+                    className="fm-rail__chevron"
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-150${expanded ? '' : ' -rotate-90'}`}
+                    />
+                  </button>
+                </div>
+                {expanded && (
+                  <div className="fm-rail__sub">
+                    {subNavItems[item.key].map((sub) => {
+                      const subActive = active && railSubActive(item.key, sub.key);
+                      return (
+                        <button
+                          key={sub.key}
+                          type="button"
+                          onClick={() => railSubClick(item.key, sub.key)}
+                          aria-current={subActive ? 'page' : undefined}
+                          className={`fm-rail__sub-item${subActive ? ' fm-rail__sub-item--active' : ''}`}
+                          style={
+                            subActive
+                              ? { backgroundColor: `${railAccent}30`, color: 'var(--fm-text-primary)' }
+                              : undefined
+                          }
+                        >
+                          <span className="fm-rail__sub-label">{sub.label}</span>
+                          {(sub.badge ?? 0) > 0 && (
+                            <span className="fm-rail__badge fm-rail__badge--sub">
+                              {(sub.badge ?? 0) > 9 ? '9+' : sub.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="fm-rail__actions">
+          <button
+            type="button"
+            onClick={railPrimary.onClick}
+            className="fm-rail__continue bg-emerald-600 hover:bg-emerald-500 text-white"
+          >
+            <RailPrimaryIcon className="w-5 h-5 shrink-0" />
+            <span>{railPrimary.label}</span>
+          </button>
+          {!todayUserFixture && !gameState.seasonEnded && !deadlineDayActive && (
+            <button type="button" onClick={handleAdvanceOneDay} className="fm-rail__advance-one">
+              {tL(lang, '+1天', '+1 Day')}
+            </button>
+          )}
+        </div>
+
+        <div className="fm-rail__entries">
+          <button type="button" className="fm-rail__entry" onClick={() => setDocumentaryOpen(true)}>
+            <Clapperboard className="w-5 h-5 text-amber-400" />
+            <span>{tL(lang, '纪录片', 'Film')}</span>
+          </button>
+          <button type="button" className="fm-rail__entry" onClick={() => setSettingsOpen(true)}>
+            <Settings className="w-5 h-5" />
+            <span>{tL(lang, '设置', 'Settings')}</span>
+          </button>
+          <button type="button" className="fm-rail__entry" onClick={handleSaveGame}>
+            <Save className="w-5 h-5 text-emerald-400" />
+            <span>{tL(lang, '保存', 'Save')}</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="fm-content">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800/90 px-3 pb-2.5 safe-modal-top">
+      <header
+        className="fm-topbar sticky top-0 z-30 backdrop-blur border-b px-3 pb-2.5 safe-modal-top"
+        style={{
+          background: `linear-gradient(90deg, ${userClub.primaryColor}33 0%, rgba(2,6,23,0.95) 55%, ${userClub.secondaryColor}26 100%)`,
+          borderBottomColor: `${userClub.primaryColor}66`
+        }}
+      >
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <ClubBadge club={userClub} size="sm" />
@@ -592,6 +983,14 @@ export function App() {
               </div>
             </button>
             <button
+              onClick={() => setDocumentaryOpen(true)}
+              className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200"
+              aria-label={tL(lang, '赛季纪录片', 'Season Documentary')}
+              title={tL(lang, '赛季纪录片', 'Season Documentary')}
+            >
+              <Clapperboard className="w-4 h-4 text-amber-400" />
+            </button>
+            <button
               onClick={() => setSettingsOpen(true)}
               className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200"
               aria-label={tL(lang, '显示与系统设置', 'Display & Settings')}
@@ -599,10 +998,7 @@ export function App() {
               <Settings className="w-4 h-4 text-slate-300" />
             </button>
             <button
-              onClick={async () => {
-                await saveGameToSlot(activeSlot, gameState);
-                showToast(tL(lang, '已保存至 IndexedDB 大容量存档', 'Game saved'));
-              }}
+              onClick={handleSaveGame}
               className="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1"
             >
               <Save className="w-3.5 h-3.5 text-emerald-400" /> {tL(lang, '保存', 'Save')}
@@ -613,16 +1009,16 @@ export function App() {
 
       {toast && (
         <div
-          className="fm-preserve-dark fixed left-1/2 -translate-x-1/2 z-[120] px-4 py-2 rounded-xl shadow-2xl text-xs font-bold border bg-slate-950/95 backdrop-blur w-fit max-w-[calc(100vw-2rem)] text-center break-words leading-snug border-emerald-500/50 text-emerald-200 pointer-events-none"
+          className="fm-toast fm-preserve-dark fixed left-1/2 -translate-x-1/2 z-[120] px-4 py-2 rounded-xl shadow-2xl text-xs font-bold border bg-slate-950/95 backdrop-blur w-fit max-w-[calc(100vw-2rem)] text-center break-words leading-snug border-emerald-500/50 text-emerald-200 pointer-events-none"
           style={{
             top: 'calc(max(env(safe-area-inset-top, 0px), var(--native-safe-top, 0px), 0.75rem) + 3.75rem)'
           }}
         >
-          <span className={toast.ok ? 'text-emerald-300' : 'text-rose-300'}>{toast.message}</span>
+          <span className={toast.ok ? 'text-emerald-300' : 'text-rose-300'}>{displayText(toast.message)}</span>
         </div>
       )}
 
-      <main className="flex-1 max-w-3xl w-full mx-auto px-3 py-4 pb-24">
+      <main className="fm-main flex-1 max-w-3xl w-full mx-auto px-3 py-4 pb-24">
         {activeTab === 'home' && (
           <DashboardTab
             state={gameState}
@@ -630,41 +1026,8 @@ export function App() {
             upcomingUserFixture={upcomingUserFixture}
             onPlayMatch={handlePlayMatch}
             onQuickSimulateMatch={handleQuickSimulateMatch}
-            onAdvanceOneDay={() => {
-              if (gameState.pendingBoardMeeting && !gameState.pendingBoardMeeting.attended) {
-                showToast(tL(lang, '请先出席本次俱乐部董事会会议并签署决议！', 'Please attend the board meeting first!'), false);
-                return;
-              }
-              if (
-                gameState.deadlineDay &&
-                (gameState.deadlineDay.promptPending ||
-                  (gameState.deadlineDay.participating && !gameState.deadlineDay.completed))
-              ) {
-                showToast(tL(lang, '当前为转会截止日，请先选择加入按小时大厅或跳过截止日！', 'Deadline Day active — join the lobby or skip!'), false);
-                return;
-              }
-              commitDraftSync((draft) => advanceDay(draft), true, true);
-              showToast(tL(lang, '日程已推进 1 天', 'Advanced 1 day'));
-            }}
-            onContinueToNextEvent={() => {
-              if (gameState.pendingBoardMeeting && !gameState.pendingBoardMeeting.attended) {
-                showToast(tL(lang, '请先出席本次俱乐部董事会会议并签署决议！', 'Please attend the board meeting first!'), false);
-                return;
-              }
-              let res = { daysAdvanced: 0, stopReason: '' };
-              commitDraftSync((draft) => {
-                res = continueCalendar(draft, 7);
-              }, true, true);
-              if (res.stopReason === 'matchday') {
-                showToast(tL(lang, `已推进 ${res.daysAdvanced} 天，今天迎来比赛日！`, `Advanced ${res.daysAdvanced}d — Matchday!`));
-              } else if (res.stopReason === 'deadline_day') {
-                showToast(tL(lang, '⏰ 今日迎来转会截止日！请选择按小时推进或跳过', '⏰ Transfer Deadline Day! Join hourly lobby or skip'));
-              } else if (res.stopReason === 'draw') {
-                showToast(tL(lang, '欧战抽签仪式开启！', 'UEFA Draw ceremony is open!'));
-              } else {
-                showToast(tL(lang, `已推进 ${res.daysAdvanced} 天训练日程`, `Advanced ${res.daysAdvanced}d of training`));
-              }
-            }}
+            onAdvanceOneDay={handleAdvanceOneDay}
+            onContinueToNextEvent={handleContinueToNextEvent}
             onDecideDeadlineDay={(participate) => {
               let res = { ok: false, message: '' };
               commitDraftSync((draft) => {
@@ -686,15 +1049,7 @@ export function App() {
               });
               showToast(res.message, res.ok);
             }}
-            onStartNextSeason={() => {
-              let hasLoanDec = false;
-              commitDraftSync((draft) => {
-                startNextSeason(draft);
-                hasLoanDec = (draft.pendingLoanDecisions?.length ?? 0) > 0;
-              }, true, true);
-              if (hasLoanDec) setLoanModalOpen(true);
-              showToast('新赛季正式开幕！');
-            }}
+            onStartNextSeason={handleStartNextSeason}
             onMarkAllNewsRead={() =>
               mutateGame((draft) => {
                 draft.news.forEach((n) => {
@@ -754,6 +1109,10 @@ export function App() {
             onOpenCupDraw={(cupId) => setActiveCupDrawId(cupId)}
             onOpenLoanDecision={() => setLoanModalOpen(true)}
             onGoToTab={navigateWithDeepLink}
+            controlledNewsChannel={newsChannel}
+            controlledNewsFilter={subTabs.home}
+            onNewsChannelChange={setNewsChannel}
+            onNewsFilterChange={(f) => setSubTabs((prev) => ({ ...prev, home: f }))}
           />
         )}
 
@@ -761,6 +1120,8 @@ export function App() {
           <TacticsTab
             state={gameState}
             deepLinkRoute={deepLinkRoute?.tab === 'tactics' ? deepLinkRoute : null}
+            controlledSubTab={subTabs.tactics}
+            onSubTabChange={(v) => setSubTabs((prev) => ({ ...prev, tactics: v }))}
             onUpdateTactics={handleUpdateTactics}
             onAutoPickLineup={handleAutoPick}
             onUpdateTraining={(focus: TrainingFocus, intensity: TrainingIntensity) => {
@@ -884,6 +1245,13 @@ export function App() {
               });
               showToast(res.message, res.ok);
             }}
+            onSetTicketPricing={(pricing) => {
+              let res = { ok: false, message: '' };
+              commitDraftSync((draft) => {
+                res = setTicketPricing(draft, pricing);
+              });
+              showToast(res.message, res.ok);
+            }}
             onSetPricing={(ticketPriceEur, jerseyPriceEur) => {
               let res = { ok: false, message: '' };
               commitDraftSync((draft) => {
@@ -943,6 +1311,8 @@ export function App() {
           <CompetitionsTab
             state={gameState}
             deepLinkRoute={deepLinkRoute?.tab === 'competitions' ? deepLinkRoute : null}
+            controlledSubTab={subTabs.competitions}
+            onSubTabChange={(v) => setSubTabs((prev) => ({ ...prev, competitions: v }))}
             onSelectPlayer={(p: Player) => setSelectedPlayerId(p.id)}
             onSelectClub={openClubInspector}
             onOpenDrawModal={(compId) => setActiveDrawCompId(compId)}
@@ -961,6 +1331,8 @@ export function App() {
           <TransfersTab
             state={gameState}
             deepLinkRoute={deepLinkRoute?.tab === 'transfers' ? deepLinkRoute : null}
+            controlledSubTab={subTabs.transfers}
+            onSubTabChange={(v) => setSubTabs((prev) => ({ ...prev, transfers: v }))}
             onSelectPlayer={(p: Player) => setSelectedPlayerId(p.id)}
             onSelectClub={openClubInspector}
             onScout={(playerId: string) => {
@@ -1012,6 +1384,8 @@ export function App() {
           <ClubTab
             state={gameState}
             deepLinkRoute={deepLinkRoute?.tab === 'club' ? deepLinkRoute : null}
+            controlledSubTab={subTabs.club}
+            onSubTabChange={(v) => setSubTabs((prev) => ({ ...prev, club: v }))}
             onUpgradeFacility={(key: keyof ClubFacilities) => {
               let res = { ok: false, message: '' };
               commitDraftSync((draft) => {
@@ -1059,6 +1433,13 @@ export function App() {
               });
               showToast(res.message, res.ok);
             }}
+            onResolveSaleDemand={(accept: boolean) => {
+              let res = { ok: false, message: '' };
+              commitDraftSync((draft) => {
+                res = resolveBoardSaleDemand(draft, accept);
+              });
+              showToast(res.message, res.ok);
+            }}
             onOpenInterview={(clubId: string, offerId?: string) =>
               setInterviewTarget({ clubId, offerId })
             }
@@ -1084,42 +1465,62 @@ export function App() {
         )}
       </main>
 
-      {/* Bottom Tab Bar */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 safe-bottom">
-        <div className="max-w-3xl mx-auto grid grid-cols-5">
-          {(
-            [
-              { key: 'home', label: tL(lang, '日程/新闻', 'Inbox'), icon: Home, badge: unreadNewsCount },
-              { key: 'tactics', label: tL(lang, '球队', 'Squad'), icon: Users, badge: 0 },
-              { key: 'competitions', label: tL(lang, '赛事', 'Comps'), icon: Trophy, badge: pendingDrawCount },
-              { key: 'transfers', label: tL(lang, '转会/租借', 'Transfers'), icon: ArrowLeftRight, badge: pendingOffersCount },
-              { key: 'club', label: tL(lang, '俱乐部/生涯', 'Club'), icon: Building2, badge: pendingJobsCount }
-            ] as const
-          ).map((item) => {
+      {/* Bottom Tab Bar — icon-first navigation */}
+      <nav className="fm-bottombar fixed bottom-0 inset-x-0 z-30 bg-slate-950/92 backdrop-blur-xl border-t border-slate-800/80 safe-bottom">
+        <div className="max-w-3xl mx-auto grid grid-cols-5 px-1.5 pt-1.5 pb-1">
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.key;
+            const accent = activeUserClubColors?.primary || '#10b981';
             return (
               <button
                 key={item.key}
                 onClick={() => setActiveTab(item.key)}
-                className={`relative py-2.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition ${
-                  active ? 'text-emerald-400' : 'text-slate-400 hover:text-slate-200'
-                }`}
+                aria-label={item.label}
+                aria-current={active ? 'page' : undefined}
+                className="relative min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-2xl transition-transform duration-150 active:scale-90"
               >
-                <div className="relative">
-                  <Icon className="w-5 h-5" />
+                <span
+                  className={`relative flex items-center justify-center w-12 h-8 rounded-full transition-all duration-200 ${
+                    active ? 'scale-105' : ''
+                  }`}
+                  style={
+                    active
+                      ? { backgroundColor: `${accent}33`, boxShadow: `inset 0 0 0 1.5px ${accent}88` }
+                      : undefined
+                  }
+                >
+                  <Icon
+                    className="w-6 h-6 transition-all duration-200"
+                    strokeWidth={active ? 2.6 : 1.9}
+                    style={{ color: active ? accent : '#94a3b8' }}
+                    fill={active ? `${accent}55` : 'none'}
+                  />
                   {item.badge > 0 && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">
+                    <span className="absolute -top-1 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center ring-2 ring-slate-950">
                       {item.badge > 9 ? '9+' : item.badge}
                     </span>
                   )}
-                </div>
-                <span>{item.label}</span>
+                </span>
+                <span
+                  className={`text-[10px] leading-none transition-all duration-200 ${
+                    active ? 'font-black text-white' : 'font-medium text-slate-500'
+                  }`}
+                >
+                  {item.label}
+                </span>
+                {active && (
+                  <span
+                    className="absolute -bottom-0.5 w-5 h-1 rounded-full"
+                    style={{ backgroundColor: accent }}
+                  />
+                )}
               </button>
             );
           })}
         </div>
       </nav>
+      </div>
 
       {/* Club Inspector Full-Screen Modal (clickable from anywhere!) */}
       {inspectedClub && (
@@ -1284,6 +1685,11 @@ export function App() {
           }}
           onClose={() => setActivePressSession(null)}
         />
+      )}
+
+      {/* v3.5 Season Documentary */}
+      {documentaryOpen && (
+        <DocumentaryModal state={gameState} onClose={() => setDocumentaryOpen(false)} />
       )}
 
       {/* Animated Award Ceremony Gala Modal */}

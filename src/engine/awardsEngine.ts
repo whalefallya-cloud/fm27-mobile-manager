@@ -33,6 +33,40 @@ function leagueLabel(league: { id?: string; name: string } | undefined | null): 
   return t(league.name, displayLeague(league, 'en'));
 }
 
+/**
+ * One-line basis for a period award. The ranking is by 评选分 (a
+ * composite of average rating, goals, assists, clean sheets and MOTM
+ * awards), so the score and every ingredient that fed it are printed
+ * next to the name — a ranking whose displayed stats contradict the
+ * order (higher average ranked below lower) reads as broken.
+ */
+function periodStatSummary(
+  periodLabelZh: string,
+  periodLabelEn: string,
+  stats: {
+    appearances: number;
+    goals: number;
+    assists: number;
+    cleanSheets: number;
+    motmCount: number;
+  },
+  avg: number,
+  score: number
+): string {
+  const extrasZh = [
+    stats.cleanSheets > 0 ? `零封${stats.cleanSheets}` : '',
+    stats.motmCount > 0 ? `全场最佳${stats.motmCount}次` : ''
+  ].filter(Boolean);
+  const extrasEn = [
+    stats.cleanSheets > 0 ? `${stats.cleanSheets} clean sheet(s)` : '',
+    stats.motmCount > 0 ? `${stats.motmCount} MOTM` : ''
+  ].filter(Boolean);
+  return t(
+    `${periodLabelZh} ${stats.appearances}场 · 均分 ${avg.toFixed(2)} · ${stats.goals}球${stats.assists}助${extrasZh.length ? ` · ${extrasZh.join(' · ')}` : ''} · 评选分 ${score}`,
+    `${periodLabelEn} ${stats.appearances} apps · Avg ${avg.toFixed(2)} · ${stats.goals}G ${stats.assists}A${extrasEn.length ? ` · ${extrasEn.join(' · ')}` : ''} · Score ${score}`
+  );
+}
+
 function getLeagueRankMap(state: GameState): Record<string, number> {
   const rankMap: Record<string, number> = {};
   for (const [lid, table] of Object.entries(state.standings)) {
@@ -113,6 +147,144 @@ function recordPlayerAward(
   }
 }
 
+
+/**
+ * Competition narrative for an award: how close the race was, what the
+ * winner's club is doing, and where the user's club sits in it. Built
+ * only from the ranked list, the standings and past ceremonies of the
+ * same award — a layer with no supporting fact is omitted, and the
+ * 2nd-5th names become a one-line appendix instead of five stat rows.
+ */
+function awardCompetitionLines(
+  state: GameState,
+  ceremony: AwardCeremonyPayload
+): string[] {
+  const lines: string[] = [];
+  const [winner, runnerUp] = ceremony.topList;
+  if (!winner) return lines;
+  const gap = runnerUp ? winner.score - runnerUp.score : undefined;
+  const isGoalsRace = ceremony.awardId === 'league_boot' || ceremony.awardId === 'golden_glove';
+  if (runnerUp && gap !== undefined) {
+    if (isGoalsRace) {
+      lines.push(
+        gap === 0
+          ? t(
+              `这场争夺咬到了最后：${runnerUp.name}（${runnerUp.clubName}）与他同数，只是${ceremony.awardId === 'league_boot' ? '助攻数' : '出场与稳定性'}上落了下风。`,
+              `It went to the wire: ${runnerUp.name} (${runnerUp.clubName}) matched his tally and lost out only on the tiebreak.`
+            )
+          : gap <= 2
+            ? t(
+                `差距并不大：${runnerUp.name}（${runnerUp.clubName}）只落后 ${gap} 个，最后一轮之前悬念一直都在。`,
+                `The margin was thin: ${runnerUp.name} (${runnerUp.clubName}) finished just ${gap} behind, so the race stayed alive to the end.`
+              )
+            : t(
+                `这不是险胜：他把第二名 ${runnerUp.name}（${runnerUp.clubName}）甩开了 ${gap} 个，榜首位置早早就没了悬念。`,
+                `No photo-finish here: he put ${gap} between himself and runner-up ${runnerUp.name} (${runnerUp.clubName}), and top spot was settled early.`
+              )
+      );
+    } else if (gap <= Math.max(3, winner.score * 0.04)) {
+      lines.push(
+        t(
+          gap === 0 ? `评选咬得很紧：${runnerUp.name}（${runnerUp.clubName}）积分相同，靠胜场与净胜球等 tiebreak 分出高下，换一个比赛周，结果就可能易主。` : `评选咬得很紧：${runnerUp.name}（${runnerUp.clubName}）只差 ${gap} 分，换一个比赛周，结果就可能易主。`,
+          `The vote was tight: ${runnerUp.name} (${runnerUp.clubName}) finished only ${gap} point(s) behind — one different matchweek could have flipped it.`
+        )
+      );
+    } else if (gap >= Math.max(25, winner.score * 0.18)) {
+      lines.push(
+        t(
+          `这是一次没有悬念的当选：他领先第二名 ${runnerUp.name}（${runnerUp.clubName}）${gap} 分，竞争者们只能争第二。`,
+          `There was no real suspense: he finished ${gap} points clear of runner-up ${runnerUp.name} (${runnerUp.clubName}), leaving the rest to fight for second.`
+        )
+      );
+    } else {
+      lines.push(
+        t(
+          `他压过了 ${runnerUp.name}（${runnerUp.clubName}）等竞争者，领先优势 ${gap} 分。`,
+          `He held off ${runnerUp.name} (${runnerUp.clubName}) and the rest of the field by ${gap} points.`
+        )
+      );
+    }
+  }
+  // Winner's club trajectory: an award inside a title race / relegation
+  // fight means something different from one in mid-table drift.
+  const winnerClub = winner.clubId ? state.clubs[winner.clubId] : undefined;
+  if (winnerClub) {
+    const league = state.leagues[winnerClub.leagueId];
+    const rows = sortStandings(Object.values(state.standings[winnerClub.leagueId] ?? {}));
+    const idx = rows.findIndex((r) => r.clubId === winnerClub.id);
+    const row = idx >= 0 ? rows[idx] : undefined;
+    if (league && row && row.played >= 5) {
+      const rank = idx + 1;
+      const form = row.form;
+      const unbeaten = form.length >= 3 && form.slice(-3).every((f) => f !== 'L');
+      const winless = form.length >= 3 && form.slice(-3).every((f) => f !== 'W');
+      const relegLine = rows.length - league.relegationSpots;
+      if (rank === 1) {
+        lines.push(
+          t(
+            `他的表现与球队走势是同方向的：${winner.clubName} 正领跑联赛（${row.points} 分），个人荣誉背后是争冠球队的整体压迫感。`,
+            `His form runs with his team's: ${winner.clubName} lead the league on ${row.points} points, so the individual honour sits inside a title push.`
+          )
+        );
+      } else if (rank > relegLine && league.relegationSpots > 0) {
+        lines.push(
+          t(
+            `反差在于球队处境：${winner.clubName} 目前排在第 ${rank}，身处降级区，他的个人表现是这支球队还在挣扎求生的主要理由。`,
+            `The contrast is his team's plight: ${winner.clubName} sit ${rank}th, inside the relegation zone, and his output is a main reason they are still fighting.`
+          )
+        );
+      } else if (unbeaten) {
+        lines.push(
+          t(
+            `${winner.clubName} 近 ${form.length} 场保持不败、排在第 ${rank}，他的状态正是球队这波走势的缩影。`,
+            `${winner.clubName} are unbeaten in ${form.length} and sit ${rank}th; his form mirrors the team's run.`
+          )
+        );
+      } else if (winless) {
+        lines.push(
+          t(
+            `值得注意的是，${winner.clubName} 近 ${form.length} 场未尝胜绩、排在第 ${rank}——他是在球队低迷时把个人表现撑住的那个人。`,
+            `Notably, ${winner.clubName} are winless in ${form.length} and sit ${rank}th — he kept his level while the team around him dipped.`
+          )
+        );
+      }
+    }
+  }
+  // History echo: previous winner of the same award, if the ledger has one.
+  const previous = (state.awardsHistory ?? []).find(
+    (c) => c.awardId === ceremony.awardId && c.id !== ceremony.id && c.topList[0]
+  );
+  if (previous) {
+    const prevWinner = previous.topList[0];
+    if (prevWinner.targetId === winner.targetId && winner.targetType === 'player') {
+      lines.push(
+        t(
+          `他是卫冕者：上一期${ceremony.awardName}同样归他所有，连续当选说明这不是一阵风的状态。`,
+          `He retains the honour: the previous ${ceremony.awardName} was also his, so this is sustained level, not a hot streak.`
+        )
+      );
+    } else if (prevWinner.clubId && prevWinner.clubId === winner.clubId) {
+      lines.push(
+        t(
+          `上一期得主 ${prevWinner.name} 同样来自${winner.clubName}，这家俱乐部正在批量生产这个奖项的竞争者。`,
+          `The previous winner, ${prevWinner.name}, also came from ${winner.clubName} — that club keeps producing contenders for this award.`
+        )
+      );
+    }
+  }
+  // The user's angle, only when the user club actually features.
+  const userEntry = ceremony.topList.find((n) => n.clubId === state.userClubId);
+  if (userEntry && userEntry.rank > 1) {
+    lines.push(
+      t(
+        `我队方面，${userEntry.name} 排在第 ${userEntry.rank}，距离榜首还差 ${winner.score - userEntry.score}${isGoalsRace ? ' 个' : ' 分'}。`,
+        `For our club, ${userEntry.name} placed #${userEntry.rank}, ${winner.score - userEntry.score} ${isGoalsRace ? 'behind the leader' : 'points off top spot'}.`
+      )
+    );
+  }
+  return lines;
+}
+
 function dispatchAwardCeremony(
   state: GameState,
   ceremony: AwardCeremonyPayload,
@@ -132,50 +304,66 @@ function dispatchAwardCeremony(
 
   const isUserRelated =
     winner.clubId === state.userClubId || Boolean(ceremony.userClubContenderRank);
-  const teamLines =
-    ceremony.teamOfPeriod && ceremony.teamOfPeriod.length > 0
-      ? [
+  const hasTeam = Boolean(ceremony.teamOfPeriod && ceremony.teamOfPeriod.length > 0);
+  // XI lines quote the player's actual week (rating/goals/assists),
+  // never the internal composite score — an unexplained "50分" next to
+  // a name is exactly the opaque-number filler readers reject.
+  const teamLines = hasTeam
+    ? [
+        t(
+          `最佳11人阵容（${ceremony.teamOfPeriod!.length}人）：`,
+          `Best XI (${ceremony.teamOfPeriod!.length} players):`
+        ),
+        ...ceremony.teamOfPeriod!.map((m, i) =>
           t(
-            `【最佳11人阵容 (${ceremony.teamOfPeriod.length}人)】`,
-            `[Best XI (${ceremony.teamOfPeriod.length} players)]`
-          ),
-          ...ceremony.teamOfPeriod.map((m, i) =>
-            t(
-              `${i + 1}. ${m.positionLabel} · ${m.name}（${m.clubName}，${m.score}分）`,
-              `${i + 1}. ${m.positionLabel} · ${m.name} (${m.clubName}, ${m.score} pts)`
-            )
+            `${i + 1}. ${m.positionLabel} · ${m.name}（${m.clubName}，${m.statSummary}）`,
+            `${i + 1}. ${m.positionLabel} · ${m.name} (${m.clubName}, ${m.statSummary})`
           )
-        ]
-      : [];
+        )
+      ]
+    : [];
 
   state.news.unshift({
     id: uid('news'),
     date: ceremony.date,
     season: ceremony.season,
     title: ceremony.headline,
-    subtitle: `${ceremony.awardName} · ${ceremony.topList
-      .slice(0, 3)
-      .map((n) => t(`第${n.rank} ${n.name}(${n.score}分)`, `#${n.rank} ${n.name} (${n.score} pts)`))
-      .join(' | ')}`,
+    subtitle: t(
+      `${ceremony.awardName} · ${winner.name}（${winner.clubName}）`,
+      `${ceremony.awardName} · ${winner.name} (${winner.clubName})`
+    ),
     senderName:
       ceremony.scope === 'global'
         ? t('FIFA & 法国足球评委会', 'FIFA & France Football Jury')
         : t('赛事官方评奖委员会', 'Official Competition Awards Panel'),
     senderRole: t('权威颁奖公告', 'Official Awards Release'),
     body: t(
-      `${ceremony.awardName} 评选结果正式揭晓！${winner.clubName} 的 ${winner.name} 凭借 ${winner.score} 分荣膺桂冠（${winner.statSummary}）。`,
-      `${ceremony.awardName} results are official! ${winner.name} (${winner.clubName}) takes top honors with ${winner.score} pts (${winner.statSummary}).`
+      `${winner.clubName} 的 ${winner.name} 获得${ceremony.awardName}（${winner.statSummary}）。`,
+      `${winner.name} (${winner.clubName}) has won the ${ceremony.awardName} (${winner.statSummary}).`
     ),
     paragraphs: [
-      t(`【评选说明】${ceremony.formulaDescription}`, `[Criteria] ${ceremony.formulaDescription}`),
-      ...ceremony.topList.slice(0, 5).map((n) =>
-        t(
-          `第 ${n.rank} 名：${n.name}（${n.clubName}）— 综合评定 ${n.score} 分（${n.statSummary}）`,
-          `#${n.rank}: ${n.name} (${n.clubName}) — ${n.score} pts (${n.statSummary})`
-        )
-      ),
-      ...teamLines
-    ],
+      // Depth first: how the race was won and what it sits inside.
+      // The 2nd-5th names are a one-line appendix, not five stat rows
+      // recited back at the reader; the basis stays as the last line
+      // so the ranking can still be checked.
+      ...awardCompetitionLines(state, ceremony),
+      ...(hasTeam || ceremony.topList.length <= 1
+        ? []
+        : [
+            t(
+              `其余名次：${ceremony.topList
+                .slice(1, 5)
+                .map((n) => `第${n.rank} ${n.name}（${n.clubName}）`)
+                .join('、')}。`,
+              `Also ranked: ${ceremony.topList
+                .slice(1, 5)
+                .map((n) => `#${n.rank} ${n.name} (${n.clubName})`)
+                .join(', ')}.`
+            )
+          ]),
+      ...teamLines,
+      ceremony.formulaDescription
+    ].filter(Boolean),
     relatedClubIds: winner.clubId ? [winner.clubId] : undefined,
     relatedPlayerIds: winner.targetType === 'player' ? [winner.targetId] : undefined,
     teamOfPeriod: ceremony.teamOfPeriod,
@@ -190,23 +378,38 @@ function dispatchAwardCeremony(
 }
 
 function pickBestEleven<T extends { p: Player; score: number }>(scored: T[]): T[] {
-  const quotas: { pos: Player['position']; count: number }[] = [
-    { pos: 'GK', count: 1 },
-    { pos: 'DEF', count: 4 },
-    { pos: 'MID', count: 3 },
-    { pos: 'FWD', count: 3 }
+  // Slot-aware XI: a real team of the week has a left-back, not three
+  // centre-backs and a right-back. Fill named slots by primary role
+  // first, then by position group, then best remaining.
+  const slots: { pos: Player['position']; roles: string[] }[] = [
+    { pos: 'GK', roles: ['GK'] },
+    { pos: 'DEF', roles: ['LB', 'LWB'] },
+    { pos: 'DEF', roles: ['CB'] },
+    { pos: 'DEF', roles: ['CB'] },
+    { pos: 'DEF', roles: ['RB', 'RWB'] },
+    { pos: 'MID', roles: ['DM', 'CM'] },
+    { pos: 'MID', roles: ['CM', 'DM'] },
+    { pos: 'MID', roles: ['CAM', 'CM', 'LM', 'RM'] },
+    { pos: 'FWD', roles: ['LW', 'LM'] },
+    { pos: 'FWD', roles: ['ST', 'CF'] },
+    { pos: 'FWD', roles: ['RW', 'RM'] }
   ];
   const picked: T[] = [];
   const used = new Set<string>();
-
-  for (const q of quotas) {
-    const candidates = scored.filter((x) => x.p.position === q.pos && !used.has(x.p.id)).slice(0, q.count);
-    for (const c of candidates) {
+  const take = (pred: (x: T) => boolean) => {
+    const c = scored.find((x) => !used.has(x.p.id) && pred(x));
+    if (c) {
       picked.push(c);
       used.add(c.p.id);
+      return true;
+    }
+    return false;
+  };
+  for (const slot of slots) {
+    if (!take((x) => x.p.position === slot.pos && slot.roles.includes(x.p.primaryRole ?? ''))) {
+      take((x) => x.p.position === slot.pos);
     }
   }
-  // Fill any remaining slots up to 11 so formation is always a complete 11-man squad
   if (picked.length < 11) {
     for (const c of scored) {
       if (picked.length >= 11) break;
@@ -268,10 +471,7 @@ export function evaluateWeeklyAwards(state: GameState): void {
         clubName: item.p.clubId ? clubLabel(state.clubs[item.p.clubId], true) : '-',
         positionLabel: playerDisplayPos(item.p),
         score: item.score,
-        statSummary: t(
-          `本周 ${item.ws.appearances}场 · 均分 ${item.avg.toFixed(2)} · ${item.ws.goals}球${item.ws.assists}助`,
-          `${item.ws.appearances} apps · Avg ${item.avg.toFixed(2)} · ${item.ws.goals}G ${item.ws.assists}A`
-        )
+        statSummary: periodStatSummary('本周', 'This week:', item.ws, item.avg, item.score)
       }));
 
       const teamNominees: AwardNominee[] = totw.map((item, idx) => ({
@@ -283,10 +483,7 @@ export function evaluateWeeklyAwards(state: GameState): void {
         clubName: item.p.clubId ? clubLabel(state.clubs[item.p.clubId], true) : '-',
         positionLabel: playerDisplayPos(item.p),
         score: item.score,
-        statSummary: t(
-          `本周均分 ${item.avg.toFixed(2)} · ${item.ws.goals}球${item.ws.assists}助`,
-          `Avg ${item.avg.toFixed(2)} · ${item.ws.goals}G ${item.ws.assists}A`
-        )
+        statSummary: periodStatSummary('本周', 'This week:', item.ws, item.avg, item.score)
       }));
 
       const userRank = topNominees.find((n) => n.clubId === state.userClubId)?.rank;
@@ -307,8 +504,8 @@ export function evaluateWeeklyAwards(state: GameState): void {
           `🏅 ${lgName} TOTW: ${topNominees[0].name} Headlines Best XI!`
         ),
         formulaDescription: t(
-          '严格按本周单周实际联赛出战数据（场均评分、当周进球助攻、零封及MVP表现）独立评选，绝不混入历史总数据。',
-          'Judged strictly on this week’s league appearances, match ratings, goals, assists, clean sheets, and MOTM honors.'
+          '评选依据：只看本周联赛表现，评选分由场均评分、进球、助攻、零封与全场最佳次数综合折算；周最佳球员为全联赛评选分最高者，最佳11人按位置取各位置评选分最高者。',
+          'Basis: this week’s league matches only. The score combines average rating, goals, assists, clean sheets and MOTM awards; Player of the Week is the league’s top score, and the XI takes the top score at each position.'
         ),
         userClubContenderRank: userRank,
         userClubWinnerName:
@@ -428,10 +625,7 @@ export function evaluateMonthlyAwards(state: GameState): void {
       clubName: item.p.clubId ? clubLabel(state.clubs[item.p.clubId], true) : '-',
       positionLabel: playerDisplayPos(item.p),
       score: item.score,
-      statSummary: t(
-        `本月 ${item.ms.appearances}场 · 均分 ${item.avg.toFixed(2)} · ${item.ms.goals}球${item.ms.assists}助`,
-        `${item.ms.appearances} apps · Avg ${item.avg.toFixed(2)} · ${item.ms.goals}G ${item.ms.assists}A`
-      )
+      statSummary: periodStatSummary('上月', 'Last month:', item.ms, item.avg, item.score)
     }));
 
     const userRank = topList.find((n) => n.clubId === state.userClubId)?.rank;
@@ -447,8 +641,8 @@ export function evaluateMonthlyAwards(state: GameState): void {
         `🌟 ${lgName} POTM: ${topList[0].name} Named Player of the Month!`
       ),
       formulaDescription: t(
-        '仅统计上月单月正式比赛出场、当月场均评分、当月进球/助攻/零封与全场最佳次数评出。',
-        'Based strictly on last month’s competitive appearances, ratings, goals, assists, clean sheets, and MOTM awards.'
+        '评选依据：只看上月正式比赛，评选分由当月场均评分、进球、助攻、零封与全场最佳次数综合折算，评选分最高者当选（出场不足2场者不参选）。',
+        'Basis: last month’s competitive matches only (minimum two appearances). The score combines average rating, goals, assists, clean sheets and MOTM awards; highest score wins.'
       ),
       userClubContenderRank: userRank,
       userClubWinnerName: topList.find((n) => n.clubId === state.userClubId)?.name,
@@ -472,34 +666,105 @@ export function evaluateMonthlyAwards(state: GameState): void {
     // Strictly NO ceremony popup for monthly awards
     dispatchAwardCeremony(state, potmCeremony, false);
 
-    // Monthly Manager of the Month
-    const sortedClubs = sortStandings(Object.values(state.standings[league.id] ?? {}));
-    const mgrCandidates = sortedClubs.slice(0, 6).map((row, idx) => {
-      const c = state.clubs[row.clubId];
-      const winsForm = row.form.filter((f) => f === 'W').length;
-      const drawsForm = row.form.filter((f) => f === 'D').length;
-      const ppg = row.played > 0 ? row.points / row.played : 0;
-      const score = Math.round(winsForm * 24 + drawsForm * 8 + ppg * 22 + row.points * 0.45);
-      return {
-        rank: idx + 1,
-        targetType: 'manager' as const,
-        targetId: c.id,
-        name:
-          c.id === state.userClubId
-            ? state.manager.name
-            : c.aiManager?.name ?? t(`${c.shortName}主帅`, `${clubLabel(c, true)} Manager`),
-        clubId: c.id,
-        clubName: clubLabel(c),
-        positionLabel: t(`联赛第${idx + 1}`, `League #${idx + 1}`),
-        score,
-        statSummary: t(
-          `近5场${winsForm}胜${drawsForm}平 · 场均${ppg.toFixed(2)}分`,
-          `Last 5: ${winsForm}W ${drawsForm}D · ${ppg.toFixed(2)} PPG`
-        )
-      };
-    }).sort((a, b) => b.score - a.score).slice(0, 5);
-    mgrCandidates.forEach((m, i) => (m.rank = i + 1));
+    // Monthly Manager of the Month: ranked on last calendar month's
+    // actual league results (from fixtures), not a blend of season
+    // PPG and last-5 form whose displayed numbers contradicted the
+    // order. Every number in the ranking key is printed next to the
+    // name, losses included.
+    const [curYear, curMonth] = state.currentDate.split('-').map(Number);
+    const prevMonthKey = `${curMonth === 1 ? curYear - 1 : curYear}-${String(curMonth === 1 ? 12 : curMonth - 1).padStart(2, '0')}`;
+    const leagueRank = new Map(
+      sortStandings(Object.values(state.standings[league.id] ?? {})).map((row, idx) => [
+        row.clubId,
+        idx + 1
+      ])
+    );
+    const monthRecord = new Map<
+      string,
+      { played: number; won: number; drawn: number; lost: number; gf: number; ga: number }
+    >();
+    for (const clubId of league.clubIds) {
+      monthRecord.set(clubId, { played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0 });
+    }
+    for (const f of state.fixtures) {
+      if (
+        f.competitionType !== 'league' ||
+        f.competitionId !== league.id ||
+        !f.played ||
+        f.homeGoals === undefined ||
+        f.awayGoals === undefined ||
+        !f.date.startsWith(prevMonthKey)
+      ) {
+        continue;
+      }
+      const home = monthRecord.get(f.homeClubId);
+      const away = monthRecord.get(f.awayClubId);
+      if (!home || !away) continue;
+      home.played += 1;
+      away.played += 1;
+      home.gf += f.homeGoals;
+      home.ga += f.awayGoals;
+      away.gf += f.awayGoals;
+      away.ga += f.homeGoals;
+      if (f.homeGoals > f.awayGoals) {
+        home.won += 1;
+        away.lost += 1;
+      } else if (f.homeGoals < f.awayGoals) {
+        away.won += 1;
+        home.lost += 1;
+      } else {
+        home.drawn += 1;
+        away.drawn += 1;
+      }
+    }
+    const mgrCandidates = [...monthRecord.entries()]
+      .filter(([, r]) => r.played >= 2)
+      .map(([clubId, r]) => {
+        const c = state.clubs[clubId];
+        const points = r.won * 3 + r.drawn;
+        const gd = r.gf - r.ga;
+        return {
+          rank: 0,
+          targetType: 'manager' as const,
+          targetId: clubId,
+          name:
+            clubId === state.userClubId
+              ? state.manager.name
+              : c?.aiManager?.name ??
+                t(`${c?.shortName ?? ''}主帅`, `${c ? clubLabel(c, true) : ''} Manager`),
+          clubId,
+          clubName: c ? clubLabel(c) : '-',
+          positionLabel: t(
+            `联赛第${leagueRank.get(clubId) ?? '-'}`,
+            `League #${leagueRank.get(clubId) ?? '-'}`
+          ),
+          score: points,
+          statSummary: t(
+            `上月 ${r.played}场 ${r.won}胜${r.drawn}平${r.lost}负 · 抢${points}分 · 进${r.gf}球 · 净胜球 ${gd >= 0 ? `+${gd}` : gd} · 联赛第${leagueRank.get(clubId) ?? '-'}`,
+            `Last month: ${r.played} played, ${r.won}W ${r.drawn}D ${r.lost}L · ${points} pts · ${r.gf} scored · GD ${gd >= 0 ? `+${gd}` : gd} · League #${leagueRank.get(clubId) ?? '-'}`
+          ),
+          _points: points,
+          _won: r.won,
+          _gd: gd,
+          _gf: r.gf,
+          _leagueRank: leagueRank.get(clubId) ?? 99
+        };
+      })
+      .sort(
+        (a, b) =>
+          b._points - a._points ||
+          b._won - a._won ||
+          b._gd - a._gd ||
+          b._gf - a._gf ||
+          a._leagueRank - b._leagueRank
+      )
+      .slice(0, 5)
+      .map(({ _points, _won, _gd, _gf, _leagueRank, ...rest }, i) => ({
+        ...rest,
+        rank: i + 1
+      }));
 
+    if (mgrCandidates.length > 0) {
     const motmUserRank = mgrCandidates.find((n) => n.clubId === state.userClubId)?.rank;
     const motmCeremony: AwardCeremonyPayload = {
       id: uid('cer'),
@@ -513,8 +778,8 @@ export function evaluateMonthlyAwards(state: GameState): void {
         `👔 Manager of the Month: ${mgrCandidates[0].name} (${mgrCandidates[0].clubName})`
       ),
       formulaDescription: t(
-        '依据联赛月度抢分效率、近五轮走势与净胜球优势综合评定。',
-        'Awarded based on points per game, recent five-match form, and goal difference.'
+        '评选依据：只看上月联赛战绩，按抢分排名，同分依次比较胜场、净胜球、进球数与联赛排名（上月联赛不足2场者不参选）。',
+        'Basis: last month’s league results only, ranked by points taken, then wins, goal difference and goals scored (minimum two league matches).'
       ),
       userClubContenderRank: motmUserRank,
       userClubWinnerName: motmUserRank === 1 ? state.manager.name : undefined,
@@ -541,6 +806,7 @@ export function evaluateMonthlyAwards(state: GameState): void {
     }
     // Strictly NO ceremony popup for monthly awards
     dispatchAwardCeremony(state, motmCeremony, false);
+    }
   }
 
   // Always reset monthly period stats across all players
@@ -579,8 +845,8 @@ export function evaluateGlobalAnnualAwards(state: GameState): void {
     positionLabel: playerDisplayPos(item.p),
     score: item.score,
     statSummary: t(
-      `${item.p.seasonStats.goals}球${item.p.seasonStats.assists}助 · 均分 ${item.avg.toFixed(2)}`,
-      `${item.p.seasonStats.goals}G ${item.p.seasonStats.assists}A · Avg ${item.avg.toFixed(2)}`
+      `${item.p.seasonStats.goals}球${item.p.seasonStats.assists}助 · 均分 ${item.avg.toFixed(2)} · 评选分 ${item.score}`,
+      `${item.p.seasonStats.goals}G ${item.p.seasonStats.assists}A · Avg ${item.avg.toFixed(2)} · Score ${item.score}`
     )
   }));
 
@@ -597,8 +863,8 @@ export function evaluateGlobalAnnualAwards(state: GameState): void {
       `🏆 Ballon d'Or Winner: ${bdNominees[0].name} (${bdNominees[0].clubName})!`
     ),
     formulaDescription: t(
-      '严格参照《法国足球》与 FIFA 年度评奖规则：个人决胜表现与场均评分（45%）+ 俱乐部团体战绩与欧冠权重（35%）+ 公平竞赛与领袖影响力（20%），百国记者评审团投出 15-12-10... 积分榜。',
-      'Modelled on France Football voting: individual impact & ratings (45%), team honors & European weight (35%), and leadership/consistency (20%).'
+      '评选依据：综合本自然年个人表现（进球、助攻、场均评分、全场最佳）与所在球队的联赛成绩、联赛强度折算，评选分最高者当选。',
+      'Basis: calendar-year individual output (goals, assists, average rating, MOTM awards) combined with team league finish and league strength; highest score wins.'
     ),
     userClubContenderRank: bdUserRank,
     userClubWinnerName: bdNominees.find((n) => n.clubId === state.userClubId)?.name,
@@ -642,8 +908,8 @@ export function evaluateGlobalAnnualAwards(state: GameState): void {
       positionLabel: t('门将/GK', 'GK'),
       score: g.score,
       statSummary: t(
-        `${g.p.seasonStats.cleanSheets}次零封 · 均分 ${g.avg.toFixed(2)}`,
-        `${g.p.seasonStats.cleanSheets} CS · Avg ${g.avg.toFixed(2)}`
+        `${g.p.seasonStats.cleanSheets}次零封 · 均分 ${g.avg.toFixed(2)} · 评选分 ${g.score}`,
+        `${g.p.seasonStats.cleanSheets} CS · Avg ${g.avg.toFixed(2)} · Score ${g.score}`
       )
     }));
     const yashinCeremony: AwardCeremonyPayload = {
@@ -721,8 +987,8 @@ export function evaluateGlobalAnnualAwards(state: GameState): void {
         `👑 FIFA The Best: ${fbNominees[0].name} (${fbNominees[0].clubName}) Wins!`
       ),
       formulaDescription: t(
-        '由各国国家队主帅、队长、权威媒体及全球球迷投票加权：全年赛事发挥（50%）+ 决定性关键战（30%）+ 球队荣誉与影响力（20%）。',
-        'Weighted vote across coaches, captains, media, and fans: all-year form (50%), big-game impact (30%), and honors (20%).'
+        '评选依据：综合全年个人表现、关键比赛影响力与所在球队成绩折算，评选分最高者当选。',
+        'Basis: all-year individual output, big-game impact and team results combined; highest score wins.'
       ),
       userClubContenderRank: fbNominees.find((n) => n.clubId === state.userClubId)?.rank,
       userClubWinnerName: fbNominees[0].clubId === state.userClubId ? fbNominees[0].name : undefined,
@@ -833,8 +1099,8 @@ export function evaluateGlobalAnnualAwards(state: GameState): void {
       ),
       score: item.score,
       statSummary: t(
-        `${item.p.seasonStats.appearances}场 ${item.p.seasonStats.goals}球${item.p.seasonStats.assists}助 · 均分 ${item.avg.toFixed(2)}`,
-        `${item.p.seasonStats.appearances} apps · ${item.p.seasonStats.goals}G ${item.p.seasonStats.assists}A · Avg ${item.avg.toFixed(2)}`
+        `${item.p.seasonStats.appearances}场 ${item.p.seasonStats.goals}球${item.p.seasonStats.assists}助 · 均分 ${item.avg.toFixed(2)} · 评选分 ${item.score}`,
+        `${item.p.seasonStats.appearances} apps · ${item.p.seasonStats.goals}G ${item.p.seasonStats.assists}A · Avg ${item.avg.toFixed(2)} · Score ${item.score}`
       )
     }));
     const gbCeremony: AwardCeremonyPayload = {
@@ -849,7 +1115,7 @@ export function evaluateGlobalAnnualAwards(state: GameState): void {
         `🌟 Golden Boy: ${gbNominees[0].name} (${gbNominees[0].clubName}) Wins Best U21!`
       ),
       formulaDescription: t(
-        '由《都灵体育报》联合欧洲权威体育媒体评选，面向欧洲顶级俱乐部 21 岁及以下新星，综合高水平赛场表现与 CA/成长势头打分。',
+        '由《都灵体育报》联合欧洲权威体育媒体评选，面向欧洲顶级俱乐部 21 岁及以下新星，综合高水平赛场表现与成长势头打分。',
         'Awarded to Europe’s standout U21 talent based on competitive performances and developmental trajectory.'
       ),
       userClubContenderRank: gbNominees.find((n) => n.clubId === state.userClubId)?.rank,
@@ -902,8 +1168,8 @@ export function evaluateGlobalAnnualAwards(state: GameState): void {
       ),
       score: item.score,
       statSummary: t(
-        `生涯 ${item.p.careerTotals?.goals ?? 0}球 · 本季均分 ${item.avg.toFixed(2)}`,
-        `Career ${item.p.careerTotals?.goals ?? 0}G · Avg ${item.avg.toFixed(2)}`
+        `生涯 ${item.p.careerTotals?.goals ?? 0}球 · 本季均分 ${item.avg.toFixed(2)} · 评选分 ${item.score}`,
+        `Career ${item.p.careerTotals?.goals ?? 0}G · Avg ${item.avg.toFixed(2)} · Score ${item.score}`
       )
     }));
     const gfCeremony: AwardCeremonyPayload = {
@@ -977,8 +1243,8 @@ export function evaluateGlobalAnnualAwards(state: GameState): void {
       positionLabel: t(`联赛第${item.rank}`, `League #${item.rank}`),
       score: item.score,
       statSummary: t(
-        `${state.leagues[item.club.leagueId]?.name ?? ''} 第${item.rank} · 声望 ${item.club.reputation}`,
-        `${leagueLabel(state.leagues[item.club.leagueId])} #${item.rank} · Rep ${item.club.reputation}`
+        `${state.leagues[item.club.leagueId]?.name ?? ''} 第${item.rank} · 评选分 ${item.score}`,
+        `${leagueLabel(state.leagues[item.club.leagueId])} #${item.rank} · Score ${item.score}`
       )
     }));
     const wcCeremony: AwardCeremonyPayload = {
@@ -1053,8 +1319,8 @@ export function evaluateEndOfSeasonAwards(state: GameState): void {
       positionLabel: playerDisplayPos(item.p),
       score: item.esmScore,
       statSummary: t(
-        `${item.p.seasonStats.goals}球 × 联赛系数 ${item.coeff.toFixed(1)}`,
-        `${item.p.seasonStats.goals}G × ${item.coeff.toFixed(1)} coeff`
+        `${item.p.seasonStats.goals}球 × 联赛系数 ${item.coeff.toFixed(1)} = ${item.esmScore}分`,
+        `${item.p.seasonStats.goals}G × ${item.coeff.toFixed(1)} coeff = ${item.esmScore} pts`
       )
     }));
     const gsCeremony: AwardCeremonyPayload = {
@@ -1235,8 +1501,8 @@ export function evaluateEndOfSeasonAwards(state: GameState): void {
       ),
       score: item.score,
       statSummary: t(
-        `${item.p.seasonStats.appearances}场 ${item.p.seasonStats.goals}球${item.p.seasonStats.assists}助 · 均分 ${item.avg.toFixed(2)}`,
-        `${item.p.seasonStats.appearances} apps · ${item.p.seasonStats.goals}G ${item.p.seasonStats.assists}A · Avg ${item.avg.toFixed(2)}`
+        `${item.p.seasonStats.appearances}场 ${item.p.seasonStats.goals}球${item.p.seasonStats.assists}助 · 均分 ${item.avg.toFixed(2)} · 评选分 ${item.score}`,
+        `${item.p.seasonStats.appearances} apps · ${item.p.seasonStats.goals}G ${item.p.seasonStats.assists}A · Avg ${item.avg.toFixed(2)} · Score ${item.score}`
       )
     }));
     const ypCeremony: AwardCeremonyPayload = {
@@ -1373,8 +1639,8 @@ export function evaluateEndOfSeasonAwards(state: GameState): void {
       positionLabel: playerDisplayPos(item.p),
       score: item.score,
       statSummary: t(
-        `${item.p.seasonStats.appearances}场 ${item.p.seasonStats.goals}球${item.p.seasonStats.assists}助 · 均分 ${item.avg.toFixed(2)}`,
-        `${item.p.seasonStats.appearances} apps · ${item.p.seasonStats.goals}G ${item.p.seasonStats.assists}A · Avg ${item.avg.toFixed(2)}`
+        `${item.p.seasonStats.appearances}场 ${item.p.seasonStats.goals}球${item.p.seasonStats.assists}助 · 均分 ${item.avg.toFixed(2)} · 评选分 ${item.score}`,
+        `${item.p.seasonStats.appearances} apps · ${item.p.seasonStats.goals}G ${item.p.seasonStats.assists}A · Avg ${item.avg.toFixed(2)} · Score ${item.score}`
       )
     }));
 
@@ -1408,7 +1674,7 @@ export function evaluateEndOfSeasonAwards(state: GameState): void {
         clubName: entry.p.clubId ? clubLabel(state.clubs[entry.p.clubId], true) : '-',
         positionLabel: playerDisplayPos(entry.p),
         score: entry.score,
-        statSummary: t(`均分 ${entry.avg.toFixed(2)}`, `Avg ${entry.avg.toFixed(2)}`)
+        statSummary: t(`本季 ${entry.p.seasonStats.appearances}场 · 均分 ${entry.avg.toFixed(2)} · ${entry.p.seasonStats.goals}球${entry.p.seasonStats.assists}助 · 评选分 ${entry.score}`, `${entry.p.seasonStats.appearances} apps · Avg ${entry.avg.toFixed(2)} · ${entry.p.seasonStats.goals}G ${entry.p.seasonStats.assists}A · Score ${entry.score}`)
       }))
     };
 
@@ -1477,8 +1743,8 @@ export function congratulateAwardCeremony(
   return {
     ok: true,
     message: t(
-      `主帅在颁奖典礼发表热烈致辞！声望 +${repGain} · 商业影响力 +2 · 全队士气 +${moraleGain}！`,
-      `Well-received speech at the gala! Rep +${repGain} · Commercial Influence +2 · Squad Morale +${moraleGain}.`
+      `主帅在颁奖典礼发表热烈致辞，声望与商业影响力随之提升，更衣室士气大振！`,
+      `Well-received speech at the gala! Reputation and commercial influence grow, and the dressing room is buzzing.`
     )
   };
 }

@@ -4,6 +4,7 @@ import { pushBackHandler } from '../utils/nativeDisplay';
 import { assetUrl } from '../utils/assetUrl';
 import type { PressConferenceSession } from '../types/game';
 import { tL, useLang } from '../i18n';
+import { playPressShutter } from '../utils/sound';
 
 interface PressConferenceModalProps {
   session: PressConferenceSession;
@@ -91,7 +92,7 @@ export const PressConferenceModal: React.FC<PressConferenceModalProps> = ({
                     <button
                       key={cIdx}
                       disabled={isAnswered}
-                      onClick={() => onAnswerQuestion(session.id, qIdx, cIdx)}
+                      onClick={() => { playPressShutter(); onAnswerQuestion(session.id, qIdx, cIdx); }}
                       className={`w-full text-left p-3 rounded-xl border text-xs transition ${
                         chosen
                           ? 'bg-emerald-600/25 border-emerald-400 text-white'

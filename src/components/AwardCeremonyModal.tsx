@@ -200,8 +200,8 @@ export const AwardCeremonyModal: React.FC<AwardCeremonyModalProps> = ({
             >
               {tL(
                 lang,
-                '“祝贺所有实至名归的获奖者！个人荣誉永远离不开团队一整季的无私奉献。”（全队士气 +6 · 声望 +1）',
-                '“Congratulations to every deserving winner! Individual honours always start with the team.” (Morale +6 · Rep +1)'
+                '“祝贺所有实至名归的获奖者！个人荣誉永远离不开团队一整季的无私奉献。”（更衣室士气大振 · 声望有所提升）',
+                '“Congratulations to every deserving winner! Individual honours always start with the team.” (Dressing room buzzing · Reputation grows)'
               )}
             </button>
             <button
@@ -210,8 +210,8 @@ export const AwardCeremonyModal: React.FC<AwardCeremonyModalProps> = ({
             >
               {tL(
                 lang,
-                '“这个奖项只是我们征服欧洲与顶级联赛征程中的一个完美注脚！”（商业影响力 +2 · 士气 +4 · 声望 +1）',
-                '“This award is just one chapter in our push for domestic and European glory!” (Influence +2 · Morale +4 · Rep +1)'
+                '“这个奖项只是我们征服欧洲与顶级联赛征程中的一个完美注脚！”（商业影响力提升 · 士气明显提振 · 声望有所提升）',
+                '“This award is just one chapter in our push for domestic and European glory!” (Influence grows · Morale clearly lifted · Reputation grows)'
               )}
             </button>
             <button
@@ -220,8 +220,8 @@ export const AwardCeremonyModal: React.FC<AwardCeremonyModalProps> = ({
             >
               {tL(
                 lang,
-                '“下个赛季，我们会有更多弟子站上金球奖与年度最佳的最高领奖台！”（声望 +2 · 商业影响力 +2 · 士气 +4）',
-                '“Next season, even more of our players will stand on that top podium!” (Rep +2 · Influence +2 · Morale +4)'
+                '“下个赛季，我们会有更多弟子站上金球奖与年度最佳的最高领奖台！”（声望明显提升 · 商业影响力提升 · 士气明显提振）',
+                '“Next season, even more of our players will stand on that top podium!” (Reputation rises notably · Influence grows · Morale clearly lifted)'
               )}
             </button>
           </div>

@@ -1,7 +1,9 @@
+import { commitRngToState, freshWorldSeed, rng as engineRng, seedRng } from '../engine/rng';
 import { FORMATIONS } from './formations';
 import { t, displayClubName } from '../i18n';
 import { displayCity, displayLeague, displayStadium } from '../i18n/gameLabels';
 import { lookupRealContractEndSeason } from './realContracts';
+import { anchoredStarsForClub } from './leagues/englandSupplement';
 import { REAL_CLUB_HONOURS } from './leagues/clubHonours';
 import { CHAMPIONSHIP_CLUBS, PREMIER_LEAGUE_CLUBS } from './leagues/england';
 import { LA_LIGA_CLUBS, SEGUNDA_CLUBS } from './leagues/spain';
@@ -60,20 +62,23 @@ import {
 } from '../engine/utils';
 import {
   createInitialStandings,
+  cupEntryBracket,
   generateDomesticCupRound1Fixtures,
   generateLeagueSchedule,
   generatePreseasonFriendlies,
-  getCupDates,
   SEASON_END_DATE,
   SEASON_START_DATE
 } from '../engine/scheduler';
 import { createInitialEuropeanCompetitions } from '../engine/uefaEngine';
 import { createFreeAgentStaffPool, createStaffMember } from '../engine/staffEngine';
+import { CLUB_ANCHORS } from './clubAnchors';
+import { NAME_POOLS, drawPairedName } from './namePools';
 import { computeInitialManagerProfileStats } from '../engine/managerEngine';
 import { refreshAgentPitches } from '../engine/rivalryAndAgentEngine';
+import { assignDerivedSquadStatuses, deriveSquadStatus } from '../engine/squadStatusEngine';
 import { seedInitialScoutBriefings } from '../engine/scoutingEngine';
 import { seedInitialStaffBriefings } from '../engine/staffBriefingsEngine';
-import { createDomesticCupDraw, triggerBoardMeeting } from '../engine/boardAndCupDrawEngine';
+import { createDomesticCupDraw, seedCupPool, triggerBoardMeeting } from '../engine/boardAndCupDrawEngine';
 import { getLatestRealMarketValue, lookupRealCareerHistory } from './realCareerHistory';
 
 const EURO_FIRST = [
@@ -173,6 +178,9 @@ export function generateUniqueNames(
   usedNames?: Set<string>,
   country?: string
 ): { name: string; englishName: string } {
+  if (country && NAME_POOLS[country]) {
+    return drawPairedName(country, usedNames, engineRng);
+  }
   const pool = (country && NATION_POOLS[country]) || null;
   const cnF = pool ? pool.cnFirst : CN_FIRST;
   const enF = pool ? pool.enFirst : EURO_FIRST;
@@ -180,8 +188,8 @@ export function generateUniqueNames(
   const enL = pool ? pool.enLast : EURO_LAST;
 
   for (let attempt = 0; attempt < 96; attempt++) {
-    const fIdx = Math.floor(Math.random() * cnF.length);
-    const lIdx = Math.floor(Math.random() * cnL.length);
+    const fIdx = Math.floor(engineRng() * cnF.length);
+    const lIdx = Math.floor(engineRng() * cnL.length);
     const cn = `${cnF[fIdx]}·${cnL[lIdx]}`;
     if (!usedNames || !usedNames.has(cn)) {
       usedNames?.add(cn);
@@ -189,17 +197,17 @@ export function generateUniqueNames(
     }
   }
   for (let attempt = 0; attempt < 96; attempt++) {
-    const fIdx = Math.floor(Math.random() * CN_FIRST.length);
-    const lIdx = Math.floor(Math.random() * CN_LAST.length);
+    const fIdx = Math.floor(engineRng() * CN_FIRST.length);
+    const lIdx = Math.floor(engineRng() * CN_LAST.length);
     const cn = `${CN_FIRST[fIdx]}·${CN_LAST[lIdx]}`;
     if (!usedNames || !usedNames.has(cn)) {
       usedNames?.add(cn);
       return { name: cn, englishName: `${EURO_FIRST[fIdx]} ${EURO_LAST[lIdx]}` };
     }
   }
-  const fIdx = Math.floor(Math.random() * cnF.length);
-  const mIdx = Math.floor(Math.random() * cnF.length);
-  const lIdx = Math.floor(Math.random() * cnL.length);
+  const fIdx = Math.floor(engineRng() * cnF.length);
+  const mIdx = Math.floor(engineRng() * cnF.length);
+  const lIdx = Math.floor(engineRng() * cnL.length);
   const fallbackName = `${cnF[fIdx]}·${cnF[mIdx]}·${cnL[lIdx]}`;
   usedNames?.add(fallbackName);
   return { name: fallbackName, englishName: `${enF[fIdx]} ${enF[mIdx]} ${enL[lIdx]}` };
@@ -253,34 +261,52 @@ const ARCHETYPE_PROFILES: Partial<Record<DetailedRole, Partial<Record<keyof Play
   ST: { finishing: 2, composure: 2, offTheBall: 2, heading: 1, strength: 1 }
 };
 
+// REQ-A5 anchoring: real named players are generated from a seed derived
+// from club + name, so CA/PA/wage/contract/attributes are identical on every
+// new game instead of being re-rolled. Generated players stay random.
+function mulberry32(seed: number): () => number {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let z = Math.imul(a ^ (a >>> 15), 1 | a);
+    z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z;
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  };
+}
+type Rng = () => number;
+const rngInt = (rng: Rng) => (min: number, max: number) =>
+  min + Math.floor(rng() * (max - min + 1));
+
 function generateAttributesForRole(
   pos: Position,
   targetCA200: number,
-  primaryRole?: DetailedRole
+  primaryRole?: DetailedRole,
+  rng?: Rng
 ): PlayerAttributes {
+  const ri = rng ? rngInt(rng) : randInt;
   // Inverse approximate W in [3..19.2] from CA in [40..200]
   const norm = clamp((targetCA200 - 35) / 165, 0.05, 0.99);
   const w = 3 + 16.2 * Math.pow(norm, 1 / 1.08);
-  const base = (offset = 0) => clamp(Math.round(w + offset + randInt(-1, 2)), 3, 20);
-  const low = () => clamp(Math.round(w - randInt(3, 7)), 2, 16);
+  const base = (offset = 0) => clamp(Math.round(w + offset + ri(-1, 2)), 3, 20);
+  const low = () => clamp(Math.round(w - ri(3, 7)), 2, 16);
 
   let rawAttrs: PlayerAttributes;
   if (pos === 'GK') {
     rawAttrs = {
-      finishing: randInt(1, 4),
-      longShots: randInt(1, 4),
+      finishing: ri(1, 4),
+      longShots: ri(1, 4),
       passing: base(-2),
-      dribbling: randInt(2, 6),
-      tackling: randInt(2, 5),
-      marking: randInt(2, 5),
-      heading: randInt(3, 8),
+      dribbling: ri(2, 6),
+      tackling: ri(2, 5),
+      marking: ri(2, 5),
+      heading: ri(3, 8),
       firstTouch: base(-2),
-      crossing: randInt(1, 5),
+      crossing: ri(1, 5),
       vision: base(-2),
       decisions: base(0),
       composure: base(0),
       positioning: base(1),
-      offTheBall: randInt(2, 6),
+      offTheBall: ri(2, 6),
       workRate: base(-1),
       leadership: base(0),
       determination: base(1),
@@ -318,8 +344,8 @@ function generateAttributesForRole(
       strength: base(2),
       jumping: base(2),
       agility: base(-1),
-      reflexes: randInt(1, 4),
-      handling: randInt(1, 4)
+      reflexes: ri(1, 4),
+      handling: ri(1, 4)
     };
   } else if (pos === 'MID') {
     rawAttrs = {
@@ -346,8 +372,8 @@ function generateAttributesForRole(
       strength: base(-1),
       jumping: base(-1),
       agility: base(1),
-      reflexes: randInt(1, 4),
-      handling: randInt(1, 4)
+      reflexes: ri(1, 4),
+      handling: ri(1, 4)
     };
   } else {
     rawAttrs = {
@@ -374,8 +400,8 @@ function generateAttributesForRole(
       strength: base(0),
       jumping: base(0),
       agility: base(2),
-      reflexes: randInt(1, 4),
-      handling: randInt(1, 4)
+      reflexes: ri(1, 4),
+      handling: ri(1, 4)
     };
   }
 
@@ -396,8 +422,11 @@ function seedPastCareer(
   currentValue: number,
   clubName: string,
   compName: string,
-  season: number
+  season: number,
+  rng?: Rng
 ): { careerHistory: PlayerCareerSeason[]; valueHistory: PlayerValuePoint[] } {
+  const ri = rng ? rngInt(rng) : randInt;
+  const rf = rng ?? engineRng;
   const seasonsToSeed = age <= 19 ? 1 : age <= 21 ? 2 : 3;
   const careerHistory: PlayerCareerSeason[] = [];
   const valueHistory: PlayerValuePoint[] = [];
@@ -407,36 +436,36 @@ function seedPastCareer(
     const pastAge = Math.max(17, age - i);
     const pastCA =
       age <= 23
-        ? clamp(ca - i * randInt(4, 9), 70, ca)
+        ? clamp(ca - i * ri(4, 9), 70, ca)
         : age >= 30
-          ? clamp(ca + Math.min(10, i * randInt(2, 4)), ca, 195)
-          : clamp(ca - i * randInt(0, 3), 75, ca);
+          ? clamp(ca + Math.min(10, i * ri(2, 4)), ca, 195)
+          : clamp(ca - i * ri(0, 3), 75, ca);
     const pastValue = Math.max(
       100_000,
       Math.round(
-        (calculateMarketValue(pastCA, Math.max(pastCA, ca), pastAge) * (0.94 + Math.random() * 0.12)) /
+        (calculateMarketValue(pastCA, Math.max(pastCA, ca), pastAge) * (0.94 + rf() * 0.12)) /
           50_000
       ) * 50_000
     );
-    const apps = age <= 20 && i > 1 ? randInt(6, 18) : randInt(22, 37);
+    const apps = age <= 20 && i > 1 ? ri(6, 18) : ri(22, 37);
     const goals =
       pos === 'FWD'
-        ? Math.round((pastCA / 180) * randInt(8, 21))
+        ? Math.round((pastCA / 180) * ri(8, 21))
         : pos === 'MID'
-          ? Math.round((pastCA / 180) * randInt(2, 9))
+          ? Math.round((pastCA / 180) * ri(2, 9))
           : pos === 'DEF'
-            ? randInt(0, 3)
+            ? ri(0, 3)
             : 0;
     const assists =
       pos === 'MID'
-        ? Math.round((pastCA / 180) * randInt(3, 12))
+        ? Math.round((pastCA / 180) * ri(3, 12))
         : pos === 'FWD'
-          ? randInt(2, 7)
+          ? ri(2, 7)
           : pos === 'DEF'
-            ? randInt(0, 4)
+            ? ri(0, 4)
             : 0;
     const avgRating = Number(
-      clamp(6.3 + (pastCA - 115) * 0.017 + (Math.random() * 0.28 - 0.14), 6.2, 8.15).toFixed(2)
+      clamp(6.3 + (pastCA - 115) * 0.017 + (rf() * 0.28 - 0.14), 6.2, 8.15).toFixed(2)
     );
 
     careerHistory.push({
@@ -487,36 +516,66 @@ export function createPlayer(opts: {
   season: number;
   scouted?: boolean;
   usedNames?: Set<string>;
+  /** REQ-A5: real named seed player — deterministic, never re-rolled. */
+  anchored?: boolean;
 }): Player {
-  const id = uid('pl');
-  const age = opts.age ?? (opts.isYouth ? randInt(15, 18) : randInt(20, 32));
+  const anchored = Boolean(opts.anchored && opts.name);
+  const rng = anchored
+    ? mulberry32(hashString(`anchor:${opts.clubId}:${opts.englishName ?? opts.name}`))
+    : undefined;
+  const ri = rng ? rngInt(rng) : randInt;
+  const rf = rng ?? engineRng;
+  const id = anchored
+    ? `pl_real_${(opts.englishName ?? opts.name!)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')}`
+    : uid('pl');
+  const age = opts.age ?? (opts.isYouth ? ri(15, 18) : ri(20, 32));
   const nat = opts.nationality ?? '英格兰';
   const uniquePair = opts.name ? null : generateUniqueNames(opts.usedNames, nat);
   const genName = opts.name ?? uniquePair!.name;
   const genEng = opts.englishName ?? uniquePair!.englishName;
-  const foot = opts.preferredFoot ?? (Math.random() < 0.24 ? 'L' : 'R');
+  const foot = opts.preferredFoot ?? (rf() < 0.24 ? 'L' : 'R');
   const prof = generateRoleProficiency(opts.pos, foot, `${genName}_${opts.pos}`);
   const finalPrimaryRole = opts.primaryRole ?? prof.primaryRole;
   const roleProficiency = { ...prof.roleProficiency, [finalPrimaryRole]: 100 };
 
-  const rawAttrs = generateAttributesForRole(opts.pos, opts.targetCA, finalPrimaryRole);
+  const rawAttrs = generateAttributesForRole(opts.pos, opts.targetCA, finalPrimaryRole, rng);
   const rawCA = calculateCA(opts.pos, rawAttrs);
-  // Real named stars stick close to calibrated CA; generated backups obey targetCA ceiling!
-  const ca = opts.name
-    ? clamp(Math.round(opts.targetCA * 0.84 + rawCA * 0.16), 45, 200)
-    : clamp(Math.round(opts.targetCA * 0.86 + rawCA * 0.14), 45, 152);
+  // REQ-A5: anchored real players keep their curated CA exactly on every
+  // new game; generated backups obey the targetCA ceiling.
+  const ca = anchored
+    ? clamp(Math.round(opts.targetCA), 45, 200)
+    : opts.name
+      ? clamp(Math.round(opts.targetCA * 0.84 + rawCA * 0.16), 45, 200)
+      : clamp(Math.round(opts.targetCA * 0.86 + rawCA * 0.14), 45, 152);
   // Apply V2.1 panel attribute scale-down AFTER CA/PA/marketValue so CA/PA/marketValue stay intact!
   const attributes = scaleDownAttributesV21(rawAttrs);
 
   const defaultPotGain = opts.isYouth
-    ? randInt(26, 54)
+    ? ri(26, 54)
     : age <= 21
-      ? randInt(10, 24)
+      ? ri(10, 24)
       : age <= 25
-        ? randInt(3, 10)
+        ? ri(3, 10)
         : 0;
   const maxDefaultPA = opts.name ? 200 : opts.isYouth ? 168 : 158;
-  const pa = clamp(opts.targetPA ?? ca + defaultPotGain, ca, maxDefaultPA);
+  // Anchored PA without a curated value: deterministic age curve (+seeded
+  // jitter for youngsters) instead of a fresh roll per new game.
+  const anchoredPa =
+    ca +
+    (age <= 17 ? 34 : age === 18 ? 30 : age === 19 ? 26 : age === 20 ? 22
+      : age === 21 ? 18 : age === 22 ? 14 : age === 23 ? 10 : age === 24 ? 7
+      : age === 25 ? 4 : age <= 27 ? 2 : 0) +
+    (age <= 23 ? ri(-3, 3) : 0);
+  const pa = clamp(
+    opts.targetPA ?? (anchored ? anchoredPa : ca + defaultPotGain),
+    ca,
+    anchored ? 196 : maxDefaultPA
+  );
   const contractEndSeason = lookupRealContractEndSeason(opts.englishName, opts.season, age);
   const formulaMarketValue = calculateMarketValue(ca, pa, age, undefined, opts.pos, contractEndSeason - opts.season);
   const realMv = getLatestRealMarketValue(opts.englishName);
@@ -524,9 +583,9 @@ export function createPlayer(opts: {
 
   const secondaryMap: Record<Position, Position | undefined> = {
     GK: undefined,
-    DEF: Math.random() < 0.35 ? 'MID' : undefined,
-    MID: Math.random() < 0.3 ? 'FWD' : Math.random() < 0.3 ? 'DEF' : undefined,
-    FWD: Math.random() < 0.35 ? 'MID' : undefined
+    DEF: rf() < 0.35 ? 'MID' : undefined,
+    MID: rf() < 0.3 ? 'FWD' : rf() < 0.3 ? 'DEF' : undefined,
+    FWD: rf() < 0.35 ? 'MID' : undefined
   };
 
   const resolvedTier = opts.squadTier ?? (opts.isYouth ? (age >= 19 ? 'u21' : 'u18') : 'first');
@@ -557,9 +616,13 @@ export function createPlayer(opts: {
           marketValue,
           opts.clubName ?? '自由身',
           opts.compName ?? '欧洲联赛',
-          opts.season
+          opts.season,
+          rng
         );
 
+  // Always consume the scout roll so anchored streams do not shift with
+  // which club the user picked (scouted flag).
+  const scoutRoll = ri(15, 45);
   const basePlayer: Player = {
     id,
     name: genName,
@@ -571,7 +634,7 @@ export function createPlayer(opts: {
     primaryRole: finalPrimaryRole,
     roleProficiency,
     preferredFoot: foot,
-    squadNumber: opts.squadNumber ?? randInt(1, 99),
+    squadNumber: opts.squadNumber ?? ri(1, 99),
     clubId: opts.clubId,
     isYouth: isYouthFlag,
     squadTier: resolvedTier,
@@ -590,19 +653,22 @@ export function createPlayer(opts: {
     valueDelta: 0,
     wage: calculateFairWage(ca, opts.leagueId),
     contractEndSeason,
-    squadStatus: isYouthFlag ? '未来新星' : ca >= 150 ? '核心主力' : ca >= 128 ? '重要轮换' : '替补球员',
-    morale: randInt(72, 88),
-    fitness: randInt(88, 100),
-    sharpness: randInt(72, 90),
+    squadStatus: '替补', // refined below / per-squad in assignDerivedSquadStatuses
+    squadStatusSource: 'derived',
+    playingTimeLog: [],
+    playingTimeDiscontent: 0,
+    morale: ri(72, 88),
+    fitness: ri(88, 100),
+    sharpness: ri(72, 90),
     conditionArrow: 3,
-    injuryProneness: randInt(4, 15),
+    injuryProneness: ri(4, 15),
     injuryWeeks: 0,
     injuryDays: 0,
     suspendedMatches: 0,
     yellowCards: 0,
     transferListed: false,
     loanListed: false,
-    scoutProgress: opts.scouted ? 100 : randInt(15, 45),
+    scoutProgress: opts.scouted ? 100 : scoutRoll,
     avatar: generateAvatarConfig(nat, `${genName}_${id}`),
     seasonStats: {
       appearances: 0,
@@ -630,17 +696,20 @@ export function createPlayer(opts: {
       appearances: careerHistory.reduce((s, c) => s + c.appearances, 0),
       goals: careerHistory.reduce((s, c) => s + c.goals, 0),
       assists: careerHistory.reduce((s, c) => s + c.assists, 0),
-      cleanSheets: opts.pos === 'GK' || opts.pos === 'DEF' ? Math.round(careerHistory.length * randInt(6, 13)) : 0,
-      motmCount: ca >= 165 ? randInt(8, 22) : randInt(1, 7),
-      totwCount: ca >= 165 ? randInt(3, 10) : randInt(0, 3),
-      potmCount: ca >= 175 ? randInt(1, 3) : 0,
+      cleanSheets: opts.pos === 'GK' || opts.pos === 'DEF' ? Math.round(careerHistory.length * ri(6, 13)) : 0,
+      motmCount: ca >= 165 ? ri(8, 22) : ri(1, 7),
+      totwCount: ca >= 165 ? ri(3, 10) : ri(0, 3),
+      potmCount: ca >= 175 ? ri(1, 3) : 0,
       trophies: 0
     },
     awardsWon: [],
     personality: defaultPersonalityFromSeed(hashString(id + genName), age, ca),
     recentMatchMinutes: []
   };
-  basePlayer.conditionArrow = rollPlayerConditionArrow(basePlayer);
+  basePlayer.squadStatus = deriveSquadStatus(basePlayer);
+  basePlayer.conditionArrow = anchored
+    ? ([2, 3, 3, 3, 4][Math.floor(rf() * 5)] as Player['conditionArrow'])
+    : rollPlayerConditionArrow(basePlayer);
   return basePlayer;
 }
 
@@ -716,11 +785,24 @@ export function autoPickLineup(
     }
   }
 
-  // European rules: 9 matchday substitutes!
-  const bench = available
-    .filter((p) => !used.has(p.id))
-    .slice(0, 9)
-    .map((p) => p.id);
+  // European rules: 9 matchday substitutes — exactly one backup GK (never
+  // two), with DEF/MID/FWD cover before filling by quality.
+  const benchPool = available.filter((p) => !used.has(p.id));
+  const benchPlayers: Player[] = [];
+  const backupGk = benchPool.find((p) => p.position === 'GK');
+  if (backupGk) benchPlayers.push(backupGk);
+  for (const pos of ['DEF', 'MID', 'FWD'] as Position[]) {
+    const cover = benchPool.find(
+      (p) => p.position === pos && !benchPlayers.includes(p)
+    );
+    if (cover) benchPlayers.push(cover);
+  }
+  for (const p of benchPool) {
+    if (benchPlayers.length >= 9) break;
+    if (p.position === 'GK' || benchPlayers.includes(p)) continue;
+    benchPlayers.push(p);
+  }
+  const bench = benchPlayers.slice(0, 9).map((p) => p.id);
 
   const lineupPlayers = lineup
     .map((id) => clubPlayers.find((p) => p.id === id))
@@ -739,9 +821,12 @@ export function autoPickLineup(
 function createBoardObjective(reputation: number, tier: 1 | 2, leagueName: string): string {
   const enLg = displayLeague(leagueName, 'en');
   if (tier === 1) {
-    if (reputation >= 88) return t(`争夺${leagueName}冠军并冲击欧冠四强`, `Win ${enLg} and reach UCL Semi-Finals`);
-    if (reputation >= 81) return t(`稳居${leagueName}欧冠资格区`, `Secure ${enLg} Champions League qualification`);
-    if (reputation >= 74) return t(`力争${leagueName}上半区并冲击欧战`, `Finish top half in ${enLg} and push for Europe`);
+    // v3.0 REQ-C1: objective gradient must match club stature — a mid-table
+    // club's "steady" target is the top half, not the Champions League zone.
+    if (reputation >= 91) return t(`争夺${leagueName}冠军并冲击欧冠四强`, `Win ${enLg} and reach UCL Semi-Finals`);
+    if (reputation >= 86) return t(`稳居${leagueName}欧冠资格区`, `Secure ${enLg} Champions League qualification`);
+    if (reputation >= 80) return t(`力争${leagueName}上半区并冲击欧战资格`, `Finish top half in ${enLg} and push for Europe`);
+    if (reputation >= 74) return t(`站稳${leagueName}中游并力争上半区`, `Consolidate mid-table in ${enLg} and chase the top half`);
     return t(`全力完成${leagueName}保级任务`, `Avoid relegation from ${enLg}`);
   }
   if (reputation >= 69) return t(`冲击${leagueName}前列直接升级`, `Push for direct promotion from ${enLg}`);
@@ -751,8 +836,12 @@ function createBoardObjective(reputation: number, tier: 1 | 2, leagueName: strin
 export function createNewGameWorld(
   userClubId: string,
   managerInput: string | ManagerCreationConfig,
-  sandbox?: SandboxConfig
+  sandbox?: SandboxConfig,
+  worldSeed?: number
 ): GameState {
+  // REQ-A3: the whole world generation draws from one seeded stream; the
+  // seed + final stream position are stored on the returned state.
+  seedRng(worldSeed ?? freshWorldSeed());
   const season = 2026;
   const clubs: Record<string, Club> = {};
   const players: Record<string, Player> = {};
@@ -780,7 +869,19 @@ export function createNewGameWorld(
       }));
 
     const mgrPair = generateUniqueNames(usedGlobalNames);
-    const pastManagers: ClubPastManagerRecord[] = seed.pastManagers ?? [
+    const anchor = CLUB_ANCHORS[seed.id];
+    const anchoredPast: ClubPastManagerRecord[] | undefined = anchor?.pastManagers?.map(
+      (pm) => ({
+        name: pm.name,
+        winRate: Number(clamp(45 + (seed.reputation - 60) * 0.7, 38, 68).toFixed(1)),
+        won: Math.round(60 + (seed.reputation - 60) * 1.2),
+        drawn: 30,
+        lost: Math.max(15, Math.round(45 - (seed.reputation - 60) * 0.5)),
+        durationLabel: pm.tenure,
+        periodLabel: pm.tenure
+      })
+    );
+    const pastManagers: ClubPastManagerRecord[] = anchoredPast ?? seed.pastManagers ?? [
       {
         name: mgrPair.name,
         winRate: Number(clamp(38 + (seed.reputation - 60) * 0.85, 32, 68).toFixed(1)),
@@ -825,7 +926,14 @@ export function createNewGameWorld(
       }
     });
 
-    const coachName = generateUniqueNames(usedGlobalNames, seed.country).name;
+    const coachPair = anchor?.manager
+      ? { name: anchor.manager.name, englishName: anchor.manager.englishName }
+      : generateUniqueNames(usedGlobalNames, seed.country);
+    if (anchor?.manager) {
+      usedGlobalNames.add(anchor.manager.name);
+      usedGlobalNames.add(anchor.manager.englishName);
+    }
+    const coachName = coachPair.name;
     const clubInfluence = clamp(seed.reputation - 8 + randInt(0, 6), 30, 95);
     const starterSponsorIncome = Math.round((seed.reputation * 14_000) / 1000) * 1000;
 
@@ -836,7 +944,9 @@ export function createNewGameWorld(
       transferLog,
       clubInfluence,
       starterSponsorIncome,
-      coachName
+      coachName,
+      coachEnglishName: coachPair.englishName,
+      historyAnchored: Boolean(REAL_CLUB_HONOURS[seed.id] || anchoredPast)
     };
   };
 
@@ -851,7 +961,9 @@ export function createNewGameWorld(
     const clubPlayers: Player[] = [];
     const usedNums = new Set<number>();
 
-    for (const s of seed.stars) {
+    // REQ-A5: curated stars + Premier League supplement, all anchored.
+    const anchoredStars = anchoredStarsForClub(seed.id, seed.stars);
+    for (const s of anchoredStars) {
       usedNums.add(s.num);
       usedGlobalNames.add(s.name);
       const isDomestic = s.nat === seed.country;
@@ -859,6 +971,8 @@ export function createNewGameWorld(
         clubId: seed.id,
         clubName: seed.name,
         compName: leagueName,
+        leagueId,
+        anchored: true,
         pos: s.pos,
         primaryRole: s.primaryRole,
         targetCA: s.ca,
@@ -901,11 +1015,19 @@ export function createNewGameWorld(
         ];
 
     const minStarCA =
-      seed.stars.length > 0 ? Math.min(...seed.stars.map((st) => st.ca)) : 145;
+      anchoredStars.length > 0 ? Math.min(...anchoredStars.map((st) => st.ca)) : 145;
     const rawDepthCA = clamp(Math.round(52 + (seed.reputation - 52) * 1.85), 86, 144);
     const baseDepthCA = Math.min(rawDepthCA, Math.max(88, minStarCA - 6));
+    // REQ-A5: generated players only fill youth / lower-league depth. A club
+    // whose anchored real squad is complete (≥22 seniors, positional cover)
+    // gets NO invented first-team players; incomplete-data clubs still fill.
+    const anchoredSenior = clubPlayers.filter((x) => x.squadTier === 'first').length;
+    const coverOk =
+      countSeniorPos('GK') >= 2 && countSeniorPos('DEF') >= 6 &&
+      countSeniorPos('MID') >= 5 && countSeniorPos('FWD') >= 4;
+    const skipSeniorFiller = anchoredSenior >= 22 && coverOk;
     let nextNum = 1;
-    for (const req of needed) {
+    for (const req of skipSeniorFiller ? [] : needed) {
       while (countSeniorPos(req.pos) < req.target && clubPlayers.filter((x) => x.squadTier === 'first').length < 24) {
         while (usedNums.has(nextNum)) nextNum++;
         usedNums.add(nextNum);
@@ -944,6 +1066,8 @@ export function createNewGameWorld(
         clubId: seed.id,
         clubName: seed.name,
         compName: `${seed.country}青训联赛`,
+        leagueId,
+        anchored: true,
         pos: ys.pos,
         primaryRole: ys.primaryRole,
         targetCA: ys.ca,
@@ -1068,12 +1192,25 @@ export function createNewGameWorld(
             'physio',
             'analyst'
           ];
+      const anchor = CLUB_ANCHORS[seed.id];
       for (const role of roles) {
-        const stf = createStaffMember(role, seed.id, seed.reputation - 5, season, usedGlobalNames);
+        const stf = createStaffMember(role, seed.id, seed.reputation - 5, season, usedGlobalNames, {
+          nationality: engineRng() < 0.55 ? seed.country : undefined,
+          nameOverride:
+            role === 'director_of_football' && anchor?.director
+              ? {
+                  name: anchor.director.name,
+                  englishName: anchor.director.englishName,
+                  nationality: anchor.director.nationality
+                }
+              : undefined
+        });
         staff[stf.id] = stf;
       }
     }
 
+    // Squad status from CA relative to this squad + age/PA (FM agreed playing time)
+    assignDerivedSquadStatuses(clubPlayers);
     const picked = autoPickLineup(seed.formation, clubPlayers);
     const slotDuties: RoleDuty[] = FORMATIONS[seed.formation].map((slot) => {
       if (slot.role === 'GK' || slot.role === 'DEF') {
@@ -1124,6 +1261,14 @@ export function createNewGameWorld(
       trophiesList: meta.trophiesList,
       pastRankHistory: meta.pastRankHistory,
       pastManagers: meta.pastManagers,
+      chairman: CLUB_ANCHORS[seed.id]?.chairman
+        ? {
+            name: CLUB_ANCHORS[seed.id]!.chairman!.name,
+            englishName: CLUB_ANCHORS[seed.id]!.chairman!.englishName,
+            nationality: CLUB_ANCHORS[seed.id]!.chairman!.nationality
+          }
+        : undefined,
+      historyAnchored: meta.historyAnchored,
       transferLog: meta.transferLog,
       primaryColor: seed.primaryColor,
       secondaryColor: seed.secondaryColor,
@@ -1157,8 +1302,9 @@ export function createNewGameWorld(
         ? undefined
         : {
             name: meta.coachName,
-            age: randInt(39, 61),
-            nationality: seed.country,
+            englishName: meta.coachEnglishName,
+            age: CLUB_ANCHORS[seed.id]?.manager?.age ?? randInt(39, 61),
+            nationality: CLUB_ANCHORS[seed.id]?.manager?.nationality ?? seed.country,
             reputation: clamp(seed.reputation - randInt(2, 10), 48, 94),
             tacticsStyle: seed.mentality,
             hiredDate: `${season - randInt(0, 2)}-07-01`,
@@ -1227,41 +1373,45 @@ export function createNewGameWorld(
   // Build 7 National Domestic Cups (other nations start scheduled or pending draw; user cup opens interactive Round 1 draw)
   const resolvedUserLeagueId = (clubs[userClubId] ?? clubs['arsenal'])?.leagueId;
   const userCupIdInit = LEAGUE_CONFIGS.find((l) => l.id === resolvedUserLeagueId)?.cupId;
+  const seedPool = (ids: string[]) =>
+    seedCupPool({ clubs, leagues } as never, ids);
   for (const [cupId, cupInfo] of Object.entries(cupPools)) {
     if (cupId === userCupIdInit) continue;
-    fixtures.push(...generateDomesticCupRound1Fixtures(cupId, cupInfo.name, cupInfo.clubIds, season));
+    const { participants } = cupEntryBracket(seedPool(cupInfo.clubIds));
+    fixtures.push(...generateDomesticCupRound1Fixtures(cupId, cupInfo.name, participants, season));
   }
 
-  // Secondary Domestic Cups with realistic staggered entry (European-qualified clubs receive Round 1 bye!)
-  const secondaryCups: { id: string; name: string; leagueIds: string[]; dates: [string, string, string, string] }[] = [
-    {
-      id: 'cup_eng_lg',
-      name: '英格兰联赛杯 (卡拉宝杯)',
-      leagueIds: ['premier_league', 'championship'],
-      dates: [`${season}-08-26`, `${season}-09-23`, `${season}-10-28`, `${season}-12-16`]
-    },
-    {
-      id: 'cup_por_lg',
-      name: '葡萄牙联赛杯 (Taça da Liga)',
-      leagueIds: ['primeira_liga', 'liga_portugal_2'],
-      dates: [`${season}-09-23`, `${season}-10-28`, `${season}-12-16`, `${season + 1}-01-13`]
-    }
-  ];
+  // Secondary cups. The EFL Cup follows its real calendar (Championship
+  // enters R1 in August, Premier League clubs bye into R2/R3) through the
+  // same draw/progression machinery as the main cups. The Taça da Liga
+  // opening round is fixture-only for now (see cup calendar audit).
   const euroClubSet = new Set(allSeedsForEuro.filter((s) => Boolean(s.europeanComp)).map((s) => s.id));
-  for (const sc of secondaryCups) {
+  const englandPool = Object.values(clubs)
+    .filter((c) => ['premier_league', 'championship'].includes(c.leagueId))
+    .map((c) => c.id);
+  const userInEngland = englandPool.includes(userClubId);
+  if (!userInEngland) {
+    const { participants } = cupEntryBracket(seedPool(englandPool));
+    fixtures.push(
+      ...generateDomesticCupRound1Fixtures('cup_eng_lg', '英格兰联赛杯', participants, season)
+    );
+  }
+  {
     const pool = Object.values(clubs)
-      .filter((c) => sc.leagueIds.includes(c.leagueId))
+      .filter((c) => ['primeira_liga', 'liga_portugal_2'].includes(c.leagueId))
       .map((c) => c.id);
-    // Non-European clubs play Preliminary/R1; European giants enter in R2
-    const r1Entrants = pool.filter((id) => !euroClubSet.has(id)).sort(() => Math.random() - 0.5).slice(0, 16);
+    const r1Entrants = pool.filter((id) => !euroClubSet.has(id)).sort(() => engineRng() - 0.5).slice(0, 16);
+    if (pool.includes(userClubId) && !r1Entrants.includes(userClubId)) {
+      r1Entrants[r1Entrants.length - 1] = userClubId;
+    }
     for (let i = 0; i + 1 < r1Entrants.length; i += 2) {
       fixtures.push({
         id: uid('lgc'),
         competitionType: 'cup',
-        competitionId: sc.id,
-        competitionName: `${sc.name} 第1轮（欧战球队轮空）`,
+        competitionId: 'cup_por_lg',
+        competitionName: '葡萄牙联赛杯 (Taça da Liga) 第1轮（欧战球队轮空）',
         round: 1,
-        date: sc.dates[0],
+        date: `${season}-09-23`,
         homeClubId: r1Entrants[i],
         awayClubId: r1Entrants[i + 1],
         played: false
@@ -1651,21 +1801,21 @@ export function createNewGameWorld(
         pressChoices: [
           {
             label: t('“我们将打造高位压迫、快速传控的攻势足球，让球迷热血沸腾！”', '"We will play high-pressing, fast-passing attacking football that excites the fans!"'),
-            effectText: t('全队士气 +4 · 声望 +1', 'Squad Morale +4 · Rep +1'),
+            effectText: t('更衣室士气大振 · 声望有所提升', 'Dressing room buzzing · Reputation grows'),
             moraleDelta: 4,
             confidenceDelta: 1,
             reputationDelta: 1
           },
           {
             label: t('“全队会脚踏实地，利用好每一天训练课与热身赛，不辜负董事会信任。”', '"We stay grounded, maximize every training session and friendly, and repay the board\'s trust."'),
-            effectText: t('董事会信心 +4 · 全队士气 +2', 'Board Confidence +4 · Morale +2'),
+            effectText: t('董事会颇为满意 · 全队士气回暖', 'Board well pleased · Squad morale lifts'),
             moraleDelta: 2,
             confidenceDelta: 4,
             reputationDelta: 0
           },
           {
             label: t('“我们已在转会市场锁定关键目标，期待俱乐部全力配合谈判。”', '"We have key targets in the market and expect full club backing in negotiations."'),
-            effectText: t('声望 +2 · 董事会信心 -2', 'Rep +2 · Board Confidence -2'),
+            effectText: t('声望明显提升 · 董事会明显保留', 'Reputation rises notably · Board clearly reserved'),
             moraleDelta: 1,
             confidenceDelta: -2,
             reputationDelta: 2
@@ -1674,6 +1824,7 @@ export function createNewGameWorld(
       }
     ],
     history: [],
+    worldEvents: [],
     takeoverEvents: [],
     domesticCupDraws: {},
     pendingBoardMeeting: null,
@@ -1685,18 +1836,39 @@ export function createNewGameWorld(
   };
   const userCupPool = userCupIdInit ? cupPools[userCupIdInit] : undefined;
   if (userCupPool && userCupIdInit) {
+    // Full pool; draw/match dates come from the cup's real calendar, so
+    // e.g. the FA Cup draw opens in December, not at season start.
     createDomesticCupDraw(initialState, {
       cupId: userCupIdInit,
       cupName: userCupPool.name,
       country: userClub.country,
       round: 1,
-      teams: userCupPool.clubIds.slice(0, 32),
-      matchDate: getCupDates(season)[0]
+      teams: userCupPool.clubIds
     });
   }
+  if (userInEngland) {
+    createDomesticCupDraw(initialState, {
+      cupId: 'cup_eng_lg',
+      cupName: '英格兰联赛杯',
+      country: '英格兰',
+      round: 1,
+      teams: englandPool
+    });
+  }
+  // v3.0 REQ-C1: opening balance enters the ledger so every later movement
+  // in club funds can be traced in the finance history.
+  userClub.financeHistory.unshift({
+    id: uid('fin'),
+    date: SEASON_START_DATE,
+    season,
+    category: 'sponsor',
+    description: t('季前账面期初余额', 'Opening balance at season start'),
+    amount: userClub.balance
+  });
   triggerBoardMeeting(initialState, 'season_start');
   refreshAgentPitches(initialState);
   seedInitialScoutBriefings(initialState);
   seedInitialStaffBriefings(initialState);
+  commitRngToState(initialState);
   return initialState;
 }

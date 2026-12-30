@@ -7,6 +7,23 @@ All notable changes to **Football Manager Mobile (绿茵传奇足球经理 2027)
 
 ---
 
+## [v3.0.0] - 2026-12-30
+
+> 双端安装包：[GitHub Releases · v3.0.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0)（`FM27_V3.0.0.apk` + `FM27_V3.0.0_unsigned.ipa`）
+> Packages: [GitHub Releases · v3.0.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0) (`FM27_V3.0.0.apk` + `FM27_V3.0.0_unsigned.ipa`)
+
+### Added / 新增
+- **比赛仿真重建 / Match simulation rebuild**：20Hz 连续仿真，球员与球均为带速度、加速度与转向限制的物理实体；传球、射门、扑救、定位球、逼抢分工、高位压迫与低位防守均由空间位置与效用决策驱动，快速模拟与实况共用同一仿真并经 380 场批量校准。/ 20Hz continuous simulation with physical players/ball, spatial utility decisions for passing, shooting, goalkeeping, set pieces and pressing, calibrated over 380 simulated matches.
+- **世界记忆 / World memory**：世界事件账本记录比赛、转会、伤病、董事会与发布会事件，新闻、球迷与媒体反应会引用真实历史（连胜连败、旧将、纪录），模板去重且重要事件零冷却。/ An event ledger lets news, fans and media cite real history (streaks, former players, records) with template dedup and no blanket cooldowns.
+- **新闻文案深度 / Deeper editorial copy**：新闻按「发生了什么 → 为什么 → 意味着什么」组织，引用排名利害、战术成因与历史回响；媒体声音分化（严肃 / 小报 / 球迷 / 董事会）。/ News now explains what happened, why, and what it means, with distinct media voices.
+- **赛季纪录片 + 主帅声誉与董事会政治 / Season documentary, manager reputation & board politics**：账本事件按戏剧权重生成叙事弧章节与可分享长图；声誉标签由真实行为推导，主席 / 体育总监 / 财务三派系议程影响续约、引援与下课去向。/ Documentary arcs generated from the ledger with a shareable long image; behaviour-derived reputation labels and three board factions shaping contracts, signings and sackings.
+- **真实阵容锚定与球员定位 / Real-squad anchoring & squad status**：开档阵容确定性锚定（英超 20 队真实球员 ≥22），7 级球员定位（明星 / 重要 / 常规首发 / 轮换 / 替补 / 突破新星 / 青训）驱动出场期望与谈判。/ Deterministic real squads at save start and a 7-level squad-status system driving playing-time expectations and negotiations.
+- **完整票价财务 / Full ticketing & finance**：五档票价、上座率模型、逐场票务与餐饮零售结算、调价连锁反应，账目逐条可查。/ Five-tier pricing, attendance modelling, per-match settlement and price-change knock-on effects with a traceable ledger.
+- **横屏 / 平板高密度与表格列对齐 / Landscape & tablet density, aligned tables**：横屏左功能区右信息区、二级菜单入左栏；球员列表固定列宽表格对齐（横屏一屏 11 人、平板全队 22 人、竖屏一屏 14 人），积分榜双列完整 20 队。/ Landscape left-rail layout, fixed-column aligned player tables across phone portrait/landscape and tablet.
+- **其他 / Also**：真实 / 虚构名称与队徽显示切换、PA 显示设置开关、程序化音效（无看台声浪）、种子随机可复现、杯赛抽签真实赛历、浅色模式可读性修复。/ Real/fictional name & crest display toggle, PA visibility setting, procedural sound effects, seeded RNG, real cup-draw calendars, light-mode readability fixes.
+
+---
+
 ## [v2.5.0] - 2026-12-28
 
 > 双端安装包：[GitHub Releases · v2.5.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v2.5.0)（`FM27_V2.5.0.apk` + `FM27_V2.5.0_unsigned.ipa`，**首个含完整中英双语的正式安装包**）

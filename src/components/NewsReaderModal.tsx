@@ -4,9 +4,10 @@ import { pushBackHandler } from '../utils/nativeDisplay';
 import { assetUrl } from '../utils/assetUrl';
 import type { GameState, NewsItem, Player } from '../types/game';
 import { formatCALabel, formatChineseDate, getCADisplay, shouldHideCA } from '../engine/utils';
-import { displayClubName, displayClubString, displayPlayerName, formatDateLocalized, tL, useLang } from '../i18n';
+import { displayClubName, displayClubString, displayPlayerName, displayText, formatDateLocalized, tL, useLang } from '../i18n';
 import { ClubBadge } from './ClubBadge';
 import { MatchReportVisual } from './MatchReportVisual';
+import { buildNewsContextParagraphs } from '../engine/worldMemory';
 import { PlayerAvatar } from './PlayerAvatar';
 
 interface NewsReaderModalProps {
@@ -76,12 +77,19 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
   const relatedPlayers = (item.relatedPlayerIds ?? [])
     .map((id) => state.players[id])
     .filter(Boolean);
+  // Title + lede + body structure: subtitle is the lede; stories stored
+  // without paragraphs (direct generators, old saves) get ledger-grounded
+  // context paragraphs at read time, in the reader's language.
+  const contextParagraphs =
+    item.paragraphs && item.paragraphs.length > 0
+      ? []
+      : buildNewsContextParagraphs(state, item, lang);
 
   return (
     <div className="fixed inset-0 z-50 bg-[#0b111e] flex flex-col overflow-hidden">
       {/* Full-screen Atmospheric Banner */}
       <div className="fm-preserve-dark relative h-48 sm:h-52 w-full shrink-0 overflow-hidden bg-slate-950 border-b border-slate-800">
-        <img src={bannerImg} alt={item.title} className="w-full h-full object-cover opacity-55" />
+        <img src={bannerImg} alt={displayText(item.title)} className="w-full h-full object-cover opacity-55" />
         <div className={`absolute inset-0 bg-gradient-to-t ${bannerTint}`} />
         <button
           onClick={onClose}
@@ -93,10 +101,10 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
         <div className="absolute bottom-3 left-4 right-4 max-w-3xl mx-auto">
           <div className="text-[11px] font-bold text-emerald-400">
             {lang === 'en' ? formatDateLocalized(item.date, lang) : formatChineseDate(item.date)} ·{' '}
-            {item.subtitle ?? item.senderRole}
+            {displayText(item.subtitle ?? item.senderRole)}
           </div>
           <h3 className="text-lg sm:text-xl font-black text-white leading-snug mt-0.5">
-            {item.title}
+            {displayText(item.title)}
           </h3>
         </div>
       </div>
@@ -109,8 +117,8 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
               <User className="w-4 h-4 text-emerald-400" />
             </div>
             <div>
-              <div className="font-bold text-white">{item.senderName}</div>
-              <div className="text-[11px] text-slate-400">{item.senderRole}</div>
+              <div className="font-bold text-white">{displayText(item.senderName)}</div>
+              <div className="text-[11px] text-slate-400">{displayText(item.senderRole)}</div>
             </div>
           </div>
           {item.importance === 'breaking' && (
@@ -121,10 +129,20 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
         </div>
 
         <div className="space-y-3 text-sm text-slate-200 leading-relaxed">
-          <p className="font-semibold text-white">{item.body}</p>
+          {item.subtitle && (
+            <p className="text-[13px] font-bold text-emerald-200/90 border-l-2 border-emerald-500/60 pl-3">
+              {displayText(item.subtitle)}
+            </p>
+          )}
+          <p className="font-semibold text-white">{displayText(item.body)}</p>
           {item.paragraphs?.map((para, i) => (
             <p key={i} className="text-slate-300">
-              {para}
+              {displayText(para)}
+            </p>
+          ))}
+          {contextParagraphs.map((para, i) => (
+            <p key={`ctx-${i}`} className="text-slate-300">
+              {displayText(para)}
             </p>
           ))}
         </div>
@@ -143,8 +161,8 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                       : 'border-sky-500/35 bg-sky-500/10 text-sky-300';
               return (
                 <div key={idx} className={`rounded-xl border px-3 py-2 ${toneClass}`}>
-                  <div className="text-[10px] opacity-80">{fact.label}</div>
-                  <div className="text-xs sm:text-sm font-black mt-0.5 truncate">{fact.value}</div>
+                  <div className="text-[10px] opacity-80">{displayText(fact.label)}</div>
+                  <div className="text-xs sm:text-sm font-black mt-0.5 truncate">{displayText(fact.value)}</div>
                 </div>
               );
             })}
@@ -226,7 +244,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
         {item.quote && (
           <blockquote className="p-3.5 rounded-xl bg-emerald-500/10 border-l-4 border-emerald-400 text-xs sm:text-sm text-emerald-200 italic flex items-start gap-2">
             <Quote className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-            <span>{item.quote}</span>
+            <span>{displayText(item.quote)}</span>
           </blockquote>
         )}
 
@@ -320,7 +338,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                     }`}
                   >
                     <div className="font-bold flex items-center justify-between gap-2">
-                      <span>{opt.label}</span>
+                      <span>{displayText(opt.label)}</span>
                       <span
                         className={`text-[10px] px-1.5 py-0.5 rounded shrink-0 ${
                           opt.kind === 'delegate'
@@ -333,7 +351,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                           : tL(lang, '主教练亲理', 'Handle Personally')}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-400 mt-1">{opt.summaryHint}</div>
+                    <div className="text-[11px] text-slate-400 mt-1">{displayText(opt.summaryHint)}</div>
                   </button>
                 );
               })}
@@ -346,7 +364,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                     : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200'
                 }`}
               >
-                {item.staffAction.outcomeNote}
+                {displayText(item.staffAction.outcomeNote)}
                 {item.staffAction.needsManagerFollowUp &&
                   item.staffAction.targetPlayerId &&
                   state.players[item.staffAction.targetPlayerId] && (
@@ -388,8 +406,8 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                         : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700 text-slate-200'
                   }`}
                 >
-                  <div className="font-semibold">{ch.label}</div>
-                  <div className="text-[10px] text-emerald-400 mt-1">{ch.effectText}</div>
+                  <div className="font-semibold">{displayText(ch.label)}</div>
+                  <div className="text-[10px] text-emerald-400 mt-1">{displayText(ch.effectText)}</div>
                 </button>
               );
             })}
@@ -417,7 +435,7 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
               }}
               className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 min-w-[140px]"
             >
-              <span>{item.actionLabel ?? tL(lang, '前往对应板块处理', 'Go to Section')}</span>
+              <span>{item.actionLabel ? displayText(item.actionLabel) : tL(lang, '前往对应板块处理', 'Go to Section')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}

@@ -7,9 +7,11 @@ import {
   Megaphone,
   Pause,
   Play,
+  Rewind,
   SkipForward,
   Sliders,
-  Trophy
+  Trophy,
+  X
 } from 'lucide-react';
 import type {
   Club,
@@ -34,9 +36,19 @@ import {
 } from '../engine/matchEngine';
 import { FORMATIONS } from '../data/formations';
 import { ClubBadge } from './ClubBadge';
+import { PlayerTable } from './PlayerTable';
 import { Match3D } from './Match3D';
 import { MatchReportVisual } from './MatchReportVisual';
 import { Pitch2D } from './Pitch2D';
+import {
+  EventTimeline,
+  MatchCharts,
+  MatchScoreboard,
+  MatchStatBars,
+  ratingColorClass,
+  useMatchChartHistory
+} from './MatchHud';
+import { momentumWindowsOf } from '../engine/matchSim';
 import { captureMatchSnapshot, type MatchFrameBuffer } from '../utils/ballInterpolation';
 import {
   formatCALabel,
@@ -49,8 +61,26 @@ import {
   shouldHideCA
 } from '../engine/utils';
 import { getUserPreferences } from '../utils/userPreferences';
-import { displayClubName, displayPlayerName, formatDateLocalized, tL, useLang } from '../i18n';
+import { displayClubName, displayPlayerName, displayText, formatDateLocalized, tL, useLang } from '../i18n';
 import { displayLeague, MENTALITY_EN, POSITION_EN, ROLE_EN } from '../i18n/gameLabels';
+import { playKick, playPost, playSave, playWhistle, unlockSound } from '../utils/sound';
+import {
+  keyMatchups,
+  mediaWarmup,
+  postMatchReaction,
+  stakesBanner,
+  strictnessLabel,
+  weatherLabel
+} from '../engine/matchday';
+import {
+  buildReplayState,
+  captureReplayFrame,
+  replayAngleAt,
+  ReplayBuffer,
+  sampleReplay,
+  type Highlight
+} from '../utils/replay';
+import { kitSpecFor, resolveKitClash, type KitSpec } from '../utils/kit';
 
 interface LiveMatchModalProps {
   fixture: Fixture;
@@ -78,6 +108,9 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
   const lang = useLang();
   const caGradeEn = (ca: number) =>
     ca >= 180 ? 'World-Class' : ca >= 165 ? 'Elite' : ca >= 150 ? 'Star' : ca >= 135 ? 'Top-Flight' : ca >= 120 ? 'Squad' : ca >= 100 ? 'Backup' : 'Prospect';
+  const [dataPanelOpen, setDataPanelOpen] = useState(false);
+  // Landscape (>=700px) bottom strip under the pitch: events / stats.
+  const [stripTab, setStripTab] = useState<'events' | 'stats'>('events');
   const [match, setMatch] = useState<LiveMatchState>(() => structuredClone(initialMatch));
   const frameRef = useRef<MatchFrameBuffer>({
     prev: null,
@@ -101,6 +134,129 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
     id: string;
   } | null>(null);
 
+  // ---- REQ-G3 replay & highlights: recorded sim-state snapshots ----
+  const replayBufferRef = useRef(new ReplayBuffer(20));
+  const seenEventIdsRef = useRef<Set<string>>(new Set(initialMatch.events.map((e) => e.id)));
+  const pendingHighlightRef = useRef<{
+    kind: Highlight['kind'];
+    label: string;
+    minute: number;
+    eventT: number;
+    captureAtT: number;
+    auto: boolean;
+  } | null>(null);
+  const [highlights, setHighlights] = useState<Highlight[]>([]);
+  const [autoReplay, setAutoReplay] = useState(true);
+  const autoReplayRef = useRef(true);
+  autoReplayRef.current = autoReplay;
+  const [replay, setReplay] = useState<{
+    highlight: Highlight;
+    startedAt: number;
+    durationMs: number;
+  } | null>(null);
+  const replayRef = useRef<typeof replay>(null);
+  replayRef.current = replay;
+  const [replayMatch, setReplayMatch] = useState<LiveMatchState | null>(null);
+  const [replayProgress, setReplayProgress] = useState(0);
+  const replayFrameRef = useRef<MatchFrameBuffer>({
+    prev: null,
+    curr: structuredClone(initialMatch),
+    lastTickAt: performance.now(),
+    tickMs: 50
+  });
+  const matchRef = useRef(match);
+  matchRef.current = match;
+
+  const startReplay = (highlight: Highlight) => {
+    if (highlight.frames.length < 2) return;
+    const span = highlight.frames[highlight.frames.length - 1].t - highlight.frames[0].t;
+    // Slow motion: recorded seconds play back at ~0.38x.
+    const durationMs = Math.max(2600, (span / 0.38) * 1000);
+    setReplay({ highlight, startedAt: performance.now(), durationMs });
+    setReplayProgress(0);
+  };
+  const startReplayRef = useRef(startReplay);
+  startReplayRef.current = startReplay;
+
+  // Replay playback clock: sample recorded frames, never re-simulate.
+  useEffect(() => {
+    if (!replay) {
+      setReplayMatch(null);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      const elapsed = performance.now() - replay.startedAt;
+      const progress = Math.min(1, elapsed / replay.durationMs);
+      setReplayProgress(progress);
+      const frames = replay.highlight.frames;
+      const t = frames[0].t + progress * (frames[frames.length - 1].t - frames[0].t);
+      const frame = sampleReplay(frames, t);
+      if (frame) {
+        const state = buildReplayState(matchRef.current, frame);
+        replayFrameRef.current.prev = captureMatchSnapshot(replayFrameRef.current.curr);
+        replayFrameRef.current.curr = state;
+        replayFrameRef.current.lastTickAt = performance.now();
+        replayFrameRef.current.tickMs = 50;
+        setReplayMatch(state);
+      }
+      if (progress >= 1) setReplay(null);
+    }, 50);
+    return () => window.clearInterval(timer);
+  }, [replay]);
+
+  const manualReplay = () => {
+    const last = highlights[highlights.length - 1];
+    if (last) {
+      startReplay(last);
+      return;
+    }
+    const frames = replayBufferRef.current.lastSeconds(9);
+    if (frames.length >= 2) {
+      startReplay({
+        id: `manual-${Date.now()}`,
+        minute: matchRef.current.minute,
+        kind: 'manual',
+        label: tL(lang, '手动回放', 'Manual replay'),
+        frames
+      });
+    }
+  };
+
+  // --- Sound: whistle/kick/post/save only, no crowd (REQ-G1) ---
+  const lastFlashRef = useRef<number>(0);
+  const lastPhaseRef = useRef<string>(initialMatch.phase);
+  const lastFlightRef = useRef<string>('');
+  useEffect(() => {
+    unlockSound();
+  }, []);
+  useEffect(() => {
+    const flash = match.lastEventFlash;
+    if (flash && flash.timestamp !== lastFlashRef.current) {
+      lastFlashRef.current = flash.timestamp;
+      if (flash.type === 'save') playSave();
+      else if (flash.type === 'woodwork') playPost();
+    }
+    if (match.phase !== lastPhaseRef.current) {
+      const prevPhase = lastPhaseRef.current;
+      lastPhaseRef.current = match.phase;
+      if (match.phase === 'first_half' && prevPhase === 'pre_match') playWhistle(1);
+      if (match.phase === 'halftime') playWhistle(2);
+      if (match.phase === 'fulltime') playWhistle(3);
+      if (match.phase === 'second_half') playWhistle(1);
+    }
+    const flightKey = match.ballFlight
+      ? `${match.ballFlight.fromX},${match.ballFlight.fromY}->${match.ballFlight.toX},${match.ballFlight.toY}`
+      : '';
+    if (flightKey && flightKey !== lastFlightRef.current && match.ballFlight && match.ballFlight.progress < 0.3) {
+      lastFlightRef.current = flightKey;
+      const dist = Math.hypot(
+        match.ballFlight.toX - match.ballFlight.fromX,
+        match.ballFlight.toY - match.ballFlight.fromY
+      );
+      playKick(Math.min(1, dist / 45));
+    }
+  }, [match]);
+
   const homeClub = clubs[fixture.homeClubId];
   const awayClub = clubs[fixture.awayClubId];
   const isUserHome = userClubId === homeClub.id;
@@ -112,18 +268,14 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       return;
     }
 
-    // Crisp broadcast match pacing (~2.6x faster than previous 1100ms):
-    // 1x = 420ms/tick (~1m 53s full match)
-    // 0.5x = 750ms/tick, 2x = 210ms/tick (~56s), 4x = 95ms/tick (~25s)
-    const recentHighlight =
-      match.lastEventFlash && Date.now() - match.lastEventFlash.timestamp < 2000;
-    const baseMs = speed === 0.5 ? 750 : speed === 1 ? 420 : speed === 2 ? 210 : 95;
-    const intervalMs = recentHighlight && speed <= 2 ? Math.round(baseMs * 1.2) : baseMs;
+    // Continuous sim driver: 50 ms wall ticks advancing visual seconds
+    // (1x = real-time bodies, 90 match-minutes in ~2 minutes).
+    const intervalMs = 50;
     frameRef.current.tickMs = intervalMs;
     const timer = window.setInterval(() => {
+      if (replayRef.current) return; // live sim pauses during replay
       const prev = frameRef.current.curr;
       if (prev.phase === 'fulltime' || prev.phase === 'halftime') return;
-
       const prevMinute = prev.minute;
       const prevHomeScore = prev.homeScore;
       const prevAwayScore = prev.awayScore;
@@ -131,23 +283,100 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       const prevPhase = prev.phase;
       const prevFlashTs = prev.lastEventFlash?.timestamp;
       const prevCarrier = prev.ballCarrierId;
-
+      const prevFlight = prev.ballFlight;
       const snap = captureMatchSnapshot(prev);
       const next: LiveMatchState = {
         ...prev,
         homePlayers: prev.homePlayers.map((p) => ({ ...p })),
         awayPlayers: prev.awayPlayers.map((p) => ({ ...p })),
         events: prev.events.slice(),
-        ballFlight: prev.ballFlight ? { ...prev.ballFlight } : undefined
+        ballFlight: prev.ballFlight ? { ...prev.ballFlight } : undefined,
+        sim: prev.sim
       };
-      stepLiveMatch(next, clubs, players, fixture, userClubId, managerAttrs);
-
+      // REQ-G3: advance in <=0.05 visual-second substeps and record a
+      // snapshot after each, so replay frames are one sim tick apart
+      // at any playback speed (no teleporting bodies or ball).
+      const substeps = Math.max(1, Math.round(speed));
+      for (let s = 0; s < substeps; s++) {
+        stepLiveMatch(
+          next,
+          clubs,
+          players,
+          fixture,
+          userClubId,
+          managerAttrs,
+          (0.05 * speed) / substeps
+        );
+        replayBufferRef.current.push(
+          captureReplayFrame(next, next.sim?.time ?? 0)
+        );
+        if (next.phase === 'halftime' || next.phase === 'fulltime') break;
+      }
       frameRef.current.prev = snap;
       frameRef.current.curr = next;
       frameRef.current.lastTickAt = performance.now();
       frameRef.current.tickMs = intervalMs;
-
-      // Only trigger React re-render when visible HUD state meaningfully changes!
+      const simT = next.sim?.time ?? 0;
+      for (const evt of next.events) {
+        if (seenEventIdsRef.current.has(evt.id)) continue;
+        seenEventIdsRef.current.add(evt.id);
+        const isPenaltyAward =
+          evt.type === 'tackle' && /点球|Penalty!/.test(evt.text);
+        const kind: Highlight['kind'] | null =
+          evt.type === 'goal' || evt.type === 'penalty_scored'
+            ? 'goal'
+            : isPenaltyAward || evt.type === 'penalty_missed'
+              ? 'penalty'
+              : evt.type === 'red'
+                ? 'red'
+                : evt.type === 'offside'
+                  ? 'var'
+                  : evt.type === 'woodwork'
+                    ? 'woodwork'
+                    : evt.type === 'shot_saved'
+                      ? 'save'
+                      : null;
+        if (kind && !pendingHighlightRef.current) {
+          pendingHighlightRef.current = {
+            kind,
+            label: evt.text.replace(/^[⚽🚑🔥🏆⭐⚠️📰📺🎙️📊⏱️\s]+/u, '').slice(0, 64),
+            minute: evt.minute,
+            eventT: simT,
+            captureAtT: simT + 1.5,
+            // Goals and controversial calls auto-replay; the rest join
+            // the highlights list for manual playback.
+            auto: kind === 'goal' || kind === 'penalty' || kind === 'red' || kind === 'var'
+          };
+        }
+      }
+      const pending = pendingHighlightRef.current;
+      if (pending && simT >= pending.captureAtT) {
+        pendingHighlightRef.current = null;
+        const frames = replayBufferRef.current.slice(
+          pending.eventT - 8.5,
+          pending.captureAtT
+        );
+        if (frames.length >= 2) {
+          const highlight: Highlight = {
+            id: `hl-${pending.minute}-${pending.kind}-${Math.round(pending.eventT * 10)}`,
+            minute: pending.minute,
+            kind: pending.kind,
+            label: pending.label,
+            frames
+          };
+          setHighlights((prevHl) =>
+            prevHl.some((h) => h.id === highlight.id) ? prevHl : [...prevHl, highlight]
+          );
+          if (
+            pending.auto &&
+            autoReplayRef.current &&
+            !replayRef.current &&
+            next.phase !== 'fulltime'
+          ) {
+            startReplayRef.current(highlight);
+          }
+        }
+      }
       if (
         next.minute !== prevMinute ||
         next.homeScore !== prevHomeScore ||
@@ -155,7 +384,8 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
         next.events.length !== prevEventsLen ||
         next.phase !== prevPhase ||
         next.lastEventFlash?.timestamp !== prevFlashTs ||
-        next.ballCarrierId !== prevCarrier
+        next.ballCarrierId !== prevCarrier ||
+        Boolean(next.ballFlight) !== Boolean(prevFlight)
       ) {
         setMatch(next);
       }
@@ -226,7 +456,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
     setMatch((prev) => {
       const next = structuredClone(prev);
       syncPreMatchLineup(next, clubs, players);
-      kickoffPreMatch(next, clubs);
+      kickoffPreMatch(next, clubs, players);
       return next;
     });
     setSpeed(1);
@@ -235,7 +465,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
   const handleResumeSecondHalf = () => {
     setMatch((prev) => {
       const next = structuredClone(prev);
-      resumeSecondHalf(next, clubs);
+      resumeSecondHalf(next, clubs, players);
       return next;
     });
     if (speed === 0) setSpeed(1);
@@ -246,7 +476,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       const next = structuredClone(prev);
       if (next.phase === 'pre_match') {
         syncPreMatchLineup(next, clubs, players);
-        kickoffPreMatch(next, clubs);
+        kickoffPreMatch(next, clubs, players);
       }
       return quickSimulateMatch(fixture, clubs, players, next);
     });
@@ -401,20 +631,183 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 ? `90+${match.minute - 90}'`
                 : `${match.minute}'`;
 
-  const momentumPct = Math.max(5, Math.min(95, 50 + (match.momentum ?? 0) * 0.45));
-  const homeShort = displayClubName(homeClub, true, lang);
-  const awayShort = displayClubName(awayClub, true, lang);
+  const chartSamples = useMatchChartHistory(match);
+
+  // REQ-G2/G4 staged-moment banner text (fresh cues only).
+  const cue = match.matchCue;
+  const cueFresh = cue && Date.now() - cue.startedAt < 4500;
+  const cueName = (id?: string) =>
+    id && players[id] ? displayPlayerName(players[id], lang) : '';
+  const cueBanner = !cueFresh
+    ? null
+    : cue.kind === 'sub'
+      ? tL(
+          lang,
+          `⇄ 边线交接：${cueName(cue.inPlayerId)} 登场，换下 ${cueName(cue.outPlayerId)}`,
+          `⇄ Touchline handover: ${cueName(cue.inPlayerId)} on for ${cueName(cue.outPlayerId)}`
+        )
+      : cue.kind === 'injury'
+        ? tL(
+            lang,
+            `🚑 ${cueName(cue.playerId)} 倒地，队医进场治疗`,
+            `🚑 ${cueName(cue.playerId)} is down — physios on`
+          )
+        : cue.kind === 'dispute'
+          ? tL(lang, '🗣️ 球员围住裁判讨说法', '🗣️ Players surround the referee')
+          : cue.kind === 'celebrate'
+            ? tL(
+                lang,
+                `🎉 ${cueName(cue.playerId)} 的标志性庆祝`,
+                `🎉 ${cueName(cue.playerId)}'s trademark celebration`
+              )
+            : null;
+
+  // REQ-G2 pre-match briefing derived from the real fixture/lineups.
+  const matchday = match.matchday;
+  const briefing =
+    match.phase === 'pre_match' && matchday
+      ? {
+          banner: stakesBanner(matchday, homeClub, awayClub),
+          matchups: keyMatchups(match, players),
+          media: mediaWarmup(matchday, homeClub, awayClub, match, players)
+        }
+      : null;
+  const homeKit = kitSpecFor(homeClub);
+  const awayKit = resolveKitClash(homeKit, kitSpecFor(awayClub));
+  const kitSwatchStyle = (kit: KitSpec): React.CSSProperties => {
+    switch (kit.pattern) {
+      case 'stripes':
+        return {
+          background: `repeating-linear-gradient(90deg, ${kit.body} 0 7px, ${kit.accent} 7px 14px)`
+        };
+      case 'hoops':
+        return {
+          background: `repeating-linear-gradient(0deg, ${kit.body} 0 7px, ${kit.accent} 7px 14px)`
+        };
+      case 'halves':
+        return { background: `linear-gradient(90deg, ${kit.body} 50%, ${kit.accent} 50%)` };
+      case 'sash':
+        return {
+          background: `linear-gradient(115deg, ${kit.body} 42%, ${kit.accent} 42%, ${kit.accent} 58%, ${kit.body} 58%)`
+        };
+      case 'band':
+        return {
+          background: `linear-gradient(90deg, ${kit.body} 38%, ${kit.accent} 38%, ${kit.accent} 62%, ${kit.body} 62%)`
+        };
+      case 'sleeves':
+        return {
+          background: `linear-gradient(90deg, ${kit.accent} 18%, ${kit.body} 18%, ${kit.body} 82%, ${kit.accent} 82%)`
+        };
+      default:
+        return { background: kit.body };
+    }
+  };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#090e1a] flex flex-col overflow-hidden">
-      <div className="bg-slate-950/95 border-b border-slate-800 px-3 pb-2.5 safe-modal-top">
+    <div className="fm-lm fixed inset-0 z-50 bg-[#090e1a] flex flex-col overflow-hidden">
+      {/* Landscape two-column layout (orientation:landscape + min-width:700px):
+          left ~320px function rail (scoreboard, momentum/xG, 2D/3D switch,
+          speed/pause, subs/tactics tabs, replay), right pitch maximised with
+          an events/stats strip underneath. Portrait rules are untouched:
+          every rule below lives inside the landscape media query, and the
+          fm-lm-* classes are inert hooks outside it. Camera buttons live
+          inside Match3D (overlay on the pitch); they get 44px targets here. */}
+      <style>{`
+        .fm-lm-strip { display: none; }
+        @media (orientation: landscape) and (min-width: 700px) {
+          .fm-lm {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            grid-template-rows: auto minmax(0, 1fr);
+            grid-template-areas: "head pitch" "side pitch";
+            height: 100dvh;
+          }
+          .fm-lm .fm-lm-head {
+            grid-area: head;
+            min-width: 0;
+            border-bottom: 1px solid rgb(30 41 59);
+            border-right: 1px solid rgb(30 41 59);
+          }
+          .fm-lm .fm-lm-head > div { max-width: none; }
+          /* Momentum/xG charts move into the left rail (were landscape:hidden). */
+          .fm-lm .fm-lm-charts { display: block; }
+          .fm-lm .fm-lm-body { display: contents; }
+          .fm-lm .fm-lm-side {
+            grid-area: side;
+            width: auto;
+            max-width: none;
+            min-height: 0;
+            height: auto;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 12px;
+            border-right: 1px solid rgb(30 41 59);
+          }
+          .fm-lm .fm-lm-pitch {
+            grid-area: pitch;
+            width: auto;
+            max-width: none;
+            min-width: 0;
+            min-height: 0;
+            height: 100%;
+            margin: 0;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          }
+          /* 3D/2D surface takes every pixel the strip does not. */
+          .fm-lm .fm-lm-pitch > :first-child {
+            flex: 1 1 auto;
+            min-height: 0;
+            height: auto;
+          }
+          .fm-lm .fm-lm-pitch > :first-child > * { min-height: 0; }
+          .fm-lm .fm-lm-strip {
+            display: flex;
+            flex: none;
+            align-items: stretch;
+            gap: 8px;
+            min-height: 56px;
+            max-height: 76px;
+          }
+          /* Narrow rail: stack grids that assume a wide column. */
+          .fm-lm .fm-lm-brief-xi,
+          .fm-lm .fm-lm-player-grid,
+          .fm-lm .fm-lm-talk-grid,
+          .fm-lm .fm-lm-tactics-grid { grid-template-columns: minmax(0, 1fr); }
+          .fm-lm .fm-lm-formation { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+          .fm-lm .fm-lm-commentary { max-height: none; overflow: visible; }
+          .fm-lm .fm-lm-replay { flex-wrap: wrap; }
+          .fm-lm .fm-hud-charts svg { height: 48px; }
+          /* Touch targets >= 44px across the whole match page. */
+          .fm-lm button { min-height: 44px; }
+          .fm-lm .fm-lm-viewswitch button,
+          .fm-lm .fm-lm-controls button,
+          .fm-lm .fm-hud-chart-tab,
+          .fm-lm .fm-hud-chart-collapse,
+          .fm-lm .fm-lm-pitch button { min-width: 44px; }
+          .fm-lm .fm-lm-replay label { min-height: 44px; }
+          .fm-lm .fm-lm-replay input[type="checkbox"] { width: 20px; height: 20px; flex: none; }
+          .fm-lm .fm-lm-data summary {
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+          }
+          html[data-theme="light"] .fm-lm .fm-lm-head,
+          html[data-theme="light"] .fm-lm .fm-lm-side { border-right-color: #e2e8f0; }
+          html[data-theme="light"] .fm-lm .fm-lm-head { border-bottom-color: #e2e8f0; }
+        }
+      `}</style>
+
+      <div className="fm-lm-head bg-slate-950/95 border-b border-slate-800 px-3 pb-2.5 safe-modal-top">
         <div className="max-w-2xl mx-auto flex items-center justify-between text-[11px] mb-1.5">
           <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
             <Trophy className="w-3.5 h-3.5" />
             {displayLeague({ id: fixture.competitionId, name: match.competitionName }, lang)} ·{' '}
             {lang === 'en' ? formatDateLocalized(fixture.date, lang) : formatChineseDate(fixture.date)}
           </span>
-          <div className="flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
+          <div className="fm-lm-viewswitch flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800">
             <button
               onClick={() => setViewMode('3d')}
               className={`px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 ${
@@ -434,71 +827,319 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
           </div>
         </div>
 
-        <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <ClubBadge club={homeClub} size="sm" />
-            <span className="font-bold text-sm text-white truncate">{homeShort}</span>
-          </div>
-
-          <div className="flex flex-col items-center shrink-0 px-3">
-            <div className="text-2xl font-black tracking-wider text-white bg-slate-900 px-3.5 py-0.5 rounded-xl border border-slate-700/80">
-              {match.homeScore} <span className="text-slate-500">:</span> {match.awayScore}
-            </div>
-            <span className="text-[11px] font-bold text-amber-400 mt-0.5">
-              {phaseText}
-              {match.penaltiesResult
-                ? tL(
-                    lang,
-                    ` (点球 ${match.penaltiesResult.home}-${match.penaltiesResult.away})`,
-                    ` (Pens ${match.penaltiesResult.home}-${match.penaltiesResult.away})`
-                  )
-                : ''}
-            </span>
-          </div>
-
-          <div className="flex items-center justify-end gap-2 min-w-0 flex-1">
-            <span className="font-bold text-sm text-white truncate text-right">
-              {awayShort}
-            </span>
-            <ClubBadge club={awayClub} size="sm" />
-          </div>
+        <div className="max-w-2xl mx-auto">
+          <MatchScoreboard
+            match={match}
+            homeClub={homeClub}
+            awayClub={awayClub}
+            phaseText={phaseText}
+            homeBadge={<ClubBadge club={homeClub} size="sm" />}
+            awayBadge={<ClubBadge club={awayClub} size="sm" />}
+          />
         </div>
-        {/* Real-time Match Momentum HUD */}
-        <div className="max-w-2xl mx-auto mt-1.5 flex items-center gap-2 text-[9.5px] text-slate-400">
-          <span className="shrink-0">{tL(lang, '势能', 'Momentum')}</span>
-          <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden flex">
-            <div
-              className="h-full transition-all duration-300"
-              style={{
-                width: `${momentumPct}%`,
-                backgroundColor: homeClub.primaryColor || '#10b981'
-              }}
-            />
-            <div
-              className="h-full flex-1 transition-all duration-300"
-              style={{
-                backgroundColor: awayClub.primaryColor || '#0ea5e9'
-              }}
-            />
-          </div>
-          <span className="shrink-0 font-bold text-slate-300">
-            {Math.abs(match.momentum ?? 0) < 8
-              ? tL(lang, '均势', 'Even')
-              : (match.momentum ?? 0) > 0
-                ? tL(lang, `${homeShort}占优`, `${homeShort} on top`)
-                : tL(lang, `${awayShort}占优`, `${awayShort} on top`)}
-          </span>
+        <div className="fm-lm-charts max-w-2xl mx-auto mt-1.5 landscape:hidden">
+          <MatchCharts match={match} samples={chartSamples} homeClub={homeClub} awayClub={awayClub} windows={match.sim ? momentumWindowsOf(match.sim) : undefined} />
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-3 max-w-2xl w-full mx-auto space-y-3">
-        {viewMode === '3d' ? (
-          <Match3D match={match} homeClub={homeClub} awayClub={awayClub} speed={speed} frameRef={frameRef} />
-        ) : (
-          <Pitch2D match={match} homeClub={homeClub} awayClub={awayClub} speed={speed} frameRef={frameRef} />
+      {/* REQ-E5 landscape: pitch takes the full height, controls dock
+          into a side rail. Portrait keeps the single scrolling column. */}
+      <div className="fm-lm-body flex-1 min-h-0 overflow-y-auto landscape:overflow-hidden landscape:flex">
+        <div className="fm-lm-pitch relative px-3 pt-3 max-w-2xl w-full mx-auto landscape:max-w-none landscape:flex-1 landscape:min-w-0 landscape:py-3 landscape:h-full">
+          {viewMode === '3d' ? (
+            <Match3D
+              match={replayMatch ?? match}
+              homeClub={homeClub}
+              awayClub={awayClub}
+              speed={replay ? 0.4 : speed}
+              frameRef={replay ? replayFrameRef : frameRef}
+              forcedCameraMode={replay ? replayAngleAt(replayProgress) : null}
+            />
+          ) : (
+            <Pitch2D
+              match={replayMatch ?? match}
+              homeClub={homeClub}
+              awayClub={awayClub}
+              speed={replay ? 0.4 : speed}
+              frameRef={replay ? replayFrameRef : frameRef}
+            />
+          )}
+          {/* REQ-G3 replay banner + skip */}
+          {replay && (
+            <div className="absolute top-5 left-5 right-5 flex items-center justify-between gap-2 pointer-events-none">
+              <span className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black tracking-wide shadow-lg">
+                ▶ {tL(lang, '回放', 'REPLAY')} · {replay.highlight.minute}&apos;{' '}
+                {viewMode === '3d'
+                  ? replayAngleAt(replayProgress) === 'broadcast'
+                    ? tL(lang, '转播机位', 'TV angle')
+                    : replayAngleAt(replayProgress) === 'goal'
+                      ? tL(lang, '球门机位', 'Goal angle')
+                      : tL(lang, '边线机位', 'Sideline angle')
+                  : tL(lang, '慢动作', 'Slow motion')}
+              </span>
+              <button
+                onClick={() => setReplay(null)}
+                className="pointer-events-auto px-2.5 py-1 rounded-lg bg-slate-950/85 border border-white/25 text-white text-[11px] font-bold flex items-center gap-1"
+              >
+                <X className="w-3 h-3" /> {tL(lang, '跳过回放', 'Skip replay')}
+              </button>
+            </div>
+          )}
+          {/* REQ-G2/G4 staged-moment banner (sub handover, physios...) */}
+          {!replay && cueBanner && (
+            <div className="absolute bottom-12 inset-x-0 flex justify-center pointer-events-none px-4">
+              <span className="px-3.5 py-1.5 rounded-full bg-slate-950/85 border border-amber-400/50 text-amber-200 text-[11px] font-bold shadow-xl text-center">
+                {cueBanner}
+              </span>
+            </div>
+          )}
+
+          {/* Landscape-only strip: latest events / key stats, switchable.
+              Hidden in portrait and narrow landscape (see fm-lm <style>). */}
+          <div className="fm-lm-strip bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <div className="flex flex-none gap-1" role="tablist" aria-label={tL(lang, '事件 / 统计', 'Events / Stats')}>
+              {(
+                [
+                  ['events', tL(lang, '事件流', 'Events')],
+                  ['stats', tL(lang, '统计', 'Stats')]
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  role="tab"
+                  aria-selected={stripTab === key}
+                  onClick={() => setStripTab(key)}
+                  className={`px-3 rounded-lg text-xs font-bold ${
+                    stripTab === key ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {stripTab === 'events' ? (
+              <div className="flex-1 min-w-0 overflow-y-auto text-[11px] leading-snug text-slate-300">
+                {match.events.length === 0 ? (
+                  <span className="text-slate-400">{tL(lang, '暂无事件', 'No events yet')}</span>
+                ) : (
+                  match.events.slice(-2).map((evt) => (
+                    <div key={evt.id} className="truncate">
+                      <span className="font-mono font-black text-slate-400">{evt.minute}&apos;</span>{' '}
+                      {displayText(evt.text)}
+                    </div>
+                  ))
+                )}
+              </div>
+            ) : (
+              <div className="flex-1 min-w-0 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[11px] text-slate-300">
+                <span>
+                  {tL(lang, '控球', 'Possession')}{' '}
+                  <b className="text-white">
+                    {Math.round((match.homePossessionTicks / Math.max(1, match.homePossessionTicks + match.awayPossessionTicks)) * 100)}%-
+                    {Math.round((match.awayPossessionTicks / Math.max(1, match.homePossessionTicks + match.awayPossessionTicks)) * 100)}%
+                  </b>
+                </span>
+                <span>{tL(lang, '射门', 'Shots')} <b className="text-white">{match.homeShots}-{match.awayShots}</b></span>
+                <span>{tL(lang, '射正', 'On target')} <b className="text-white">{match.homeShotsOnTarget}-{match.awayShotsOnTarget}</b></span>
+                <span>xG <b className="text-white">{match.homeXG.toFixed(2)}-{match.awayXG.toFixed(2)}</b></span>
+                <span>{tL(lang, '角球', 'Corners')} <b className="text-white">{match.homeCorners}-{match.awayCorners}</b></span>
+                <span>{tL(lang, '犯规', 'Fouls')} <b className="text-white">{match.homeFouls}-{match.awayFouls}</b></span>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="fm-lm-side px-3 py-3 max-w-2xl w-full mx-auto space-y-3 landscape:w-[384px] landscape:flex-none landscape:max-w-[384px] landscape:overflow-y-auto landscape:h-full">
+
+        {/* REQ-G2 matchday ceremony: stakes banner, officials, weather,
+            announced lineups, key duels, media build-up. */}
+        {briefing && matchday && (
+          <div
+            className={`rounded-xl border p-3 space-y-2.5 ${
+              matchday.stakesLevel >= 3
+                ? 'bg-gradient-to-br from-rose-950/90 via-slate-900 to-amber-950/80 border-rose-500/50'
+                : matchday.stakesLevel === 2
+                  ? 'bg-gradient-to-br from-amber-950/80 via-slate-900 to-slate-900 border-amber-500/40'
+                  : 'bg-slate-900/90 border-slate-800'
+            }`}
+          >
+            <div>
+              <div
+                className={`font-black ${
+                  matchday.stakesLevel >= 2 ? 'text-lg text-amber-200' : 'text-sm text-slate-100'
+                }`}
+              >
+                {briefing.banner.title}
+              </div>
+              <div className="text-[11px] text-slate-300 mt-0.5">{briefing.banner.subtitle}</div>
+            </div>
+            <div className="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+              <span className="px-2 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200">
+                🧑‍⚖️ {tL(lang, '主裁判', 'Referee')}: {matchday.refereeName} ·{' '}
+                {strictnessLabel(matchday.refereeStrictness)}
+              </span>
+              <span className="px-2 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200">
+                🌦️ {weatherLabel(matchday.weatherKind)} · {matchday.weatherTempC}°C ·{' '}
+                {tL(lang, '风速', 'Wind')} {matchday.windKph}km/h
+              </span>
+              <span className="px-2 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200">
+                🏟️ {match.stadiumName}
+              </span>
+            </div>
+            {/* Kits + announced XIs */}
+            <div className="fm-lm-brief-xi grid grid-cols-2 gap-2">
+              {(
+                [
+                  [homeClub, homeKit, match.homePlayers],
+                  [awayClub, awayKit, match.awayPlayers]
+                ] as const
+              ).map(([club, kit, xi]) => (
+                <div key={club.id} className="bg-slate-950/60 rounded-lg border border-slate-800 p-2">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span
+                      className="w-6 h-7 rounded-t-md rounded-b-sm border border-white/30 shrink-0"
+                      style={kitSwatchStyle(kit)}
+                      aria-label={tL(lang, '球衣', 'Kit')}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-black text-white truncate">
+                        {displayClubName(club, true, lang)}
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        {club.tactics.formation} · {tL(lang, '首发公布', 'Starting XI')}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-0.5">
+                    {xi.map((mp) => (
+                      <div key={mp.playerId} className="flex items-center gap-1.5 text-[10px] text-slate-300">
+                        <span className="w-5 text-right font-mono text-slate-500">{mp.number}</span>
+                        <span
+                          className={`px-1 rounded border text-[9px] whitespace-nowrap shrink-0 ${positionColor(mp.position)}`}
+                        >
+                          {lang === 'en' ? POSITION_EN[mp.position] : positionLabel(mp.position)}
+                        </span>
+                        <span className="truncate">
+                          {players[mp.playerId]
+                            ? displayPlayerName(players[mp.playerId], lang)
+                            : displayPlayerName({ name: mp.name }, lang)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            {briefing.matchups.length > 0 && (
+              <div className="space-y-1">
+                <div className="text-[11px] font-black text-slate-200">
+                  ⚔️ {tL(lang, '关键对位', 'Key Matchups')}
+                </div>
+                {briefing.matchups.map((m) => (
+                  <div key={m.label} className="text-[11px] text-slate-300 flex gap-1.5">
+                    <span className="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-200 font-bold shrink-0">
+                      {m.label}
+                    </span>
+                    <span>{m.note}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="space-y-1 border-t border-slate-800 pt-2">
+              {briefing.media.map((line) => (
+                <div key={line} className="text-[11px] text-slate-400 leading-relaxed">
+                  {line}
+                </div>
+              ))}
+            </div>
+          </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+        {/* REQ-G3 replay controls + highlights list (no video export) */}
+        {match.phase !== 'pre_match' && (
+          <div className="fm-lm-replay flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
+            <button
+              onClick={manualReplay}
+              disabled={Boolean(replay)}
+              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5"
+            >
+              <Rewind className="w-3.5 h-3.5" />
+              {highlights.length
+                ? tL(lang, '回放上一集锦', 'Replay last highlight')
+                : tL(lang, '回放最近9秒', 'Replay last 9s')}
+            </button>
+            <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={autoReplay}
+                onChange={(e) => setAutoReplay(e.target.checked)}
+                className="accent-rose-500"
+              />
+              {tL(lang, '进球/争议自动回放', 'Auto-replay goals & controversy')}
+            </label>
+            <span className="ml-auto text-[10px] text-slate-500">
+              {tL(lang, `集锦 ${highlights.length}`, `${highlights.length} highlights`)}
+            </span>
+          </div>
+        )}
+        {highlights.length > 0 && (
+          <div className="bg-slate-900/75 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+            <div className="text-[11px] font-black text-slate-200">
+              🎞️ {tL(lang, '本场集锦（点击回放）', 'Match Highlights (tap to replay)')}
+            </div>
+            {highlights.map((h) => (
+              <button
+                key={h.id}
+                onClick={() => startReplay(h)}
+                disabled={Boolean(replay)}
+                className="w-full flex items-center gap-2 text-left px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-rose-500/20 border border-slate-700/70 disabled:opacity-50 transition"
+              >
+                <span className="font-mono font-black text-[10px] px-1.5 py-0.5 rounded bg-rose-600 text-white shrink-0">
+                  {h.minute}&apos;
+                </span>
+                <span className="text-[11px] text-slate-200 truncate flex-1">{displayText(h.label)}</span>
+                <Play className="w-3.5 h-3.5 text-rose-300 shrink-0" />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* REQ-G2 post-match reaction, upgraded with the stakes */}
+        {match.phase === 'fulltime' && matchday && (
+          <div
+            className={`rounded-xl border p-3 space-y-1.5 ${
+              matchday.stakesLevel >= 2
+                ? 'bg-gradient-to-br from-amber-950/80 via-slate-900 to-rose-950/70 border-amber-500/40'
+                : 'bg-slate-900/90 border-slate-800'
+            }`}
+          >
+            <div className="text-[11px] font-black text-slate-200">
+              📰 {tL(lang, '赛后反应', 'Post-Match Reaction')}
+            </div>
+            {postMatchReaction(matchday, homeClub, awayClub, match.homeScore, match.awayScore).map(
+              (line) => (
+                <div key={line} className="text-[11px] text-slate-300 leading-relaxed">
+                  {line}
+                </div>
+              )
+            )}
+          </div>
+        )}
+
+        <details
+          className="fm-lm-data group"
+          open={dataPanelOpen || match.phase === 'halftime' || match.phase === 'fulltime'}
+          onToggle={(e) => setDataPanelOpen((e.target as HTMLDetailsElement).open)}
+        >
+          <summary className="cursor-pointer text-[11px] font-bold text-slate-400 py-0.5 select-none">
+            {tL(lang, '数据面板（控球 / 射门 / xG / 关键事件）', 'Data Panel (Possession / Shots / xG / Events)')}
+          </summary>
+          <div className="space-y-2 mt-1.5">
+            <MatchStatBars match={match} homeClub={homeClub} awayClub={awayClub} />
+            <EventTimeline match={match} />
+          </div>
+        </details>
+
+        <div className="fm-lm-controls flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
           {match.phase === 'pre_match' ? (
             <button
               onClick={handleKickoff}
@@ -589,7 +1230,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 );
               })()
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <div className="fm-lm-talk-grid grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                 {LOCKER_ROOM_SHOUTS.map((s) => (
                   <button
                     key={s.id}
@@ -605,7 +1246,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+        <div className="fm-lm-tabs grid grid-cols-4 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
           {(
             [
               ['commentary', tL(lang, '实况解说', 'Commentary')],
@@ -629,7 +1270,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
         </div>
 
         {activeTab === 'commentary' && (
-          <div className="bg-slate-900/75 border border-slate-800 rounded-xl p-2.5 space-y-2 max-h-60 overflow-y-auto">
+          <div className="fm-lm-commentary bg-slate-900/75 border border-slate-800 rounded-xl p-2.5 space-y-2 max-h-60 overflow-y-auto">
             {match.events.map((evt) => {
               const isGoal = evt.type === 'goal' || evt.type === 'penalty_scored';
               const isCard = evt.type === 'yellow' || evt.type === 'red';
@@ -677,7 +1318,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                         {badge.label}
                       </span>
                     )}
-                    <span>{evt.text}</span>
+                    <span>{displayText(evt.text)}</span>
                   </div>
                 </div>
               );
@@ -721,163 +1362,83 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
               <div className="text-[11px] font-bold text-slate-400">
                 {tL(lang, '场上阵容（点击可选中/互换/换下）', 'On Pitch (Tap to select / swap / sub off)')}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <PlayerTable
+                className="fm-ptable-match"
+                columns={[
+                  { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
+                  { key: 'number', label: tL(lang, '号码', 'No.'), align: 'right' },
+                  { key: 'name', label: tL(lang, '姓名', 'Name') },
+                  { key: 'goals', label: tL(lang, '进球', 'Goals'), align: 'right' },
+                  { key: 'fitness', label: tL(lang, '体力', 'Stamina'), align: 'right' },
+                  { key: 'rating', label: tL(lang, '评分', 'Rating'), align: 'right' }
+                ]}
+              >
                 {userPitchPlayers.map((mp) => {
                   const selected = selectedSwap?.group === 'pitch' && selectedSwap.id === mp.playerId;
-                  const canSwapTarget =
-                    selectedSwap !== null &&
-                    !selected &&
-                    !mp.redCard &&
-                    match.phase !== 'fulltime' &&
-                    (selectedSwap.group === 'pitch' || match.phase === 'pre_match' || userSubsUsed < 5);
+                  const canSwapTarget = selectedSwap !== null && !selected && !mp.redCard && match.phase !== 'fulltime' && (selectedSwap.group === 'pitch' || match.phase === 'pre_match' || userSubsUsed < 5);
                   const livePlayerObj = players[mp.playerId];
+                  const disabled = mp.redCard || match.phase === 'fulltime';
                   return (
-                    <button
+                    <tr
                       key={mp.playerId}
-                      disabled={mp.redCard || match.phase === 'fulltime'}
-                      onClick={() => handlePitchPlayerClick(mp.playerId)}
-                      className={`flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs text-left transition ${
-                        selected
-                          ? 'bg-amber-500/25 border-amber-400 text-white ring-1 ring-amber-400/50'
-                          : canSwapTarget
-                            ? 'bg-emerald-500/15 border-emerald-500/45 text-white hover:bg-emerald-500/25'
-                            : 'bg-slate-800/70 border-slate-700/70 text-slate-200 hover:bg-slate-800'
-                      }`}
+                      onClick={() => !disabled && handlePitchPlayerClick(mp.playerId)}
+                      className={`fm-pt-row${selected ? ' fm-pt-selected' : canSwapTarget ? ' fm-pt-ready' : ''}${disabled ? ' fm-pt-disabled' : ''}`}
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${positionColor(
-                            mp.position
-                          )}`}
-                        >
-                          {lang === 'en'
-                            ? mp.detailedRole
-                              ? ROLE_EN[mp.detailedRole]
-                              : POSITION_EN[mp.position]
-                            : mp.detailedRole
-                              ? getDetailedRoleLabel(mp.detailedRole)
-                              : positionLabel(mp.position)}
+                      <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] px-1 rounded border ${positionColor(mp.position)}`}>{lang === 'en' ? (mp.detailedRole ? ROLE_EN[mp.detailedRole] : POSITION_EN[mp.position]) : mp.detailedRole ? getDetailedRoleLabel(mp.detailedRole) : positionLabel(mp.position)}</span></td>
+                      <td className="fm-col-number fm-num">#{mp.number}</td>
+                      <td className="fm-col-name fm-pt-name" title={livePlayerObj ? displayPlayerName(livePlayerObj, lang) : displayPlayerName({ name: mp.name }, lang)}>
+                        <span className="fm-pt-name-inner">
+                          <span className="fm-pt-name-text">{livePlayerObj ? displayPlayerName(livePlayerObj, lang) : displayPlayerName({ name: mp.name }, lang)}</span>
+                          {livePlayerObj && getDetailedRoleFit(livePlayerObj, mp.detailedRole) < 0.85 && <span className="fm-pt-flag text-rose-400">{tL(lang, '错位', 'OOP')}</span>}
+                          {livePlayerObj && <span className={`fm-pt-flag ${getConditionArrowMeta(livePlayerObj.conditionArrow).colorClass}`}>{getConditionArrowMeta(livePlayerObj.conditionArrow).symbol}</span>}
+                          {mp.redCard && <span className="fm-pt-flag text-rose-400">{tL(lang, '红牌', 'Red')}</span>}
                         </span>
-                        <span className="truncate font-medium">
-                          #{mp.number} {livePlayerObj ? displayPlayerName(livePlayerObj, lang) : displayPlayerName({ name: mp.name }, lang)}
-                        </span>
-                        {livePlayerObj && getDetailedRoleFit(livePlayerObj, mp.detailedRole) < 0.85 && (
-                          <span className="text-[9px] text-rose-400 font-bold">{tL(lang, '错位', 'OOP')}</span>
-                        )}
-                        {livePlayerObj && (
-                          <span className={`text-[10px] font-black ${getConditionArrowMeta(livePlayerObj.conditionArrow).colorClass}`}>
-                            {getConditionArrowMeta(livePlayerObj.conditionArrow).symbol}
-                          </span>
-                        )}
-                        {mp.goals > 0 && <span className="text-emerald-400">⚽{mp.goals}</span>}
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span
-                          className={`text-[11px] font-semibold ${
-                            mp.stamina < 55
-                              ? 'text-rose-400'
-                              : mp.stamina < 75
-                                ? 'text-amber-400'
-                                : 'text-emerald-400'
-                          }`}
-                        >
-                          {Math.round(mp.stamina)}%
-                        </span>
-                        <span className="px-1.5 py-0.5 rounded bg-slate-900 text-sky-300 font-bold">
-                          {mp.rating.toFixed(1)}
-                        </span>
-                      </div>
-                    </button>
+                      </td>
+                      <td className="fm-col-goals fm-num text-emerald-400">{mp.goals > 0 ? `⚽${mp.goals}` : '-'}</td>
+                      <td className={`fm-col-fitness fm-num font-semibold ${mp.stamina < 55 ? 'text-rose-400' : mp.stamina < 75 ? 'text-amber-400' : 'text-emerald-400'}`}>{Math.round(mp.stamina)}%</td>
+                      <td className="fm-col-rating fm-pt-badge"><span className={`px-1 rounded font-black ${ratingColorClass(mp.rating)}`}>{mp.rating.toFixed(1)}</span></td>
+                    </tr>
                   );
                 })}
-              </div>
+              </PlayerTable>
             </div>
 
             <div className="space-y-1.5">
               <div className="text-[11px] font-bold text-slate-400">
                 {tL(lang, '替补席（点击可直接选中或替换场上首发）', 'Bench (Tap to select or sub on)')}
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <PlayerTable
+                className="fm-ptable-match"
+                columns={[
+                  { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
+                  { key: 'name', label: tL(lang, '姓名', 'Name') },
+                  { key: 'fitness', label: tL(lang, '体能', 'Fitness'), align: 'right' },
+                  { key: 'ca', label: 'CA', align: 'right' }
+                ]}
+              >
                 {userBenchIds.map((bid) => {
                   const p = players[bid];
                   if (!p) return null;
                   const isBenchSelected = selectedSwap?.group === 'bench' && selectedSwap.id === bid;
-                  const isSwapReady =
-                    selectedSwap?.group === 'pitch' ||
-                    (match.phase === 'pre_match' && selectedSwap?.group === 'reserve');
+                  const isSwapReady = selectedSwap?.group === 'pitch' || (match.phase === 'pre_match' && selectedSwap?.group === 'reserve');
                   const disabledSub = match.phase === 'fulltime' || (match.phase !== 'pre_match' && userSubsUsed >= 5);
                   const cond = getConditionArrowMeta(p.conditionArrow);
                   return (
-                    <button
+                    <tr
                       key={bid}
-                      disabled={disabledSub}
-                      onClick={() => handleBenchPlayerClick(bid)}
-                      className={`flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs text-left transition ${
-                        isBenchSelected
-                          ? 'bg-amber-500/25 border-amber-400 text-white ring-1 ring-amber-400/50'
-                          : isSwapReady && !disabledSub
-                            ? 'bg-emerald-600/20 border-emerald-500/50 text-white hover:bg-emerald-600/30'
-                            : 'bg-slate-900 border-slate-800 text-slate-200 hover:border-slate-700'
-                      }`}
+                      onClick={() => !disabledSub && handleBenchPlayerClick(bid)}
+                      className={`fm-pt-row${isBenchSelected ? ' fm-pt-selected' : isSwapReady && !disabledSub ? ' fm-pt-ready' : ''}${disabledSub ? ' fm-pt-disabled' : ''}`}
                     >
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${positionColor(
-                            p.position
-                          )}`}
-                        >
-                          {lang === 'en'
-                            ? p.primaryRole
-                              ? ROLE_EN[p.primaryRole]
-                              : POSITION_EN[p.position]
-                            : p.primaryRole
-                              ? getDetailedRoleLabel(p.primaryRole)
-                              : positionLabel(p.position)}
-                        </span>
-                        <span className="truncate font-medium">{displayPlayerName(p, lang)}</span>
-                        <span className={`text-[10px] font-black shrink-0 ${cond.colorClass}`}>
-                          {cond.symbol}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <div className="w-10 text-right">
-                          <div
-                            className={`text-[10px] font-bold leading-none ${
-                              p.fitness < 60
-                                ? 'text-rose-400'
-                                : p.fitness < 80
-                                  ? 'text-amber-400'
-                                  : 'text-emerald-400'
-                            }`}
-                          >
-                            {Math.round(p.fitness)}%
-                          </div>
-                          <div className="h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5">
-                            <div
-                              className={`h-full ${
-                                p.fitness < 60
-                                  ? 'bg-rose-500'
-                                  : p.fitness < 80
-                                    ? 'bg-amber-400'
-                                    : 'bg-emerald-400'
-                              }`}
-                              style={{ width: `${Math.min(100, Math.max(5, Math.round(p.fitness)))}%` }}
-                            />
-                          </div>
-                        </div>
-                        <span className="text-emerald-400 font-bold">
-                          {shouldHideCA()
-                            ? lang === 'en'
-                              ? caGradeEn(p.ca)
-                              : formatCALabel(p.ca, { compact: true })
-                            : `CA ${p.ca}`}
-                        </span>
-                        {(isSwapReady || isBenchSelected) && <ArrowLeftRight className="w-3.5 h-3.5 text-emerald-300" />}
-                      </div>
-                    </button>
+                      <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] px-1 rounded border ${positionColor(p.position)}`}>{lang === 'en' ? (p.primaryRole ? ROLE_EN[p.primaryRole] : POSITION_EN[p.position]) : p.primaryRole ? getDetailedRoleLabel(p.primaryRole) : positionLabel(p.position)}</span></td>
+                      <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
+                        <span className="fm-pt-name-inner"><span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span><span className={`fm-pt-flag ${cond.colorClass}`}>{cond.symbol}</span>{(isSwapReady || isBenchSelected) && <ArrowLeftRight className="w-3.5 h-3.5 text-emerald-300 shrink-0" />}</span>
+                      </td>
+                      <td className={`fm-col-fitness fm-num font-bold ${p.fitness < 60 ? 'text-rose-400' : p.fitness < 80 ? 'text-amber-400' : 'text-emerald-400'}`}>{Math.round(p.fitness)}%</td>
+                      <td className="fm-col-ca fm-num text-emerald-400 font-bold">{shouldHideCA() ? (lang === 'en' ? caGradeEn(p.ca) : formatCALabel(p.ca, { compact: true })) : p.ca}</td>
+                    </tr>
                   );
                 })}
-              </div>
+              </PlayerTable>
             </div>
 
             {match.phase === 'pre_match' && preMatchReserves.length > 0 && (
@@ -885,80 +1446,36 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 <div className="text-[11px] font-bold text-sky-300">
                   {tL(lang, '大名单外其他一线队可用球员（开球前可点击换入替补席或首发）', 'Reserves (Tap to add to matchday squad)')}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-0.5">
-                  {preMatchReserves.map((p) => {
-                    const isResSelected = selectedSwap?.group === 'reserve' && selectedSwap.id === p.id;
-                    const isSwapReady = selectedSwap?.group === 'pitch' || selectedSwap?.group === 'bench';
-                    const cond = getConditionArrowMeta(p.conditionArrow);
-                    return (
-                      <button
-                        key={p.id}
-                        onClick={() => handleReservePlayerClick(p.id)}
-                        className={`flex items-center justify-between px-2.5 py-2 rounded-lg border text-xs text-left transition ${
-                          isResSelected
-                            ? 'bg-amber-500/25 border-amber-400 text-white ring-1 ring-amber-400/50'
-                            : isSwapReady
-                              ? 'bg-sky-600/20 border-sky-500/50 text-white hover:bg-sky-600/30'
-                              : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-slate-700'
-                        }`}
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${positionColor(
-                              p.position
-                            )}`}
-                          >
-                            {lang === 'en'
-                              ? p.primaryRole
-                                ? ROLE_EN[p.primaryRole]
-                                : POSITION_EN[p.position]
-                              : p.primaryRole
-                                ? getDetailedRoleLabel(p.primaryRole)
-                                : positionLabel(p.position)}
-                          </span>
-                          <span className="truncate font-medium">{displayPlayerName(p, lang)}</span>
-                          <span className={`text-[10px] font-black shrink-0 ${cond.colorClass}`}>
-                            {cond.symbol}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <div className="w-10 text-right">
-                            <div
-                              className={`text-[10px] font-bold leading-none ${
-                                p.fitness < 60
-                                  ? 'text-rose-400'
-                                  : p.fitness < 80
-                                    ? 'text-amber-400'
-                                    : 'text-emerald-400'
-                              }`}
-                            >
-                              {Math.round(p.fitness)}%
-                            </div>
-                            <div className="h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5">
-                              <div
-                                className={`h-full ${
-                                  p.fitness < 60
-                                    ? 'bg-rose-500'
-                                    : p.fitness < 80
-                                      ? 'bg-amber-400'
-                                      : 'bg-emerald-400'
-                                }`}
-                                style={{ width: `${Math.min(100, Math.max(5, Math.round(p.fitness)))}%` }}
-                              />
-                            </div>
-                          </div>
-                          <span className="text-sky-300 font-bold">
-                            {shouldHideCA()
-                              ? lang === 'en'
-                                ? caGradeEn(p.ca)
-                                : formatCALabel(p.ca, { compact: true })
-                              : `CA ${p.ca}`}
-                          </span>
-                          {(isSwapReady || isResSelected) && <ArrowLeftRight className="w-3.5 h-3.5 text-sky-300" />}
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="max-h-44 overflow-y-auto">
+                  <PlayerTable
+                    className="fm-ptable-match"
+                    columns={[
+                      { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
+                      { key: 'name', label: tL(lang, '姓名', 'Name') },
+                      { key: 'fitness', label: tL(lang, '体能', 'Fitness'), align: 'right' },
+                      { key: 'ca', label: 'CA', align: 'right' }
+                    ]}
+                  >
+                    {preMatchReserves.map((p) => {
+                      const isResSelected = selectedSwap?.group === 'reserve' && selectedSwap.id === p.id;
+                      const isSwapReady = selectedSwap?.group === 'pitch' || selectedSwap?.group === 'bench';
+                      const cond = getConditionArrowMeta(p.conditionArrow);
+                      return (
+                        <tr
+                          key={p.id}
+                          onClick={() => handleReservePlayerClick(p.id)}
+                          className={`fm-pt-row${isResSelected ? ' fm-pt-selected' : isSwapReady ? ' fm-pt-ready' : ''}`}
+                        >
+                          <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] px-1 rounded border ${positionColor(p.position)}`}>{lang === 'en' ? (p.primaryRole ? ROLE_EN[p.primaryRole] : POSITION_EN[p.position]) : p.primaryRole ? getDetailedRoleLabel(p.primaryRole) : positionLabel(p.position)}</span></td>
+                          <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
+                            <span className="fm-pt-name-inner"><span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span><span className={`fm-pt-flag ${cond.colorClass}`}>{cond.symbol}</span>{(isSwapReady || isResSelected) && <ArrowLeftRight className="w-3.5 h-3.5 text-sky-300 shrink-0" />}</span>
+                          </td>
+                          <td className={`fm-col-fitness fm-num font-bold ${p.fitness < 60 ? 'text-rose-400' : p.fitness < 80 ? 'text-amber-400' : 'text-emerald-400'}`}>{Math.round(p.fitness)}%</td>
+                          <td className="fm-col-ca fm-num text-sky-300 font-bold">{shouldHideCA() ? (lang === 'en' ? caGradeEn(p.ca) : formatCALabel(p.ca, { compact: true })) : p.ca}</td>
+                        </tr>
+                      );
+                    })}
+                  </PlayerTable>
                 </div>
               </div>
             )}
@@ -975,7 +1492,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
             </div>
             <div>
               <div className="text-slate-400 mb-1.5">{tL(lang, '阵型选择', 'Formation')}</div>
-              <div className="grid grid-cols-6 gap-1">
+              <div className="fm-lm-formation grid grid-cols-6 gap-1">
                 {(Object.keys(FORMATIONS) as FormationId[]).map((fid) => (
                   <button
                     key={fid}
@@ -1029,7 +1546,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="fm-lm-tactics-grid grid grid-cols-2 gap-3">
               <div>
                 <div className="text-slate-400 mb-1.5">{tL(lang, '传球风格', 'Passing')}</div>
                 <div className="grid grid-cols-3 gap-1">
@@ -1082,6 +1599,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
