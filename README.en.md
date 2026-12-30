@@ -55,12 +55,35 @@
       <img src="docs/screenshots/05-finance.jpg" width="240" alt="Finance, commercial and stadium expansion" /><br/>
       <sub><b>Finance &amp; Stadium</b><br/>Budget pools · Ticket pricing · Weekly P&amp;L</sub>
     </td>
+    <td align="center" width="260">
+      <img src="docs/screenshots/07-landscape-squad.png" width="240" alt="High-density landscape squad table" /><br/>
+      <sub><b>Landscape / Tablet Density</b><br/>Left function rail · Full squad per screen</sub>
+    </td>
+    <td align="center" width="260">
+      <img src="docs/screenshots/08-portrait-squad.png" width="240" alt="Column-aligned portrait player table" /><br/>
+      <sub><b>Aligned Player Tables</b><br/>Fixed columns · Header sorting</sub>
+    </td>
   </tr>
 </table>
 
 <sub>💡 <b>Note</b>: The gallery above was captured in the original Chinese Light theme. Inside the game, switch instantly between <b>English / 中文</b> and <b>Dark / Light / OLED</b> themes from the cover screen or Settings.</sub>
 
 ---
+
+## 🆕 What Changed in v3.0.0
+
+This release is not about piling on features. It is about making the world feel real:
+
+- **No more teleporting matches**: a 20Hz continuous simulation where players and the ball have velocity, acceleration and turning limits. Short/long/through/chipped passes, varied shots, goalkeeper distribution, high press and low-block counters all follow football logic. Momentum is a two-color bar chart, xG is a per-shot staircase, and the ball carrier is labelled.
+- **The world remembers**: an event ledger records matches, transfers, injuries, board and press events. Post-match reports and fan/media/board reactions cite streaks and past events instead of living in isolation.
+- **News with depth**: match reports explain goal sequence, tactical causes and table stakes; transfer stories cover squad fit and budget risk. No material, no filler. Cup draws happen in the right month, and players have 7 squad-status levels so substitutes do not revolt over bench time.
+- **Season documentary**: your season is cut into chapters — low point, turning point, climax, coda — citing real scores and dates, exportable as a shareable long image.
+- **Manager reputation & board politics**: chair, sporting director and finance factions pull in different directions; your style becomes reputation labels you carry to your next club after a sacking.
+- **Anchored squads, real ticketing**: Premier League squads are anchored to real players and no longer re-rolled per save. Five ticket tiers settle per match, and price hikes draw fan and board reactions within a week.
+- **Density everywhere**: landscape gets a left function rail with second-level menus inline and a full squad plus full league table per screen; tablets get the same density in portrait; every player list is column-aligned with header sorting.
+- **Your switches**: real/fictional names toggle (fictional mode swaps crests too), PA hidden by default with a settings toggle, and synthesized whistle/kick/post/UI sounds with volume control.
+
+To be clear: animation is procedural, not motion-capture grade, and real names/data are for personal, non-commercial play without licensing — use fictional mode if that matters to you.
 
 ## Why I Built This
 
@@ -197,7 +220,7 @@ Share ideas and saves in **[GitHub Discussions](https://github.com/whalefallya-c
 ```bash
 npm run dev          # Start local dev server
 npm run build        # TypeScript check + production build
-npm test             # Run all 19 simulation tests
+npm test             # Run all 182 tests
 npm run cap:sync     # Sync Android native project
 npm run cap:sync:ios # Sync iOS native project (macOS / Xcode)
 ```
