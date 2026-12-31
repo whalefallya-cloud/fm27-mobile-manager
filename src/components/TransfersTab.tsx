@@ -4,8 +4,6 @@ import {
   Binoculars,
   Briefcase,
   Check,
-  ChevronDown,
-  ChevronUp,
   Clock,
   EyeOff,
   Globe,
@@ -52,63 +50,16 @@ import {
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlayerTable, type PlayerColumn } from './PlayerTable';
 import { TransferNegotiationModal } from './TransferNegotiationModal';
-import { useLang, tL, displayClubName, displayPlayerName, displayClubString, type LanguageCode } from '../i18n';
+import { ScoutReportsSection } from './transfers/ScoutReportsSection';
+import {
+  SCOUT_REGION_EN,
+  SCOUT_PROFILE_EN,
+  displayCAInline,
+  displayCAShort,
+  displayPALabel
+} from './transfers/transferDisplayHelpers';
+import { useLang, tL, displayClubName, displayPlayerName, displayClubString } from '../i18n';
 import { displayLeague, POSITION_EN } from '../i18n/gameLabels';
-
-const SCOUT_REGION_EN: Record<ScoutDiscoveryRegion, string> = {
-  ALL: 'All Europe',
-  ENG: 'England (EPL / Champ.)',
-  ESP: 'Spain (La Liga / Seg.)',
-  ITA: 'Italy (Serie A / B)',
-  GER: 'Germany (Bundesliga / 2.)',
-  FRA: 'France (Ligue 1 / 2)',
-  NED_POR: 'Netherlands & Portugal',
-  OTHER_EURO: 'Emerging Euro Leagues'
-};
-
-const SCOUT_PROFILE_EN: Record<ScoutDiscoveryProfile, string> = {
-  all: 'Balanced Search',
-  prime: 'Ready-Made Core (22–29y)',
-  wonderkid: 'Wonderkids (≤22y)',
-  bargain: 'Value / Expiring Contracts',
-  loan: 'Loan Targets'
-};
-
-function getVerbalGradeEn(ca: number): string {
-  if (ca >= 180) return 'World Class';
-  if (ca >= 165) return 'European Elite';
-  if (ca >= 150) return 'Top Starter';
-  if (ca >= 135) return 'Top-5 League';
-  if (ca >= 120) return 'Squad Rotation';
-  if (ca >= 100) return 'Backup Depth';
-  return 'Youth / Reserve';
-}
-
-function displayCAInline(ca: number, lang: LanguageCode, hideCA: boolean): string {
-  if (!hideCA) return `CA ${ca}`;
-  return lang === 'en' ? getVerbalGradeEn(ca) : formatCALabel(ca, { compact: true });
-}
-
-function displayCAShort(
-  caDisp: ReturnType<typeof getCADisplay>,
-  playerCa: number,
-  hideCA: boolean,
-  lang: LanguageCode
-): string {
-  if (lang !== 'en') {
-    if (hideCA) return caDisp.unlockedExact ? formatCALabel(playerCa, { compact: true }) : caDisp.shortLabel;
-    return caDisp.shortLabel;
-  }
-  if (!caDisp.unlockedExact) return caDisp.range ? `${caDisp.range[0]}-${caDisp.range[1]}` : 'Unscouted';
-  return hideCA ? getVerbalGradeEn(playerCa) : `${caDisp.exact ?? playerCa}`;
-}
-
-function displayPALabel(paInfo: ReturnType<typeof getPADisplay>, lang: LanguageCode): string {
-  if (lang !== 'en') return paInfo.label;
-  if (paInfo.label === 'PA 已隐藏') return 'Hidden';
-  if (paInfo.label === '未探明') return 'Unscouted';
-  return paInfo.label;
-}
 
 interface TransfersTabProps {
   state: GameState;
@@ -199,15 +150,6 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
   const [discProfile, setDiscProfile] = useState<ScoutDiscoveryProfile>('wonderkid');
   const [discBudget, setDiscBudget] = useState<number>(30_000_000);
   const [reportGradeFilter, setReportGradeFilter] = useState<'ALL' | 'TOP'>('ALL');
-  const [expandedReportIds, setExpandedReportIds] = useState<Set<string>>(() => new Set());
-  const toggleReportExpand = (id: string) => {
-    setExpandedReportIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   const userClub = state.clubs[state.userClubId];
   const pendingOffers = state.transferOffers.filter(
@@ -1072,221 +1014,22 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
           </div>
 
           {/* 3. Subjective Priority Scout Reports Hub */}
-          <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-black text-white flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-amber-400" /> {tL(lang, `球探重点推荐档案 (${sortedScoutReports.length})`, `Scout Reports (${sortedScoutReports.length})`)}
-              </span>
-              <div className="flex gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
-                <button
-                  onClick={() => setReportGradeFilter('ALL')}
-                  className={`px-2 py-0.5 rounded font-bold ${
-                    reportGradeFilter === 'ALL' ? 'bg-emerald-600 text-white' : 'text-slate-400'
-                  }`}
-                >
-                  {tL(lang, '全部', 'All')}
-                </button>
-                <button
-                  onClick={() => setReportGradeFilter('TOP')}
-                  className={`px-2 py-0.5 rounded font-bold ${
-                    reportGradeFilter === 'TOP' ? 'bg-amber-600 text-white' : 'text-slate-400'
-                  }`}
-                >
-                  {tL(lang, 'S/A 级优先', 'S/A Priority')}
-                </button>
-              </div>
-            </div>
-
-            {sortedScoutReports.length === 0 ? (
-              <div className="text-xs text-slate-400 py-6 text-center">
-                {tL(
-                  lang,
-                  '暂无球探评估报告。点击上方「派遣挖掘小组」或考察目标球员后即可解锁优先推荐与深度分析。',
-                  'No scout reports yet. Launch a scouting assignment above or scout individual targets to unlock recommendations.'
-                )}
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {/* Compact sort chips */}
-                <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
-                  <span className="text-slate-400">{tL(lang, '排序', 'Sort')}:</span>
-                  {(
-                    [
-                      ['priority', tL(lang, '评级', 'Grade')],
-                      ['value', tL(lang, '估值', 'Value')],
-                      ['ca', 'CA'],
-                      ['age', tL(lang, '年龄', 'Age')]
-                    ] as const
-                  ).map(([key, label]) => {
-                    const active = scoutSort === key;
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => handleScoutSort(key)}
-                        className={`px-2 py-0.5 rounded-lg border font-bold inline-flex items-center gap-1 transition-colors ${
-                          active
-                            ? 'bg-sky-600/20 border-sky-500/50 text-sky-300'
-                            : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
-                        }`}
-                      >
-                        {label}
-                        {active && <span className="text-[9px]">{scoutSortDir === 'asc' ? '▲' : '▼'}</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Clean full-width report cards (zero horizontal clipping) */}
-                {sortedScoutReports.map((rep) => {
-                  const p = state.players[rep.playerId];
-                  if (!p) return null;
-                  const c = p.clubId ? state.clubs[p.clubId] : null;
-                  const gradeBadge =
-                    rep.grade === 'S'
-                      ? 'bg-amber-500/25 border-amber-400 text-amber-300'
-                      : rep.grade === 'A'
-                      ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
-                      : rep.grade === 'B'
-                      ? 'bg-sky-500/25 border-sky-400 text-sky-300'
-                      : 'bg-slate-800 border-slate-700 text-slate-300';
-                  const verdictColor =
-                    rep.grade === 'S' || rep.grade === 'A'
-                      ? 'text-emerald-300'
-                      : rep.grade === 'B'
-                      ? 'text-sky-300'
-                      : 'text-slate-300';
-                  const caDisp = getCADisplay(p, false);
-                  const isExpanded = expandedReportIds.has(rep.id);
-                  return (
-                    <div
-                      key={rep.id}
-                      className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-2.5"
-                    >
-                      {/* Header: grade + avatar + name/club/age + actions */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div
-                          className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
-                          onClick={() => onSelectPlayer(p)}
-                        >
-                          <span className={`shrink-0 text-[10px] font-black px-1.5 py-0.5 rounded border ${gradeBadge}`}>
-                            {rep.grade}·{rep.priorityScore}
-                          </span>
-                          <span className="shrink-0">
-                            <PlayerAvatar
-                              avatar={p.avatar}
-                              primaryColor={c?.primaryColor}
-                              secondaryColor={c?.secondaryColor}
-                              size="sm"
-                            />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-sm font-bold text-white truncate">
-                              {displayPlayerName(p, lang)}
-                            </div>
-                            <div className="text-[11px] text-slate-400 flex items-center gap-1.5 flex-wrap">
-                              <span className={`text-[10px] font-bold px-1 rounded border ${positionColor(p.position)}`}>
-                                {lang === 'en' ? POSITION_EN[p.position] : positionLabel(p.position)}
-                              </span>
-                              <span className="truncate">{c ? displayClubName(c, true, lang) : tL(lang, '自由身', 'Free Agent')}</span>
-                              <span>·</span>
-                              <span className="tabular-nums">{tL(lang, `${p.age}岁`, `${p.age}y`)}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          {onToggleShortlist && (
-                            <button
-                              type="button"
-                              onClick={() => onToggleShortlist(p.id)}
-                              className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-amber-300 flex items-center justify-center"
-                              title={tL(lang, '加关注', 'Shortlist')}
-                            >
-                              <Star className={`w-3.5 h-3.5 ${shortlistSet.has(p.id) ? 'fill-amber-400' : ''}`} />
-                            </button>
-                          )}
-                          {onComparePlayer && (
-                            <button
-                              type="button"
-                              onClick={() => onComparePlayer(p)}
-                              className="hidden sm:inline-flex items-center gap-1 h-7 px-2 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold"
-                              title={tL(lang, '对比', 'Compare')}
-                            >
-                              <ArrowLeftRight className="w-3 h-3" />
-                              {tL(lang, '对比', 'Compare')}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setNegotiatingPlayerId(p.id)}
-                            className="h-7 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold whitespace-nowrap"
-                          >
-                            {tL(lang, '报价', 'Bid')}
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* 3-stat strip */}
-                      <div className="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-                        <div className="bg-slate-900/80 border border-slate-800/80 rounded-lg py-1.5 px-2">
-                          <div className="text-[10px] text-slate-400">{tL(lang, '估值', 'Value')}</div>
-                          <div className="font-bold text-slate-200 tabular-nums">{formatMoney(p.marketValue)}</div>
-                        </div>
-                        <div className="bg-slate-900/80 border border-slate-800/80 rounded-lg py-1.5 px-2">
-                          <div className="text-[10px] text-slate-400">CA</div>
-                          <div className="font-black text-emerald-400 tabular-nums">{displayCAShort(caDisp, p.ca, hideCA, lang)}</div>
-                        </div>
-                        <div className="bg-slate-900/80 border border-slate-800/80 rounded-lg py-1.5 px-2">
-                          <div className="text-[10px] text-slate-400">{tL(lang, '建议上限', 'Max Bid')}</div>
-                          <div className="font-bold text-sky-300 tabular-nums">{formatMoney(rep.recommendedMaxBid)}</div>
-                        </div>
-                      </div>
-
-                      {/* Verdict + collapse toggle */}
-                      <div className="flex items-center justify-between gap-2 pt-0.5">
-                        <div className={`text-[11px] font-semibold truncate ${verdictColor}`}>
-                          {rep.headlineVerdict}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleReportExpand(rep.id)}
-                          className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap"
-                        >
-                          {isExpanded ? tL(lang, '收起', 'Hide') : tL(lang, '报告详情', 'Report')}
-                          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-
-                      {/* Expandable full report */}
-                      {isExpanded && (
-                        <div className="pt-2 border-t border-slate-800/80 space-y-2 text-[11px]">
-                          <div className="text-slate-300 leading-relaxed">{rep.squadComparisonNote}</div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-2 space-y-0.5">
-                              <div className="font-bold text-emerald-300">{tL(lang, '推荐亮点', 'Strengths')}</div>
-                              {rep.strengths.map((x, idx) => (
-                                <div key={idx} className="text-slate-300 leading-relaxed">• {x}</div>
-                              ))}
-                            </div>
-                            <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2 space-y-0.5">
-                              <div className="font-bold text-amber-300">{tL(lang, '风险评估', 'Concerns')}</div>
-                              {rep.concerns.map((x, idx) => (
-                                <div key={idx} className="text-slate-300 leading-relaxed">• {x}</div>
-                              ))}
-                            </div>
-                          </div>
-                          <div className="text-sky-300 font-semibold text-right">
-                            {rep.scoutName} · {rep.date}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <ScoutReportsSection
+            state={state}
+            reports={sortedScoutReports}
+            reportGradeFilter={reportGradeFilter}
+            onChangeGradeFilter={setReportGradeFilter}
+            scoutSort={scoutSort}
+            scoutSortDir={scoutSortDir}
+            onSort={handleScoutSort}
+            hideCA={hideCA}
+            shortlistSet={shortlistSet}
+            lang={lang}
+            onSelectPlayer={onSelectPlayer}
+            onToggleShortlist={onToggleShortlist}
+            onComparePlayer={onComparePlayer}
+            onBidPlayer={setNegotiatingPlayerId}
+          />
         </div>
       )}
 

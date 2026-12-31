@@ -32,41 +32,33 @@
 <table>
   <tr>
     <td align="center" width="260">
-      <img src="docs/screenshots/01-inbox.jpg" width="240" alt="Dual-channel inbox and dashboard" /><br/>
-      <sub><b>Inbox &amp; Media Hub</b><br/>Cup draws · Scout / Physio / Analyst briefs</sub>
+      <img src="docs/screenshots/en-01-inbox.jpg" width="240" alt="English inbox and media hub" /><br/>
+      <sub><b>Inbox &amp; Media Hub</b><br/>Matchday hero · Scout / Physio / Analyst briefs</sub>
     </td>
     <td align="center" width="260">
       <img src="docs/screenshots/06-match3d.jpg" width="240" alt="Live 3D stadium and team talk" /><br/>
       <sub><b>3D Match &amp; Team Talks</b><br/>4 camera angles · 21 mocap clips · Shouts</sub>
     </td>
     <td align="center" width="260">
-      <img src="docs/screenshots/02-tactics.jpg" width="240" alt="4-3-3 tactics board" /><br/>
+      <img src="docs/screenshots/en-03-tactics.jpg" width="240" alt="English 4-3-3 tactics board" /><br/>
       <sub><b>Tactics Board</b><br/>6 formations · Drag/tap swaps · Free roles</sub>
     </td>
     <td align="center" width="260">
-      <img src="docs/screenshots/03-squad.jpg" width="240" alt="First team squad and contracts" /><br/>
-      <sub><b>Squad &amp; Real Contracts</b><br/>Registration · Wages · Multi-sort &amp; compare</sub>
+      <img src="docs/screenshots/en-02-squad.jpg" width="240" alt="English squad table with swipe hint" /><br/>
+      <sub><b>Squad &amp; Real Contracts</b><br/>Sticky columns · Swipe hint · Multi-sort</sub>
     </td>
     <td align="center" width="260">
-      <img src="docs/screenshots/04-transfers.jpg" width="240" alt="Transfer market and fog of war" /><br/>
-      <sub><b>Transfers &amp; Fog of War</b><br/>Real market values · Scout to unlock PA</sub>
-    </td>
-    <td align="center" width="260">
-      <img src="docs/screenshots/05-finance.jpg" width="240" alt="Finance, commercial and stadium expansion" /><br/>
-      <sub><b>Finance &amp; Stadium</b><br/>Budget pools · Ticket pricing · Weekly P&amp;L</sub>
+      <img src="docs/screenshots/en-04-transfers.jpg" width="240" alt="English transfer market" /><br/>
+      <sub><b>Transfers &amp; Fog of War</b><br/>20 leagues · Real market values · Filters</sub>
     </td>
     <td align="center" width="260">
       <img src="docs/screenshots/07-landscape-squad.jpg" width="240" alt="High-density landscape squad table" /><br/>
       <sub><b>Landscape / Tablet Density</b><br/>Left function rail · Full squad per screen</sub>
     </td>
-    <td align="center" width="260">
-      <img src="docs/screenshots/08-portrait-squad.jpg" width="240" alt="Column-aligned portrait player table" /><br/>
-      <sub><b>Aligned Player Tables</b><br/>Fixed columns · Header sorting</sub>
-    </td>
   </tr>
 </table>
 
-<sub>💡 <b>Note</b>: The gallery above was captured in the original Chinese Light theme. Inside the game, switch instantly between <b>English / 中文</b> and <b>Dark / Light / OLED</b> themes from the cover screen or Settings.</sub>
+<sub>💡 <b>Note</b>: Swipe horizontally to browse all 6 screenshots. Inside the game, switch instantly between <b>English / 中文</b> and <b>Dark / Light / OLED</b> themes from the cover screen or Settings.</sub>
 
 ---
 
@@ -94,7 +86,7 @@ Because I maintain it solo, there are still rough edges and bugs I haven't caugh
 ## 🧭 Core Features & Gameplay Systems
 
 ### 1. 🌍 European Football World & Real Data
-- **7 Nations · 14 Leagues · 272 Clubs**: Full top-flight and Tier-2 coverage for **England, Spain, Italy, Germany, France, Netherlands, and Portugal** with promotion/relegation and season archives.
+- **13 Nations · 20 Leagues · 360 Clubs**: Full top-flight and Tier-2 coverage for **England, Spain, Italy, Germany, France, Netherlands, and Portugal**, plus 6 real Transfermarkt-backed top-flight leagues (**Türkiye, Belgium, Scotland, Austria, Switzerland, and Saudi Arabia**) with promotion/relegation and season archives.
 - **Authentic UEFA & Cup Competitions**:
   - 36-club Swiss-format **Champions League, Europa League & Conference League** with same-country avoidance and interactive knockout bracket draws (1 team / 1 tie / simulate all).
   - 7 domestic FA cups plus the **Carabao Cup** and **Taça da Liga** (European clubs enter with Round 1 byes).

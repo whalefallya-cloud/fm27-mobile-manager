@@ -45,7 +45,7 @@ export const OnboardingGuideModal: React.FC<OnboardingGuideModalProps> = ({ onCl
     {
       icon: Trophy,
       color: 'text-amber-400',
-      title: tL(lang, '赛事（7国14级联赛与欧战抽签）', 'Competitions (14 Leagues Across 7 Nations & Euro Draws)'),
+      title: tL(lang, '赛事（13国20级联赛与欧战抽签）', 'Competitions (20 Leagues Across 13 Nations & Euro Draws)'),
       desc: tL(
         lang,
         '浏览英超、西甲、意甲、德甲、法甲、荷甲、葡超一二级联赛积分榜与射手/助攻榜，主持欧冠/欧联/欧协联淘汰赛尼翁抽签仪式。',

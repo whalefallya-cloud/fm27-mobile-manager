@@ -51,12 +51,13 @@ export const PlayerTable: React.FC<PlayerTableProps> = ({
 
   const portraitWidth = columns.reduce((sum, c) => {
     if (c.key === 'actions' && className.includes('fm-ptable-market')) return sum + 118;
-    // Offers: the fee is a key column and must be fully visible by
-    // default inside the card padding (wang 2026-12-31).
+    // Offers: fit kind + name + buyer + fee + actions on 360px portrait phones.
     if (className.includes('fm-ptable-offers')) {
-      if (c.key === 'name') return sum + 96;
-      if (c.key === 'club') return sum + 46;
-      if (c.key === 'value') return sum + 64;
+      if (c.key === 'role') return sum + 40;
+      if (c.key === 'name') return sum + 86;
+      if (c.key === 'club') return sum + 44;
+      if (c.key === 'value') return sum + 62;
+      if (c.key === 'actions') return sum + 82;
     }
     return sum + (PORTRAIT_COL_WIDTHS[c.key] ?? 64);
   }, 0);

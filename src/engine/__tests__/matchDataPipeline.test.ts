@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { seedRng } from '../rng';
 import { createNewGameWorld } from '../../data/worldGenerator';
 import {
   createLiveMatch,
@@ -18,6 +19,7 @@ import { momentumWindows, type MatchChartSample } from '../../components/MatchHu
  * MATCH_PIPELINE_BATCH=200 npx vitest run src/engine/__tests__/matchDataPipeline.test.ts
  */
 
+seedRng(20261231);
 const world = createNewGameWorld('arsenal', '测试教练');
 const clubsByRep = Object.values(world.clubs).sort((a, b) => b.reputation - a.reputation);
 
@@ -80,6 +82,7 @@ function summarise(values: number[]) {
 
 describe('momentum windows', () => {
   it('accumulates a signed value in every 5-minute window from kickoff, live at 21 minutes', () => {
+    seedRng(1001);
     const { match, samples, windowsAt21 } = runMatch('man_city', clubsByRep[clubsByRep.length - 1].id, 'mom');
     // By 21' the first four windows are complete and the fifth is live.
     expect(windowsAt21.length).toBeGreaterThanOrEqual(5);
@@ -128,6 +131,7 @@ describe('momentum windows', () => {
 
 describe('possession / fouls batch audit', () => {
   it('keeps possession, fouls, yellows and momentum windows in realistic bands', () => {
+    seedRng(20260715);
     const batch = Number(process.env.MATCH_PIPELINE_BATCH ?? 36);
     const pool = clubsByRep.filter((_, i) => i % 3 === 0);
     const possession: number[] = [];
