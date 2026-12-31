@@ -14,7 +14,7 @@ import type {
 import { displayClubName, displayPlayerName, isEnglish, t } from '../i18n';
 import { POSITION_EN, ROLE_EN } from '../i18n/gameLabels';
 import { areArchRivals, recruitmentContextLines } from './rivalryAndAgentEngine';
-import { getClubStaffBonuses } from './staffEngine';
+import { getClubScoutRegionBonus, getClubStaffBonuses, regionForCountry } from './staffEngine';
 import { checkPlayerWillingness, getClubExpectedValuation } from './transferEngine';
 import { clamp, formatMoney, getDetailedRoleLabel, positionLabel, uid } from './utils';
 
@@ -465,8 +465,11 @@ export function createScoutDiscoveryTask(
   }
 
   const bonuses = getClubStaffBonuses(state, userClub.id);
+  const regionBonus = getClubScoutRegionBonus(state, userClub.id, opts.region);
   const daysTotal = clamp(
-    Math.round(7 - userClub.facilities.scoutingLevel * 0.7 - bonuses.scoutingSpeedBonus * 0.04),
+    Math.round(
+      7 - userClub.facilities.scoutingLevel * 0.7 - bonuses.scoutingSpeedBonus * 0.04 - (regionBonus.isPrimary ? 2 : regionBonus.matched ? 1 : 0)
+    ),
     2,
     6
   );
@@ -573,7 +576,10 @@ export function processDailyScoutingSystem(state: GameState): void {
     for (const job of state.scoutAssignments) {
       const p = state.players[job.playerId];
       if (!p) continue;
-      p.scoutProgress = clamp(p.scoutProgress + dailySpeed, 0, 100);
+      const pCountry = p.clubId ? state.clubs[p.clubId]?.country : p.nationality;
+      const rBonus = getClubScoutRegionBonus(state, userClub.id, regionForCountry(pCountry));
+      const gain = Math.round(dailySpeed * rBonus.speedMult);
+      p.scoutProgress = clamp(p.scoutProgress + gain, 0, 100);
       if (p.scoutProgress >= 100) {
         const rep = evaluatePlayerScoutReport(state, p);
         state.scoutReports = [

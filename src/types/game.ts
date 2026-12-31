@@ -549,6 +549,9 @@ export interface StaffMember {
   contractEndSeason?: number;
   reputation: number;
   attributes: StaffAttributes;
+  /** Scout network regional expertise (populated for chief_scout / scout) */
+  primaryRegion?: ScoutDiscoveryRegion;
+  knowledgeRegions?: ScoutDiscoveryRegion[];
 }
 
 export type LicenseLevel =

@@ -410,15 +410,37 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             </div>
           </div>
 
+          {/* Starting Reputation Preview Banner */}
+          <div className="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="space-y-0.5">
+              <div className="font-black text-amber-300 flex items-center gap-1.5">
+                <Trophy className="w-4 h-4" />
+                {tL(lang, '预计初始主帅声望（首次选队不限制）', 'Est. Starting Reputation (Unrestricted First Club)')}
+              </div>
+              <div className="text-[11px] text-slate-400">
+                {tL(
+                  lang,
+                  '开档选队无门槛（低声望也能直接执教豪门），后续跳槽需达到目标球队声望与执照硬性要求。',
+                  'No gate on your first club (even low rep can manage giants). Future job switches require target reputation & licence.'
+                )}
+              </div>
+            </div>
+            <div className="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-right">
+              <div className="text-[10px] text-amber-200">{tL(lang, '参考初始声望', 'Est. Rep')}</div>
+              <div className="text-lg font-black text-amber-300 leading-tight tabular-nums">{previewStats.reputation}</div>
+            </div>
+          </div>
+
           {/* Coaching Badge Level */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
             <div className="text-xs font-black text-amber-300 flex items-center gap-1.5">
               <Award className="w-4 h-4" /> {tL(lang, '执教证书等级（直接决定初始能力基础盘）', 'Coaching Licence (Sets Starting Base Attributes)')}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {LICENSE_ORDER.map((lic) => {
+              {LICENSE_ORDER.map((lic, idx) => {
                 const active = licenseLevel === lic.level;
                 const licEn = LICENSE_EN[lic.level];
+                const repBonus = idx * 3;
                 return (
                   <button
                     key={lic.level}
@@ -429,9 +451,11 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                         : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-xs font-black">
+                    <div className="flex items-center justify-between gap-2 text-xs font-black">
                       <span>{lang === 'en' ? licEn?.label || lic.level : lic.level}</span>
-                      <span className="text-emerald-400">{tL(lang, `全属性基底 ${lic.baseAttr}`, `Base ${lic.baseAttr}`)}</span>
+                      <span className="text-emerald-400 shrink-0">
+                        {tL(lang, `基底 ${lic.baseAttr} · 声望 +${repBonus}`, `Base ${lic.baseAttr} · Rep +${repBonus}`)}
+                      </span>
                     </div>
                     <div className="text-[11px] text-slate-400 mt-1">{lang === 'en' ? licEn?.summary || lic.summary : lic.summary}</div>
                   </button>

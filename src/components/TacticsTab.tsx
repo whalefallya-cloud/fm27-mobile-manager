@@ -74,6 +74,7 @@ import {
 } from '../engine/ticketEngine';
 import type { TicketPricing } from '../types/game';
 import {
+  ensureScoutRegions,
   getClubStaffBonuses,
   getStaffTerminationFee,
   MAX_CLUB_STAFF,
@@ -81,6 +82,10 @@ import {
   STAFF_ROLE_DESC,
   STAFF_ROLE_LABELS
 } from '../engine/staffEngine';
+import {
+  SCOUT_REGION_LABELS,
+  SCOUT_REGION_LABELS_EN
+} from '../engine/scoutingEngine';
 import {
   auditClubRegistration,
   isPlayerHomegrown,
@@ -385,6 +390,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
   const setSubTab = (v: typeof subTabState) => { setSubTabState(v); onSubTabChange?.(v); };
   const [dragMode, setDragMode] = useState<'swap' | 'reposition'>('swap');
   const [staffFilter, setStaffFilter] = useState<'current' | 'market'>('current');
+  const [staffCategory, setStaffCategory] = useState<'ALL' | 'mgmt' | 'coach' | 'scout' | 'youth' | 'med'>('ALL');
   const [youthSection, setYouthSection] = useState<'u21' | 'u18' | 'recruit' | 'league'>('u21');
   const [squadFilter, setSquadFilter] = useState<'ALL' | 'GK' | 'DEF' | 'MID' | 'FWD' | 'INJURED' | 'UNREG'>('ALL');
   const [squadSort, setSquadSort] = useState<'ca' | 'value' | 'goals' | 'assists' | 'rating' | 'wage' | 'age'>('ca');
@@ -2027,82 +2033,151 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
             </button>
           </div>
 
-          {staffFilter === 'current' ? (
-            <div className="space-y-2">
-              {clubStaff.map((s) => {
-                const sevFee = getStaffTerminationFee(s, state.season);
-                const roleCount = clubStaff.filter((x) => x.role === s.role).length;
-                const roleCap = STAFF_ROLE_CAPS[s.role] ?? 1;
-                return (
-                  <div
-                    key={s.id}
-                    className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] mr-1.5">
-                          {staffRoleLabel(s.role)} ({roleCount}/{roleCap})
-                        </span>
-                        <span className="font-bold text-white">{s.name}</span>
-                        <span className="text-slate-400 ml-1.5">{displayCountry(s.nationality, lang)}</span>
-                      </div>
-                      <button
-                        onClick={() => onFireStaff(s.id)}
-                        className="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-[10px] font-bold shrink-0"
-                      >
-                        {tL(lang, `解约 (赔${formatMoney(sevFee)})`, `Release (${formatMoney(sevFee)})`)}
-                      </button>
-                    </div>
-                    <p className="text-[11px] text-slate-400">{staffRoleDesc(s.role)}</p>
-                    <div className="flex items-center justify-between text-[11px] text-slate-300">
-                      <span>
-                        {tL(
-                          lang,
-                          `战术 ${s.attributes.tactical} · 指导 ${s.attributes.coaching} · 评估 ${s.attributes.judging} · 医疗 ${s.attributes.medical}`,
-                          `Tac ${s.attributes.tactical} · Coa ${s.attributes.coaching} · Jud ${s.attributes.judging} · Med ${s.attributes.medical}`
-                        )}
-                      </span>
-                      <span className="text-amber-400 font-semibold">{formatWage(s.wage)}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="space-y-2 max-h-[55vh] overflow-y-auto">
-              {freeStaff.map((s) => (
-                <div
-                  key={s.id}
-                  className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold text-[10px]">
-                        {staffRoleLabel(s.role)}
-                      </span>
-                      <span className="font-bold text-white">{s.name}</span>
-                      <span className="text-[10px] text-amber-400">
-                        {tL(lang, '声望', 'Rep')} {s.reputation}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-400 mt-1">
-                      {tL(
-                        lang,
-                        `战术 ${s.attributes.tactical} · 指导 ${s.attributes.coaching} · 评估 ${s.attributes.judging} · 医疗 ${s.attributes.medical} · 周薪 ${formatWage(s.wage)}`,
-                        `Tac ${s.attributes.tactical} · Coa ${s.attributes.coaching} · Jud ${s.attributes.judging} · Med ${s.attributes.medical} · ${formatWage(s.wage)}`
-                      )}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => onHireStaff(s.id)}
-                    className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0 flex items-center gap-1"
-                  >
-                    <UserPlus className="w-3.5 h-3.5" /> {tL(lang, '聘请', 'Hire')}
-                  </button>
+          {(() => {
+            const roleToCat = (role: string): 'mgmt' | 'coach' | 'scout' | 'youth' | 'med' => {
+              if (role === 'director_of_football' || role === 'assistant') return 'mgmt';
+              if (role === 'coach' || role === 'fitness_coach' || role === 'gk_coach') return 'coach';
+              if (role === 'chief_scout' || role === 'scout') return 'scout';
+              if (role === 'youth_head' || role === 'youth_coach') return 'youth';
+              return 'med';
+            };
+            const baseList = staffFilter === 'current' ? clubStaff : freeStaff;
+            const catFiltered = staffCategory === 'ALL' ? baseList : baseList.filter((s) => roleToCat(s.role) === staffCategory);
+            const cats: Array<['ALL' | 'mgmt' | 'coach' | 'scout' | 'youth' | 'med', string]> = [
+              ['ALL', tL(lang, '全部', 'All')],
+              ['mgmt', tL(lang, '管理层', 'Board/Mgmt')],
+              ['coach', tL(lang, '教练组', 'Coaching')],
+              ['scout', tL(lang, '球探组', 'Scouting')],
+              ['youth', tL(lang, '青训组', 'Youth')],
+              ['med', tL(lang, '医疗分析', 'Medical')]
+            ];
+            const renderScoutBadge = (s: typeof clubStaff[number]) => {
+              if (s.role !== 'chief_scout' && s.role !== 'scout') return null;
+              const { primaryRegion, knowledgeRegions } = ensureScoutRegions(s);
+              const secondary = knowledgeRegions.find((r) => r !== primaryRegion);
+              const rLabel = (r: typeof primaryRegion) =>
+                (lang === 'en' ? SCOUT_REGION_LABELS_EN[r] : SCOUT_REGION_LABELS[r]).split(' (')[0];
+              return (
+                <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
+                  <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
+                    {tL(lang, `主专精：${rLabel(primaryRegion)} (+45%)`, `Primary: ${rLabel(primaryRegion)} (+45%)`)}
+                  </span>
+                  {secondary && (
+                    <span className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">
+                      {tL(lang, `辅：${rLabel(secondary)} (+20%)`, `Sub: ${rLabel(secondary)} (+20%)`)}
+                    </span>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
+              );
+            };
+            return (
+              <>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[11px]">
+                  {cats.map(([key, label]) => {
+                    const cnt = key === 'ALL' ? baseList.length : baseList.filter((s) => roleToCat(s.role) === key).length;
+                    const active = staffCategory === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setStaffCategory(key)}
+                        className={`px-2 py-1.5 rounded-xl border font-bold text-center transition ${
+                          active
+                            ? 'bg-emerald-600/25 border-emerald-400 text-emerald-300'
+                            : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {label} ({cnt})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {staffFilter === 'current' ? (
+                  <div className="space-y-2">
+                    {catFiltered.length === 0 ? (
+                      <div className="text-xs text-slate-400 text-center py-6 bg-slate-900/50 rounded-xl border border-slate-800">
+                        {tL(lang, '该分类暂无在任职员，可切换至「自由职员市场」聘请。', 'No staff in this department yet. Hire from the Staff Market.')}
+                      </div>
+                    ) : catFiltered.map((s) => {
+                      const sevFee = getStaffTerminationFee(s, state.season);
+                      const roleCount = clubStaff.filter((x) => x.role === s.role).length;
+                      const roleCap = STAFF_ROLE_CAPS[s.role] ?? 1;
+                      return (
+                        <div
+                          key={s.id}
+                          className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2 text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] mr-1.5">
+                                {staffRoleLabel(s.role)} ({roleCount}/{roleCap})
+                              </span>
+                              <span className="font-bold text-white">{lang === 'en' && s.englishName ? s.englishName : s.name}</span>
+                              <span className="text-slate-400 ml-1.5">{displayCountry(s.nationality, lang)}</span>
+                            </div>
+                            <button
+                              onClick={() => onFireStaff(s.id)}
+                              className="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-[10px] font-bold shrink-0"
+                            >
+                              {tL(lang, `解约 (赔${formatMoney(sevFee)})`, `Release (${formatMoney(sevFee)})`)}
+                            </button>
+                          </div>
+                          {renderScoutBadge(s)}
+                          <p className="text-[11px] text-slate-400">{staffRoleDesc(s.role)}</p>
+                          <div className="flex items-center justify-between text-[11px] text-slate-300">
+                            <span>
+                              {tL(
+                                lang,
+                                `战术 ${s.attributes.tactical} · 指导 ${s.attributes.coaching} · 评估 ${s.attributes.judging} · 医疗 ${s.attributes.medical}`,
+                                `Tac ${s.attributes.tactical} · Coa ${s.attributes.coaching} · Jud ${s.attributes.judging} · Med ${s.attributes.medical}`
+                              )}
+                            </span>
+                            <span className="text-amber-400 font-semibold">{formatWage(s.wage)}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-[55vh] overflow-y-auto">
+                    {catFiltered.map((s) => (
+                      <div
+                        key={s.id}
+                        className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold text-[10px]">
+                              {staffRoleLabel(s.role)}
+                            </span>
+                            <span className="font-bold text-white">{lang === 'en' && s.englishName ? s.englishName : s.name}</span>
+                            <span className="text-[10px] text-amber-400">
+                              {tL(lang, '声望', 'Rep')} {s.reputation}
+                            </span>
+                          </div>
+                          {renderScoutBadge(s)}
+                          <div className="text-[11px] text-slate-400">
+                            {tL(
+                              lang,
+                              `战术 ${s.attributes.tactical} · 指导 ${s.attributes.coaching} · 评估 ${s.attributes.judging} · 医疗 ${s.attributes.medical} · 周薪 ${formatWage(s.wage)}`,
+                              `Tac ${s.attributes.tactical} · Coa ${s.attributes.coaching} · Jud ${s.attributes.judging} · Med ${s.attributes.medical} · ${formatWage(s.wage)}`
+                            )}
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => onHireStaff(s.id)}
+                          className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0 flex items-center gap-1"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" /> {tL(lang, '聘请', 'Hire')}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
 

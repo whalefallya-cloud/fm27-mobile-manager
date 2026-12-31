@@ -1,6 +1,6 @@
 import { rng } from './rng';
 import { pushTemplatedNews } from './worldMemory';
-import type { GameState, StaffAttributes, StaffMember, StaffRole } from '../types/game';
+import type { GameState, ScoutDiscoveryRegion, StaffAttributes, StaffMember, StaffRole } from '../types/game';
 import { clamp, formatMoney, formatWage, pickRandom, randInt, uid } from './utils';
 import { displayClubName, isEnglish, t } from '../i18n';
 import { drawPairedName } from '../data/namePools';
@@ -121,6 +121,80 @@ function generateStaffAttrs(role: StaffRole, baseLevel: number): StaffAttributes
   }
 }
 
+const ALL_SCOUT_REGIONS: ScoutDiscoveryRegion[] = [
+  'ENG', 'ESP', 'ITA', 'GER', 'FRA', 'NED_POR', 'OTHER_EURO'
+];
+
+export const SCOUT_COUNTRY_TO_REGION: Record<string, ScoutDiscoveryRegion> = {
+  '英格兰': 'ENG', '苏格兰': 'ENG', '威尔士': 'ENG', '爱尔兰': 'ENG', '北爱尔兰': 'ENG',
+  '西班牙': 'ESP', '意大利': 'ITA',
+  '德国': 'GER', '奥地利': 'GER', '瑞士': 'GER',
+  '法国': 'FRA', '比利时': 'FRA',
+  '荷兰': 'NED_POR', '葡萄牙': 'NED_POR',
+  '土耳其': 'OTHER_EURO', '沙特阿拉伯': 'OTHER_EURO'
+};
+
+export function regionForCountry(country?: string): ScoutDiscoveryRegion {
+  if (!country) return 'OTHER_EURO';
+  return SCOUT_COUNTRY_TO_REGION[country] ?? 'OTHER_EURO';
+}
+
+function assignScoutRegions(nationality: string): {
+  primaryRegion: ScoutDiscoveryRegion;
+  knowledgeRegions: ScoutDiscoveryRegion[];
+} {
+  const natMap = SCOUT_COUNTRY_TO_REGION[nationality];
+  const primaryRegion: ScoutDiscoveryRegion = natMap ?? pickRandom(ALL_SCOUT_REGIONS);
+  const pool = ALL_SCOUT_REGIONS.filter((r) => r !== primaryRegion);
+  const secondary = pickRandom(pool);
+  return {
+    primaryRegion,
+    knowledgeRegions: [primaryRegion, secondary]
+  };
+}
+
+/** Ensures legacy saves' scouts always expose consistent regional expertise. */
+export function ensureScoutRegions(s: StaffMember): {
+  primaryRegion: ScoutDiscoveryRegion;
+  knowledgeRegions: ScoutDiscoveryRegion[];
+} {
+  if (s.primaryRegion && s.knowledgeRegions && s.knowledgeRegions.length > 0) {
+    return { primaryRegion: s.primaryRegion, knowledgeRegions: s.knowledgeRegions };
+  }
+  const natMap = SCOUT_COUNTRY_TO_REGION[s.nationality];
+  let hash = 0;
+  for (let i = 0; i < s.id.length; i++) hash = (hash * 31 + s.id.charCodeAt(i)) >>> 0;
+  const primaryRegion: ScoutDiscoveryRegion = natMap ?? ALL_SCOUT_REGIONS[hash % ALL_SCOUT_REGIONS.length];
+  const rest = ALL_SCOUT_REGIONS.filter((r) => r !== primaryRegion);
+  const secondary = rest[(hash >>> 3) % rest.length];
+  return { primaryRegion, knowledgeRegions: [primaryRegion, secondary] };
+}
+
+/** Returns speed/depth bonus when any club scout specializes in the target region. */
+export function getClubScoutRegionBonus(
+  state: GameState,
+  clubId: string,
+  targetRegion: ScoutDiscoveryRegion
+): { matched: boolean; isPrimary: boolean; speedMult: number; depthBonus: number } {
+  const scouts = Object.values(state.staff).filter(
+    (s) => s.clubId === clubId && (s.role === 'chief_scout' || s.role === 'scout')
+  );
+  let isPrimary = false;
+  let isSecondary = false;
+  for (const sc of scouts) {
+    const { primaryRegion, knowledgeRegions } = ensureScoutRegions(sc);
+    if (targetRegion === 'ALL') continue;
+    if (primaryRegion === targetRegion) {
+      isPrimary = true;
+      break;
+    }
+    if (knowledgeRegions.includes(targetRegion)) isSecondary = true;
+  }
+  if (isPrimary) return { matched: true, isPrimary: true, speedMult: 1.45, depthBonus: 1 };
+  if (isSecondary) return { matched: true, isPrimary: false, speedMult: 1.2, depthBonus: 1 };
+  return { matched: false, isPrimary: false, speedMult: 1.0, depthBonus: 0 };
+}
+
 export function createStaffMember(
   role: StaffRole,
   clubId: string | null,
@@ -160,6 +234,9 @@ export function createStaffMember(
     usedNames?.add(drawn.englishName);
   }
 
+  const isScoutRole = role === 'chief_scout' || role === 'scout';
+  const regions = isScoutRole ? assignScoutRegions(nationality) : undefined;
+
   return {
     id: uid('stf'),
     name: drawn.name,
@@ -171,7 +248,8 @@ export function createStaffMember(
     wage,
     contractEndSeason: season + randInt(1, 3),
     reputation: clamp(reputation + randInt(-5, 5), 45, 95),
-    attributes
+    attributes,
+    ...(regions ?? {})
   };
 }
 
