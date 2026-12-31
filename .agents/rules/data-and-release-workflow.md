@@ -17,3 +17,10 @@
 ## 4. 安卓/iOS 覆盖安装无损保档约束
 - 保持包名/Bundle ID（`com.fmmanager.mobile`）与本地数据库名（`fm_mobile_v5_db`）不变。
 - 提供给桌面覆盖安装的安卓 APK 必须与旧版使用**同一签名密钥**（`~/.android/debug.keystore`）；若从 GitHub Actions 下载产物，需用 `apksigner` 重新签名并核对 SHA-256 证书指纹一致。
+
+## 5. 每次发版同步更新首页介绍、GitHub About 与更新日志
+- 每次发布新版本时，必须同步更新以下 4 处，保持口径一致：
+  1. **GitHub 仓库 `About` 简介**（`gh repo edit --description ...`，更新联赛/球队数量与核心亮点）。
+  2. **`README.md` 与 `README.en.md`**：首页不堆叠逐版本改动流水（`v3.x 主要改动`），而是把新能力直接合并进对应的玩法介绍板块，并更新版本号徽章、测试数量和下载链接。
+  3. **`CHANGELOG.md`**：集中记录每个版本具体新增、优化、修复了哪些细节。
+  4. **GitHub Release**：上传双端安装包（APK + unsigned IPA）与精简双语说明。

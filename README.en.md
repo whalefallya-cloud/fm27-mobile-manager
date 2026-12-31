@@ -62,33 +62,13 @@
 
 ---
 
-## What Changed in v3.1.0
-
-- **Expanded to 13 nations, 20 leagues, 360 clubs**: Added Süper Lig, Belgian Pro League, Scottish Premiership, Austrian Bundesliga, Swiss Super League, and Saudi Pro League (excluded from UEFA) with 2,100+ real players, league logos, missing club crests, and 669 official Chinese names.
-- **Squad-need diagnosis & scout expertise**: Scouts automatically diagnose GK/DEF/MID/FWD needs (strength, depth, expiring contracts, aging), filter by budget and willingness, limit repeat clubs/positions, and get speed bonuses from primary/secondary region specialties. Staff are organized into 6 filter cards.
-- **Wealthy-league transfer premiums**: Saudi Pro League, Turkish Big 3, and Premier League buyers offer realistic age-weighted fees and higher negotiation ceilings, tagged directly on offer cards.
-- **Interactive 15-zone attribute highlighting**: Tap any position badge on a player's 15-zone pitch map to highlight key (emerald) and important (sky) attributes live.
-- **Cards & charts across the app**: Cardified Offers, Agent Pitches, and Chronicle (with round progress bars, league spending bar chart, and top deals); added revenue breakdown & cash trend charts in Finance, fitness risk distribution & injury/risk cards in Medical, icons & mini bars in Training, potential star cards for youth trialists, a 7-axis manager radar, and a structured news summary strip with collapsible long paragraphs.
-- **Polish & fixes**: Fixed Dashboard pending-offer banner to jump straight to `Transfers → Offers`, added starting reputation preview, added collapsible portrait league/cup/country pickers, and fixed light-mode contrast and narrow-screen clipping.
-
-## What Changed in v3.0.0
-
-- **Rebuilt match simulation**: 20Hz continuous sim where players and the ball have velocity, acceleration and turning limits. Passing, shooting, keeper distribution, pressing and counters run on shared physics and decision logic, with a two-color momentum chart, per-shot xG step chart and ball-carrier name tag.
-- **Event ledger and news memory**: matches, transfers, injuries, board actions and press conferences are recorded so later reports and fan/media/board reactions reference actual streaks and history.
-- **Better news and squad status**: match reports explain goal sequence, tactical causes and table context; transfer stories note squad fit and budget risk. Cup draws run in the proper months, and 7 squad-status tiers keep rotation players from complaining as if they were guaranteed starters.
-- **Season documentary**: generates chapters (low point, turning point, climax, coda) from real scores and dates, exportable as a shareable image.
-- **Reputation and board factions**: chair, sporting director and finance have separate priorities. Your track record turns into reputation labels that carry over if you move clubs or get sacked.
-- **Anchored squads and five-tier ticketing**: Premier League squads start anchored to real players. Five ticket tiers settle match by match, and price changes trigger fan and board reactions within a week.
-- **Layout and UI cleanup**: landscape uses a left sidebar with higher-density squad and league tables; portrait phone tables pin the first column, name and actions while the middle columns scroll horizontally with a subtle swipe hint. Scout reports now render as collapsible full-width cards, and the perks and milestones lists start collapsed.
-- **Options**: toggle real or fictional player/club names and crests, toggle PA visibility (hidden by default), and control volume for synthesized whistle, kick, post and UI sounds.
-
-> Note: 3D animations are still a work in progress and well behind big-studio football games. Real club/player names and public stats are for personal, non-commercial use without official licensing. Switch on fictional mode if you prefer.
-
 ## Why I Built This
 
-I like football manager games and wanted a free one I could play on my phone without ads or energy timers. I built it in my spare time up to `v3.1.0`. It runs in a browser and has Android APK and unsigned iOS IPA builds on GitHub.
+I like football manager games and wanted a free one I could play on my phone without ads or energy timers. I built it in my spare time up to `v3.1.0` (full per-version notes in [CHANGELOG.md](CHANGELOG.md)). It runs in a browser and has Android APK and unsigned iOS IPA builds on GitHub.
 
 Because I maintain it solo, there are still rough edges and bugs I haven't caught. It's open source under MIT, so feel free to play it, report issues, suggest balance tweaks, or help out with data, audio, or code.
+
+> Note: 3D animations are still a work in progress and well behind big-studio football games. Real club/player names and public stats are for personal, non-commercial use without official licensing. Switch on fictional mode if you prefer (replaces names and crests).
 
 ---
 
@@ -103,39 +83,39 @@ Because I maintain it solo, there are still rough edges and bugs I haven't caugh
 - **Rare Consortium Takeovers**: Low-probability takeovers triggering cash injections and boardroom shakeups.
 
 ### 2. ⚽ Live 3D / 2D Match Engine & Touchline Management
+- **20Hz Continuous Match Simulation**: Players and ball have velocity, acceleration, and turning limits, shared across live and quick sim, with a two-color momentum chart, per-shot xG step chart, and ball-carrier name tag.
 - **3D Broadcast Stadium**: Floodlit bowl stadium with 4 selectable cameras (`TV`, `High`, `Close`, `Goal`), CC0 rigged footballer mesh + **21 mocap clips** (idle, walk, jog, sprint, slide, jump, dive, celebrate, GK ready), and a GPU kit shader rendering team kits, shorts, socks, boots, gloves, skin tones & hair diversity.
-- **60fps Canvas 2D Tactical Pitch**: Shared dual-snapshot interpolation loop with analytic turf friction (`easeOutQuad`), lofted ball parabolas (`sin(πt)`), dribble foot lock, real shot-to-net / save flights, and celebration holds.
+- **60fps Canvas 2D Tactical Pitch**: Shared dual-snapshot interpolation loop with turf friction, lofted parabolas, celebration holds, and synthesized whistle/kick/post SFX.
 - **Full Matchday Loop**: `Pause / 0.5x / 1x / 2x / 4x / Skip`, pre-match & half-time team talks (5 options with varied morale outcomes), **9-man bench & 5 subs**, drag/tap swaps, live tactical adjustments, stats, and native English/Chinese live commentary.
 
 ### 3. 📋 Squad Management, Tactics & Role Retraining
 - **6 Formations + Free Positioning**: `4-3-3`, `4-2-3-1`, `4-4-2`, `3-5-2`, `5-3-2`, `4-1-4-1`, drag/tap swaps, custom pitch dragging, and one-tap Auto-Pick.
-- **Deep Attributes & Player Comparison**: 25 attributes (1–20), 6-axis radar chart, condition arrows, injuries, 15-zone positional familiarity, new position retraining, and side-by-side **Player Comparison**.
+- **Deep Attributes, Role Highlighting & Comparison**: 25 attributes (1–20), 6-axis radar chart, condition arrows, 7 squad-status tiers, and 15-zone familiarity — **tap any position on the pitch map to highlight key (emerald) and important (sky) attributes live** — plus retraining and side-by-side **Player Comparison**.
 - **Real Registration Rules**: Seasonal **25-man squad registration** (homegrown checks, U21 exemptions, non-EU rules), U21/U18 promotion/demotion, mutual termination with severance, and automated daily training.
 
 ### 4. 💼 Transfers, Loans, Agents & Contract Renewals
 - **Full Market Filters & Sorting**: Filter by league, position, status, age group, and price cap; sort by value, CA, goals, assists, rating, wage, or age; plus shortlist, rumors buzz, and free agents.
 - **Realistic Negotiation Mechanics**:
   - Multi-round club bids & counter-offers with **both sliders and exact numeric inputs**: upfront cash, 12-month installments, 25-app milestone bonuses, future sell-on %, and loans with option to buy.
-  - **Real-world safeguards**: arch-rival direct transfer bans, player willingness & club stature checks, same-window double-transfer lock, 14-day rejection cooldown, and **super-agent pitches with brokerage commissions**.
-  - **Transfer Deadline Day**: Optional **hourly lobby** ticking hour by hour until the window slams shut.
+  - **Real-world safeguards & wealthy-league premiums**: arch-rival bans, player willingness & stature checks, same-window lock, 14-day cooldown, **agent pitches with commissions**, and age-weighted premiums for **Saudi Pro League, Turkish Big 3, and Premier League** buyers (tagged directly on offer cards).
+  - **Cardified Offers, Agents & Chronicle**: Offer cards feature club crests, value delta, and 4-segment round progress bars; Chronicle adds a **league spending bar chart** and **Top Deals cards**; Deadline Day ticks hour by hour.
 - **FM-Style Contract Renewals**: Negotiate weekly wage, length, **signing bonus**, and **promised squad role** (lowering wage demands), complete with agent counter-offers.
 
 ### 5. 🔭 Scouting Fog of War, Dual Academies & Staff
 - **1–200 CA/PA Fog of War**: Unknown players show hidden/estimated ranges until scouted. Optional CA/PA hiding mode for pure discovery runs.
-- **U21 & U18 Youth Leagues (20-cap each)**: Simulated academy matches with real goals/assists/ratings, monthly youth intakes tied to club facilities & scouts, and automatic aging-out at 22.
-- **11 Staff Roles (Max 22 Staff)**: Director of Football, Assistant Manager, First-Team Coach, Chief Scout, Scout, Fitness Coach, GK Coach, Head of Youth Dev, Youth Coach, Head Physio, Physio, and Chief Analyst — complete with severance fees, reputation gates, **proactive briefings**, and delegation options.
-- **Medical Center**: Dedicated tab tracking injuries, fatigue risks, 7-day light-load protection, and recovery rates linked to medical staff & facilities.
+- **Squad-Need Diagnosis & Scout Reports**: Scouts diagnose GK/DEF/MID/FWD needs (strength, depth, expiring deals, aging), respect budget & willingness, diversify per club/position, and present collapsible full-width report cards filterable by tapping a need card.
+- **U21 & U18 Youth Leagues & Trial Cards**: Simulated academy matches, automatic aging-out at 22, and trial/monthly intake cards showing **potential star bars and top 3 attribute bars**.
+- **11 Staff Roles (Max 22 Staff)**: Grouped into 6 filter cards with **scout regional specialties** speeding up scouting, severance fees, reputation gates, proactive briefings, and delegation.
+- **Medical & Training Visuals**: Squad fitness/risk distribution bar chart, injury recovery countdown cards, high-risk player cards (7d light load / physio), and training focus icons with mini boost/load bars.
 
 ### 6. 💰 Finance, Commercial Empire & Stadium Expansion
-- **Budget Pools & FFP/PSR**: Tiered TV deals, weekly P&L ledger (120-entry cap), pool allocation, **75% default transfer-fee retention** (25%–90%), and FFP deficit warnings / transfer freezes.
+- **Finance Charts, Pools & 5-Tier Ticketing**: Revenue breakdown stacked bar and recent cash balance trend chart, weekly P&L ledger, **75% default transfer-fee retention**, FFP warnings, and **five-tier ticket pricing** triggering fan/board reactions within a week.
 - **3-Tier Stadium Expansions**: Stand Tier Expansion (+5,000 seats · €18M · 45d), New Double-Tier Stand (+10,000 · €34M · 75d), Flagship Roofed Renovation (+18,000 · €58M · 105d).
 - **Pricing & Global Retail**: Matchday tickets (€15–€140) and official shirts (€40–€160) impacting attendance & satisfaction; Retail Empire Lv.1–3 (up to 2.0× multiplier), 8 sponsor tiers, and 6 marketing campaigns.
 
 ### 7. 🗞️ Dual-Channel Inbox, Press Conferences & Manager Career
-- **Inbox & World News**: 10+ news categories, one-tap Mark All Read, direct action links, and club/player following.
-- **Pre/Post-Match 5-Question Press Conferences**: Separate T-1 and post-match sessions, with option to delegate to your Assistant Manager.
-- **Board Meetings & Reports**: Mandatory pre-season, mid-season & end-of-season board meetings; monthly analytics reports and bi-monthly player valuation updates.
-- **Full Manager RPG & Awards**: Coaching licences (up to UEFA Pro), Lv.99 progression, 18 courses/entourage/lifestyle perks, 26 career milestones, 60-day job-switch cooldown, interviews, sackings, and 16+ awards (**Ballon d'Or, FIFA The Best, Yashin Trophy, Golden Boy, Golden Foot, European Golden Shoe, Golden Glove, POTM, TOTW, TOTS, MOTM**).
+- **World Memory, News Summary & Season Documentary**: An event ledger lets reports, fans, and media quote real streaks, former players, and records; articles include a structured data summary strip with collapsible long paragraphs; completed seasons generate shareable documentary chapters.
+- **Manager Career, Board Factions & Radar**: Starting reputation preview (unrestricted first club, gated job switches), 3-faction boardroom politics, **7-axis manager attribute radar**, coaching licences, Lv.99 progression, 18 perks, 26 milestones, interviews, sackings, and 16+ awards.
 
 ### 8. 💾 Saves, Themes, Native Bilingual & Live Editor
 - **20 Local Save Slots**: IndexedDB storage with second-precision timestamps and **JSON export/import** backups.
@@ -157,7 +137,7 @@ Every core loop is verified by **24 Vitest files / 186 automated tests**:
 | **Career, News, Awards & Bilingual** | 🟢 Solid | Licences, Lv.99, interviews, 5-Q pressers, 16+ awards, **full native English & Chinese**, Live Editor |
 | **3D / 2D Match Presentation** | 🟡 Improving | Playable 3D bowl stadium, 4 cams, 21 mocap clips, GPU kit shader, 60fps 2D pitch; still far from FIFA/eFootball-grade animation fidelity |
 | **More Cups & Tier-2 Careers** | 🟡 Improving | Super cups and deeper Tier-2 historical career logs still have room to grow |
-| **Audio / Cloud Saves** | 🔴 Not yet | No match audio/crowd SFX yet; local saves only (with manual JSON backup) |
+| **Audio / Cloud Saves** | 🟡 Partial | Synthesized whistle/kick/post/UI SFX (no crowd roar yet); local saves only (with manual JSON backup) |
 
 ---
 
