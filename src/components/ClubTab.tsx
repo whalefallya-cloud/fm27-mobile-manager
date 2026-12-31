@@ -372,24 +372,48 @@ export const ClubTab: React.FC<ClubTabProps> = ({
                   </div>
                   <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
                     <svg viewBox="0 0 320 110" className="w-full h-32">
-                      {[1, 5, 10, 15, 20].map((r) => {
+                      <defs>
+                        <linearGradient id="fmRankArea" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#f97316" stopOpacity="0.28" />
+                          <stop offset="100%" stopColor="#f97316" stopOpacity="0.02" />
+                        </linearGradient>
+                      </defs>
+                      {[1, 10, 20].map((r) => {
                         const gy = 14 + ((r - 1) / 19) * 68;
                         return (
-                          <line
-                            key={r}
-                            x1="14"
-                            y1={gy}
-                            x2="306"
-                            y2={gy}
-                            stroke="rgba(148,163,184,0.12)"
-                            strokeWidth="0.7"
-                          />
+                          <g key={r}>
+                            <line
+                              x1="22"
+                              y1={gy}
+                              x2="306"
+                              y2={gy}
+                              stroke="rgba(148,163,184,0.16)"
+                              strokeWidth="0.7"
+                            />
+                            <text
+                              x="4"
+                              y={gy + 2.5}
+                              fontSize="6"
+                              fill="currentColor"
+                              className="text-slate-400"
+                            >
+                              #{r}
+                            </text>
+                          </g>
                         );
                       })}
+                      {rankPolyPoints.length > 1 && (
+                        <polygon
+                          fill="url(#fmRankArea)"
+                          points={`${rankPolyPoints[0].x},86 ${rankPolylineStr} ${rankPolyPoints[rankPolyPoints.length - 1].x},86`}
+                        />
+                      )}
                       <polyline
                         fill="none"
                         stroke="#f97316"
                         strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                         points={rankPolylineStr}
                       />
                       {rankPolyPoints.map((pt, i) => (
@@ -809,32 +833,97 @@ export const ClubTab: React.FC<ClubTabProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-center">
-              {(
-                [
-                  ['tactical', tL(lang, '战术', 'Tactical'), m.attributes.tactical],
-                  ['manManagement', tL(lang, '管理', 'Man Mgmt'), m.attributes.manManagement],
-                  ['negotiation', tL(lang, '谈判', 'Negotiate'), m.attributes.negotiation],
-                  ['youthAssessment', tL(lang, '青训', 'Youth'), m.attributes.youthAssessment],
-                  ['fitnessCoaching', tL(lang, '体能', 'Fitness'), m.attributes.fitnessCoaching],
-                  ['mediaHandling', tL(lang, '公关', 'Media'), m.attributes.mediaHandling ?? 10],
-                  ['financialAcumen', tL(lang, '财务', 'Finance'), m.attributes.financialAcumen ?? 10]
-                ] as [keyof ManagerAttributes, string, number][]
-              ).map(([k, label, val]) => (
-                <div key={k} className="bg-slate-950/70 rounded-xl py-2 px-1 border border-slate-800 flex flex-col items-center gap-1">
-                  <div className="text-[10px] text-slate-400">{label}</div>
-                  <div className="text-sm font-black text-emerald-400">{val}</div>
-                  {(m.skillPoints ?? 0) > 0 && val < 20 && (
-                    <button
-                      onClick={() => onInvestSkillPoint(k)}
-                      className="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-black flex items-center gap-0.5"
-                    >
-                      <Plus className="w-2.5 h-2.5" />1
-                    </button>
-                  )}
+            {(() => {
+              const mgrAttrs: [keyof ManagerAttributes, string, number][] = [
+                ['tactical', tL(lang, '战术', 'Tactical'), m.attributes.tactical],
+                ['manManagement', tL(lang, '管理', 'Man Mgmt'), m.attributes.manManagement],
+                ['negotiation', tL(lang, '谈判', 'Negotiate'), m.attributes.negotiation],
+                ['youthAssessment', tL(lang, '青训', 'Youth'), m.attributes.youthAssessment],
+                ['fitnessCoaching', tL(lang, '体能', 'Fitness'), m.attributes.fitnessCoaching],
+                ['mediaHandling', tL(lang, '公关', 'Media'), m.attributes.mediaHandling ?? 10],
+                ['financialAcumen', tL(lang, '财务', 'Finance'), m.attributes.financialAcumen ?? 10]
+              ];
+              const cx = 60;
+              const cy = 56;
+              const maxR = 36;
+              const polyStr = mgrAttrs
+                .map(([, , val], i) => {
+                  const a = (Math.PI * 2 * i) / mgrAttrs.length - Math.PI / 2;
+                  const r = (Math.min(20, Math.max(1, val)) / 20) * maxR;
+                  return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
+                })
+                .join(' ');
+              return (
+                <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row items-center gap-3">
+                  <svg viewBox="0 0 120 112" className="w-32 h-28 shrink-0">
+                    {[12, 24, 36].map((r) => (
+                      <polygon
+                        key={r}
+                        points={mgrAttrs
+                          .map((_, i) => {
+                            const a = (Math.PI * 2 * i) / mgrAttrs.length - Math.PI / 2;
+                            return `${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`;
+                          })
+                          .join(' ')}
+                        fill="none"
+                        stroke="rgba(148,163,184,0.22)"
+                        strokeWidth="0.8"
+                      />
+                    ))}
+                    <polygon
+                      points={polyStr}
+                      fill="rgba(16,185,129,0.28)"
+                      stroke="#10b981"
+                      strokeWidth="1.6"
+                    />
+                    {mgrAttrs.map(([k, label], i) => {
+                      const a = (Math.PI * 2 * i) / mgrAttrs.length - Math.PI / 2;
+                      const lx = cx + Math.cos(a) * 46;
+                      const ly = cy + Math.sin(a) * 46;
+                      return (
+                        <text
+                          key={k}
+                          x={lx}
+                          y={ly}
+                          textAnchor="middle"
+                          dominantBaseline="middle"
+                          fontSize="6.5"
+                          fontWeight="600"
+                          fill="currentColor"
+                          className="text-slate-300"
+                        >
+                          {label}
+                        </text>
+                      );
+                    })}
+                  </svg>
+                  <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                    {mgrAttrs.map(([k, label, val]) => (
+                      <div key={k} className="flex items-center gap-2 text-[11px]">
+                        <span className="w-14 text-slate-300 font-semibold shrink-0 truncate">{label}</span>
+                        <div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              val >= 15 ? 'bg-emerald-500' : val >= 11 ? 'bg-sky-400' : 'bg-amber-400'
+                            }`}
+                            style={{ width: `${Math.min(100, Math.round((val / 20) * 100))}%` }}
+                          />
+                        </div>
+                        <span className="w-5 text-right font-black text-emerald-400 tabular-nums shrink-0">{val}</span>
+                        {(m.skillPoints ?? 0) > 0 && val < 20 && (
+                          <button
+                            onClick={() => onInvestSkillPoint(k)}
+                            className="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[9px] font-black flex items-center gap-0.5 shrink-0"
+                          >
+                            <Plus className="w-2.5 h-2.5" />1
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              ))}
-            </div>
+              );
+            })()}
 
             {(m.awardsWon ?? []).length > 0 && (
               <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-2.5 space-y-1.5">

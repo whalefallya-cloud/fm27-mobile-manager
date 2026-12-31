@@ -5,6 +5,8 @@ import {
   Briefcase,
   ChevronDown,
   ChevronUp,
+  Compass,
+  Crosshair,
   Dumbbell,
   GraduationCap,
   HeartPulse,
@@ -14,13 +16,16 @@ import {
   Move,
   Plus,
   RotateCcw,
+  Scale,
+  Shield,
   ShieldAlert,
   Sparkles,
   Stethoscope,
   Trophy,
   UserPlus,
   Users,
-  Wand2
+  Wand2,
+  Zap
 } from 'lucide-react';
 import { FORMATIONS, FORMATION_DESCRIPTIONS } from '../data/formations';
 import { instructionFeedback, tacticalFamiliarityLabel } from '../engine/tacticsFeedback';
@@ -95,6 +100,8 @@ import {
 import { sortStandings } from '../engine/scheduler';
 import { YOUTH_SCOUT_REGIONS } from '../engine/seasonEngine';
 import { getSquadTier } from '../engine/utils';
+import { FinanceCharts } from './tactics/FinanceCharts';
+import { YouthTrialCards } from './tactics/YouthTrialCards';
 import {
   useLang,
   tL,
@@ -1658,31 +1665,105 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {(
               [
-                ['balanced', '均衡发展', '全面提升停球、传球与决断'],
-                ['attacking', '进攻终结', '强化射门、盘带与门前镇定'],
-                ['defending', '防守稳固', '提升抢断、站位与对抗力量'],
-                ['physical', '体能强化', '重点打磨速度、耐力与敏捷'],
-                ['tactical', '战术跑位', '加深视野、传球与站位意识'],
-                ['recovery', '恢复理疗', '大幅恢复体能，极低受伤风险']
-              ] as [TrainingFocus, string, string][]
-            ).map(([key, zhTitle, zhDesc]) => {
+                {
+                  key: 'balanced' as TrainingFocus,
+                  zhTitle: '均衡发展',
+                  zhDesc: '全面提升停球、传球与决断',
+                  Icon: Scale,
+                  tone: 'text-emerald-400',
+                  bars: [
+                    { label: tL(lang, '技术', 'Tech'), pct: 70, cls: 'bg-emerald-500' },
+                    { label: tL(lang, '体能', 'Phys'), pct: 60, cls: 'bg-sky-400' }
+                  ]
+                },
+                {
+                  key: 'attacking' as TrainingFocus,
+                  zhTitle: '进攻终结',
+                  zhDesc: '强化射门、盘带与门前镇定',
+                  Icon: Crosshair,
+                  tone: 'text-amber-400',
+                  bars: [
+                    { label: tL(lang, '进攻', 'Atk'), pct: 95, cls: 'bg-amber-400' },
+                    { label: tL(lang, '体力消耗', 'Load'), pct: 68, cls: 'bg-rose-400' }
+                  ]
+                },
+                {
+                  key: 'defending' as TrainingFocus,
+                  zhTitle: '防守稳固',
+                  zhDesc: '提升抢断、站位与对抗力量',
+                  Icon: Shield,
+                  tone: 'text-sky-400',
+                  bars: [
+                    { label: tL(lang, '防守', 'Def'), pct: 95, cls: 'bg-sky-400' },
+                    { label: tL(lang, '对抗', 'Str'), pct: 72, cls: 'bg-emerald-500' }
+                  ]
+                },
+                {
+                  key: 'physical' as TrainingFocus,
+                  zhTitle: '体能强化',
+                  zhDesc: '重点打磨速度、耐力与敏捷',
+                  Icon: Zap,
+                  tone: 'text-rose-400',
+                  bars: [
+                    { label: tL(lang, '爆发', 'Phys'), pct: 95, cls: 'bg-emerald-500' },
+                    { label: tL(lang, '伤病风险', 'Risk'), pct: 75, cls: 'bg-rose-500' }
+                  ]
+                },
+                {
+                  key: 'tactical' as TrainingFocus,
+                  zhTitle: '战术跑位',
+                  zhDesc: '加深视野、传球与站位意识',
+                  Icon: Compass,
+                  tone: 'text-indigo-400',
+                  bars: [
+                    { label: tL(lang, '默契', 'Tac'), pct: 95, cls: 'bg-indigo-400' },
+                    { label: tL(lang, '负荷', 'Load'), pct: 48, cls: 'bg-sky-400' }
+                  ]
+                },
+                {
+                  key: 'recovery' as TrainingFocus,
+                  zhTitle: '恢复理疗',
+                  zhDesc: '大幅恢复体能，极低受伤风险',
+                  Icon: HeartPulse,
+                  tone: 'text-emerald-400',
+                  bars: [
+                    { label: tL(lang, '恢复', 'Rec'), pct: 95, cls: 'bg-emerald-500' },
+                    { label: tL(lang, '风险', 'Risk'), pct: 18, cls: 'bg-emerald-400' }
+                  ]
+                }
+              ]
+            ).map(({ key, zhTitle, zhDesc, Icon, tone, bars }) => {
               const enItem = TRAINING_FOCUS_EN[key];
               const title = lang === 'en' ? enItem?.label ?? zhTitle : zhTitle;
               const desc = lang === 'en' ? enItem?.desc ?? zhDesc : zhDesc;
+              const active = club.trainingFocus === key;
               return (
                 <button
                   key={key}
                   onClick={() => onUpdateTraining(key, club.trainingIntensity)}
-                  className={`p-3 rounded-xl border text-left transition ${
-                    club.trainingFocus === key
+                  className={`p-3 rounded-xl border text-left transition space-y-2 ${
+                    active
                       ? 'bg-emerald-600/20 border-emerald-400 text-white'
                       : 'bg-slate-800/60 border-slate-800 text-slate-300'
                   }`}
                 >
-                  <div className="font-bold text-xs flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> {title}
+                  <div>
+                    <div className="font-bold text-xs flex items-center gap-1.5">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${tone}`} />
+                      <span className="truncate">{title}</span>
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5 leading-snug">{desc}</div>
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1">{desc}</div>
+                  <div className="space-y-1">
+                    {bars.map((b) => (
+                      <div key={b.label} className="flex items-center gap-1.5 text-[10px]">
+                        <span className="w-10 text-slate-400 shrink-0 truncate">{b.label}</span>
+                        <div className="flex-1 h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                          <div className={`h-full rounded-full ${b.cls}`} style={{ width: `${b.pct}%` }} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </button>
               );
             })}
@@ -1690,11 +1771,11 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           <div className="grid grid-cols-3 gap-2">
             {(
               [
-                ['light', '轻松恢复', '体能恢复快，成长较慢'],
-                ['normal', '标准强度', '成长与体能保持平衡'],
-                ['intense', '魔鬼训练', '潜力兑现快，略增伤病率']
-              ] as [TrainingIntensity, string, string][]
-            ).map(([key, zhTitle, zhDesc]) => {
+                ['light', '轻松恢复', '体能恢复快，成长较慢', 90, 35, 20],
+                ['normal', '标准强度', '成长与体能保持平衡', 65, 65, 45],
+                ['intense', '魔鬼训练', '潜力兑现快，略增伤病率', 35, 95, 78]
+              ] as [TrainingIntensity, string, string, number, number, number][]
+            ).map(([key, zhTitle, zhDesc, recPct, growPct, riskPct]) => {
               const enItem = TRAINING_INTENSITY_EN[key];
               const fallbackEn =
                 key === 'light'
@@ -1708,14 +1789,30 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 <button
                   key={key}
                   onClick={() => onUpdateTraining(club.trainingFocus, key)}
-                  className={`p-2.5 rounded-xl border text-left ${
+                  className={`p-2.5 rounded-xl border text-left space-y-1.5 ${
                     club.trainingIntensity === key
                       ? 'bg-sky-600/20 border-sky-400 text-white'
                       : 'bg-slate-800/60 border-slate-800 text-slate-300'
                   }`}
                 >
-                  <div className="font-bold text-xs">{title}</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">{desc}</div>
+                  <div>
+                    <div className="font-bold text-xs">{title}</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5 leading-snug">{desc}</div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 pt-0.5">
+                    <div className="space-y-0.5">
+                      <div className="h-1 rounded-full bg-slate-900 overflow-hidden"><div className="h-full bg-emerald-500" style={{ width: `${recPct}%` }} /></div>
+                      <div className="text-[9px] text-slate-400 text-center">{tL(lang, '恢复', 'Rec')}</div>
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="h-1 rounded-full bg-slate-900 overflow-hidden"><div className="h-full bg-sky-400" style={{ width: `${growPct}%` }} /></div>
+                      <div className="text-[9px] text-slate-400 text-center">{tL(lang, '成长', 'Dev')}</div>
+                    </div>
+                    <div className="space-y-0.5">
+                      <div className="h-1 rounded-full bg-slate-900 overflow-hidden"><div className="h-full bg-rose-500" style={{ width: `${riskPct}%` }} /></div>
+                      <div className="text-[9px] text-slate-400 text-center">{tL(lang, '风险', 'Risk')}</div>
+                    </div>
+                  </div>
                 </button>
               );
             })}
@@ -1763,6 +1860,43 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               </div>
             </div>
 
+            {/* Squad Fitness / Load Risk Distribution Bar Chart */}
+            {(() => {
+              const firstTeam = Object.values(state.players).filter((p) => p.clubId === club.id && !p.isYouth);
+              const total = Math.max(1, firstTeam.length);
+              const highCount = firstTeam.filter((p) => p.injuryDays > 0 || p.fitness < 75).length;
+              const midCount = firstTeam.filter(
+                (p) => p.injuryDays <= 0 && p.fitness >= 75 && (p.fitness < 86 || (p.injuryProneness ?? 5) >= 13)
+              ).length;
+              const lowCount = Math.max(0, firstTeam.length - highCount - midCount);
+              const rows = [
+                { key: 'low', label: tL(lang, '低风险 · 状态充沛', 'Low Risk · Fresh'), count: lowCount, pct: Math.round((lowCount / total) * 100), bar: 'bg-emerald-500', text: 'text-emerald-400' },
+                { key: 'mid', label: tL(lang, '中风险 · 疲劳留意', 'Medium Risk · Watch'), count: midCount, pct: Math.round((midCount / total) * 100), bar: 'bg-amber-400', text: 'text-amber-300' },
+                { key: 'high', label: tL(lang, '高风险 · 伤停红线', 'High Risk · Alert'), count: highCount, pct: Math.round((highCount / total) * 100), bar: 'bg-rose-500', text: 'text-rose-400' }
+              ];
+              return (
+                <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-2">
+                  <div className="text-[11px] font-bold text-slate-300 flex items-center justify-between">
+                    <span>{tL(lang, '全队体能 / 负荷风险分布', 'Squad Fitness & Risk Distribution')}</span>
+                    <span className="text-slate-400 font-normal tabular-nums">{tL(lang, `一线队 ${firstTeam.length} 人`, `${firstTeam.length} players`)}</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {rows.map((r) => (
+                      <div key={r.key} className="flex items-center gap-2 text-[11px]">
+                        <span className="w-28 text-slate-300 shrink-0 truncate">{r.label}</span>
+                        <div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+                          <div className={`h-full rounded-full ${r.bar}`} style={{ width: `${Math.max(r.count > 0 ? 4 : 0, r.pct)}%` }} />
+                        </div>
+                        <span className={`w-14 text-right font-bold tabular-nums shrink-0 ${r.text}`}>
+                          {r.count} ({r.pct}%)
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Active Chief Physio & Physio Team Strip */}
             <div className="flex flex-wrap gap-2 pt-1">
               {clubStaff
@@ -1790,7 +1924,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               <HeartPulse className="w-4 h-4" /> {tL(lang, '当前伤病康复名单', 'Injured Players')} ({clubInjuredPlayers.length})
             </div>
             {clubInjuredPlayers.length === 0 ? (
-              <div className="text-xs text-emerald-400/90 py-5 text-center bg-slate-950/50 rounded-xl border border-slate-800">
+              <div className="text-xs text-emerald-400 py-5 text-center bg-slate-950/50 rounded-xl border border-slate-800">
                 {tL(
                   lang,
                   '全队目前保持零伤病健康状态，首席队医团队运转良好。',
@@ -1798,46 +1932,76 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 )}
               </div>
             ) : (
-              <PlayerTable
-                className="fm-ptable-medical"
-                columns={[
-                  { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
-                  { key: 'name', label: tL(lang, '姓名', 'Name') },
-                  { key: 'status', label: tL(lang, '伤情等级', 'Severity'), align: 'center' },
-                  { key: 'club', label: tL(lang, '伤情', 'Injury') },
-                  { key: 'days', label: tL(lang, '缺阵', 'Out'), align: 'right' },
-                  { key: 'fitness', label: tL(lang, '体能', 'Fit'), align: 'right' },
-                  { key: 'actions', label: tL(lang, '操作', 'Actions'), align: 'right' }
-                ]}
-              >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {clubInjuredPlayers.map((p) => {
-                  const sevMap: Record<NonNullable<Player['injurySeverity']>, { label: string; cls: string }> = {
-                    minor: { label: tL(lang, '轻伤碰伤', 'Minor Knock'), cls: 'bg-amber-500/20 text-amber-300' },
-                    light: { label: tL(lang, '轻度拉伤', 'Light Strain'), cls: 'bg-orange-500/20 text-orange-300' },
-                    moderate: { label: tL(lang, '中度伤停', 'Moderate'), cls: 'bg-rose-500/20 text-rose-300' },
-                    severe: { label: tL(lang, '严重伤病', 'Severe'), cls: 'bg-rose-600/35 text-rose-200 border border-rose-400/50' }
+                  const sevMap: Record<NonNullable<Player['injurySeverity']>, { label: string; cls: string; baseDays: number }> = {
+                    minor: { label: tL(lang, '轻伤碰伤', 'Minor Knock'), cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40', baseDays: 7 },
+                    light: { label: tL(lang, '轻度拉伤', 'Light Strain'), cls: 'bg-orange-500/20 text-orange-300 border-orange-500/40', baseDays: 14 },
+                    moderate: { label: tL(lang, '中度伤停', 'Moderate'), cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40', baseDays: 35 },
+                    severe: { label: tL(lang, '严重伤病', 'Severe'), cls: 'bg-rose-600/30 text-rose-200 border-rose-400/50', baseDays: 90 }
                   };
                   const sm = sevMap[p.injurySeverity ?? 'light'];
+                  const rehabPct = clamp(Math.round((1 - p.injuryDays / Math.max(p.injuryDays, sm.baseDays)) * 100), 8, 95);
                   return (
-                    <tr key={p.id} onClick={() => onSelectPlayer(p)} className="fm-pt-row">
-                      <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] font-bold px-1 rounded border ${positionColor(p.position)}`}>{roleTag(p)}</span></td>
-                      <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}><span className="fm-pt-name-inner"><span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" /></span><span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span></span></td>
-                      <td className="fm-col-status fm-pt-badge"><span className={`text-[10px] px-1 rounded font-bold ${sm.cls}`}>{sm.label}</span></td>
-                      <td className="fm-col-club" title={p.injuryType ?? tL(lang, '运动损伤', 'Sports Injury')}>{p.injuryType ?? tL(lang, '运动损伤', 'Sports Injury')}</td>
-                      <td className="fm-col-days fm-num text-rose-300 font-bold">{tL(lang, `${p.injuryDays}天`, `${p.injuryDays}d`)}</td>
-                      <td className="fm-col-fitness fm-num">{p.fitness}%</td>
-                      <td className="fm-col-actions fm-pt-actions" onClick={(e) => e.stopPropagation()}>
-                        {onApplyMedicalCare && (
-                          <div>
-                            <button onClick={() => onApplyMedicalCare(p.id, 'rest_rehab')} className="bg-slate-800 border border-slate-700 text-sky-300 font-bold" title={tL(lang, '水疗疏导 (€3.5万)', 'Hydrotherapy (€35K)')}>{tL(lang, '水疗', 'Hydro')}</button>
-                            <button onClick={() => onApplyMedicalCare(p.id, 'physio_care')} className="bg-rose-600 hover:bg-rose-500 text-white font-bold" title={tL(lang, '委派首席队医强化理疗 (€8万)', 'Head Physio Care (€80K)')}>{tL(lang, '理疗', 'Physio')}</button>
+                    <div
+                      key={p.id}
+                      className="bg-slate-950/65 border border-rose-500/30 rounded-xl p-3 space-y-2.5"
+                    >
+                      <div
+                        className="flex items-start justify-between gap-2 cursor-pointer"
+                        onClick={() => onSelectPlayer(p)}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="shrink-0">
+                            <PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-black text-white truncate">{displayPlayerName(p, lang)}</div>
+                            <div className="text-[10px] text-slate-400 flex items-center gap-1.5 flex-wrap">
+                              <span className={`font-bold px-1 rounded border ${positionColor(p.position)}`}>{roleTag(p)}</span>
+                              <span className="truncate">{p.injuryType ?? tL(lang, '运动损伤', 'Sports Injury')}</span>
+                            </div>
                           </div>
-                        )}
-                      </td>
-                    </tr>
+                        </div>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 ${sm.cls}`}>{sm.label}</span>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px] tabular-nums">
+                          <span className="text-rose-300 font-bold">
+                            {tL(lang, `预计还需 ${p.injuryDays} 天复出`, `Est. ${p.injuryDays}d to return`)}
+                          </span>
+                          <span className="text-slate-400">{tL(lang, `体能 ${p.fitness}%`, `Fit ${p.fitness}%`)}</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                          <div className="h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-400" style={{ width: `${rehabPct}%` }} />
+                        </div>
+                      </div>
+
+                      {onApplyMedicalCare && (
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onApplyMedicalCare(p.id, 'rest_rehab')}
+                            className="min-h-[32px] px-2 rounded-lg bg-slate-800 border border-slate-700 text-sky-300 text-[11px] font-bold"
+                            title={tL(lang, '水疗疏导 (€3.5万)', 'Hydrotherapy (€35K)')}
+                          >
+                            {tL(lang, '水疗 (€3.5万)', 'Hydro (€35K)')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onApplyMedicalCare(p.id, 'physio_care')}
+                            className="min-h-[32px] px-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold"
+                            title={tL(lang, '委派首席队医强化理疗 (€8万)', 'Head Physio Care (€80K)')}
+                          >
+                            {tL(lang, '强化理疗 (€8万)', 'Physio (€80K)')}
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
-              </PlayerTable>
+              </div>
             )}
           </div>
 
@@ -1856,48 +2020,86 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 {tL(lang, '当前全队体能充沛且无高负荷红线预警。', 'Squad fitness is strong with no overload warnings.')}
               </div>
             ) : (
-              <div className="max-h-[38vh] overflow-y-auto">
-                <PlayerTable
-                  className="fm-ptable-risk"
-                  columns={[
-                    { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
-                    { key: 'name', label: tL(lang, '姓名', 'Name') },
-                    { key: 'age', label: tL(lang, '年龄', 'Age'), align: 'right' },
-                    { key: 'fitness', label: tL(lang, '体能', 'Fit'), align: 'right' },
-                    { key: 'status', label: tL(lang, '风险', 'Risk'), align: 'center' },
-                    { key: 'actions', label: tL(lang, '操作', 'Actions'), align: 'right' }
-                  ]}
-                >
-                  {medicalRiskPlayers.map((p) => {
-                    const lightActive = Boolean(p.medicalLightLoadUntil && p.medicalLightLoadUntil >= state.currentDate);
-                    const riskLabel = lightActive
-                      ? tL(lang, `减负至 ${p.medicalLightLoadUntil?.slice(5)}`, `Light thru ${p.medicalLightLoadUntil ? formatDateLocalized(p.medicalLightLoadUntil, lang) : ''}`)
-                      : p.fitness < 82
-                        ? tL(lang, '疲劳', 'Fatigue')
-                        : tL(lang, `易伤 ${p.injuryProneness}/20`, `Prone ${p.injuryProneness}/20`);
-                    return (
-                      <tr key={p.id} onClick={() => onSelectPlayer(p)} className="fm-pt-row">
-                        <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] font-bold px-1 rounded border ${positionColor(p.position)}`}>{roleTag(p)}</span></td>
-                        <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>{displayPlayerName(p, lang)}</td>
-                        <td className="fm-col-age fm-num">{p.age}</td>
-                        <td className="fm-col-fitness fm-num">{p.fitness}%</td>
-                        <td className="fm-col-status fm-pt-badge"><span className={`text-[10px] px-1 rounded font-bold ${lightActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>{riskLabel}</span></td>
-                        <td className="fm-col-actions fm-pt-actions" onClick={(e) => e.stopPropagation()}>
-                          <div>
-                            {onToggleMedicalLightLoad && (
-                              <button onClick={() => onToggleMedicalLightLoad(p.id)} className={`border font-bold ${lightActive ? 'bg-emerald-600/25 border-emerald-400 text-emerald-300' : 'bg-slate-800 border-slate-700 text-amber-300'}`}>
-                                {lightActive ? tL(lang, '解除减负', 'End Light') : tL(lang, '7日减负', '7d Light')}
-                              </button>
-                            )}
-                            {onApplyMedicalCare && (
-                              <button onClick={() => onApplyMedicalCare(p.id, 'physio_care')} className="bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold">{tL(lang, '理疗', 'Physio')}</button>
-                            )}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[42vh] overflow-y-auto pr-0.5">
+                {medicalRiskPlayers.map((p) => {
+                  const lightActive = Boolean(p.medicalLightLoadUntil && p.medicalLightLoadUntil >= state.currentDate);
+                  const riskLabel = lightActive
+                    ? tL(lang, `减负至 ${p.medicalLightLoadUntil?.slice(5)}`, `Light thru ${p.medicalLightLoadUntil ? formatDateLocalized(p.medicalLightLoadUntil, lang) : ''}`)
+                    : p.fitness < 82
+                      ? tL(lang, '疲劳预警', 'Fatigue')
+                      : tL(lang, `易伤 ${p.injuryProneness}/20`, `Prone ${p.injuryProneness}/20`);
+                  return (
+                    <div
+                      key={p.id}
+                      className="bg-slate-950/65 border border-slate-800 rounded-xl p-2.5 space-y-2"
+                    >
+                      <div
+                        className="flex items-center justify-between gap-2 cursor-pointer"
+                        onClick={() => onSelectPlayer(p)}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="shrink-0">
+                            <PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-white truncate">{displayPlayerName(p, lang)}</div>
+                            <div className="text-[10px] text-slate-400 flex items-center gap-1.5 flex-wrap">
+                              <span className={`font-bold px-1 rounded border ${positionColor(p.position)}`}>{roleTag(p)}</span>
+                              <span className="tabular-nums">{tL(lang, `${p.age}岁`, `${p.age}y`)}</span>
+                            </div>
                           </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </PlayerTable>
+                        </div>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded border font-bold shrink-0 whitespace-nowrap ${
+                            lightActive
+                              ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                              : 'bg-amber-500/15 border-amber-500/35 text-amber-300'
+                          }`}
+                        >
+                          {riskLabel}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2 text-[10px]">
+                        <span className="text-slate-400 shrink-0">{tL(lang, '体能', 'Fit')}</span>
+                        <div className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full ${
+                              p.fitness >= 86 ? 'bg-emerald-500' : p.fitness >= 75 ? 'bg-amber-400' : 'bg-rose-500'
+                            }`}
+                            style={{ width: `${p.fitness}%` }}
+                          />
+                        </div>
+                        <span className="w-8 text-right font-bold text-slate-200 tabular-nums shrink-0">{p.fitness}%</span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {onToggleMedicalLightLoad && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleMedicalLightLoad(p.id)}
+                            className={`min-h-[30px] px-2 rounded-lg border text-[11px] font-bold ${
+                              lightActive
+                                ? 'bg-emerald-600/20 border-emerald-500/40 text-emerald-300'
+                                : 'bg-slate-800 border-slate-700 text-amber-300'
+                            }`}
+                          >
+                            {lightActive ? tL(lang, '解除减负', 'End Light') : tL(lang, '7日减负', '7d Light')}
+                          </button>
+                        )}
+                        {onApplyMedicalCare && (
+                          <button
+                            type="button"
+                            onClick={() => onApplyMedicalCare(p.id, 'physio_care')}
+                            className="min-h-[30px] px-2 rounded-lg bg-sky-600/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold"
+                          >
+                            {tL(lang, '强化理疗', 'Physio')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -2247,35 +2449,18 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       <Sparkles className="w-4 h-4 text-amber-400" /> {tL(lang, '年度青训试训日待签新星', 'Annual Youth Intake Candidates')}
                     </span>
                   </div>
-                  <PlayerTable
-                    className="fm-ptable-youth"
-                    columns={[
-                      { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
-                      { key: 'name', label: tL(lang, '姓名', 'Name') },
-                      { key: 'age', label: tL(lang, '年龄', 'Age'), align: 'right' },
-                      { key: 'ca', label: 'CA', align: 'right' },
-                      { key: 'pa', label: 'PA', align: 'right' },
-                      { key: 'action', label: tL(lang, '操作', 'Action'), align: 'center' }
-                    ]}
-                  >
-                    {state.youthTrial.candidates.map((c) => {
-                      const signed = state.youthTrial.signedIds.includes(c.id);
-                      return (
-                        <tr key={c.id} className="fm-pt-row">
-                          <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] font-bold px-1 rounded border ${positionColor(c.position)}`}>{roleTag(c)}</span></td>
-                          <td className="fm-col-name fm-pt-name" title={displayPlayerName(c, lang)}><span className="fm-pt-name-inner"><span className="fm-pt-avatar"><PlayerAvatar avatar={c.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" /></span><span className="fm-pt-name-text">{displayPlayerName(c, lang)}</span></span></td>
-                          <td className="fm-col-age fm-num">{c.age}</td>
-                          <td className="fm-col-ca fm-num font-black">{hideCA ? caLabel(c.ca, true) : c.ca}</td>
-                          <td className="fm-col-pa fm-num text-sky-400">{paLabel(c).replace(/^PA\s*/, '')}</td>
-                          <td className="fm-col-action fm-pt-badge">
-                            <button disabled={signed} onClick={() => onSignYouthCandidate(c.id)} className={`px-2 py-0.5 rounded font-bold ${signed ? 'bg-slate-800 text-slate-500' : 'bg-purple-600 hover:bg-purple-500 text-white'}`}>
-                              {signed ? tL(lang, '已签约', 'Signed') : tL(lang, '签入青训', 'Sign')}
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </PlayerTable>
+                  <YouthTrialCards
+                    candidates={state.youthTrial.candidates}
+                    signedIds={state.youthTrial.signedIds}
+                    club={club}
+                    lang={lang}
+                    roleTag={roleTag}
+                    paLabel={paLabel}
+                    signLabel={tL(lang, '签入青训', 'Sign')}
+                    signedLabel={tL(lang, '已签约', 'Signed')}
+                    onSign={onSignYouthCandidate}
+                    onSelectPlayer={onSelectPlayer}
+                  />
                 </div>
               )}
 
@@ -2404,37 +2589,19 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     </span>
                     <span className="text-purple-300">{tL(lang, '点选签入梯队', 'Tap to sign')}</span>
                   </div>
-                  <PlayerTable
-                    className="fm-ptable-youth"
-                    columns={[
-                      { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
-                      { key: 'name', label: tL(lang, '姓名', 'Name') },
-                      { key: 'club', label: tL(lang, '国籍', 'Nation') },
-                      { key: 'age', label: tL(lang, '年龄', 'Age'), align: 'right' },
-                      { key: 'ca', label: 'CA', align: 'right' },
-                      { key: 'pa', label: 'PA', align: 'right' },
-                      { key: 'action', label: tL(lang, '操作', 'Action'), align: 'center' }
-                    ]}
-                  >
-                    {state.youthRecruitment.candidates.map((cand) => {
-                      const signed = state.youthRecruitment!.recruitedIds.includes(cand.id);
-                      return (
-                        <tr key={cand.id} className="fm-pt-row">
-                          <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] font-bold px-1 rounded border ${positionColor(cand.position)}`}>{roleTag(cand)}</span></td>
-                          <td className="fm-col-name fm-pt-name" title={displayPlayerName(cand, lang)}><span className="fm-pt-name-inner"><span className="fm-pt-avatar"><PlayerAvatar avatar={cand.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" /></span><span className="fm-pt-name-text">{displayPlayerName(cand, lang)}</span></span></td>
-                          <td className="fm-col-club">{displayCountry(cand.nationality, lang)}</td>
-                          <td className="fm-col-age fm-num">{cand.age}</td>
-                          <td className="fm-col-ca fm-num font-black">{hideCA ? caLabel(cand.ca, true) : cand.ca}</td>
-                          <td className="fm-col-pa fm-num text-sky-400">{paLabel(cand).replace(/^PA\s*/, '')}</td>
-                          <td className="fm-col-action fm-pt-badge">
-                            <button disabled={signed} onClick={() => onSignRecruitedYouth(cand.id)} className={`px-2 py-0.5 rounded font-bold ${signed ? 'bg-slate-800 text-slate-500' : 'bg-purple-600 hover:bg-purple-500 text-white'}`}>
-                              {signed ? tL(lang, '已入队', 'Signed') : tL(lang, '签约 U18', 'Sign U18')}
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </PlayerTable>
+                  <YouthTrialCards
+                    candidates={state.youthRecruitment.candidates}
+                    signedIds={state.youthRecruitment.recruitedIds}
+                    club={club}
+                    lang={lang}
+                    roleTag={roleTag}
+                    paLabel={paLabel}
+                    signLabel={tL(lang, '签约 U18', 'Sign U18')}
+                    signedLabel={tL(lang, '已入队', 'Signed')}
+                    showNationality
+                    onSign={onSignRecruitedYouth}
+                    onSelectPlayer={onSelectPlayer}
+                  />
                 </div>
               )}
             </div>
@@ -2559,6 +2726,9 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Revenue Breakdown Stacked Bar & Cash Balance Trend */}
+          <FinanceCharts club={club} lang={lang} />
 
           {/* Budget Pool Allocation (collapsed by default) */}
           <div className="bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden">

@@ -564,7 +564,7 @@ export function diagnoseSquadNeeds(state: GameState, clubId?: string): SquadNeed
 
     const needScore = clamp(Math.round(score), 10, 99);
     const status: SquadNeedStatus =
-      needScore >= 64 ? 'urgent' : needScore >= 40 ? 'watch' : 'solid';
+      needScore >= 58 ? 'urgent' : needScore >= 28 || reasons.length > 0 ? 'watch' : 'solid';
     if (reasons.length === 0) reasons.push('solid');
 
     return {

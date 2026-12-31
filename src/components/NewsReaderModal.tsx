@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
-import { ArrowLeft, ArrowRight, Briefcase, MessageSquare, Quote, ShieldAlert, User, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, Briefcase, ChevronDown, ChevronUp, MessageSquare, Quote, ShieldAlert, User, X } from 'lucide-react';
 import { pushBackHandler } from '../utils/nativeDisplay';
 import { assetUrl } from '../utils/assetUrl';
 import type { GameState, NewsItem, Player } from '../types/game';
-import { formatCALabel, formatChineseDate, getCADisplay, shouldHideCA } from '../engine/utils';
+import { formatCALabel, formatChineseDate, formatMoney, getCADisplay, shouldHideCA } from '../engine/utils';
 import { displayClubName, displayClubString, displayPlayerName, displayText, formatDateLocalized, tL, useLang } from '../i18n';
 import { ClubBadge } from './ClubBadge';
 import { MatchReportVisual } from './MatchReportVisual';
@@ -42,6 +42,10 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
   useEffect(() => pushBackHandler(() => { onClose(); return true; }), [onClose]);
 
   const lang = useLang();
+  const [showAllParas, setShowAllParas] = useState(false);
+  useEffect(() => {
+    setShowAllParas(false);
+  }, [item.id]);
   const caGradeEn = (ca: number) =>
     ca >= 180 ? 'World-Class' : ca >= 165 ? 'Elite' : ca >= 150 ? 'Star' : ca >= 135 ? 'Top-Flight' : ca >= 120 ? 'Squad' : ca >= 100 ? 'Backup' : 'Prospect';
   const bannerImg = assetUrl(
@@ -84,6 +88,76 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
     item.paragraphs && item.paragraphs.length > 0
       ? []
       : buildNewsContextParagraphs(state, item, lang);
+  const allParagraphs = [
+    ...(item.paragraphs ?? []),
+    ...contextParagraphs
+  ];
+  const visibleParagraphs = showAllParas ? allParagraphs : allParagraphs.slice(0, 2);
+  const hiddenParaCount = Math.max(0, allParagraphs.length - visibleParagraphs.length);
+
+  // Build grounded structured summary strip when item.richFacts is absent
+  const summaryFacts: { label: string; value: string; tone: 'emerald' | 'amber' | 'rose' | 'sky' }[] =
+    item.richFacts && item.richFacts.length > 0
+      ? item.richFacts.map((f) => ({
+          label: displayText(f.label),
+          value: displayText(f.value),
+          tone: (f.tone === 'emerald' || f.tone === 'amber' || f.tone === 'rose' || f.tone === 'sky' ? f.tone : 'sky')
+        }))
+      : (() => {
+          const out: { label: string; value: string; tone: 'emerald' | 'amber' | 'rose' | 'sky' }[] = [];
+          const userClub = state.clubs[state.userClubId];
+          if (relatedFixture && relatedFixture.played) {
+            out.push({
+              label: tL(lang, '全场比分', 'Final Score'),
+              value: `${relatedFixture.homeGoals ?? 0} - ${relatedFixture.awayGoals ?? 0}`,
+              tone: 'emerald'
+            });
+          }
+          if (relatedPlayers[0] && (item.category === 'transfer' || item.category === 'loan' || item.category === 'contract' || item.category === 'scouting')) {
+            const rp = relatedPlayers[0];
+            out.push({
+              label: tL(lang, '球员估值', 'Market Value'),
+              value: formatMoney(rp.marketValue),
+              tone: 'sky'
+            });
+            if (userClub) {
+              const withinBudget = rp.marketValue <= userClub.transferBudget;
+              out.push({
+                label: tL(lang, '我队预算', 'Our Budget'),
+                value: formatMoney(userClub.transferBudget),
+                tone: withinBudget ? 'emerald' : 'amber'
+              });
+            }
+          } else if (relatedPlayers[0] && item.category === 'injury') {
+            const rp = relatedPlayers[0];
+            if (rp.injuryDays > 0) {
+              out.push({
+                label: tL(lang, '预计休战', 'Est. Out'),
+                value: tL(lang, `${rp.injuryDays} 天`, `${rp.injuryDays} days`),
+                tone: 'rose'
+              });
+            }
+            if (rp.injuryType) {
+              out.push({
+                label: tL(lang, '伤情类型', 'Injury'),
+                value: displayText(rp.injuryType),
+                tone: 'amber'
+              });
+            }
+          } else if (item.category === 'finance' && userClub) {
+            out.push({
+              label: tL(lang, '现金余额', 'Cash Balance'),
+              value: formatMoney(userClub.balance),
+              tone: userClub.balance >= 0 ? 'emerald' : 'rose'
+            });
+            out.push({
+              label: tL(lang, '转会预算', 'Transfer Budget'),
+              value: formatMoney(userClub.transferBudget),
+              tone: 'sky'
+            });
+          }
+          return out.slice(0, 3);
+        })();
 
   return (
     <div className="fixed inset-0 z-50 bg-[#0b111e] flex flex-col overflow-hidden">
@@ -128,29 +202,10 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
           )}
         </div>
 
-        <div className="space-y-3 text-sm text-slate-200 leading-relaxed">
-          {item.subtitle && (
-            <p className="text-[13px] font-bold text-emerald-200/90 border-l-2 border-emerald-500/60 pl-3">
-              {displayText(item.subtitle)}
-            </p>
-          )}
-          <p className="font-semibold text-white">{displayText(item.body)}</p>
-          {item.paragraphs?.map((para, i) => (
-            <p key={i} className="text-slate-300">
-              {displayText(para)}
-            </p>
-          ))}
-          {contextParagraphs.map((para, i) => (
-            <p key={`ctx-${i}`} className="text-slate-300">
-              {displayText(para)}
-            </p>
-          ))}
-        </div>
-
         {/* Rich Structured FM Data Snapshot */}
-        {item.richFacts && item.richFacts.length > 0 && (
+        {summaryFacts.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {item.richFacts.map((fact, idx) => {
+            {summaryFacts.map((fact, idx) => {
               const toneClass =
                 fact.tone === 'emerald'
                   ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
@@ -161,13 +216,39 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                       : 'border-sky-500/35 bg-sky-500/10 text-sky-300';
               return (
                 <div key={idx} className={`rounded-xl border px-3 py-2 ${toneClass}`}>
-                  <div className="text-[10px] opacity-80">{displayText(fact.label)}</div>
-                  <div className="text-xs sm:text-sm font-black mt-0.5 truncate">{displayText(fact.value)}</div>
+                  <div className="text-[10px] opacity-80">{fact.label}</div>
+                  <div className="text-xs sm:text-sm font-black mt-0.5 truncate">{fact.value}</div>
                 </div>
               );
             })}
           </div>
         )}
+
+        <div className="space-y-3 text-sm text-slate-200 leading-relaxed">
+          {item.subtitle && (
+            <p className="text-[13px] font-bold text-emerald-300 border-l-2 border-emerald-500/60 pl-3">
+              {displayText(item.subtitle)}
+            </p>
+          )}
+          <p className="font-semibold text-white">{displayText(item.body)}</p>
+          {visibleParagraphs.map((para, i) => (
+            <p key={i} className="text-slate-300">
+              {displayText(para)}
+            </p>
+          ))}
+          {allParagraphs.length > 2 && (
+            <button
+              type="button"
+              onClick={() => setShowAllParas((v) => !v)}
+              className="inline-flex items-center gap-1 text-xs font-bold text-sky-400 hover:underline"
+            >
+              {showAllParas
+                ? tL(lang, '收起长文', 'Show less')
+                : tL(lang, `展开其余 ${hiddenParaCount} 段细节`, `Read ${hiddenParaCount} more paragraph(s)`)}
+              {showAllParas ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+          )}
+        </div>
 
         {/* Visual Data Analytics Report & Timeline */}
         {activeReport && reportHome && reportAway && (

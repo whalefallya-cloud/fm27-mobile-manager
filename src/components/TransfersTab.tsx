@@ -2,19 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeftRight,
   Binoculars,
-  Briefcase,
-  Check,
   Clock,
   EyeOff,
   Globe,
-  Handshake,
   Hourglass,
-  Inbox,
   Search,
   Sparkles,
-  Star,
-  UserPlus,
-  X
+  Star
 } from 'lucide-react';
 import type {
   GameState,
@@ -26,7 +20,6 @@ import type {
 } from '../types/game';
 import {
   caColorClass,
-  formatCALabel,
   formatMoney,
   formatWage,
   getCADisplay,
@@ -36,13 +29,12 @@ import {
   shouldHideCA,
   shouldHidePA
 } from '../engine/utils';
-import { areArchRivals, computeAgentCommissionFee } from '../engine/rivalryAndAgentEngine';
+import { areArchRivals } from '../engine/rivalryAndAgentEngine';
 import {
   createScoutDiscoveryTask,
   SCOUT_PROFILE_LABELS,
   SCOUT_REGION_LABELS
 } from '../engine/scoutingEngine';
-import { getBuyerWealthProfile } from '../engine/transferEngine';
 import {
   loadUserPreferences,
   updateUserPreferences,
@@ -52,6 +44,9 @@ import { PlayerAvatar } from './PlayerAvatar';
 import { PlayerTable, type PlayerColumn } from './PlayerTable';
 import { TransferNegotiationModal } from './TransferNegotiationModal';
 import { ScoutReportsSection } from './transfers/ScoutReportsSection';
+import { OffersSection } from './transfers/OffersSection';
+import { AgentPitchesSection } from './transfers/AgentPitchesSection';
+import { ChronicleSection } from './transfers/ChronicleSection';
 import {
   SCOUT_REGION_EN,
   SCOUT_PROFILE_EN,
@@ -59,7 +54,7 @@ import {
   displayCAShort,
   displayPALabel
 } from './transfers/transferDisplayHelpers';
-import { useLang, tL, displayClubName, displayPlayerName, displayClubString } from '../i18n';
+import { useLang, tL, displayClubName, displayPlayerName } from '../i18n';
 import { displayLeague, POSITION_EN } from '../i18n/gameLabels';
 
 interface TransfersTabProps {
@@ -650,83 +645,21 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
       )}
 
       {subTab === 'agent' && (
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="font-bold text-white flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4 text-emerald-400" /> {tL(lang, '超级经纪人主动推销名录', 'Agent Offers')}
-            </span>
-            <span className="text-[11px] text-slate-400">{tL(lang, '含约定中介佣金 · 死敌球员已自动屏蔽', 'Includes agent commission · Rivals filtered')}</span>
-          </div>
-          {agentPitches.length === 0 ? (
-            <div className="text-xs text-slate-400 py-6 text-center">
-              {tL(
-                lang,
-                '当前暂无经纪人主动推荐报价，随着日程推进或转会窗开启会有更多经纪团队前来接洽。',
-                'No agent pitches right now. More players will be offered as the calendar advances or during open transfer windows.'
-              )}
-            </div>
-          ) : (
-            <PlayerTable
-              className="fm-ptable-agent"
-              sortKey={sortKey} sortDir={sortDir} onSort={handleSort}
-              columns={[
-                { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
-                { key: 'name', label: tL(lang, '姓名', 'Name') },
-                { key: 'club', label: tL(lang, '俱乐部', 'Club') },
-                { key: 'age', label: tL(lang, '年龄', 'Age'), align: 'right', sortKey: 'age' },
-                { key: 'wage', label: tL(lang, '周薪', 'Wage'), align: 'right', sortKey: 'wage' },
-                { key: 'value', label: tL(lang, '要价', 'Asking'), align: 'right', sortKey: 'value' },
-                { key: 'ca', label: 'CA', align: 'right', sortKey: 'ca' },
-                { key: 'actions', label: tL(lang, '操作', 'Actions'), align: 'right' }
-              ]}
-            >
-              {agentPitches.map(({ pitch, player: p }) => {
-                const seller = p.clubId ? state.clubs[p.clubId] : null;
-                const estCut = computeAgentCommissionFee(pitch.askingFee, p.wage, 3, pitch.commissionPct);
-                return (
-                  <React.Fragment key={pitch.id}>
-                    <tr onClick={() => onSelectPlayer(p)} className="fm-pt-row">
-                      <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] font-bold px-1 rounded border ${positionColor(p.position)}`}>{lang === 'en' ? POSITION_EN[p.position] : positionLabel(p.position)}</span></td>
-                      <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}><span className="fm-pt-name-inner"><span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={seller?.primaryColor} secondaryColor={seller?.secondaryColor} size="sm" /></span><span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span><span className="fm-pt-flag text-emerald-300">{tL(lang, '推销', 'Offered')}</span></span></td>
-                      <td className="fm-col-club">{seller ? displayClubName(seller, true, lang) : tL(lang, '自由身', 'Free Agent')}</td>
-                      <td className="fm-col-age fm-num">{p.age}</td>
-                      <td className="fm-col-wage fm-num text-amber-300">{formatWage(p.wage).replace('/周', '').replace('/w', '')}</td>
-                      <td className="fm-col-value fm-num font-black text-emerald-400" title={tL(lang, `估值 ${formatMoney(p.marketValue)}`, `Val ${formatMoney(p.marketValue)}`)}>{formatMoney(pitch.askingFee)}</td>
-                      <td className="fm-col-ca fm-num font-black">{displayCAInline(p.ca, lang, hideCA)}</td>
-                      <td className="fm-col-actions fm-pt-actions" onClick={(e) => e.stopPropagation()}>
-                        <div>
-                          {onToggleShortlist && (
-                            <button onClick={() => onToggleShortlist(p.id)} className="bg-slate-800 border border-slate-700 text-amber-300 font-bold" title={tL(lang, '加关注', 'Shortlist')}>
-                              <Star className={`w-3.5 h-3.5 ${shortlistSet.has(p.id) ? 'fill-amber-400' : ''}`} />
-                            </button>
-                          )}
-                          {onComparePlayer && (
-                            <button onClick={() => onComparePlayer(p)} className="fm-pt-compare bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold" title={tL(lang, '对比', 'Compare')}>
-                              <ArrowLeftRight className="w-3 h-3 inline" /><span className="fm-pt-action-label"> {tL(lang, '对比', 'Compare')}</span>
-                            </button>
-                          )}
-                          <button onClick={() => setNegotiatingPlayerId(p.id)} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
-                            <Handshake className="w-3 h-3 inline" /><span className="fm-pt-action-label"> {tL(lang, '洽谈', 'Talks')}</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="fm-pt-detail" colSpan={8}>
-                        <div className="fm-pt-detail-inner">
-                          <span className="text-[11px] text-slate-300">「{pitch.reason}」</span>{' '}
-                          <span className="text-[11px] text-amber-400 font-semibold">
-                            {tL(lang, `经纪抽成 ${pitch.commissionPct}%（3年预估 ${formatMoney(estCut)}）· 估值 ${formatMoney(p.marketValue)} · 有效至 ${pitch.expiresOnDate}`, `Agent fee ${pitch.commissionPct}% (est. ${formatMoney(estCut)} on 3y) · Val ${formatMoney(p.marketValue)} · Until ${pitch.expiresOnDate}`)}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  </React.Fragment>
-                );
-              })}
-            </PlayerTable>
-          )}
-        </div>
+        <AgentPitchesSection
+          state={state}
+          agentPitches={agentPitches}
+          sortKey={sortKey}
+          sortDir={sortDir}
+          onSort={handleSort}
+          hideCA={hideCA}
+          shortlistSet={shortlistSet}
+          lang={lang}
+          onSelectPlayer={onSelectPlayer}
+          onSelectClub={onSelectClub}
+          onToggleShortlist={onToggleShortlist}
+          onComparePlayer={onComparePlayer}
+          onBidPlayer={setNegotiatingPlayerId}
+        />
       )}
 
       {(subTab === 'market' || subTab === 'free') && (
@@ -1037,172 +970,27 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
       )}
 
       {subTab === 'offers' && (
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div className="text-sm font-bold text-white flex items-center gap-2">
-            <Inbox className="w-4 h-4 text-emerald-400" /> {tL(lang, '收到的转会与租借报价', 'Incoming Transfer & Loan Offers')}
-          </div>
-          {state.transferOffers.length === 0 ? (
-            <div className="text-xs text-slate-500 py-8 text-center flex flex-col items-center gap-2">
-              <UserPlus className="w-6 h-6 text-slate-600" />
-              {tL(
-                lang,
-                '暂无其他俱乐部报价。您可以在球员详情页「挂牌出售」或「挂牌外租练级」。',
-                'No incoming offers yet. List players for sale or loan from their profile page.'
-              )}
-            </div>
-          ) : (
-            <PlayerTable
-              className="fm-ptable-offers"
-              columns={[
-                { key: 'role', label: tL(lang, '类型', 'Kind'), align: 'center' },
-                { key: 'name', label: tL(lang, '球员', 'Player') },
-                { key: 'club', label: tL(lang, '求购方', 'Buyer') },
-                { key: 'value', label: tL(lang, '报价', 'Offer'), align: 'right' },
-                { key: 'ca', label: 'CA', align: 'right' },
-                { key: 'contract', label: tL(lang, '日期', 'Date'), align: 'center' },
-                { key: 'actions', label: tL(lang, '操作', 'Actions'), align: 'right' }
-              ]}
-            >
-              {state.transferOffers.map((offer) => {
-                const p = state.players[offer.playerId];
-                const buyer = state.clubs[offer.fromClubId];
-                if (!p || !buyer) return null;
-                const wealth = offer.kind === 'transfer' ? getBuyerWealthProfile(buyer, p) : null;
-                return (
-                  <React.Fragment key={offer.id}>
-                    <tr onClick={() => onSelectPlayer(p)} className="fm-pt-row">
-                      <td className="fm-col-role fm-pt-badge"><span className={`px-1 rounded text-[10px] font-bold ${offer.kind === 'loan' ? 'bg-sky-500/20 text-sky-300' : 'bg-emerald-500/20 text-emerald-300'}`}>{offer.kind === 'loan' ? tL(lang, '租借', 'Loan') : tL(lang, '转会', 'Deal')}</span></td>
-                      <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>{displayPlayerName(p, lang)}</td>
-                      <td className="fm-col-club">
-                        <button onClick={(e) => { e.stopPropagation(); onSelectClub(buyer.id); }} className="text-sky-300 hover:underline font-bold truncate max-w-full">
-                          {displayClubName(buyer, true, lang)}
-                        </button>
-                      </td>
-                      <td className="fm-col-value fm-num font-black text-emerald-400">{offer.kind === 'loan' ? `${offer.wagePct ?? 80}%` : formatMoney(offer.fee)}</td>
-                      <td className="fm-col-ca fm-num">{hideCA ? formatCALabel(p.ca, { compact: true }) : p.ca}</td>
-                      <td className="fm-col-contract fm-num text-slate-400">{offer.date}</td>
-                      <td className="fm-col-actions fm-pt-actions" onClick={(e) => e.stopPropagation()}>
-                        {offer.status === 'pending' || offer.status === 'countered' ? (
-                          <div>
-                            <button onClick={() => onRespondOffer(offer.id, true, offer.kind)} className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold" title={tL(lang, '接受', 'Accept')}><Check className="w-3.5 h-3.5 inline" /></button>
-                            <button onClick={() => setNegotiatingOffer(offer)} className="bg-amber-600/25 border border-amber-500/50 text-amber-300 font-bold">{offer.kind === 'loan' ? tL(lang, '谈判', 'Negotiate') : tL(lang, '还价', 'Counter')}</button>
-                            <button onClick={() => onRespondOffer(offer.id, false, offer.kind)} className="bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold" title={tL(lang, '拒绝', 'Reject')}><X className="w-3.5 h-3.5 inline" /></button>
-                          </div>
-                        ) : (
-                          <span className="text-[11px] font-semibold text-slate-400">{offer.status === 'accepted' ? tL(lang, '已成交', 'Accepted') : tL(lang, '已拒绝', 'Rejected')}</span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="fm-pt-detail" colSpan={7}>
-                        <div className="fm-pt-detail-inner">
-                          {wealth && wealth.tier !== 'standard' && (
-                            <span className="inline-block mr-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded border bg-amber-500/15 border-amber-500/40 text-amber-300">
-                              {lang === 'en' ? wealth.labelEn : wealth.labelZh}
-                            </span>
-                          )}
-                          <span className="text-[11px] text-slate-400">{tL(lang, `身价 ${formatMoney(p.marketValue)} · 第 ${offer.round ?? 1} 轮${offer.kind === 'loan' ? ` · 承担 ${offer.wagePct ?? 80}% 周薪` : ''}`, `Value ${formatMoney(p.marketValue)} · Round ${offer.round ?? 1}${offer.kind === 'loan' ? ` · ${offer.wagePct ?? 80}% wage share` : ''}`)}</span>
-                          {offer.lastMessage && <span className="text-[11px] text-amber-200/90"> · {offer.lastMessage}</span>}
-                          {offer.status !== 'pending' && offer.status !== 'countered' && offer.status !== 'accepted' && <span className="text-[11px] text-slate-400"> · {tL(lang, '短期内不再接触', '14d cooldown')}</span>}
-                        </div>
-                      </td>
-                    </tr>
-                  </React.Fragment>
-                );
-              })}
-            </PlayerTable>
-          )}
-        </div>
+        <OffersSection
+          state={state}
+          hideCA={hideCA}
+          lang={lang}
+          onSelectPlayer={onSelectPlayer}
+          onSelectClub={onSelectClub}
+          onRespondOffer={onRespondOffer}
+          onNegotiateOffer={setNegotiatingOffer}
+        />
       )}
 
       {subTab === 'chronicle' && (
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="text-sm font-bold text-white flex items-center gap-2">
-              <Globe className="w-4 h-4 text-emerald-400" /> {tL(lang, '足坛转会专栏（全欧洲 14 级联赛实时成交）', 'Completed Deals (All 14 European Leagues)')}
-            </div>
-            <span className="text-[11px] text-slate-400">
-              {tL(lang, `累计 ${(state.globalTransfers ?? []).length} 笔官宣记录`, `${(state.globalTransfers ?? []).length} confirmed deals`)}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 text-[11px]">
-            <button
-              onClick={() => setChronicleLeagueFilter('ALL')}
-              className={`px-2.5 py-1 rounded-lg font-bold border ${
-                chronicleLeagueFilter === 'ALL'
-                  ? 'bg-emerald-600 border-emerald-400 text-white'
-                  : 'bg-slate-950 border-slate-800 text-slate-400'
-              }`}
-            >
-              {tL(lang, '全部联赛', 'All Leagues')}
-            </button>
-            {Object.values(state.leagues)
-              .filter((l) => l.tier === 1)
-              .map((lg) => (
-                <button
-                  key={lg.id}
-                  onClick={() => setChronicleLeagueFilter(lg.id)}
-                  className={`px-2.5 py-1 rounded-lg font-bold border ${
-                    chronicleLeagueFilter === lg.id
-                      ? 'bg-sky-600 border-sky-400 text-white'
-                      : 'bg-slate-950 border-slate-800 text-slate-400'
-                  }`}
-                >
-                  {displayLeague(lg, lang)}
-                </button>
-              ))}
-          </div>
-
-          {(state.globalTransfers ?? []).filter(
-            (g) => chronicleLeagueFilter === 'ALL' || g.leagueId === chronicleLeagueFilter
-          ).length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500">
-              {tL(
-                lang,
-                '当前筛选联赛尚无官宣转会记录，开启转会窗推进日程后各大联赛将陆续爆出官方交易！',
-                'No confirmed transfers for this league yet. Advance the calendar during an open window to see deals roll in.'
-              )}
-            </div>
-          ) : (
-            <div className="max-h-[58vh] overflow-y-auto">
-              <PlayerTable
-                className="fm-ptable-chronicle"
-                columns={[
-                  { key: 'pos', label: tL(lang, '位置', 'Pos'), align: 'center' },
-                  { key: 'name', label: tL(lang, '球员', 'Player') },
-                  { key: 'club', label: tL(lang, '原俱乐部', 'From') },
-                  { key: 'club', label: tL(lang, '新俱乐部', 'To') },
-                  { key: 'age', label: tL(lang, '年龄', 'Age'), align: 'right' },
-                  { key: 'value', label: tL(lang, '转会费', 'Fee'), align: 'right' },
-                  { key: 'ca', label: 'CA', align: 'right' },
-                  { key: 'contract', label: tL(lang, '日期', 'Date'), align: 'center' }
-                ]}
-              >
-                {(state.globalTransfers ?? [])
-                  .filter((g) => chronicleLeagueFilter === 'ALL' || g.leagueId === chronicleLeagueFilter)
-                  .map((g) => {
-                    const pObj = state.players[g.playerId];
-                    const playerName = pObj ? displayPlayerName(pObj, lang) : displayPlayerName({ name: g.playerName }, lang);
-                    const fromName = displayClubString(g.fromClubName, lang);
-                    const toName = displayClubString(g.toClubName, lang);
-                    return (
-                      <tr key={g.id} onClick={() => pObj && onSelectPlayer(pObj)} className="fm-pt-row" title={lang === 'en' ? `${playerName}: ${fromName} → ${toName}` : g.storyHeadline}>
-                        <td className="fm-col-pos fm-pt-badge"><span className="text-[10px] font-bold px-1 rounded border bg-slate-800 text-slate-300 border-slate-700">{g.posLabel}</span></td>
-                        <td className="fm-col-name fm-pt-name" title={playerName}>{playerName}</td>
-                        <td className="fm-col-club"><button onClick={(e) => { e.stopPropagation(); g.fromClubId !== 'free' && onSelectClub(g.fromClubId); }} className="text-sky-300 hover:underline font-semibold truncate max-w-full">{fromName}</button></td>
-                        <td className="fm-col-club"><button onClick={(e) => { e.stopPropagation(); onSelectClub(g.toClubId); }} className="text-amber-300 hover:underline font-semibold truncate max-w-full">{toName}</button></td>
-                        <td className="fm-col-age fm-num">{g.age}</td>
-                        <td className="fm-col-value fm-num font-bold text-emerald-400">{g.kind === 'free' ? tL(lang, '免签', 'Free') : g.kind === 'loan' ? tL(lang, '租借', 'Loan') : formatMoney(g.fee)}</td>
-                        <td className="fm-col-ca fm-num">{displayCAInline(g.ca, lang, hideCA)}</td>
-                        <td className="fm-col-contract fm-num text-slate-400">{g.date}</td>
-                      </tr>
-                    );
-                  })}
-              </PlayerTable>
-            </div>
-          )}
-        </div>
+        <ChronicleSection
+          state={state}
+          leagueFilter={chronicleLeagueFilter}
+          onChangeLeagueFilter={setChronicleLeagueFilter}
+          hideCA={hideCA}
+          lang={lang}
+          onSelectPlayer={onSelectPlayer}
+          onSelectClub={onSelectClub}
+        />
       )}
 
       {negotiatingOffer && state.players[negotiatingOffer.playerId] && (
