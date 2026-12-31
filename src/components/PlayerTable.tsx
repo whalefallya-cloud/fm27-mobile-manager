@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { tL, useLang } from '../i18n';
 
 export interface PlayerColumn {
   key: string;
@@ -44,6 +45,10 @@ export const PlayerTable: React.FC<PlayerTableProps> = ({
   className = '',
   children
 }) => {
+  const lang = useLang();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [canScrollX, setCanScrollX] = useState(false);
+
   const portraitWidth = columns.reduce((sum, c) => {
     if (c.key === 'actions' && className.includes('fm-ptable-market')) return sum + 118;
     // Offers: the fee is a key column and must be fully visible by
@@ -55,8 +60,32 @@ export const PlayerTable: React.FC<PlayerTableProps> = ({
     }
     return sum + (PORTRAIT_COL_WIDTHS[c.key] ?? 64);
   }, 0);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const check = () => setCanScrollX(el.scrollWidth > el.clientWidth + 2);
+    check();
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(check);
+      ro.observe(el);
+    }
+    window.addEventListener('resize', check);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', check);
+    };
+  }, [portraitWidth, columns.length]);
+
   return (
-  <div className="fm-ptable-wrap">
+  <div className="fm-ptable-shell">
+    {canScrollX && (
+      <div className="fm-ptable-hint">
+        {tL(lang, '← 左右滑动查看更多列 →', '← Swipe horizontally for more columns →')}
+      </div>
+    )}
+    <div ref={wrapRef} className="fm-ptable-wrap">
     <table
       className={`fm-ptable ${className}`}
       style={{ '--fm-ptable-width': `${portraitWidth}px` } as React.CSSProperties}
@@ -100,6 +129,7 @@ export const PlayerTable: React.FC<PlayerTableProps> = ({
       </thead>
       <tbody>{children}</tbody>
     </table>
+    </div>
   </div>
   );
 };

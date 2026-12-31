@@ -5,6 +5,8 @@ import {
   Award,
   Briefcase,
   Building2,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Crown,
   Plus,
@@ -100,6 +102,8 @@ export const ClubTab: React.FC<ClubTabProps> = ({
   const [perkCat, setPerkCat] = useState<
     '全部' | '学习进修' | '幕僚人脉' | '豪宅名车' | '慈善与商业'
   >('全部');
+  const [perksOpen, setPerksOpen] = useState(false);
+  const [milestonesOpen, setMilestonesOpen] = useState(false);
   const [transferFilter, setTransferFilter] = useState<'in' | 'out'>('in');
   const [transferYearFilter, setTransferYearFilter] = useState<'ALL' | number>('ALL');
   const [transferWindowFilter, setTransferWindowFilter] = useState<'ALL' | '夏窗' | '冬窗'>('ALL');
@@ -878,13 +882,26 @@ export const ClubTab: React.FC<ClubTabProps> = ({
 
           {/* 18-Item Categorized Personal Wealth Store */}
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-3">
-            <div className="text-sm font-bold text-white flex items-center justify-between">
-              <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />{' '}
-                {tL(lang, '个人资产投资与名帅品位养成', 'Courses, Entourage & Lifestyle')} ({m.ownedPerks.length}/{MANAGER_PERKS.length})
+            <button
+              type="button"
+              onClick={() => setPerksOpen((v) => !v)}
+              aria-expanded={perksOpen}
+              className="w-full text-sm font-bold text-white flex items-center justify-between gap-2 text-left"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />{' '}
+                <span className="truncate">
+                  {tL(lang, '个人资产投资与名帅品位养成', 'Courses, Entourage & Lifestyle')} ({m.ownedPerks.length}/{MANAGER_PERKS.length})
+                </span>
               </span>
-            </div>
+              <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400">
+                {perksOpen ? tL(lang, '收起', 'Hide') : tL(lang, '展开', 'Show')}
+                {perksOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </span>
+            </button>
 
+            {perksOpen && (
+            <>
             <div className="flex gap-1.5 overflow-x-auto pb-1 text-[11px]">
               {(['全部', '学习进修', '幕僚人脉', '豪宅名车', '慈善与商业'] as const).map((cat) => (
                 <button
@@ -943,14 +960,30 @@ export const ClubTab: React.FC<ClubTabProps> = ({
                 );
               })}
             </div>
+            </>
+            )}
           </div>
 
           {/* Career Milestones Hall */}
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-            <div className="text-sm font-bold text-white flex items-center gap-2">
-              <Crown className="w-4 h-4 text-amber-400" />{' '}
-              {tL(lang, '名帅终身成就殿堂', 'Manager Milestones')} ({unlockedSet.size}/{MANAGER_MILESTONES.length})
-            </div>
+            <button
+              type="button"
+              onClick={() => setMilestonesOpen((v) => !v)}
+              aria-expanded={milestonesOpen}
+              className="w-full text-sm font-bold text-white flex items-center justify-between gap-2 text-left"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <Crown className="w-4 h-4 text-amber-400 shrink-0" />{' '}
+                <span className="truncate">
+                  {tL(lang, '名帅终身成就殿堂', 'Manager Milestones')} ({unlockedSet.size}/{MANAGER_MILESTONES.length})
+                </span>
+              </span>
+              <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400">
+                {milestonesOpen ? tL(lang, '收起', 'Hide') : tL(lang, '展开', 'Show')}
+                {milestonesOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              </span>
+            </button>
+            {milestonesOpen && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {MANAGER_MILESTONES.map((ms) => {
                 const done = unlockedSet.has(ms.id);
@@ -985,6 +1018,7 @@ export const ClubTab: React.FC<ClubTabProps> = ({
                 );
               })}
             </div>
+            )}
           </div>
         </div>
       )}
