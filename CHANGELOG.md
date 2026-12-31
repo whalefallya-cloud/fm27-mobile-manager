@@ -7,6 +7,23 @@ All notable changes to **Football Manager Mobile (绿茵传奇足球经理 2027)
 
 ---
 
+## [v3.1.1] - 2026-12-31
+
+> 双端安装包：[GitHub Releases · v3.1.1](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.1)（`FM27_V3.1.1.apk` + `FM27_V3.1.1_unsigned.ipa`）
+> Packages: [GitHub Releases · v3.1.1](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.1) (`FM27_V3.1.1.apk` + `FM27_V3.1.1_unsigned.ipa`)
+
+### Added / 新增
+- **外置球员面补引擎（本地离线缓存，本体不含任何真人照片） / Custom offline facepack engine (no portraits bundled)**：
+  - 新增「设置 → 外置球员面补包」，支持 **一键导入本地 `.zip`**（iPhone 直接从「文件」选取）与 **粘贴 HTTPS/直链一键拉取**（含进度条、开启/关闭开关与清空缓存）。
+  - 独立 IndexedDB 数据库缓存（覆盖升级 App 自动保留，与游戏存档互不干扰）；纯 TS ZIP 解析器（支持 `STORED` 极速解析与 `DEFLATE`）；开启虚构模式或缺失头像时自动回退 SVG 卡通头像。
+  - 新增纯工具脚本 `scripts/build_facepack.py`（不含任何图片），支持完整头部比例保留、高斯模糊放大背景、羽化边缘过渡、东亚姓名倒序与别名消歧。
+- **补充英文映射**：补全 `尼科·奥赖利` → `Nico O'Reilly`。
+
+### Improved / 优化
+- 头像启用同步解码避免打开球员详情页时出现首帧闪烁，并采用居中裁切适配完整头部构图。
+
+---
+
 ## [v3.1.0] - 2026-12-31
 
 > 双端安装包：[GitHub Releases · v3.1.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0)（`FM27_V3.1.0.apk` + `FM27_V3.1.0_unsigned.ipa`）

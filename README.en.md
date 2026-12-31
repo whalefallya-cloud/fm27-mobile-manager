@@ -11,7 +11,7 @@
 **[简体中文](README.md) · English**
 
 [![Live Demo](https://img.shields.io/badge/🎮_Live_Demo-Play_Now-10b981?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
-[![Version](https://img.shields.io/badge/Version-v3.1.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0)
+[![Version](https://img.shields.io/badge/Version-v3.1.1-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.1)
 [![Language](https://img.shields.io/badge/Language-English%20%7C%20中文-6366f1?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
 [![Solo Dev](https://img.shields.io/badge/Developer-Solo_Indie-8b5cf6?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
 [![Discussions](https://img.shields.io/badge/Community-GitHub_Discussions-ec4899?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
@@ -21,7 +21,7 @@
 
 <sub>No install required · Native source-level <b>English / 中文</b> toggle (zero DOM hacks) · Play on phone or desktop</sub>
 
-**[🎮 Play Online](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 Download APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0) · [📝 Changelog](CHANGELOG.md) · [📸 Screenshots](#-screenshots-swipe-horizontally) · [💬 Discussions](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
+**[🎮 Play Online](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 Download APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.1) · [📝 Changelog](CHANGELOG.md) · [📸 Screenshots](#-screenshots-swipe-horizontally) · [💬 Discussions](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
 
 </div>
 
@@ -64,7 +64,7 @@
 
 ## Why I Built This
 
-I like football manager games and wanted a free one I could play on my phone without ads or energy timers. I built it in my spare time up to `v3.1.0` (full per-version notes in [CHANGELOG.md](CHANGELOG.md)). It runs in a browser and has Android APK and unsigned iOS IPA builds on GitHub.
+I like football manager games and wanted a free one I could play on my phone without ads or energy timers. I built it in my spare time up to `v3.1.1` (full per-version notes in [CHANGELOG.md](CHANGELOG.md)). It runs in a browser and has Android APK and unsigned iOS IPA builds on GitHub.
 
 Because I maintain it solo, there are still rough edges and bugs I haven't caught. It's open source under MIT, so feel free to play it, report issues, suggest balance tweaks, or help out with data, audio, or code.
 
@@ -120,11 +120,11 @@ Because I maintain it solo, there are still rough edges and bugs I haven't caugh
 ### 8. 💾 Saves, Themes, Native Bilingual & Live Editor
 - **20 Local Save Slots**: IndexedDB storage with second-precision timestamps and **JSON export/import** backups.
 - **Native Bilingual `English / 中文`**: True source-level React i18n covering all **28+ UI components** and all **18 simulation engines** (including 781 players, 331 clubs, live match commentary, team talks, press conferences, news, briefings, transfers, awards, and financial logs).
-- **Customization**: Dark / Light / OLED / System themes, 6 accent colors (incl. club colors), currency switching (`EUR` / `GBP` / `USD`), `M/K` vs CN formatting, font scale, density, and a **built-in real-time Live Editor**.
+- **Customization & Custom Facepacks**: Dark / Light / OLED / System themes, 6 accent colors (incl. club colors), currency switching (`EUR` / `GBP` / `USD`), `M/K` vs CN formatting, font scale, density, **optional offline custom facepack import** (local `.zip` or direct HTTPS URL; no portraits bundled), and a **built-in real-time Live Editor**.
 
 ---
 
-## 📊 Honest Completeness Overview (v3.1.0)
+## 📊 Honest Completeness Overview (v3.1.1)
 
 Every core loop is verified by **24 Vitest files / 186 automated tests**:
 
@@ -155,10 +155,10 @@ Every core loop is verified by **24 Vitest files / 186 automated tests**:
 ### Option 1: Play Online (Instant)
 Open **[whalefallya-cloud.github.io/football-manager-mobile](https://whalefallya-cloud.github.io/football-manager-mobile/)** in any modern phone or desktop browser.
 
-### Option 2: Mobile Packages (v3.1.0 · Full English & Chinese)
-Download from **[GitHub Releases · v3.1.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0)**:
-- **Android**: `FM27_V3.1.0.apk` (`versionCode 13`, persistent signing for in-place updates)
-- **iOS**: `FM27_V3.1.0_unsigned.ipa` (install via Sideloadly / AltStore / SideStore / i4Tools)
+### Option 2: Mobile Packages (v3.1.1 · Full English & Chinese)
+Download from **[GitHub Releases · v3.1.1](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.1)**:
+- **Android**: `FM27_V3.1.1.apk` (`versionCode 14`, persistent signing for in-place updates)
+- **iOS**: `FM27_V3.1.1_unsigned.ipa` (install via Sideloadly / AltStore / SideStore / i4Tools)
 
 ### Option 3: Run Locally
 ```bash
