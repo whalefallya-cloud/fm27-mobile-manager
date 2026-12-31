@@ -391,6 +391,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
   const [dragMode, setDragMode] = useState<'swap' | 'reposition'>('swap');
   const [staffFilter, setStaffFilter] = useState<'current' | 'market'>('current');
   const [staffCategory, setStaffCategory] = useState<'ALL' | 'mgmt' | 'coach' | 'scout' | 'youth' | 'med'>('ALL');
+  const [briefingsOpen, setBriefingsOpen] = useState(false);
   const [youthSection, setYouthSection] = useState<'u21' | 'u18' | 'recruit' | 'league'>('u21');
   const [squadFilter, setSquadFilter] = useState<'ALL' | 'GK' | 'DEF' | 'MID' | 'FWD' | 'INJURED' | 'UNREG'>('ALL');
   const [squadSort, setSquadSort] = useState<'ca' | 'value' | 'goals' | 'assists' | 'rating' | 'wage' | 'age'>('ca');
@@ -1906,22 +1907,35 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
       {/* 5. Staff System (moved inside 球队!) */}
       {subTab === 'staff' && (
         <div className="space-y-4">
-          {/* Executive Delegation Desk */}
+          {/* Executive Delegation Desk (collapsible summary strip) */}
           {(() => {
             const staffBriefings = state.news
               .filter((n) => Boolean(n.staffAction))
               .slice(0, 6);
+            const pendingCount = staffBriefings.filter((n) => n.staffAction?.resolvedIndex === undefined).length;
             return (
-              <div className="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-3.5 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-black text-emerald-300 flex items-center gap-1.5">
-                    <Briefcase className="w-4 h-4" /> {tL(lang, '高层核心职责简报与委派台', 'Executive Briefings & Delegation')}
+              <div className="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-3 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => setBriefingsOpen((v) => !v)}
+                  aria-expanded={briefingsOpen}
+                  className="w-full flex items-center justify-between gap-2 text-xs text-left"
+                >
+                  <span className="font-black text-emerald-300 flex items-center gap-1.5 min-w-0">
+                    <Briefcase className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{tL(lang, '高层职责简报与委派台', 'Executive Briefings')}</span>
+                    {pendingCount > 0 && (
+                      <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black">
+                        {tL(lang, `${pendingCount} 待办`, `${pendingCount} pending`)}
+                      </span>
+                    )}
                   </span>
-                  <span className="text-[10px] text-slate-400">
-                    {tL(lang, '总监谈约 · 球探情报 · 队医预警 · 分析简报', 'DoF Deals · Scouting · Medical · Analytics')}
+                  <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400">
+                    {briefingsOpen ? tL(lang, '收起', 'Hide') : tL(lang, '展开', 'Show')}
+                    {briefingsOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   </span>
-                </div>
-                {staffBriefings.length === 0 ? (
+                </button>
+                {briefingsOpen && (staffBriefings.length === 0 ? (
                   <div className="text-xs text-slate-400 py-3 text-center">
                     {tL(
                       lang,
@@ -1977,7 +1991,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       );
                     })}
                   </div>
-                )}
+                ))}
               </div>
             );
           })()}
@@ -2070,6 +2084,36 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                 </div>
               );
             };
+            const renderAttrBars = (s: typeof clubStaff[number]) => {
+              const items: Array<[string, number]> = [
+                [tL(lang, '战术', 'Tac'), s.attributes.tactical],
+                [tL(lang, '指导', 'Coa'), s.attributes.coaching],
+                [tL(lang, '评估', 'Jud'), s.attributes.judging],
+                [tL(lang, '医疗', 'Med'), s.attributes.medical]
+              ];
+              return (
+                <div className="grid grid-cols-4 gap-1.5 pt-0.5">
+                  {items.map(([label, val]) => {
+                    const pct = Math.min(100, Math.round((val / 20) * 100));
+                    const barCls =
+                      val >= 16 ? 'bg-emerald-500' : val >= 12 ? 'bg-sky-500' : 'bg-slate-500';
+                    const txtCls =
+                      val >= 16 ? 'text-emerald-400' : val >= 12 ? 'text-sky-400' : 'text-slate-300';
+                    return (
+                      <div key={label} className="bg-slate-950/60 border border-slate-800/80 rounded-lg px-2 py-1">
+                        <div className="flex items-center justify-between text-[10px] leading-tight">
+                          <span className="text-slate-400">{label}</span>
+                          <span className={`font-black tabular-nums ${txtCls}`}>{val}</span>
+                        </div>
+                        <div className="h-1 mt-1 rounded-full bg-slate-800 overflow-hidden">
+                          <div className={`h-full rounded-full ${barCls}`} style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            };
             return (
               <>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[11px]">
@@ -2124,16 +2168,10 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                             </button>
                           </div>
                           {renderScoutBadge(s)}
-                          <p className="text-[11px] text-slate-400">{staffRoleDesc(s.role)}</p>
-                          <div className="flex items-center justify-between text-[11px] text-slate-300">
-                            <span>
-                              {tL(
-                                lang,
-                                `战术 ${s.attributes.tactical} · 指导 ${s.attributes.coaching} · 评估 ${s.attributes.judging} · 医疗 ${s.attributes.medical}`,
-                                `Tac ${s.attributes.tactical} · Coa ${s.attributes.coaching} · Jud ${s.attributes.judging} · Med ${s.attributes.medical}`
-                              )}
-                            </span>
-                            <span className="text-amber-400 font-semibold">{formatWage(s.wage)}</span>
+                          {renderAttrBars(s)}
+                          <div className="flex items-center justify-between gap-2 text-[11px] pt-0.5">
+                            <span className="text-slate-400 truncate">{staffRoleDesc(s.role)}</span>
+                            <span className="text-amber-400 font-bold shrink-0 tabular-nums">{formatWage(s.wage)}</span>
                           </div>
                         </div>
                       );
@@ -2144,33 +2182,28 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     {catFiltered.map((s) => (
                       <div
                         key={s.id}
-                        className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2 text-xs"
+                        className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2 text-xs"
                       >
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                             <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold text-[10px]">
                               {staffRoleLabel(s.role)}
                             </span>
-                            <span className="font-bold text-white">{lang === 'en' && s.englishName ? s.englishName : s.name}</span>
-                            <span className="text-[10px] text-amber-400">
+                            <span className="font-bold text-white truncate">{lang === 'en' && s.englishName ? s.englishName : s.name}</span>
+                            <span className="text-[10px] text-amber-400 font-semibold">
                               {tL(lang, '声望', 'Rep')} {s.reputation}
                             </span>
+                            <span className="text-[10px] text-slate-400">{formatWage(s.wage)}</span>
                           </div>
-                          {renderScoutBadge(s)}
-                          <div className="text-[11px] text-slate-400">
-                            {tL(
-                              lang,
-                              `战术 ${s.attributes.tactical} · 指导 ${s.attributes.coaching} · 评估 ${s.attributes.judging} · 医疗 ${s.attributes.medical} · 周薪 ${formatWage(s.wage)}`,
-                              `Tac ${s.attributes.tactical} · Coa ${s.attributes.coaching} · Jud ${s.attributes.judging} · Med ${s.attributes.medical} · ${formatWage(s.wage)}`
-                            )}
-                          </div>
+                          <button
+                            onClick={() => onHireStaff(s.id)}
+                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0 flex items-center gap-1"
+                          >
+                            <UserPlus className="w-3.5 h-3.5" /> {tL(lang, '聘请', 'Hire')}
+                          </button>
                         </div>
-                        <button
-                          onClick={() => onHireStaff(s.id)}
-                          className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold shrink-0 flex items-center gap-1"
-                        >
-                          <UserPlus className="w-3.5 h-3.5" /> {tL(lang, '聘请', 'Hire')}
-                        </button>
+                        {renderScoutBadge(s)}
+                        {renderAttrBars(s)}
                       </div>
                     ))}
                   </div>

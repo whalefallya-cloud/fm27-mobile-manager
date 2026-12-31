@@ -9,7 +9,7 @@ import type {
   StaffMember,
   StaffRole
 } from '../types/game';
-import { displayClubName, displayPlayerName, t } from '../i18n';
+import { displayClubName, displayPlayerName, isEnglish, t } from '../i18n';
 import { POSITION_EN } from '../i18n/gameLabels';
 import { addDays, clamp, daysBetween, formatMoney, formatWage, positionLabel, randInt, uid } from './utils';
 import { areArchRivals, recruitmentContextLines } from './rivalryAndAgentEngine';
@@ -298,39 +298,49 @@ function buildDofDispatch(state: GameState, club: Club): NewsItem | null {
 function buildChiefScoutDispatch(state: GameState, club: Club): NewsItem | null {
   const chiefScout = findStaffByRole(state, club.id, ['chief_scout', 'scout']);
   const clubShortEn = displayClubName(club, true, 'en');
-  const scoutName = chiefScout?.name ?? t(`${club.shortName} 首席球探`, `${clubShortEn} Chief Scout`);
+  const scoutName = chiefScout
+    ? (isEnglish() && chiefScout.englishName ? chiefScout.englishName : chiefScout.name)
+    : t(`${club.shortName} 首席球探`, `${clubShortEn} Chief Scout`);
 
   const alreadyQueued = new Set(state.scoutAssignments.map((s) => s.playerId));
+  // Realistic budget & stature gate so mid-size clubs are never pitched €100M Premier League superstars
+  const affordCap = Math.max(
+    club.transferBudget * 1.35,
+    club.reputation >= 86 ? 95_000_000 : club.reputation >= 80 ? 35_000_000 : club.reputation >= 74 ? 18_000_000 : 10_000_000
+  );
+  const maxSellerRep = club.reputation + 10;
   // Rank by visible CA + age upside + noisy scout-eye heuristic (never leak exact hidden PA!)
   const scoutSkill = chiefScout?.attributes.judging ?? 10;
   const noiseRange = Math.max(6, 26 - scoutSkill);
   const candidates = Object.values(state.players)
-    .filter(
-      (p) =>
-        p.clubId !== club.id &&
-        !p.isYouth &&
-        p.scoutProgress < 100 &&
-        !alreadyQueued.has(p.id) &&
-        (!p.clubId || !areArchRivals(state.clubs, club.id, p.clubId)) &&
-        p.age <= 25 &&
-        p.ca >= 125 &&
-        // A fit player with zero appearances deep into the season is
-        // not a scouting recommendation, he is a question mark. An
-        // injured one can be tracked, but the report must say so.
-        !(
-          p.seasonStats.appearances === 0 &&
-          p.injuryDays === 0 &&
-          (p.clubId
-            ? (state.standings[state.clubs[p.clubId]?.leagueId ?? '']?.[p.clubId]?.played ?? 0) >= 8
-            : false)
-        ) &&
-        // Same player only: rule-table window. Other players never block.
-        !state.news.some(
-          (n) =>
-            n.dedupKey === `scout-track:${p.id}` &&
-            n.date >= addDays(state.currentDate, -NEWS_COOLDOWN_RULES['scout-track'].sameSubjectDays)
-        )
-    )
+    .filter((p) => {
+      if (p.clubId === club.id || p.isYouth || p.scoutProgress >= 100 || alreadyQueued.has(p.id)) return false;
+      if (p.clubId && areArchRivals(state.clubs, club.id, p.clubId)) return false;
+      if (p.age > 25 || p.ca < 118) return false;
+      // Affordability & stature check (free agents, expiring contracts, or loan-listed remain valid targets)
+      const isBargainPath =
+        p.clubId === null ||
+        Boolean(p.loanListed) ||
+        p.contractEndSeason - state.season <= 1;
+      if (!isBargainPath && p.marketValue > affordCap) return false;
+      if (!isBargainPath && p.clubId && (state.clubs[p.clubId]?.reputation ?? 0) > maxSellerRep) return false;
+      // Fit player with zero appearances deep into the season is not a sensible recommendation
+      if (
+        p.seasonStats.appearances === 0 &&
+        p.injuryDays === 0 &&
+        (p.clubId
+          ? (state.standings[state.clubs[p.clubId]?.leagueId ?? '']?.[p.clubId]?.played ?? 0) >= 8
+          : false)
+      ) {
+        return false;
+      }
+      // Same player cooldown
+      return !state.news.some(
+        (n) =>
+          n.dedupKey === `scout-track:${p.id}` &&
+          n.date >= addDays(state.currentDate, -NEWS_COOLDOWN_RULES['scout-track'].sameSubjectDays)
+      );
+    })
     .map((p) => {
       const approxScore =
         p.ca + (25 - p.age) * 3.5 + (rng() - 0.5) * noiseRange * 2;

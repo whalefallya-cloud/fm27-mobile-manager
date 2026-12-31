@@ -182,8 +182,10 @@ html[data-theme="light"] .text-slate-500:not(.fm-preserve-dark *) {
 html[data-theme="light"] .text-emerald-50:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-emerald-100:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-emerald-200:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-emerald-200\/90:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-emerald-300:not(.fm-preserve-dark *),
-html[data-theme="light"] .text-emerald-400:not(.fm-preserve-dark *) {
+html[data-theme="light"] .text-emerald-400:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-emerald-400\/90:not(.fm-preserve-dark *) {
   color: #065f46 !important;
 }
 
@@ -198,7 +200,9 @@ html[data-theme="light"] .text-sky-400:not(.fm-preserve-dark *) {
 html[data-theme="light"] .text-amber-50:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-amber-100:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-amber-200:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-amber-200\/90:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-amber-300:not(.fm-preserve-dark *),
+html[data-theme="light"] .text-amber-300\/90:not(.fm-preserve-dark *),
 html[data-theme="light"] .text-amber-400:not(.fm-preserve-dark *) {
   color: #92400e !important;
 }
