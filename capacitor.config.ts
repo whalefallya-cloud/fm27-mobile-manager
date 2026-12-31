@@ -16,6 +16,14 @@ const config: CapacitorConfig = {
   server: {
     androidScheme: 'https',
     iosScheme: 'capacitor'
+  },
+  plugins: {
+    CapacitorUpdater: {
+      // Self-hosted manual OTA mode (zero third-party cloud dependency, preserves saves & facepack IDB origin)
+      autoUpdate: false,
+      appReadyTimeout: 15000,
+      responseTimeout: 25
+    }
   }
 };
 

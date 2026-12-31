@@ -45,6 +45,27 @@ jobs:
           VITE_BASE_URL: /football-manager-mobile/
         run: npm run build
 
+      - name: Build clean relative-base OTA bundle and manifest
+        run: |
+          npm run build -- --outDir dist-ota
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p dist/ota
+          ZIP_NAME="fm27-ota-v${VERSION}.zip"
+          (cd dist-ota && zip -qr "../dist/ota/${ZIP_NAME}" .)
+          SHA256=$(sha256sum "dist/ota/${ZIP_NAME}" | awk '{print $1}')
+          BUILT_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          cat <<EOF > dist/ota-manifest.json
+          {
+            "version": "${VERSION}",
+            "url": "https://whalefallya-cloud.github.io/football-manager-mobile/ota/${ZIP_NAME}",
+            "sha256": "${SHA256}",
+            "minNativeVersion": "3.2.0",
+            "builtAt": "${BUILT_AT}"
+          }
+          EOF
+          cat dist/ota-manifest.json
+          ls -lh "dist/ota/${ZIP_NAME}"
+
       - name: Add SPA fallback and .nojekyll
         run: |
           touch dist/.nojekyll
