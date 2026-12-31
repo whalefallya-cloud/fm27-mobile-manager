@@ -89,6 +89,11 @@ jobs:
 
       - name: Prepare APK output
         id: apk
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           VERSION_NAME=$(grep -oP 'versionName\s+"\K[^"]+' android/app/build.gradle | head -n1)
           VERSION_CODE=$(grep -oP 'versionCode\s+\K[0-9]+' android/app/build.gradle | head -n1)
@@ -96,12 +101,40 @@ jobs:
           VERSION_CODE="${VERSION_CODE:-0}"
           APK_NAME="FM27_V${VERSION_NAME}.apk"
           mkdir -p dist-apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk "dist-apk/${APK_NAME}"
+          RAW_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          OUT_APK="dist-apk/${APK_NAME}"
+
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="${SDK_ROOT}/build-tools/35.0.0/apksigner"
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -x "$APKSIGNER" ]; then
+            KS_FILE="${RUNNER_TEMP}/fm27-signing.keystore"
+            trap 'rm -f "$KS_FILE"' EXIT
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$KS_FILE"
+            KS_PASS="$(printf '%s' "$KS_PASS" | tr -d '\r\n')"
+            KS_ALIAS="$(printf '%s' "${KS_ALIAS:-androiddebugkey}" | tr -d '\r\n')"
+            KEY_PASS="$(printf '%s' "$KEY_PASS" | tr -d '\r\n')"
+            export KS_PASS KEY_PASS
+            "$APKSIGNER" sign \
+              --ks "$KS_FILE" \
+              --ks-pass "env:KS_PASS" \
+              --ks-key-alias "$KS_ALIAS" \
+              --key-pass "env:KEY_PASS" \
+              --out "$OUT_APK" \
+              "$RAW_APK"
+            rm -f "$KS_FILE"
+            echo "Signed with persistent GitHub Secrets keystore:"
+            "$APKSIGNER" verify --print-certs "$OUT_APK"
+          else
+            cp "$RAW_APK" "$OUT_APK"
+            echo "::notice::ANDROID_KEYSTORE_BASE64 not set; using ephemeral debug signature."
+          fi
+
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
-          echo "apk_path=dist-apk/${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "apk_path=${OUT_APK}" >> "$GITHUB_OUTPUT"
           echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
-          ls -lh "dist-apk/${APK_NAME}"
+          ls -lh "$OUT_APK"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
