@@ -13,10 +13,10 @@ All notable changes to **Football Manager Mobile (绿茵传奇足球经理 2027)
 > Packages: [GitHub Releases · v3.2.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.0) (`FM27_V3.2.0.apk` + `FM27_V3.2.0_unsigned.ipa`)
 
 ### Added / 新增
-- **应用内在线更新（保留存档与面补） / In-app OTA updates (saves & facepacks preserved)**：
-  - 集成 `@capgo/capacitor-updater`（Capacitor 7 自托管模式），保持原有存储域名不变，覆盖升级与后续更新均保留全部存档和已导入面补。
-  - 在「设置 → 应用版本与更新」中支持 **检查更新**、下载进度条、**立即更新并重启 / 下次启动生效**、自定义更新源与异常恢复内置版本；内置启动健康确认，失败自动回滚防白屏。
-  - GitHub Pages 构建流水线同步产出相对路径前端更新包与 `ota-manifest.json`（含 SHA-256 校验，不含任何真人图片）。
+- **应用内检查更新 / In-app Updates**：
+  - 在「设置 → 应用版本与更新」中新增 **检查更新**，后续常规版本更新可以直接在手机里下载完成，不用每次重新下载安装包或重签。
+  - 更新过程保留原有全部存档与已导入的头像包，支持「立即更新并重启」和「下次启动生效」两种方式；如果新版本异常，会自动退回上一可用版本。
+  - 新增自定义更新源入口与恢复内置版本选项。
 
 ---
 
@@ -26,14 +26,14 @@ All notable changes to **Football Manager Mobile (绿茵传奇足球经理 2027)
 > Packages: [GitHub Releases · v3.1.1](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.1) (`FM27_V3.1.1.apk` + `FM27_V3.1.1_unsigned.ipa`)
 
 ### Added / 新增
-- **外置球员面补引擎（本地离线缓存，本体不含任何真人照片） / Custom offline facepack engine (no portraits bundled)**：
-  - 新增「设置 → 外置球员面补包」，支持 **一键导入本地 `.zip`**（iPhone 直接从「文件」选取）与 **粘贴 HTTPS/直链一键拉取**（含进度条、开启/关闭开关与清空缓存）。
-  - 独立 IndexedDB 数据库缓存（覆盖升级 App 自动保留，与游戏存档互不干扰）；纯 TS ZIP 解析器（支持 `STORED` 极速解析与 `DEFLATE`）；开启虚构模式或缺失头像时自动回退 SVG 卡通头像。
-  - 新增纯工具脚本 `scripts/build_facepack.py`（不含任何图片），支持完整头部比例保留、高斯模糊放大背景、羽化边缘过渡、东亚姓名倒序与别名消歧。
-- **补充英文映射**：补全 `尼科·奥赖利` → `Nico O'Reilly`。
+- **自定义球员头像包（面补） / Custom Player Facepacks**：
+  - 在「设置 → 外置球员面补包」中支持导入本地 `.zip` 头像包（iPhone 可直接从「文件」App 选取）或填入直链地址一键拉取，导入后离线可用，覆盖升级游戏不会丢失。
+  - 游戏本体不含任何真人照片；没有匹配到头像或开启虚构模式时，自动显示内置卡通头像。
+  - 头像支持完整头部构图与柔和模糊背景过渡，显示更自然。
+- **补充英文译名**：补全 `尼科·奥赖利`（`Nico O'Reilly`）。
 
 ### Improved / 优化
-- 头像启用同步解码避免打开球员详情页时出现首帧闪烁，并采用居中裁切适配完整头部构图。
+- 优化球员详情页头像加载体验，打开页面时不再闪一下默认底图。
 
 ---
 
@@ -54,9 +54,9 @@ All notable changes to **Football Manager Mobile (绿茵传奇足球经理 2027)
 - **初始声望展示 & 竖屏折叠筛选 / Starting reputation & portrait collapsible pickers**：新档创建页显示预估初始声望（首次执教不限，跳槽严格受声望门槛约束）；竖屏下赛事联赛/杯赛与选队国家切换改为可折叠网格。/ Added starting reputation preview (unrestricted first club, gated job switches) and collapsible portrait league/cup/country pickers.
 
 ### Fixed / 修复
-- **首页待处理报价直达「报价」页签 / Direct offers deep-link**：点击首页「处理 →」不再落到转会市场，直接进入「转会 → 报价」。
-- **浅色模式对比度 & 窄屏裁切修复 / Light-mode contrast & narrow-screen clipping**：修复多处带透明度文字类在浅色模式下看不清的问题、横屏市场重置筛选栏被误隐藏问题、医学风险表窄屏 `体能` 列被裁切及专栏/推销卡片 `CA` 重复标签。
-- **Android 云端固定签名覆盖安装 / Persistent Android cloud signing**：CI 使用固定签名密钥，后续版本可直接覆盖安装保留存档。
+- 首页待处理报价点击「处理 →」直接进入「转会 → 报价」。/ Pending-offer banner now jumps straight to `Transfers → Offers`.
+- 修复浅色模式下多处文字看不清、横屏筛选栏被误隐藏、医学预警表窄屏 `体能` 列被裁切及部分卡片 `CA` 重复显示的问题。/ Fixed light-mode contrast issues, hidden landscape filter bar, narrow-screen medical column clipping, and duplicate `CA` labels.
+- Android 云端安装包支持直接覆盖升级并保留存档。/ Android updates can now be installed in place while keeping saves.
 
 ---
 
