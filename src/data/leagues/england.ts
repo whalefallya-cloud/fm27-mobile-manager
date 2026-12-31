@@ -510,7 +510,7 @@ export const PREMIER_LEAGUE_CLUBS: RealClubSeed[] = [
   makeClubSeed({
     id: 'brentford',
     name: '布伦特福德',
-    shortName: '布伦特福',
+    shortName: '布伦特福德',
     nickname: '小蜜蜂',
     country: '英格兰',
     city: '伦敦',

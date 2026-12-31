@@ -1262,3 +1262,27 @@ html[data-theme="oled"] .bg-slate-900\/85 {
     padding-right: calc(var(--fm-ptable-width, 100vw) - 100vw + 44px);
   }
 }
+
+/* wang 2026-12-31: landscape transfer header must never clip.
+   Budget bar and search+position chips each take a full row in the
+   ~630px main column; squeezing them side by side clipped the window
+   status, search placeholder and chips. */
+@media (orientation: landscape) and (min-width: 700px) and (max-height: 500px) {
+  .fm-transfer-budget { flex: 1 1 100%; white-space: normal; height: auto; overflow: visible; }
+  .fm-market-search { flex: 1 1 100%; height: auto; min-width: 0; }
+  .fm-market-search > div:first-child { min-width: 0; }
+  .fm-market-search > div:last-child { flex: 0 0 auto; }
+}
+@media (max-width: 699px) {
+  .fm-ptable-offers col.fm-col-name { width: 96px; }
+  .fm-ptable-offers th.fm-col-name, .fm-ptable-offers td.fm-col-name { width: 96px; max-width: 96px; }
+  .fm-ptable-offers col.fm-col-club { width: 46px; }
+  .fm-ptable-offers th.fm-col-club, .fm-ptable-offers td.fm-col-club { width: 46px; max-width: 46px; }
+  .fm-ptable-offers col.fm-col-value { width: 64px; }
+}
+/* wang 2026-12-31: landscape market filters must stay usable; the old
+   last-child rule hid the whole select row and left an empty strip. */
+@media (orientation: landscape) and (min-width: 700px) and (max-height: 500px) {
+  .fm-market-filters > div.grid:last-child { display: grid; }
+  .fm-market-filters > div:last-child span { display: inline; }
+}
