@@ -239,32 +239,52 @@ def fetch_and_compress(url: str, size: int, quality: int, has_pillow: bool) -> t
         if not raw or len(raw) < 256:
             return None
         if has_pillow:
-            from PIL import Image
+            from PIL import Image, ImageEnhance, ImageFilter, ImageOps
             src = Image.open(io.BytesIO(raw)).convert('RGBA')
-            # Pick seamless backdrop color: dark slate for transparent cutouts,
-            # or top-corner average for solid studio portraits.
             alpha_min = src.getchannel('A').getextrema()[0]
             if alpha_min < 220:
-                bg_color = (30, 41, 59)  # slate-800
+                # Transparent cutout (e.g. PNG): clean dark slate studio backdrop
+                canvas = Image.new('RGB', (size, size), (30, 41, 59))
             else:
+                # Opaque portrait: Gaussian-blurred scaled-cover backdrop for seamless edges
                 rgb_src = src.convert('RGB')
-                w0, h0 = rgb_src.size
-                samples = [
-                    rgb_src.getpixel((x, y))
-                    for x in (0, 2, w0 - 3, w0 - 1)
-                    for y in (0, 2, 4)
-                    if 0 <= x < w0 and 0 <= y < h0
-                ]
-                bg_color = tuple(round(sum(c[i] for c in samples) / len(samples)) for i in range(3))
+                bg = ImageOps.fit(
+                    rgb_src,
+                    (size, size),
+                    method=Image.Resampling.LANCZOS,
+                    centering=(0.5, 0.35),
+                )
+                bg = bg.filter(ImageFilter.GaussianBlur(radius=10))
+                canvas = ImageEnhance.Brightness(bg).enhance(0.88)
 
             # Fit full head + hair + neck + shoulders with subtle breathing room (~92% height)
             inner = max(32, int(round(size * 0.92)))
             src.thumbnail((inner, inner), Image.Resampling.LANCZOS)
-            canvas = Image.new('RGB', (size, size), bg_color)
-            paste_x = (size - src.width) // 2
-            # Slight downward shift (~6% headroom) keeps the crown of the head clear inside circular frames
-            paste_y = max(2, int(round((size - src.height) * 0.65)))
-            canvas.paste(src, (paste_x, paste_y), src)
+
+            # Feather left/right edges softly (~6px) so there is no hard vertical seam
+            fg_w, fg_h = src.size
+            fade = max(4, int(round(fg_w * 0.08)))
+            mask = src.getchannel('A').copy()
+            if alpha_min >= 220:
+                ramp = Image.new('L', (fg_w, fg_h), 255)
+                px = ramp.load()
+                for x in range(fade):
+                    a = int(round(255 * (x + 1) / (fade + 1)))
+                    for y in range(fg_h):
+                        px[x, y] = a
+                        px[fg_w - 1 - x, y] = a
+                # Subtle top fade too
+                top_fade = max(3, int(round(fg_h * 0.05)))
+                for y in range(top_fade):
+                    a = int(round(255 * (y + 1) / (top_fade + 1)))
+                    for x in range(fg_w):
+                        if a < px[x, y]:
+                            px[x, y] = a
+                mask = ramp
+
+            paste_x = (size - fg_w) // 2
+            paste_y = max(2, int(round((size - fg_h) * 0.65)))
+            canvas.paste(src.convert('RGB'), (paste_x, paste_y), mask)
             buf = io.BytesIO()
             canvas.save(buf, format='WEBP', quality=quality, method=4)
             return buf.getvalue(), 'webp'
