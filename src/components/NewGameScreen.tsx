@@ -17,7 +17,9 @@ import {
   ArrowLeft,
   Award,
   Building2,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   FolderOpen,
   Minus,
   Play,
@@ -102,6 +104,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
   const [playingExperience, setPlayingExperience] = useState<PlayingExperienceId>('pro_domestic');
   const [coachingStyle, setCoachingStyle] = useState<CoachingStyleId>('tactician');
   const [bonusAttributes, setBonusAttributes] = useState<Partial<ManagerAttributes>>({});
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
 
   const [country, setCountry] = useState<string>('英格兰');
   const [tier, setTier] = useState<1 | 2>(1);
@@ -579,29 +582,72 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             </div>
           </div>
 
-          {/* 7 Countries Selector */}
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {COUNTRIES.map((c) => (
-              <button
-                key={c}
-                onClick={() => {
-                  setCountry(c);
-                  const lg =
-                    LEAGUE_CONFIGS.find((l) => l.country === c && l.tier === tier) ??
-                    LEAGUE_CONFIGS.find((l) => l.country === c)!;
-                  if (lg.tier !== tier) setTier(lg.tier);
-                  setSelectedClubId(lg.seeds[0].id);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition ${
-                  country === c
-                    ? 'bg-emerald-600 border-emerald-400 text-white'
-                    : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                {displayCountry(c, lang)}
-              </button>
-            ))}
-          </div>
+          {/* Country Selector: collapsible drawer on portrait (<700px), horizontal bar on landscape/desktop */}
+          {(() => {
+            const selectCountry = (c: (typeof COUNTRIES)[number]) => {
+              setCountry(c);
+              const lg =
+                LEAGUE_CONFIGS.find((l) => l.country === c && l.tier === tier) ??
+                LEAGUE_CONFIGS.find((l) => l.country === c)!;
+              if (lg.tier !== tier) setTier(lg.tier);
+              setSelectedClubId(lg.seeds[0].id);
+            };
+            return (
+              <>
+                <div className="fm-league-picker-mobile space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setCountryPickerOpen((v) => !v)}
+                    aria-expanded={countryPickerOpen}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-white flex items-center justify-between gap-2"
+                  >
+                    <span className="truncate">{displayCountry(country, lang)}</span>
+                    <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400">
+                      {countryPickerOpen ? tL(lang, '收起', 'Hide') : tL(lang, '切换国家', 'Switch')}
+                      {countryPickerOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </span>
+                  </button>
+                  {countryPickerOpen && (
+                    <div className="grid grid-cols-3 gap-1.5 bg-slate-950/90 border border-slate-800 rounded-xl p-2">
+                      {COUNTRIES.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => {
+                            selectCountry(c);
+                            setCountryPickerOpen(false);
+                          }}
+                          className={`px-2 py-1.5 rounded-lg text-xs font-bold border truncate transition ${
+                            country === c
+                              ? 'bg-emerald-600 border-emerald-400 text-white'
+                              : 'bg-slate-900 border-slate-800 text-slate-300'
+                          }`}
+                        >
+                          {displayCountry(c, lang)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="fm-league-picker-wide gap-1.5 overflow-x-auto pb-1">
+                  {COUNTRIES.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => selectCountry(c)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition ${
+                        country === c
+                          ? 'bg-emerald-600 border-emerald-400 text-white'
+                          : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {displayCountry(c, lang)}
+                    </button>
+                  ))}
+                </div>
+              </>
+            );
+          })()}
 
           {/* Tier 1 / Tier 2 Switch */}
           {(() => {

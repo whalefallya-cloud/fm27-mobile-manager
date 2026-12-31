@@ -156,6 +156,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
   const [inspectFixture, setInspectFixture] = useState<Fixture | null>(null);
   const [historySeasonYear, setHistorySeasonYear] = useState<number | null>(null);
   const [selectedCupCountry, setSelectedCupCountry] = useState<string>(userLeagueCfg?.country ?? '英格兰');
+  const [cupPickerOpen, setCupPickerOpen] = useState(false);
 
   useEffect(() => {
     if (!inspectFixture) return;
@@ -1411,28 +1412,84 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
 
       {subTab === 'cup' && (
         <div className="space-y-4">
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {SHORT_COUNTRIES.map((item) => {
-              const cfg = LEAGUE_CONFIGS.find((l) => l.country === item.country && l.tier === 1);
-              const act = selectedCupCountry === item.country;
-              const cfgDraw = cfg ? state.domesticCupDraws?.[cfg.cupId] : undefined;
-              const hasDraw = Boolean(cfgDraw && isCupDrawBannerVisible(cfgDraw, state.currentDate, state.season));
-              const cupLabel = cfg ? displayLeague({ id: cfg.cupId, name: cfg.cupName }, lang) : displayCountry(item.country, lang);
-              return (
-                <button
-                  key={item.country}
-                  onClick={() => setSelectedCupCountry(item.country)}
-                  className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0 border ${
-                    act
-                      ? 'bg-amber-500 border-amber-400 text-slate-950'
-                      : 'bg-slate-900 border-slate-800 text-slate-300'
-                  }`}
-                >
-                  {cupLabel}{hasDraw ? ' ●' : ''}
-                </button>
-              );
-            })}
-          </div>
+          {(() => {
+            const curCfg = LEAGUE_CONFIGS.find((l) => l.country === selectedCupCountry && l.tier === 1);
+            const curDraw = curCfg ? state.domesticCupDraws?.[curCfg.cupId] : undefined;
+            const curHasDraw = Boolean(curDraw && isCupDrawBannerVisible(curDraw, state.currentDate, state.season));
+            const curLabel = curCfg ? displayLeague({ id: curCfg.cupId, name: curCfg.cupName }, lang) : displayCountry(selectedCupCountry, lang);
+            return (
+              <>
+                <div className="fm-league-picker-mobile space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setCupPickerOpen((v) => !v)}
+                    aria-expanded={cupPickerOpen}
+                    className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-white flex items-center justify-between gap-2"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span className="truncate">{curLabel}{curHasDraw ? ' ●' : ''}</span>
+                    </span>
+                    <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400">
+                      {cupPickerOpen ? tL(lang, '收起', 'Hide') : tL(lang, '切换杯赛', 'Switch')}
+                      {cupPickerOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </span>
+                  </button>
+                  {cupPickerOpen && (
+                    <div className="grid grid-cols-3 gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+                      {SHORT_COUNTRIES.map((item) => {
+                        const cfg = LEAGUE_CONFIGS.find((l) => l.country === item.country && l.tier === 1);
+                        const act = selectedCupCountry === item.country;
+                        const cfgDraw = cfg ? state.domesticCupDraws?.[cfg.cupId] : undefined;
+                        const hasDraw = Boolean(cfgDraw && isCupDrawBannerVisible(cfgDraw, state.currentDate, state.season));
+                        const cupLabel = cfg ? displayLeague({ id: cfg.cupId, name: cfg.cupName }, lang) : displayCountry(item.country, lang);
+                        return (
+                          <button
+                            key={item.country}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCupCountry(item.country);
+                              setCupPickerOpen(false);
+                            }}
+                            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border truncate ${
+                              act
+                                ? 'bg-amber-500 border-amber-400 text-slate-950'
+                                : 'bg-slate-950/70 border-slate-800 text-slate-300'
+                            }`}
+                          >
+                            {cupLabel}{hasDraw ? ' ●' : ''}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="fm-league-picker-wide gap-1.5 overflow-x-auto pb-1">
+                  {SHORT_COUNTRIES.map((item) => {
+                    const cfg = LEAGUE_CONFIGS.find((l) => l.country === item.country && l.tier === 1);
+                    const act = selectedCupCountry === item.country;
+                    const cfgDraw = cfg ? state.domesticCupDraws?.[cfg.cupId] : undefined;
+                    const hasDraw = Boolean(cfgDraw && isCupDrawBannerVisible(cfgDraw, state.currentDate, state.season));
+                    const cupLabel = cfg ? displayLeague({ id: cfg.cupId, name: cfg.cupName }, lang) : displayCountry(item.country, lang);
+                    return (
+                      <button
+                        key={item.country}
+                        onClick={() => setSelectedCupCountry(item.country)}
+                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold shrink-0 border ${
+                          act
+                            ? 'bg-amber-500 border-amber-400 text-slate-950'
+                            : 'bg-slate-900 border-slate-800 text-slate-300'
+                        }`}
+                      >
+                        {cupLabel}{hasDraw ? ' ●' : ''}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            );
+          })()}
 
           {activeCupDraw && isCupDrawBannerVisible(activeCupDraw, state.currentDate, state.season) && onOpenCupDraw && (
             <button
