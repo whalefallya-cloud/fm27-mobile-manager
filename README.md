@@ -11,7 +11,7 @@
 **简体中文 · [English README](README.en.md)**
 
 [![Live Demo](https://img.shields.io/badge/🎮_在线试玩-点击即玩-10b981?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
-[![Version](https://img.shields.io/badge/版本-v3.0.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0)
+[![Version](https://img.shields.io/badge/版本-v3.1.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0)
 [![Language](https://img.shields.io/badge/语言-中文%20%7C%20English-6366f1?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
 [![Solo Dev](https://img.shields.io/badge/开发模式-个人独立开发-8b5cf6?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
 [![Discussions](https://img.shields.io/badge/社区-GitHub%20Discussions-ec4899?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
@@ -21,7 +21,7 @@
 
 <sub>免安装 · 源码级 <b>中文 / English</b> 原生双语界面切换（Zero-hack React i18n） · 手机/电脑打开即玩</sub>
 
-**[🎮 在线试玩](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 下载 APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0) · [📝 更新日志](CHANGELOG.md) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [💬 参与讨论](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
+**[🎮 在线试玩](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 下载 APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0) · [📝 更新日志](CHANGELOG.md) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [💬 参与讨论](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
 
 </div>
 
@@ -70,6 +70,15 @@
 
 ---
 
+## v3.1.0 主要改动
+
+- **扩充至 13 国 · 20 级联赛 · 360 队**：新增土超、比甲、苏超、奥超、瑞超与沙特职业联赛（沙特不进入欧战），补齐 2,100+ 名真实球员、联赛图标、缺失队徽与官方中文译名。
+- **智能阵容诊断 & 球探专精区域**：自动诊断门/卫/中/前四条线短板（实力/深度/临期合同/老化），结合预算与意愿筛选并防止同俱乐部扎堆推荐；职员改为 6 类卡片筛选，球探新增主/辅专精区域加速。
+- **沙特 / 土超 / 英超转会溢价**：豪门与财力联赛按球员年龄段给出更符合现实的报价、还价上限与薪资吸引力，报价卡直接展示溢价标签。
+- **球员 15 区位置属性高亮**：点击球员详情页 15 区球场图任意位置，实时高亮对应关键（绿）与重要（蓝）属性。
+- **全板块卡片化与可视化图表**：报价/推销/专栏全面卡片化（含谈判轮次条、各联赛投入分布柱状图、TOP 成交卡）；财务新增收入构成占比条与现金余额折线图；医学新增体能风险分布图、伤病倒计时卡与高负荷预警卡；训练卡补齐图标与小条；青训试训改为潜力星级卡；主帅新增 7 维雷达图；新闻详情新增数据摘要条并默认折叠长段。
+- **体验与修复**：首页待处理报价直达「报价」页签；新档展示初始声望；竖屏联赛/杯赛/国家切换支持折叠；修复浅色模式多处低对比度、横屏筛选栏隐藏与窄屏表格裁切问题。
+
 ## v3.0.0 主要改动
 
 - **比赛引擎重做**：改为 20Hz 连续仿真，球员和球带速度、加速度和转向限制；传球、射门、门将出球、逼抢和反击共用一套物理与决策逻辑。赛中新增主客双色势头图、逐脚射门 xG 台阶图和持球人姓名标签。
@@ -85,7 +94,7 @@
 
 ## 为什么做这个项目
 
-我平时很喜欢玩足球经理类游戏，但一直想在手机上有一款没有广告和体力条、随时打开就能玩的管理器。业余时间一点点做到了 `v3.0.0`，现在有浏览器试玩版，也打包好了 Android APK 和 iOS 未签名 IPA。
+我平时很喜欢玩足球经理类游戏，但一直想在手机上有一款没有广告和体力条、随时打开就能玩的管理器。业余时间一点点做到了 `v3.1.0`，现在有浏览器试玩版，也打包好了 Android APK 和 iOS 未签名 IPA。
 
 一个人精力有限，测试和打磨难免有疏漏，所以把源码用 MIT 协议开源出来。不管是想直接游玩、报 Bug、提数值建议，还是帮忙补数据、做音效、改代码，都非常欢迎。
 
@@ -164,11 +173,11 @@
 
 ## 📊 客观说说：当前到底做得怎么样？
 
-我不吹“完美复刻 PC 版 FM”，也不画空饼。下面是 **v3.0.0 的真实完整度清单**（182 项自动化测试全过，含多赛季仿真与 380 场数据校准）：
+我不吹“完美复刻 PC 版 FM”，也不画空饼。下面是 **v3.1.0 的真实完整度清单**（186 项自动化测试全过，含多赛季仿真与 380 场数据校准）：
 
 | 核心板块 | 当前状态 | 真实完成度说明 |
 | :--- | :---: | :--- |
-| **联赛、欧战与真实数据** | 🟢 成熟可玩 | 7 国 14 级 272 队 + 升降级 + 瑞士轮欧战 + 7 国足协杯与英/葡联赛杯；一级联赛 94.8% 主力真实履历与合同年份 |
+| **联赛、欧战与真实数据** | 🟢 成熟可玩 | 13 国 20 级 360 队（含土/比/苏/奥/瑞/沙特顶级联赛）+ 升降级 + 瑞士轮欧战 + 国内外杯赛；主力球员真实履历与合同年份 |
 | **转会、租借、续约与死敌规则** | 🟢 成熟可玩 | 滑动+手输多轮谈判、分期/二转、死敌禁令、经纪人推销、按小时截止日、签字费/定位换降薪 |
 | **财务、商业与球场扩建** | 🟢 成熟可玩 | 预算池调拨、FFP/PSR、3 档扩建、票价/球衣定价、商业版图 Lv.1–3、8 档赞助与 6 类推广 |
 | **青训、球探、职员与医疗** | 🟢 成熟可玩 | 球探迷雾、U21/U18 双梯队联赛、11 类职员编制与主动简报、医学中心与分级伤病 |
@@ -201,10 +210,10 @@ npm run dev
 ```
 浏览器打开 `http://localhost:5173`，选一支你的主队（或者直接去二级联赛白手起家），第一场比赛两分钟后就能开哨。
 
-### 方式二：手机端安装包（v3.0.0 双端直装包已发布 · 含完整中英双语）
-前往 [GitHub Releases · v3.0.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0) 下载对应平台包：
-- **Android**：下载 `FM27_V3.0.0.apk` 直接安装（`versionCode 12`，含完整中英双语与新应用图标）
-- **iOS**：下载 `FM27_V3.0.0_unsigned.ipa`，使用 Sideloadly / AltStore / SideStore / 爱思助手自签安装（免费 Apple ID 证书需每 7 天续签）
+### 方式二：手机端安装包（v3.1.0 双端直装包已发布 · 含完整中英双语）
+前往 [GitHub Releases · v3.1.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0) 下载对应平台包：
+- **Android**：下载 `FM27_V3.1.0.apk` 直接安装（`versionCode 13`，固定签名支持覆盖更新）
+- **iOS**：下载 `FM27_V3.1.0_unsigned.ipa`，使用 Sideloadly / AltStore / SideStore / 爱思助手自签安装（免费 Apple ID 证书需每 7 天续签）
 
 > 💡 玩完觉得哪里爽、哪里离谱、或者发现某位球星的真实数据写错了，欢迎到 [GitHub Discussions 讨论区](https://github.com/whalefallya-cloud/football-manager-mobile/discussions) 畅聊攻略与脑洞，或到 [Issues](https://github.com/whalefallya-cloud/football-manager-mobile/issues) 反馈 Bug——**你的每一条反馈，都可能出现在下个版本里！**
 

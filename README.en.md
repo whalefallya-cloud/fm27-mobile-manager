@@ -11,7 +11,7 @@
 **[简体中文](README.md) · English**
 
 [![Live Demo](https://img.shields.io/badge/🎮_Live_Demo-Play_Now-10b981?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
-[![Version](https://img.shields.io/badge/Version-v3.0.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0)
+[![Version](https://img.shields.io/badge/Version-v3.1.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0)
 [![Language](https://img.shields.io/badge/Language-English%20%7C%20中文-6366f1?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
 [![Solo Dev](https://img.shields.io/badge/Developer-Solo_Indie-8b5cf6?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
 [![Discussions](https://img.shields.io/badge/Community-GitHub_Discussions-ec4899?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
@@ -21,7 +21,7 @@
 
 <sub>No install required · Native source-level <b>English / 中文</b> toggle (zero DOM hacks) · Play on phone or desktop</sub>
 
-**[🎮 Play Online](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 Download APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0) · [📝 Changelog](CHANGELOG.md) · [📸 Screenshots](#-screenshots-swipe-horizontally) · [💬 Discussions](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
+**[🎮 Play Online](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 Download APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0) · [📝 Changelog](CHANGELOG.md) · [📸 Screenshots](#-screenshots-swipe-horizontally) · [💬 Discussions](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
 
 </div>
 
@@ -62,6 +62,15 @@
 
 ---
 
+## What Changed in v3.1.0
+
+- **Expanded to 13 nations, 20 leagues, 360 clubs**: Added Süper Lig, Belgian Pro League, Scottish Premiership, Austrian Bundesliga, Swiss Super League, and Saudi Pro League (excluded from UEFA) with 2,100+ real players, league logos, missing club crests, and 669 official Chinese names.
+- **Squad-need diagnosis & scout expertise**: Scouts automatically diagnose GK/DEF/MID/FWD needs (strength, depth, expiring contracts, aging), filter by budget and willingness, limit repeat clubs/positions, and get speed bonuses from primary/secondary region specialties. Staff are organized into 6 filter cards.
+- **Wealthy-league transfer premiums**: Saudi Pro League, Turkish Big 3, and Premier League buyers offer realistic age-weighted fees and higher negotiation ceilings, tagged directly on offer cards.
+- **Interactive 15-zone attribute highlighting**: Tap any position badge on a player's 15-zone pitch map to highlight key (emerald) and important (sky) attributes live.
+- **Cards & charts across the app**: Cardified Offers, Agent Pitches, and Chronicle (with round progress bars, league spending bar chart, and top deals); added revenue breakdown & cash trend charts in Finance, fitness risk distribution & injury/risk cards in Medical, icons & mini bars in Training, potential star cards for youth trialists, a 7-axis manager radar, and a structured news summary strip with collapsible long paragraphs.
+- **Polish & fixes**: Fixed Dashboard pending-offer banner to jump straight to `Transfers → Offers`, added starting reputation preview, added collapsible portrait league/cup/country pickers, and fixed light-mode contrast and narrow-screen clipping.
+
 ## What Changed in v3.0.0
 
 - **Rebuilt match simulation**: 20Hz continuous sim where players and the ball have velocity, acceleration and turning limits. Passing, shooting, keeper distribution, pressing and counters run on shared physics and decision logic, with a two-color momentum chart, per-shot xG step chart and ball-carrier name tag.
@@ -77,7 +86,7 @@
 
 ## Why I Built This
 
-I like football manager games and wanted a free one I could play on my phone without ads or energy timers. I built it in my spare time up to `v3.0.0`. It runs in a browser and has Android APK and unsigned iOS IPA builds on GitHub.
+I like football manager games and wanted a free one I could play on my phone without ads or energy timers. I built it in my spare time up to `v3.1.0`. It runs in a browser and has Android APK and unsigned iOS IPA builds on GitHub.
 
 Because I maintain it solo, there are still rough edges and bugs I haven't caught. It's open source under MIT, so feel free to play it, report issues, suggest balance tweaks, or help out with data, audio, or code.
 
@@ -135,13 +144,13 @@ Because I maintain it solo, there are still rough edges and bugs I haven't caugh
 
 ---
 
-## 📊 Honest Completeness Overview (v3.0.0)
+## 📊 Honest Completeness Overview (v3.1.0)
 
-Every core loop is verified by **19 multi-season Vitest simulation tests**:
+Every core loop is verified by **24 Vitest files / 186 automated tests**:
 
 | Area | Status | Notes |
 | :--- | :---: | :--- |
-| **Leagues, UEFA & Real Data** | 🟢 Solid | 7 nations, 14 tiers, 272 clubs, Swiss UEFA, 9 cups, 94.8% Transfermarkt top-flight coverage |
+| **Leagues, UEFA & Real Data** | 🟢 Solid | 13 nations, 20 leagues, 360 clubs, Swiss UEFA, domestic cups, real Transfermarkt careers & contracts |
 | **Transfers, Loans & Renewals** | 🟢 Solid | Multi-round sliders + exact inputs, sell-on/installments, rival bans, Deadline Day, signing bonuses |
 | **Finance, Commercial & Stadium** | 🟢 Solid | Budget pools, FFP, 3 stadium tiers, ticket/shirt pricing, Lv.1–3 merch, 8 sponsors, 6 campaigns |
 | **Scouting, Youth, Staff & Medical** | 🟢 Solid | Fog of war, U21/U18 leagues, 11 staff roles + delegation briefings, Medical Center |
@@ -166,10 +175,10 @@ Every core loop is verified by **19 multi-season Vitest simulation tests**:
 ### Option 1: Play Online (Instant)
 Open **[whalefallya-cloud.github.io/football-manager-mobile](https://whalefallya-cloud.github.io/football-manager-mobile/)** in any modern phone or desktop browser.
 
-### Option 2: Mobile Packages (v3.0.0 · Full English & Chinese)
-Download from **[GitHub Releases · v3.0.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0)**:
-- **Android**: `FM27_V3.0.0.apk` (`versionCode 12`, full English/Chinese support + new icon)
-- **iOS**: `FM27_V3.0.0_unsigned.ipa` (install via Sideloadly / AltStore / SideStore / i4Tools)
+### Option 2: Mobile Packages (v3.1.0 · Full English & Chinese)
+Download from **[GitHub Releases · v3.1.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0)**:
+- **Android**: `FM27_V3.1.0.apk` (`versionCode 13`, persistent signing for in-place updates)
+- **iOS**: `FM27_V3.1.0_unsigned.ipa` (install via Sideloadly / AltStore / SideStore / i4Tools)
 
 ### Option 3: Run Locally
 ```bash

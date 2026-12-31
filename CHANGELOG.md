@@ -7,6 +7,29 @@ All notable changes to **Football Manager Mobile (绿茵传奇足球经理 2027)
 
 ---
 
+## [v3.1.0] - 2026-12-31
+
+> 双端安装包：[GitHub Releases · v3.1.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0)（`FM27_V3.1.0.apk` + `FM27_V3.1.0_unsigned.ipa`）
+> Packages: [GitHub Releases · v3.1.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.0) (`FM27_V3.1.0.apk` + `FM27_V3.1.0_unsigned.ipa`)
+
+### Added / 新增
+- **新增 6 个顶级联赛（扩充至 13 国 · 20 级联赛 · 360 队） / 6 new top-flight leagues (13 nations, 20 leagues, 360 clubs)**：新增土超、比甲、苏超、奥超、瑞超与沙特职业联赛（沙特不进入欧战），补齐 2,100+ 名真实球员、真实合同到期年份与历史履历，并同步补齐 6 张联赛图标与 73 张缺失队徽及 669 个官方中文译名。/ Added Süper Lig, Belgian Pro League, Scottish Premiership, Austrian Bundesliga, Swiss Super League, and Saudi Pro League (excluded from UEFA) with 2,100+ real players, real contract expiries, career history, 6 league logos, 73 missing club crests, and 669 official Chinese names.
+- **智能阵容短板诊断 & 球探专精区域 / Squad-need diagnosis & scout regional expertise**：球探系统自动诊断门/卫/中/前四条线的主力强度、深度、临期合同与老化风险，结合预算与球员意愿筛选推荐并限制单俱乐部/单位置重复；职员页改为 6 类卡片筛选并新增球探主/辅专精赛区加速。/ Scouts now diagnose GK/DEF/MID/FWD needs (strength, depth, expiring deals, aging), respect budget and willingness, diversify per club/position, and benefit from regional expertise.
+- **土豪联赛转会溢价 / Wealthy-league transfer premiums**：沙特四强与其他沙特球队、土超三强及英超买方按球员年龄段与联赛财力给出更符合现实的报价、还价上限与薪资吸引力（避免对小将盲目溢价），报价卡直接标出溢价标签。/ Saudi Pro League, Turkish Big 3, and Premier League buyers now submit realistic age-weighted premiums and higher counter-offer ceilings.
+- **球员 15 区位置属性联动高亮 / Interactive 15-zone attribute highlighting**：在球员详情页点击 15 区熟练度球场图上的任意位置，实时高亮该位置的关键（绿）与重要（蓝）属性。/ Tap any position badge on the 15-zone pitch map to highlight its key (emerald) and important (sky) attributes.
+- **全板块卡片化与可视化图表升级 / Cards & charts across transfers, finance, medical, training, youth, club & news**：
+  - 转会「报价 / 推销 / 专栏」改为卡片布局（含 4 格谈判轮次条、各联赛投入分布条形图与 TOP 成交卡）。/ Cardified Offers, Agent Pitches, and Chronicle with round progress bars, league spending bar chart, and top deals cards.
+  - 财务新增收入构成堆叠占比条与近期现金余额折线图；医学新增体能/负荷风险分布柱状图、伤病恢复倒计时卡与高负荷预警卡；训练卡补齐语义图标与增益/负荷小条；青训试训与月度选才改为潜力星级+关键属性条卡片。/ Added revenue breakdown & cash trend charts, squad risk distribution chart, injury countdown & risk cards, training icons/bars, and youth trial cards.
+  - 俱乐部档案排名曲线补齐纵轴与面积渐变；主帅 7 维属性新增 SVG 雷达图；新闻详情新增数据摘要条并折叠多余长段。/ Upgraded dossier rank chart, added 7-axis manager radar, and added news summary strip with collapsible long text.
+- **初始声望展示 & 竖屏折叠筛选 / Starting reputation & portrait collapsible pickers**：新档创建页显示预估初始声望（首次执教不限，跳槽严格受声望门槛约束）；竖屏下赛事联赛/杯赛与选队国家切换改为可折叠网格。/ Added starting reputation preview (unrestricted first club, gated job switches) and collapsible portrait league/cup/country pickers.
+
+### Fixed / 修复
+- **首页待处理报价直达「报价」页签 / Direct offers deep-link**：点击首页「处理 →」不再落到转会市场，直接进入「转会 → 报价」。
+- **浅色模式对比度 & 窄屏裁切修复 / Light-mode contrast & narrow-screen clipping**：修复多处带透明度文字类在浅色模式下看不清的问题、横屏市场重置筛选栏被误隐藏问题、医学风险表窄屏 `体能` 列被裁切及专栏/推销卡片 `CA` 重复标签。
+- **Android 云端固定签名覆盖安装 / Persistent Android cloud signing**：CI 使用固定签名密钥，后续版本可直接覆盖安装保留存档。
+
+---
+
 ## [v3.0.0] - 2026-12-30
 
 > 双端安装包：[GitHub Releases · v3.0.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.0.0)（`FM27_V3.0.0.apk` + `FM27_V3.0.0_unsigned.ipa`）
