@@ -622,3 +622,11 @@
   .fm-fixture-row > div:nth-child(3) { padding-top: 0; padding-bottom: 0; }
 }
 
+
+/* League switcher: collapsible drawer on portrait (<700px), horizontal bar on landscape/desktop */
+.fm-league-picker-mobile { display: block; }
+.fm-league-picker-wide { display: none; }
+@media (min-width: 700px) {
+  .fm-league-picker-mobile { display: none; }
+  .fm-league-picker-wide { display: flex; }
+}

@@ -3,8 +3,10 @@ import {
   Award,
   BarChart3,
   CalendarDays,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Sparkles,
   Trophy,
   X
@@ -145,6 +147,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
   }, [deepLinkRoute]);
   const [selectedCountry, setSelectedCountry] = useState<string>(userLeagueCfg?.country ?? '英格兰');
   const [selectedTier, setSelectedTier] = useState<1 | 2>(userLeagueCfg?.tier ?? 1);
+  const [leaguePickerOpen, setLeaguePickerOpen] = useState(false);
   const [leagueView, setLeagueView] = useState<'table' | 'playerStats' | 'teamStats' | 'fixtures' | 'history'>('table');
   const [playerMetric, setPlayerMetric] = useState<PlayerStatMetric>('goals');
   const [teamMetric, setTeamMetric] = useState<TeamStatMetric>('goalsFor');
@@ -1246,43 +1249,130 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
 
       {subTab === 'leagues' && (
         <div className="space-y-3">
-          {/* Screenshot 8-style Horizontal League Tabs + Tier Toggle */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex gap-1.5 overflow-x-auto pb-1 flex-1">
-              {SHORT_COUNTRIES.filter((item) => selectedTier === 1 || Boolean(item.t2)).map((item) => {
-                const active = selectedCountry === item.country;
-                const matchedLeague = LEAGUE_CONFIGS.find(
-                  (l) => l.country === item.country && l.tier === selectedTier
-                );
-                return (
+          {/* League Switcher: collapsible drawer on portrait phones, horizontal bar on landscape/desktop */}
+          {(() => {
+            const visibleCountries = SHORT_COUNTRIES.filter((item) => selectedTier === 1 || Boolean(item.t2));
+            const currentItem = visibleCountries.find((i) => i.country === selectedCountry) ?? visibleCountries[0];
+            const currentLeague = currentItem
+              ? LEAGUE_CONFIGS.find((l) => l.country === currentItem.country && l.tier === selectedTier)
+              : undefined;
+            const currentLabel = currentItem
+              ? selectedTier === 1
+                ? tL(lang, currentItem.t1, currentItem.t1En)
+                : tL(lang, currentItem.t2, currentItem.t2En)
+              : '';
+            const toggleTier = () => {
+              const nextTier: 1 | 2 = selectedTier === 1 ? 2 : 1;
+              setSelectedTier(nextTier);
+              setSelectedRound(null);
+              if (nextTier === 2) {
+                const hasT2 = SHORT_COUNTRIES.find((i) => i.country === selectedCountry && Boolean(i.t2));
+                if (!hasT2) setSelectedCountry('英格兰');
+              }
+            };
+            return (
+              <>
+                {/* Portrait (< 700px): compact collapsible picker */}
+                <div className="fm-league-picker-mobile space-y-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setLeaguePickerOpen((v) => !v)}
+                      aria-expanded={leaguePickerOpen}
+                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-white flex items-center justify-between gap-2"
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <LeagueBadge leagueId={currentLeague?.id} size="xs" />
+                        <span className="truncate">{currentLabel}</span>
+                        <span className="text-[10px] font-semibold text-slate-400 shrink-0">
+                          {selectedTier === 1 ? tL(lang, '顶级', 'Tier 1') : tL(lang, '二级', 'Tier 2')}
+                        </span>
+                      </span>
+                      <span className="shrink-0 inline-flex items-center gap-0.5 text-[11px] font-semibold text-slate-400">
+                        {leaguePickerOpen ? tL(lang, '收起', 'Hide') : tL(lang, '切换', 'Switch')}
+                        {leaguePickerOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleTier}
+                      className="px-2.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-sky-300 shrink-0"
+                    >
+                      {selectedTier === 1 ? tL(lang, '切二级', 'Tier 2') : tL(lang, '切顶级', 'Tier 1')}
+                    </button>
+                  </div>
+                  {leaguePickerOpen && (
+                    <div className="grid grid-cols-3 gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+                      {visibleCountries.map((item) => {
+                        const active = selectedCountry === item.country;
+                        const matchedLeague = LEAGUE_CONFIGS.find(
+                          (l) => l.country === item.country && l.tier === selectedTier
+                        );
+                        return (
+                          <button
+                            key={item.country}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCountry(item.country);
+                              setSelectedRound(null);
+                              setLeaguePickerOpen(false);
+                            }}
+                            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition flex items-center justify-center gap-1 min-w-0 ${
+                              active
+                                ? 'bg-emerald-600 border-emerald-400 text-white shadow'
+                                : 'bg-slate-950/70 border-slate-800 text-slate-300'
+                            }`}
+                          >
+                            <LeagueBadge leagueId={matchedLeague?.id} size="xs" />
+                            <span className="truncate">
+                              {selectedTier === 1 ? tL(lang, item.t1, item.t1En) : tL(lang, item.t2, item.t2En)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Landscape / Desktop (>= 700px): always-visible horizontal bar */}
+                <div className="fm-league-picker-wide items-center justify-between gap-2">
+                  <div className="flex gap-1.5 overflow-x-auto pb-1 flex-1">
+                    {visibleCountries.map((item) => {
+                      const active = selectedCountry === item.country;
+                      const matchedLeague = LEAGUE_CONFIGS.find(
+                        (l) => l.country === item.country && l.tier === selectedTier
+                      );
+                      return (
+                        <button
+                          key={item.country}
+                          type="button"
+                          onClick={() => {
+                            setSelectedCountry(item.country);
+                            setSelectedRound(null);
+                          }}
+                          className={`px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition flex items-center gap-1.5 ${
+                            active
+                              ? 'bg-emerald-600 border-emerald-400 text-white shadow'
+                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          <LeagueBadge leagueId={matchedLeague?.id} size="xs" />
+                          <span>{selectedTier === 1 ? tL(lang, item.t1, item.t1En) : tL(lang, item.t2, item.t2En)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                   <button
-                    key={item.country}
-                    onClick={() => {
-                      setSelectedCountry(item.country);
-                      setSelectedRound(null);
-                    }}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition flex items-center gap-1.5 ${
-                      active
-                        ? 'bg-emerald-600 border-emerald-400 text-white shadow'
-                        : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
-                    }`}
+                    type="button"
+                    onClick={toggleTier}
+                    className="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-sky-300 shrink-0"
                   >
-                    <LeagueBadge leagueId={matchedLeague?.id} size="xs" />
-                    <span>{selectedTier === 1 ? tL(lang, item.t1, item.t1En) : tL(lang, item.t2, item.t2En)}</span>
+                    {selectedTier === 1 ? tL(lang, '切二级', 'Tier 2') : tL(lang, '切顶级', 'Tier 1')}
                   </button>
-                );
-              })}
-            </div>
-            <button
-              onClick={() => {
-                setSelectedTier((t) => (t === 1 ? 2 : 1));
-                setSelectedRound(null);
-              }}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-sky-300 shrink-0"
-            >
-              {selectedTier === 1 ? tL(lang, '切二级', 'Tier 2') : tL(lang, '切顶级', 'Tier 1')}
-            </button>
-          </div>
+                </div>
+              </>
+            );
+          })()}
 
           {/* Exact懂球帝 5-View Strip: 积分 | 球员榜 | 球队榜 | 赛程 | 历史 */}
           <div className="grid grid-cols-5 gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">

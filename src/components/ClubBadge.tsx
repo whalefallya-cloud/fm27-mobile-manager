@@ -162,6 +162,12 @@ const KNOWN_LEAGUE_BADGE_IDS = new Set([
   'eerste_divisie',
   'primeira_liga',
   'liga_portugal_2',
+  'super_lig',
+  'pro_league',
+  'scottish_prem',
+  'austrian_bl',
+  'swiss_super',
+  'saudi_pro_league',
   'ucl',
   'uel',
   'uecl'
