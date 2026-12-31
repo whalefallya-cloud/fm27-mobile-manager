@@ -39,7 +39,7 @@ import {
 import { colorDistance, kitSpecFor, resolveKitClash } from '../../utils/kit';
 import type { Fixture, StandingsRow } from '../../types/game';
 
-const state = createNewGameWorld('arsenal', '测试教练');
+const state = createNewGameWorld('arsenal', '测试教练', undefined, 777); // seeded: unseeded headers count flaked in CI
 
 function fixtureFor(homeId: string, awayId: string, patch: Partial<Fixture> = {}): Fixture {
   const base =

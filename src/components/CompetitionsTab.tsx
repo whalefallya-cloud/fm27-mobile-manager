@@ -269,6 +269,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
         </div>
         <div className="fm-standings-full overflow-x-auto">
           <table className="fm-table w-full text-xs">
+            <colgroup><col style={{width:30}}/><col/><col style={{width:34}}/><col style={{width:34}}/><col style={{width:34}}/><col style={{width:34}}/><col style={{width:52}}/><col style={{width:44}}/></colgroup>
             <thead>
               <tr className="text-slate-400 border-b border-slate-800 bg-slate-950/70">
                 <th className="py-2 pl-3 text-left">#</th>
@@ -741,6 +742,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                   )}
                 </div>
                 <table className="fm-table w-full text-[11px]">
+                  <colgroup><col style={{width:38}}/><col/><col style={{width:66}}/><col style={{width:52}}/><col style={{width:48}}/></colgroup>
                   <thead>
                     <tr className="text-slate-400 border-b border-slate-800">
                       <th className="py-1.5 pl-2.5 text-left">#</th>
@@ -943,6 +945,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
           </div>
           <div className="overflow-x-auto max-h-[55vh] overflow-y-auto">
             <table className="fm-table w-full text-xs">
+              <colgroup><col style={{width:38}}/><col/><col style={{width:36}}/><col style={{width:62}}/><col style={{width:46}}/><col style={{width:48}}/></colgroup>
               <thead className="sticky top-0 bg-slate-950">
                 <tr className="text-slate-400 border-b border-slate-800">
                   <th className="py-2 pl-3 text-left">#</th>

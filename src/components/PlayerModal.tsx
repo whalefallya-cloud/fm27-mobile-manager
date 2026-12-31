@@ -302,10 +302,14 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
     })
     .join(' ');
 
-  const values =
+  const rawValues =
     player.valueHistory.length > 0
       ? player.valueHistory
       : [{ label: tL(lang, '当前', 'Now'), value: player.marketValue }];
+  const values =
+    rawValues[rawValues.length - 1].value === player.marketValue
+      ? rawValues
+      : [...rawValues, { label: tL(lang, '当前', 'Now'), value: player.marketValue }];
   const paDisplay = displayPADispModal(paInfo, userClub.facilities.scoutingLevel, isScouted, lang);
   const maxVal = Math.max(...values.map((v) => v.value), 100_000);
   const minVal = Math.min(...values.map((v) => v.value)) * 0.85;
@@ -313,7 +317,7 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
 
   const chartCoords = values.map((pt, idx) => {
     const x = values.length === 1 ? 140 : 24 + (idx / (values.length - 1)) * 232;
-    const y = 92 - ((pt.value - minVal) / span) * 68;
+    const y = Math.max(18, Math.min(92, 92 - ((pt.value - minVal) / span) * 68));
     return { x, y, ...pt };
   });
   const polylinePoints = chartCoords.map((c) => `${c.x},${c.y}`).join(' ');
@@ -1031,7 +1035,7 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                   {chartCoords.map((pt, idx) => (
                     <g key={idx}>
                       <circle cx={pt.x} cy={pt.y} r="3.5" fill="#10b981" stroke="#0f172a" strokeWidth="1.5" />
-                      <text x={pt.x} y={pt.y - 7} textAnchor="middle" fontSize="7" fill="currentColor" className="text-emerald-300" fontWeight="bold">
+                      <text x={Math.max(22, Math.min(258, pt.x))} y={Math.max(10, pt.y - 7)} textAnchor="middle" fontSize="7" fill="currentColor" className="text-emerald-300" fontWeight="bold">
                         {formatMoney(pt.value).replace('€', '')}
                       </text>
                       <text x={pt.x} y="106" textAnchor="middle" fontSize="7.5" fill="currentColor" className="text-slate-400">
@@ -1047,7 +1051,8 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                   <BarChart3 className="w-4 h-4 text-sky-400" /> {tL(lang, '生涯历年赛季数据明细', 'Career Season Stats')}
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-[11px]">
+                  <table className="fm-table w-full text-[11px]">
+                      <colgroup><col style={{width:74}}/><col/><col style={{width:40}}/><col style={{width:44}}/><col style={{width:44}}/><col style={{width:48}}/></colgroup>
                     <thead>
                       <tr className="text-slate-400 border-b border-slate-800 bg-slate-950/40">
                         <th className="py-2 pl-3 text-left">{tL(lang, '赛季', 'Season')}</th>
@@ -1129,7 +1134,7 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
                         <Users className="w-4 h-4 text-sky-400" />
-                        {tL(lang, '队内定位（约定出场时间）', 'Squad Status (Agreed Playing Time)')}
+                        {tL(lang, '队内定位 · 谈话调整（约定出场时间）', 'Squad Role · Talk to Change (Agreed Playing Time)')}
                       </span>
                       <span className="text-[11px] font-black px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35">
                         {displaySquadStatus(player.squadStatus, lang)}
@@ -1174,8 +1179,8 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                     <div className="text-[10px] text-slate-500">
                       {tL(
                         lang,
-                        '降级会打击士气并可能引来经纪人抗议（违背合同承诺更严重）；升级令球员满意，但出场预期随之提高。',
-                        'Demotion hurts morale and may draw an agent protest (worse if it breaks a contract promise); promotion pleases him but raises his minutes expectation.'
+                        '点选定位即与球员当面谈判：升级他欣然接受；降级可能被拒绝（落差越大、违背合同承诺越难谈），拒绝则定位不变但士气受损、经纪人介入。签约/续约时也可承诺定位。',
+                        'Picking a role opens a face-to-face talk: promotion is welcomed; demotion may be refused (bigger drops and broken contract promises are harder), and a refusal keeps his role but hurts morale and involves his agent. Roles can also be promised when signing or renewing.'
                       )}
                     </div>
                   </div>

@@ -9,6 +9,7 @@ import {
   entryWeight,
   evaluatePlayingTime,
   normalizePlayerSquadStatus,
+  proposeSquadStatusTalk,
   recordPlayingTime,
   squadStatusWageMultiplier,
   summarizePlayingTime
@@ -360,5 +361,52 @@ describe('season audit simulation', () => {
     expect(frozenStar.unhappiness?.severity).toBe(3);
     expect(frozenStar.transferListed).toBe(true);
     expect(frozenBackups.every((p) => !p.unhappiness)).toBe(true);
+  });
+});
+
+describe('role talk negotiation (wang 2026-12-31)', () => {
+  it('upgrade is always accepted', () => {
+    const p = makePlayer({ squadStatus: '轮换' });
+    const r = proposeSquadStatusTalk(p, '重要球员', { roll: 0.99 });
+    expect(r.accepted).toBe(true);
+    expect(r.acceptanceChance).toBe(1);
+  });
+
+  it('small downgrade can be accepted, refusal keeps role untouched', () => {
+    const p = makePlayer({ squadStatus: '常规首发', ca: 130 });
+    const yes = proposeSquadStatusTalk(p, '轮换', { roll: 0.01 });
+    expect(yes.accepted).toBe(true);
+    const no = proposeSquadStatusTalk(p, '轮换', { roll: 0.99 });
+    expect(no.accepted).toBe(false);
+    expect(p.squadStatus).toBe('常规首发');
+  });
+
+  it('star demoted to backup almost always refuses, promise makes it harder', () => {
+    const p = makePlayer({ squadStatus: '明星球员', ca: 175, pa: 178 });
+    const plain = proposeSquadStatusTalk(p, '替补', { roll: 0.5 });
+    expect(plain.accepted).toBe(false);
+    expect(plain.acceptanceChance).toBeLessThan(0.1);
+    p.squadStatusPromise = { status: '明星球员', source: 'contract', sinceDate: '2026-07-01' };
+    const promised = proposeSquadStatusTalk(p, '重要球员', { roll: 0.5 });
+    expect(promised.breaksPromise).toBe(true);
+    expect(promised.acceptanceChance).toBeLessThan(
+      proposeSquadStatusTalk(makePlayer({ squadStatus: '明星球员', ca: 175, pa: 178 }), '重要球员', { roll: 0.5 }).acceptanceChance
+    );
+  });
+
+  it('signing/renewal promise applies status and resets minutes judgement', () => {
+    const p = makePlayer({ squadStatus: '轮换', playingTimeDiscontent: 40 });
+    recordPlayingTime(p, { kind: 'out', minutes: 0 });
+    const r = applySquadStatusChange(p, '重要球员', {
+      date: '2026-08-02', source: 'contract', context: 'contract'
+    });
+    expect(r.rankDelta).toBeGreaterThan(0);
+    expect(p.squadStatus).toBe('重要球员');
+    expect(p.squadStatusPromise?.status).toBe('重要球员');
+    expect(p.playingTimeLog).toEqual([]);
+    expect(p.playingTimeDiscontent).toBe(0);
+    // Offering below expected role raises wage demand; above lowers it.
+    expect(squadStatusWageMultiplier('替补', '重要球员')).toBeGreaterThan(1);
+    expect(squadStatusWageMultiplier('明星球员', '轮换')).toBeLessThan(1);
   });
 });

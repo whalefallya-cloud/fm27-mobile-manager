@@ -2355,7 +2355,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                     </span>
                   </div>
                   <div className="overflow-x-auto max-h-64 overflow-y-auto">
-                    <table className="w-full text-xs">
+                    <table className="fm-table w-full text-xs">
                       <thead className="sticky top-0 bg-slate-950 text-slate-400">
                         <tr className="border-b border-slate-800">
                           <th className="py-2 pl-2 text-left">#</th>

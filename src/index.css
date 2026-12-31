@@ -148,8 +148,8 @@ html[data-theme="light"] button[class*=" bg-slate-700"] {
   color: #0f172a !important;
 }
 
-html[data-theme="light"] [class*="hover:bg-slate-800"]:hover,
-html[data-theme="light"] [class*="hover:bg-slate-700"]:hover {
+html[data-theme="light"] [class*="hover:bg-slate-800"]:hover:not(.fm-preserve-dark *),
+html[data-theme="light"] [class*="hover:bg-slate-700"]:hover:not(.fm-preserve-dark *) {
   background-color: #e2e8f0 !important;
 }
 
@@ -1113,7 +1113,7 @@ html[data-theme="oled"] .bg-slate-900\/85 {
    sticky left, actions sticky right) always visible; the rest swipe.
    No column is hidden or squeezed, numbers never truncate. */
 @media (max-width: 699px) {
-  .fm-ptable { font-size: 12px; width: max-content; min-width: 100%; }
+  .fm-ptable { font-size: 12px; width: var(--fm-ptable-width, max-content); min-width: 100%; }
   .fm-ptable-wrap {
     overflow-x: auto; overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
@@ -1123,7 +1123,7 @@ html[data-theme="oled"] .bg-slate-900\/85 {
   .fm-ptable col.fm-col-name { width: 108px; }
   .fm-ptable td.fm-num { overflow: visible; text-overflow: clip; }
   /* Sticky identity columns: first (pos/rank/grade/role) + name */
-  .fm-ptable { --fm-sticky1: 54px; }
+  .fm-ptable { --fm-sticky1: 52px; }
   .fm-ptable:has(> colgroup > col:first-child.fm-col-rank) { --fm-sticky1: 36px; }
   .fm-ptable:has(> colgroup > col:first-child.fm-col-grade) { --fm-sticky1: 50px; }
   .fm-ptable:has(> colgroup > col:first-child.fm-col-role) { --fm-sticky1: 44px; }
@@ -1148,8 +1148,8 @@ html[data-theme="oled"] .bg-slate-900\/85 {
   }
   .fm-ptable thead th:last-child.fm-col-actions,
   .fm-ptable thead th:last-child.fm-col-action { z-index: 5; }
-  .fm-ptable col.fm-col-pos { width: 54px; }
-  .fm-ptable col.fm-col-status { width: 58px; }
+  .fm-ptable col.fm-col-pos { width: 52px; }
+  .fm-ptable col.fm-col-status { width: 54px; }
   .fm-ptable col.fm-col-role { width: 44px; }
   .fm-ptable col.fm-col-number { width: 36px; }
   .fm-ptable col.fm-col-contract { width: 68px; }
@@ -1160,7 +1160,7 @@ html[data-theme="oled"] .bg-slate-900\/85 {
   .fm-ptable col.fm-col-progress { width: 70px; }
   .fm-ptable col.fm-col-maxbid { width: 78px; }
   .fm-ptable col.fm-col-rank { width: 36px; }
-  .fm-ptable col.fm-col-club { width: 64px; }
+  .fm-ptable col.fm-col-club { width: 50px; }
   .fm-ptable col.fm-col-grade { width: 50px; }
   .fm-ptable col.fm-col-age { width: 34px; }
   .fm-ptable col.fm-col-wage { width: 60px; }
@@ -1207,3 +1207,58 @@ html[data-theme="oled"] .bg-slate-900\/85 {
 .fm-ptable tbody tr.fm-pt-ready { background: rgba(16,185,129,.13); }
 .fm-ptable tbody tr.fm-pt-disabled { opacity: .45; }
 @media (max-width: 1023px) { .fm-pt-action-label { display: none; } }
+
+/* wang 2026-12-31: plain tables must fill their card (standings/history
+   rendered at ~2/3 width on device), sticky cells must match theme. */
+.fm-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.fm-table th, .fm-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm-table td button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm-ptable td.fm-pt-actions button { border: 1px solid var(--fm-border); }
+.fm-ptable td.fm-pt-actions button svg { color: inherit; }
+@media (max-width: 699px) {
+  .fm-ptable col.fm-col-name { width: 104px; }
+  .fm-ptable th:first-child, .fm-ptable td:first-child:not(.fm-pt-detail),
+  .fm-ptable tr:not(:has(> td.fm-pt-detail)) > th:nth-child(2),
+  .fm-ptable tr:not(:has(> td.fm-pt-detail)) > td:nth-child(2),
+  .fm-ptable th:last-child.fm-col-actions, .fm-ptable td:last-child.fm-col-actions,
+  .fm-ptable th:last-child.fm-col-action, .fm-ptable td:last-child.fm-col-action {
+    background-color: var(--fm-bg-panel);
+    background-image: linear-gradient(var(--fm-sticky-tint, transparent), var(--fm-sticky-tint, transparent));
+  }
+  .fm-ptable tbody tr.fm-pt-row:hover { --fm-sticky-tint: rgba(148,163,184,.09); }
+  .fm-ptable tbody tr.fm-pt-selected { --fm-sticky-tint: rgba(245,158,11,.22); }
+  .fm-ptable tbody tr.fm-pt-ready { --fm-sticky-tint: rgba(16,185,129,.13); }
+  html[data-theme="light"] .fm-ptable tr:not(:has(> td.fm-pt-detail)) > td:nth-child(2),
+  html[data-theme="light"] .fm-ptable td:last-child.fm-col-actions {
+    box-shadow: 6px 0 8px -6px rgba(15,23,42,.25);
+  }
+}
+
+/* wang 2026-12-31: default portrait view must show pos+name+club+age;
+   action icon buttons must never shrink into blank pills (WebKit flex). */
+@media (max-width: 699px) {
+  .fm-ptable th.fm-col-name, .fm-ptable td.fm-col-name { width: 104px; max-width: 104px; }
+  .fm-ptable th.fm-col-club, .fm-ptable td.fm-col-club { width: 50px; max-width: 50px; }
+  .fm-ptable th.fm-col-pos, .fm-ptable td.fm-col-pos { width: 52px; max-width: 52px; }
+}
+.fm-ptable td.fm-pt-actions > div { flex-wrap: nowrap; }
+.fm-ptable td.fm-pt-actions button {
+  flex: 0 0 auto; min-width: 28px; min-height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.fm-ptable td.fm-pt-actions button svg {
+  flex: 0 0 auto; width: 14px; height: 14px; stroke: currentColor;
+}
+.fm-ptable td.fm-pt-actions button:disabled {
+  opacity: .55; color: var(--fm-text-muted); cursor: not-allowed;
+}
+@media (max-width: 699px) {
+  .fm-ptable td.fm-pt-actions button.fm-pt-compare { display: none !important; }
+  .fm-ptable td.fm-pt-detail { position: sticky; left: 0; background: var(--fm-bg-panel); }
+  .fm-pt-detail-inner { width: calc(100vw - 52px); white-space: normal; }
+}
+@media (max-width: 699px) {
+  .fm-ptable td.fm-pt-detail {
+    padding-right: calc(var(--fm-ptable-width, 100vw) - 100vw + 44px);
+  }
+}

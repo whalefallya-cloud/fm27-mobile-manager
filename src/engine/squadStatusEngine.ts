@@ -552,3 +552,51 @@ export function squadStatusWageMultiplier(offered: SquadStatus, expected: SquadS
   if (diff < 0) return Math.max(0.9, 1 + diff * 0.03);
   return 1;
 }
+
+/**
+ * 1-on-1 talk: propose a new squad role. Upgrades are always accepted.
+ * Downgrades are a negotiation — acceptance depends on the size of the drop,
+ * how far below his ability-derived level it lands, whether it breaks a
+ * contract promise, and personality (ambition resists, professionalism and
+ * loyalty soften). A refusal keeps the current role; the caller applies the
+ * morale/agent fallout. `roll` is injectable for deterministic tests.
+ */
+export interface SquadStatusTalkResult {
+  accepted: boolean;
+  /** 0..1 acceptance probability the roll was judged against. */
+  acceptanceChance: number;
+  rankDelta: number;
+  breaksPromise: boolean;
+  belowDerived: boolean;
+}
+
+export function proposeSquadStatusTalk(
+  player: Player,
+  next: SquadStatus,
+  opts: { squad?: Player[]; roll?: number }
+): SquadStatusTalkResult {
+  const rankDelta = SQUAD_STATUS_RANK[next] - SQUAD_STATUS_RANK[player.squadStatus];
+  const derived = deriveSquadStatus(player, opts.squad);
+  const belowDerived = SQUAD_STATUS_RANK[next] < SQUAD_STATUS_RANK[derived];
+  const breaksPromise = Boolean(
+    player.squadStatusPromise &&
+      SQUAD_STATUS_RANK[next] < SQUAD_STATUS_RANK[player.squadStatusPromise.status]
+  );
+  if (rankDelta >= 0) {
+    return { accepted: true, acceptanceChance: 1, rankDelta, breaksPromise, belowDerived };
+  }
+  const pers = player.personality;
+  let chance = 0.72 + rankDelta * 0.22; // -1 tier: .50, -2: .28, -3: .06
+  if (belowDerived) chance -= (SQUAD_STATUS_RANK[derived] - SQUAD_STATUS_RANK[next]) * 0.12;
+  if (breaksPromise) chance -= 0.3;
+  if (player.age >= 33) chance += 0.15; // veterans accept a reduced role sooner
+  if (pers) {
+    chance -= Math.max(0, pers.ambition - 12) * 0.02;
+    chance += Math.max(0, pers.professionalism - 12) * 0.015;
+    chance += Math.max(0, pers.loyalty - 12) * 0.015;
+  }
+  chance += clamp((player.morale - 60) / 400, -0.08, 0.08);
+  chance = clamp(chance, 0.03, 0.92);
+  const roll = opts.roll ?? Math.random();
+  return { accepted: roll < chance, acceptanceChance: chance, rankDelta, breaksPromise, belowDerived };
+}

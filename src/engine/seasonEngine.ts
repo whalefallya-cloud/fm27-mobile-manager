@@ -101,6 +101,7 @@ import {
   applySquadStatusChange,
   deriveSquadStatus,
   evaluatePlayingTime,
+  proposeSquadStatusTalk,
   recordPlayingTime
 } from './squadStatusEngine';
 import type { SquadStatus } from '../types/game';
@@ -3511,6 +3512,40 @@ export function changePlayerSquadStatus(
     };
   }
   const squad = Object.values(state.players).filter((x) => x.clubId === club.id);
+  // Role changes go through a 1-on-1 talk: downgrades can be refused, and a
+  // refusal keeps the current role (morale/agent fallout only).
+  const talk = proposeSquadStatusTalk(p, next, { squad });
+  if (!talk.accepted) {
+    const pEnR = displayPlayerName(p);
+    p.morale = clamp(p.morale - (talk.breaksPromise ? 7 : 4), 15, 100);
+    addNews(
+      state,
+      t(`定位谈判破裂：${displayPlayerName(p, 'zh')} 拒绝接受「${next}」定位`,
+        `Role Talks Break Down: ${pEnR} Rejects ${displaySquadStatus(next, 'en')} Role`),
+      t(
+        `教练组与 ${displayPlayerName(p, 'zh')} 就队内定位进行了当面沟通，希望将其由「${p.squadStatus}」调整为「${next}」，但球员明确拒绝${talk.breaksPromise ? '，并指出这违背合同承诺定位' : ''}。经纪人表示球员将用表现捍卫自己的位置，定位维持不变。`,
+        `The coaching staff spoke to ${pEnR} about moving from ${displaySquadStatus(p.squadStatus, 'en')} to ${displaySquadStatus(next, 'en')}, but he refused${talk.breaksPromise ? ', pointing to the role agreed in his contract' : ''}. His agent says he will fight for his place; his role is unchanged.`
+      ),
+      'staff',
+      {
+        senderName: t(`${displayPlayerName(p, 'zh')} 经纪团队`, `${pEnR}'s Agent`),
+        senderRole: t('定位沟通', 'Squad Role Talks'),
+        relatedClubIds: [club.id],
+        relatedPlayerIds: [p.id],
+        actionTab: 'tactics',
+        actionSubTab: 'squad',
+        actionLabel: t('查看球员状态与沟通', 'Check Squad & Speak to Player'),
+        dedupKey: `squad-status-talk-refused:${p.id}:${next}:${state.currentDate}`
+      }
+    );
+    return {
+      ok: false,
+      message: t(
+        `${displayPlayerName(p, 'zh')} 拒绝了「${next}」定位，谈判破裂，定位维持「${p.squadStatus}」。`,
+        `${pEnR} rejected the ${displaySquadStatus(next, 'en')} role — talks broke down, role unchanged.`
+      )
+    };
+  }
   const reaction = applySquadStatusChange(p, next, {
     date: state.currentDate,
     source: 'manual',

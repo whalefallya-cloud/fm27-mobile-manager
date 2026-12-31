@@ -410,13 +410,13 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
             {isRival && <span className="fm-pt-flag text-rose-300">{tL(lang, '死敌', 'Rival')}</span>}
           </span>
         </td>
-        <td className="fm-col-club" title={club ? displayClubName(club, false, lang) : tL(lang, '自由球员', 'Free Agent')}>
+        <td className="fm-col-club" title={club ? displayClubName(club, false, lang) : tL(lang, '自由身', 'Free Agent')}>
           {club ? (
             <button onClick={(e) => { e.stopPropagation(); onSelectClub(club.id); }} className="text-sky-400 hover:underline font-semibold truncate max-w-full">
               {displayClubName(club, true, lang)}
             </button>
           ) : (
-            <span className="text-slate-400">{tL(lang, '自由球员', 'Free Agent')}</span>
+            <span className="text-slate-400">{tL(lang, '自由身', 'Free Agent')}</span>
           )}
         </td>
         <td className="fm-col-age fm-num">{p.age}</td>
@@ -745,7 +745,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                             </button>
                           )}
                           {onComparePlayer && (
-                            <button onClick={() => onComparePlayer(p)} className="bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold" title={tL(lang, '对比', 'Compare')}>
+                            <button onClick={() => onComparePlayer(p)} className="fm-pt-compare bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold" title={tL(lang, '对比', 'Compare')}>
                               <ArrowLeftRight className="w-3 h-3 inline" /><span className="fm-pt-action-label"> {tL(lang, '对比', 'Compare')}</span>
                             </button>
                           )}
@@ -1131,7 +1131,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                               </button>
                             )}
                             {onComparePlayer && (
-                              <button onClick={() => onComparePlayer(p)} className="bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold" title={tL(lang, '对比', 'Compare')}>
+                              <button onClick={() => onComparePlayer(p)} className="fm-pt-compare bg-sky-600/20 border border-sky-500/40 text-sky-300 font-bold" title={tL(lang, '对比', 'Compare')}>
                                 <ArrowLeftRight className="w-3 h-3 inline" /><span className="fm-pt-action-label"> {tL(lang, '对比', 'Compare')}</span>
                               </button>
                             )}
@@ -1185,7 +1185,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
               columns={[
                 { key: 'role', label: tL(lang, '类型', 'Kind'), align: 'center' },
                 { key: 'name', label: tL(lang, '球员', 'Player') },
-                { key: 'club', label: tL(lang, '求购俱乐部', 'Buyer') },
+                { key: 'club', label: tL(lang, '求购方', 'Buyer') },
                 { key: 'value', label: tL(lang, '报价', 'Offer'), align: 'right' },
                 { key: 'ca', label: 'CA', align: 'right' },
                 { key: 'contract', label: tL(lang, '日期', 'Date'), align: 'center' },
