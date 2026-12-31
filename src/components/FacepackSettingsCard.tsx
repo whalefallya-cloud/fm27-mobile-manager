@@ -216,14 +216,6 @@ export const FacepackSettingsCard: React.FC<FacepackSettingsCardProps> = ({
             {statusMsg.text}
           </div>
         )}
-
-        <p className="text-[10px] text-slate-400 leading-relaxed">
-          {tL(
-            lang,
-            '面补仅存于本机离线缓存，不随源码分发；覆盖更新 App 后自动保留，缺失球员自动回退卡通头像。',
-            'Portraits stay cached locally on your device only and are not bundled with the app. Missing players fall back to SVG avatars.'
-          )}
-        </p>
       </div>
     </div>
   );

@@ -43,7 +43,7 @@ export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
           loading="eager"
           decoding="sync"
           onError={() => setImgFailed(true)}
-          className="w-full h-full object-cover object-top"
+          className="w-full h-full object-cover object-center"
         />
       </span>
     );

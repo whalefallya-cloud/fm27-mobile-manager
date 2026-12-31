@@ -37,7 +37,7 @@ DEFAULT_TM_URL = 'https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/playe
 
 # Common naming differences between game seeds and Transfermarkt
 ALIASES = {
-    'gabriel magalhaes': ['gabriel'],
+    'gabriel magalhaes': ['gabriel', 'gabriel dos santos magalhaes'],
     'alisson becker': ['alisson'],
     'andy robertson': ['andrew robertson'],
     'alex grimaldo': ['alejandro grimaldo'],
@@ -46,6 +46,10 @@ ALIASES = {
     'hwang in beom': ['in beom hwang'],
     'son heung min': ['heung min son'],
     'nico o reilly': ['nico oreilly'],
+    'illia zabarnyi': ['ilya zabarnyi'],
+    'nicolas gonzalez': ['nico gonzalez'],
+    'albert gudmundsson': ['albert guomundsson'],
+    'emanuel emegha': ['emanuel emegha'],
 }
 
 
@@ -80,13 +84,43 @@ def load_zh_to_en() -> dict:
 def parse_game_players(zh_to_en: dict, club_filter: set[str] | None = None) -> list[dict]:
     players = []
     seen = set()
+
+    def add_player(zh: str, en: str, cid: str, age: int | None, ca: int, bn: str):
+        key = norm_key(en)
+        if not key or key in seen:
+            return
+        seen.add(key)
+        players.append({
+            'key': key,
+            'zh': zh,
+            'en': en,
+            'clubId': cid,
+            'age': age,
+            'ca': ca,
+            'file': bn,
+        })
+
+    # 1. Standard object seeds across src/data/leagues/*.ts
     league_files = sorted(glob.glob(os.path.join(ROOT, 'src', 'data', 'leagues', '*.ts')))
     for path in league_files:
         bn = os.path.basename(path)
-        if bn in ('types.ts', 'index.ts', 'realCareerHistory.ts'):
+        if bn in ('types.ts', 'index.ts', 'realCareerHistory.ts', 'clubHonours.ts'):
             continue
         with open(path, 'r', encoding='utf-8') as f:
             content = f.read()
+
+        # Tuple format used by englandSupplement.ts
+        if bn == 'englandSupplement.ts':
+            for m_club in re.finditer(r"(\w+):\s*rows\(\[(.*?)\]\)", content, re.S):
+                cid = m_club.group(1)
+                if club_filter and cid not in club_filter:
+                    continue
+                for row in re.finditer(
+                    r"\[\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'(?:GK|DEF|MID|FWD)'\s*,\s*'[^']+'\s*,\s*(\d+)\s*,\s*'[^']+'\s*,\s*(\d+)",
+                    m_club.group(2),
+                ):
+                    add_player(row.group(1), row.group(2), cid, int(row.group(3)), int(row.group(4)), bn)
+            continue
 
         # Walk club sections to capture club id when available
         club_splits = re.split(r"(?=makeClubSeed\(\{|id:\s*'[a-z0-9_]+',\s*\n\s*name:)", content)
@@ -105,19 +139,21 @@ def parse_game_players(zh_to_en: dict, club_filter: set[str] | None = None) -> l
                 ca_m = re.search(r"\bca:\s*(\d+)", blk)
                 zh = nm.group(1)
                 en = en_m.group(1) if en_m else zh_to_en.get(zh, zh)
-                key = norm_key(en)
-                if not key or key in seen:
-                    continue
-                seen.add(key)
-                players.append({
-                    'key': key,
-                    'zh': zh,
-                    'en': en,
-                    'clubId': cid,
-                    'age': int(age_m.group(1)) if age_m else None,
-                    'ca': int(ca_m.group(1)) if ca_m else 0,
-                    'file': bn,
-                })
+                add_player(zh, en, cid, int(age_m.group(1)) if age_m else None, int(ca_m.group(1)) if ca_m else 0, bn)
+
+    # 2. Named free-agent stars in worldGenerator.ts
+    wg_path = os.path.join(ROOT, 'src', 'data', 'worldGenerator.ts')
+    if not club_filter and os.path.exists(wg_path):
+        with open(wg_path, 'r', encoding='utf-8') as f:
+            wg = f.read()
+        for bm in re.finditer(r"\{[^{}]*englishName:\s*'([^']+)'[^{}]*pos:\s*'(?:GK|DEF|MID|FWD)'[^{}]*\}", wg, re.S):
+            blk = bm.group(0)
+            nm = re.search(r"\bname:\s*'([^']+)'", blk)
+            en = bm.group(1)
+            age_m = re.search(r"\bage:\s*(\d+)", blk)
+            ca_m = re.search(r"\bca:\s*(\d+)", blk)
+            add_player(nm.group(1) if nm else en, en, '', int(age_m.group(1)) if age_m else None, int(ca_m.group(1)) if ca_m else 0, 'worldGenerator.ts')
+
     return players
 
 
@@ -203,12 +239,34 @@ def fetch_and_compress(url: str, size: int, quality: int, has_pillow: bool) -> t
         if not raw or len(raw) < 256:
             return None
         if has_pillow:
-            from PIL import Image, ImageOps
-            img = Image.open(io.BytesIO(raw)).convert('RGB')
-            # Smart top-center square crop so player heads stay framed
-            img = ImageOps.fit(img, (size, size), method=Image.Resampling.LANCZOS, centering=(0.5, 0.2))
+            from PIL import Image
+            src = Image.open(io.BytesIO(raw)).convert('RGBA')
+            # Pick seamless backdrop color: dark slate for transparent cutouts,
+            # or top-corner average for solid studio portraits.
+            alpha_min = src.getchannel('A').getextrema()[0]
+            if alpha_min < 220:
+                bg_color = (30, 41, 59)  # slate-800
+            else:
+                rgb_src = src.convert('RGB')
+                w0, h0 = rgb_src.size
+                samples = [
+                    rgb_src.getpixel((x, y))
+                    for x in (0, 2, w0 - 3, w0 - 1)
+                    for y in (0, 2, 4)
+                    if 0 <= x < w0 and 0 <= y < h0
+                ]
+                bg_color = tuple(round(sum(c[i] for c in samples) / len(samples)) for i in range(3))
+
+            # Fit full head + hair + neck + shoulders with subtle breathing room (~92% height)
+            inner = max(32, int(round(size * 0.92)))
+            src.thumbnail((inner, inner), Image.Resampling.LANCZOS)
+            canvas = Image.new('RGB', (size, size), bg_color)
+            paste_x = (size - src.width) // 2
+            # Slight downward shift (~6% headroom) keeps the crown of the head clear inside circular frames
+            paste_y = max(2, int(round((size - src.height) * 0.65)))
+            canvas.paste(src, (paste_x, paste_y), src)
             buf = io.BytesIO()
-            img.save(buf, format='WEBP', quality=quality, method=4)
+            canvas.save(buf, format='WEBP', quality=quality, method=4)
             return buf.getvalue(), 'webp'
         ext = 'png' if 'png' in ctype else 'webp' if 'webp' in ctype else 'jpg'
         return raw, ext
