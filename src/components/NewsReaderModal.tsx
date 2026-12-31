@@ -298,6 +298,8 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                           primaryColor={club?.primaryColor}
                           secondaryColor={club?.secondaryColor}
                           size="sm"
+                          playerKey={pl.englishName ?? pl.name}
+                          playerId={pl.id}
                         />
                       )}
                       <div className="min-w-0">
@@ -364,6 +366,8 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                       primaryColor={c?.primaryColor}
                       secondaryColor={c?.secondaryColor}
                       size="sm"
+                      playerKey={p.englishName ?? p.name}
+                      playerId={p.id}
                     />
                     <span>{displayPlayerName(p, lang)}</span>
                     <span className="text-[10px] text-amber-300">

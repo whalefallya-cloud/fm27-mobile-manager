@@ -342,7 +342,7 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
                   <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] px-1 rounded border font-bold ${positionColor(p.position)}`}>{roleLabel(p.primaryRole ?? 'CM')}</span></td>
                   <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
                     <span className="fm-pt-name-inner">
-                      <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={primaryColor} secondaryColor={secondaryColor} size="sm" /></span>
+                      <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={primaryColor} secondaryColor={secondaryColor} size="sm" playerKey={p.englishName ?? p.name} playerId={p.id} /></span>
                       <span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span>
                       {p.isYouth && <span className="fm-pt-flag text-sky-300">U18</span>}
                     </span>

@@ -370,6 +370,8 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
                       primaryColor={cc?.primaryColor}
                       secondaryColor={cc?.secondaryColor}
                       size="sm"
+                      playerKey={cand.englishName ?? cand.name}
+                      playerId={cand.id}
                     />
                     <div className="min-w-0">
                       <div className="text-[11px] font-bold whitespace-nowrap">{displayPlayerName(cand, lang)}</div>
@@ -397,6 +399,8 @@ export const PlayerComparisonModal: React.FC<PlayerComparisonModalProps> = ({
                   primaryColor={c?.primaryColor}
                   secondaryColor={c?.secondaryColor}
                   size="md"
+                  playerKey={p.englishName ?? p.name}
+                  playerId={p.id}
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1 flex-wrap">

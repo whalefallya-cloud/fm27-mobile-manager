@@ -23,6 +23,7 @@ import { exportDebugBundle } from '../engine/rng';
 import { pushBackHandler, type DisplaySettings } from '../utils/nativeDisplay';
 import { useLang, tL } from '../i18n';
 import { InGameEditorModal } from './InGameEditorModal';
+import { FacepackSettingsCard } from './FacepackSettingsCard';
 import { playNotify, refreshSoundVolume, unlockSound } from '../utils/sound';
 import {
   loadUserPreferences,
@@ -451,6 +452,11 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
               )}
             </p>
           </div>
+
+          <FacepackSettingsCard
+            lang={lang}
+            fictionalMode={(prefs.nameMode ?? 'real') === 'fictional'}
+          />
 
           <div>
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 mb-1.5">

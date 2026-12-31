@@ -354,6 +354,8 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                 primaryColor={club?.primaryColor}
                 secondaryColor={club?.secondaryColor}
                 size="lg"
+                playerKey={player.englishName ?? player.name}
+                playerId={player.id}
               />
               {!hideCA && isScouted && (
                 <div className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-md bg-slate-950/90 border border-amber-400/70 text-[10px] font-black text-amber-300 shadow-lg">

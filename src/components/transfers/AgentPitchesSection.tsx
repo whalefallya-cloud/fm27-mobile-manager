@@ -134,6 +134,8 @@ export const AgentPitchesSection: React.FC<AgentPitchesSectionProps> = ({
                           primaryColor={seller?.primaryColor}
                           secondaryColor={seller?.secondaryColor}
                           size="sm"
+                          playerKey={p.englishName ?? p.name}
+                          playerId={p.id}
                         />
                       </span>
                       <div className="min-w-0">

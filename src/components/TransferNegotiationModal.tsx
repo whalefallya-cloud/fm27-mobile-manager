@@ -392,6 +392,8 @@ export const TransferNegotiationModal: React.FC<TransferNegotiationModalProps> =
               primaryColor={(buyerClub ?? sellingClub)?.primaryColor}
               secondaryColor={(buyerClub ?? sellingClub)?.secondaryColor}
               size="sm"
+              playerKey={player.englishName ?? player.name}
+              playerId={player.id}
             />
             <div className="min-w-0">
               <div className="font-black text-sm sm:text-base text-white flex items-center gap-1.5 truncate">

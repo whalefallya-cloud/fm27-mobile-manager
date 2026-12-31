@@ -140,6 +140,8 @@ export const OffersSection: React.FC<OffersSectionProps> = ({
                         primaryColor={state.clubs[state.userClubId]?.primaryColor}
                         secondaryColor={state.clubs[state.userClubId]?.secondaryColor}
                         size="sm"
+                        playerKey={p.englishName ?? p.name}
+                        playerId={p.id}
                       />
                     </span>
                     <div className="min-w-0">

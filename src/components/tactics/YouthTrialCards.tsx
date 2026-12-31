@@ -134,6 +134,8 @@ export const YouthTrialCards: React.FC<YouthTrialCardsProps> = ({
                       primaryColor={club.primaryColor}
                       secondaryColor={club.secondaryColor}
                       size="sm"
+                      playerKey={cand.englishName ?? cand.name}
+                      playerId={cand.id}
                     />
                   </span>
                   <div className="min-w-0">

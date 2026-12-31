@@ -533,6 +533,8 @@ export const InGameEditorModal: React.FC<InGameEditorModalProps> = ({
                       primaryColor={sourcePlayer.clubId ? state.clubs[sourcePlayer.clubId]?.primaryColor : undefined}
                       secondaryColor={sourcePlayer.clubId ? state.clubs[sourcePlayer.clubId]?.secondaryColor : undefined}
                       size="md"
+                      playerKey={sourcePlayer.englishName ?? sourcePlayer.name}
+                      playerId={sourcePlayer.id}
                     />
                     <div>
                       <div className="text-base font-black text-white">{displayPlayerName(sourcePlayer, lang)}</div>

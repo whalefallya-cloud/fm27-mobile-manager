@@ -157,6 +157,8 @@ export const ChronicleSection: React.FC<ChronicleSectionProps> = ({
                             primaryColor={toClub?.primaryColor}
                             secondaryColor={toClub?.secondaryColor}
                             size="sm"
+                            playerKey={pObj.englishName ?? pObj.name}
+                            playerId={pObj.id}
                           />
                         )}
                         <div className="min-w-0">
@@ -251,6 +253,8 @@ export const ChronicleSection: React.FC<ChronicleSectionProps> = ({
                             primaryColor={toClub?.primaryColor}
                             secondaryColor={toClub?.secondaryColor}
                             size="sm"
+                            playerKey={pObj.englishName ?? pObj.name}
+                            playerId={pObj.id}
                           />
                         </span>
                       )}

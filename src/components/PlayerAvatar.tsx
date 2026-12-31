@@ -1,21 +1,53 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import type { PlayerAvatarConfig } from '../types/game';
+import { getFacepackUrl, useFacepackVersion } from '../utils/facepackStore';
 
 interface PlayerAvatarProps {
   avatar: PlayerAvatarConfig;
   primaryColor?: string;
   secondaryColor?: string;
   size?: 'sm' | 'md' | 'lg';
+  playerKey?: string;
+  playerId?: string;
 }
 
 export const PlayerAvatar: React.FC<PlayerAvatarProps> = ({
   avatar,
   primaryColor = '#10b981',
   secondaryColor = '#ffffff',
-  size = 'md'
+  size = 'md',
+  playerKey,
+  playerId
 }) => {
+  const fpVersion = useFacepackVersion();
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const faceUrl = playerKey || playerId ? getFacepackUrl(playerKey, playerId) : null;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [faceUrl, fpVersion]);
+
   const dims =
     size === 'sm' ? 'w-9 h-9' : size === 'lg' ? 'w-16 h-16' : 'w-12 h-12';
+
+  if (faceUrl && !imgFailed) {
+    return (
+      <span
+        className={`${dims} rounded-full shrink-0 bg-slate-800 border border-slate-600/80 shadow-md overflow-hidden inline-flex items-center justify-center`}
+        aria-hidden="true"
+      >
+        <img
+          src={faceUrl}
+          alt=""
+          loading="eager"
+          decoding="sync"
+          onError={() => setImgFailed(true)}
+          className="w-full h-full object-cover object-top"
+        />
+      </span>
+    );
+  }
 
   return (
     <svg

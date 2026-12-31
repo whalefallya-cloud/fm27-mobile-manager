@@ -24,3 +24,8 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Local user-generated facepacks (never commit copyrighted portraits)
+local-facepack/
+fm27-facepack*.zip
+*.facepack.zip

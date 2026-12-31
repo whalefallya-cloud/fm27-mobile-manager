@@ -355,7 +355,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
         </td>
         <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
           <span className="fm-pt-name-inner">
-            <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={club?.primaryColor} secondaryColor={club?.secondaryColor} size="sm" /></span>
+            <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={club?.primaryColor} secondaryColor={club?.secondaryColor} size="sm" playerKey={p.englishName ?? p.name} playerId={p.id} /></span>
             <span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span>
             {p.transferListed && <span className="fm-pt-flag text-emerald-300">{tL(lang, '挂牌', 'Listed')}</span>}
             {isRival && <span className="fm-pt-flag text-rose-300">{tL(lang, '死敌', 'Rival')}</span>}

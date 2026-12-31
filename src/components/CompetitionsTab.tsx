@@ -487,7 +487,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                   <tr key={p.id} onClick={() => onSelectPlayer(p)} className="fm-pt-row">
                     <td className={`fm-col-rank fm-num font-bold ${idx < 3 ? 'text-emerald-400' : 'text-slate-500'}`}>{idx + 1}</td>
                     <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
-                      <span className="fm-pt-name-inner"><span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={c?.primaryColor} secondaryColor={c?.secondaryColor} size="sm" /></span><span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span></span>
+                      <span className="fm-pt-name-inner"><span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={c?.primaryColor} secondaryColor={c?.secondaryColor} size="sm" playerKey={p.englishName ?? p.name} playerId={p.id} /></span><span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span></span>
                     </td>
                     <td className="fm-col-club">{displayClubName(c, false, lang)}</td>
                     <td className="fm-col-apps fm-num">{p.seasonStats.appearances}</td>
@@ -1193,7 +1193,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                   <tr key={p.id} onClick={() => onSelectPlayer(p)} className="fm-pt-row">
                     <td className="fm-col-rank fm-num text-slate-400 font-bold">{idx + 1}</td>
                     <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
-                      <span className="fm-pt-name-inner"><span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={pc?.primaryColor} secondaryColor={pc?.secondaryColor} size="sm" /></span><span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span></span>
+                      <span className="fm-pt-name-inner"><span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={pc?.primaryColor} secondaryColor={pc?.secondaryColor} size="sm" playerKey={p.englishName ?? p.name} playerId={p.id} /></span><span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span></span>
                     </td>
                     <td className="fm-col-club">{displayClubName(pc, false, lang)}</td>
                     <td className="fm-col-apps fm-num">{p.seasonStats.appearances}</td>

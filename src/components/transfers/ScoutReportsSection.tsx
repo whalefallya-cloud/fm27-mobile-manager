@@ -321,6 +321,8 @@ export const ScoutReportsSection: React.FC<ScoutReportsSectionProps> = ({
                           primaryColor={c?.primaryColor}
                           secondaryColor={c?.secondaryColor}
                           size="sm"
+                          playerKey={p.englishName ?? p.name}
+                          playerId={p.id}
                         />
                       </span>
                       <div className="min-w-0 flex-1">

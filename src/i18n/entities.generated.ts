@@ -300,6 +300,7 @@ export const PLAYER_ZH_TO_EN: Record<string, string> = {
   "尼古拉斯·杰克逊": "Nicolas Jackson",
   "尼古拉斯·赛瓦尔德": "Nicolas Seiwald",
   "尼科·冈萨雷斯": "Nicolás González",
+  "尼科·奥赖利": "Nico O'Reilly",
   "尼科·威廉姆斯": "Nico Williams",
   "尼科·帕斯": "Nico Paz",
   "尼科·施洛特贝克": "Nico Schlotterbeck",

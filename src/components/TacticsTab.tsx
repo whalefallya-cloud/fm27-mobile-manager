@@ -928,7 +928,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                   </td>
                   <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
                     <span className="fm-pt-name-inner">
-                      <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" /></span>
+                      <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" playerKey={p.englishName ?? p.name} playerId={p.id} /></span>
                       <span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span>
                       <span title={arrowLabel} className={`fm-pt-flag ${arrow.badgeClass}`}>{arrow.symbol}</span>
                       {p.unhappiness && <span className="fm-pt-flag text-rose-300">{tL(lang, '不满', 'Unhappy')}</span>}
@@ -1953,7 +1953,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="shrink-0">
-                            <PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" />
+                            <PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" playerKey={p.englishName ?? p.name} playerId={p.id} />
                           </span>
                           <div className="min-w-0">
                             <div className="text-xs font-black text-white truncate">{displayPlayerName(p, lang)}</div>
@@ -2039,7 +2039,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="shrink-0">
-                            <PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" />
+                            <PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" playerKey={p.englishName ?? p.name} playerId={p.id} />
                           </span>
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-white truncate">{displayPlayerName(p, lang)}</div>
@@ -2499,7 +2499,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         <td className="fm-col-pos fm-pt-badge"><span className={`text-[10px] font-bold px-1 rounded border ${positionColor(p.position)}`}>{roleTag(p)}</span></td>
                         <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>
                           <span className="fm-pt-name-inner">
-                            <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" /></span>
+                            <span className="fm-pt-avatar"><PlayerAvatar avatar={p.avatar} primaryColor={club.primaryColor} secondaryColor={club.secondaryColor} size="sm" playerKey={p.englishName ?? p.name} playerId={p.id} /></span>
                             <span className="fm-pt-name-text">{displayPlayerName(p, lang)}</span>
                             <span className={`fm-pt-flag ${arr.badgeClass}`}>{arr.symbol}</span>
                             {typeof p.caDelta === 'number' && p.caDelta !== 0 && <span className={`fm-pt-flag ${p.caDelta > 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{p.caDelta > 0 ? `▲+${p.caDelta}` : `▼${p.caDelta}`}</span>}
