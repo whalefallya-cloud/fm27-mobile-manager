@@ -72,7 +72,13 @@ export function recalibrateWindowTransferBudgets(
             ? 0.22
             : league.id === 'eredivisie' || league.id === 'primeira_liga'
               ? 0.52
-              : league.id === 'la_liga' || league.id === 'bundesliga'
+              : league.id === 'saudi_pro_league'
+                ? 0.78
+                : league.id === 'super_lig' || league.id === 'pro_league'
+                  ? 0.44
+                  : league.id === 'scottish_prem' || league.id === 'austrian_bl' || league.id === 'swiss_super'
+                    ? 0.36
+                    : league.id === 'la_liga' || league.id === 'bundesliga'
                 ? 0.96
                 : league.id === 'serie_a' || league.id === 'ligue_1'
                   ? 0.88

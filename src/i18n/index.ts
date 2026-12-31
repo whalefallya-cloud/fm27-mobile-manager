@@ -74,6 +74,8 @@ export function registerFictionalEntities(
     西甲: 'la_liga', 西乙: 'segunda', 意甲: 'serie_a', 意乙: 'serie_b',
     德甲: 'bundesliga', 德乙: 'bundesliga_2', 法甲: 'ligue_1', 法乙: 'ligue_2',
     荷甲: 'eredivisie', 荷乙: 'eerste_divisie', 葡超: 'primeira_liga', 葡甲: 'liga_portugal_2',
+    土超: 'super_lig', 比甲: 'pro_league', 苏超: 'scottish_prem',
+    奥甲: 'austrian_bl', 瑞超: 'swiss_super', 沙特联: 'saudi_pro_league',
     欧冠: 'ucl', 欧联: 'uel', 欧协联: 'uecl'
   };
   for (const [zh, id] of Object.entries(leagueZh)) {

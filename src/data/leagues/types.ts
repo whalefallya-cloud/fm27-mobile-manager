@@ -81,7 +81,13 @@ export function makeClubSeed(
           ? 0.76
           : partial.country === '荷兰' || partial.country === '葡萄牙'
             ? 0.48
-            : 0.35;
+            : partial.country === '沙特阿拉伯'
+              ? 0.72
+              : partial.country === '土耳其' || partial.country === '比利时'
+                ? 0.40
+                : partial.country === '苏格兰' || partial.country === '奥地利' || partial.country === '瑞士'
+                  ? 0.30
+                  : 0.35;
   // Smooth nonlinear stature curve so giants, European contenders, mid-table & Tier-2 separate realistically
   const statureCurve = Math.pow(Math.max(12, rep - 38) / 54, 3.15) * 92_000_000;
   const computedTransfer =

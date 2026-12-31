@@ -17,6 +17,12 @@ import {
   OTHER_EURO_CLUBS,
   PRIMEIRA_LIGA_CLUBS
 } from './leagues/netherlandsPortugal';
+import { SUPER_LIG_CLUBS } from './leagues/turkey';
+import { PRO_LEAGUE_CLUBS } from './leagues/belgium';
+import { SCOTTISH_PREM_CLUBS } from './leagues/scotland';
+import { AUSTRIAN_BL_CLUBS } from './leagues/austria';
+import { SWISS_SUPER_CLUBS } from './leagues/switzerland';
+import { SAUDI_PRO_CLUBS } from './leagues/saudi';
 import type { RealClubSeed, RealPlayerSeed } from './leagues/types';
 import type {
   Club,
@@ -243,7 +249,14 @@ export const LEAGUE_CONFIGS: LeagueConfig[] = [
   { id: 'eredivisie', name: '荷兰甲级联赛', country: '荷兰', tier: 1, promo: 0, releg: 2, prize: 18_000_000, uclSpots: 2, uelSpots: 2, ueclSpots: 1, cupId: 'cup_ned', cupName: '荷兰杯', seeds: EREDIVISIE_CLUBS },
   { id: 'eerste_divisie', name: '荷兰乙级联赛', country: '荷兰', tier: 2, promo: 2, releg: 0, prize: 4_500_000, cupId: 'cup_ned', cupName: '荷兰杯', seeds: EERSTE_DIVISIE_CLUBS },
   { id: 'primeira_liga', name: '葡萄牙超级联赛', country: '葡萄牙', tier: 1, promo: 0, releg: 2, prize: 18_000_000, uclSpots: 2, uelSpots: 2, ueclSpots: 1, cupId: 'cup_por', cupName: '葡萄牙杯', seeds: PRIMEIRA_LIGA_CLUBS },
-  { id: 'liga_portugal_2', name: '葡萄牙甲级联赛', country: '葡萄牙', tier: 2, promo: 2, releg: 0, prize: 4_000_000, cupId: 'cup_por', cupName: '葡萄牙杯', seeds: LIGA_PORTUGAL_2_CLUBS }
+  { id: 'liga_portugal_2', name: '葡萄牙甲级联赛', country: '葡萄牙', tier: 2, promo: 2, releg: 0, prize: 4_000_000, cupId: 'cup_por', cupName: '葡萄牙杯', seeds: LIGA_PORTUGAL_2_CLUBS },
+  // v3.1 Tier-1 expansion (real Transfermarkt 2025/26 squads, no tier 2)
+  { id: 'super_lig', name: '土耳其超级联赛', country: '土耳其', tier: 1, promo: 0, releg: 0, prize: 14_000_000, uclSpots: 1, uelSpots: 1, ueclSpots: 1, cupId: 'cup_tur', cupName: '土耳其杯', seeds: SUPER_LIG_CLUBS },
+  { id: 'pro_league', name: '比利时甲级联赛', country: '比利时', tier: 1, promo: 0, releg: 0, prize: 12_000_000, uclSpots: 1, uelSpots: 1, ueclSpots: 1, cupId: 'cup_bel', cupName: '比利时杯', seeds: PRO_LEAGUE_CLUBS },
+  { id: 'scottish_prem', name: '苏格兰超级联赛', country: '苏格兰', tier: 1, promo: 0, releg: 0, prize: 10_000_000, uclSpots: 1, uelSpots: 1, ueclSpots: 1, cupId: 'cup_sco', cupName: '苏格兰足总杯', seeds: SCOTTISH_PREM_CLUBS },
+  { id: 'austrian_bl', name: '奥地利超级联赛', country: '奥地利', tier: 1, promo: 0, releg: 0, prize: 9_000_000, uclSpots: 1, uelSpots: 1, ueclSpots: 1, cupId: 'cup_aut', cupName: '奥地利杯', seeds: AUSTRIAN_BL_CLUBS },
+  { id: 'swiss_super', name: '瑞士超级联赛', country: '瑞士', tier: 1, promo: 0, releg: 0, prize: 9_000_000, uclSpots: 1, uelSpots: 1, ueclSpots: 1, cupId: 'cup_sui', cupName: '瑞士杯', seeds: SWISS_SUPER_CLUBS },
+  { id: 'saudi_pro_league', name: '沙特职业联赛', country: '沙特阿拉伯', tier: 1, promo: 0, releg: 0, prize: 20_000_000, uclSpots: 0, uelSpots: 0, ueclSpots: 0, cupId: 'cup_sau', cupName: '沙特国王杯', seeds: SAUDI_PRO_CLUBS }
 ];
 
 const ARCHETYPE_PROFILES: Partial<Record<DetailedRole, Partial<Record<keyof PlayerAttributes, number>>>> = {
@@ -993,6 +1006,10 @@ export function createNewGameWorld(
         scouted: isUser || s.ca >= 162,
         usedNames: usedGlobalNames
       });
+      if (players[p.id]) {
+        // Never silently overwrite an already-seeded player at another club
+        continue;
+      }
       players[p.id] = p;
       clubPlayers.push(p);
     }
@@ -1432,7 +1449,9 @@ export function createNewGameWorld(
       }
     }
     if (picked.length < 36) {
-      for (const c of Object.values(clubs).sort((a, b) => b.reputation - a.reputation)) {
+      for (const c of Object.values(clubs)
+        .filter((x) => x.country !== '沙特阿拉伯' && x.leagueId !== 'saudi_pro_league')
+        .sort((a, b) => b.reputation - a.reputation)) {
         if (!usedEuroSet.has(c.id) && picked.length < 36) {
           usedEuroSet.add(c.id);
           picked.push(c.id);

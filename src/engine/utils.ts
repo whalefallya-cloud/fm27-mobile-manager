@@ -384,6 +384,16 @@ export function getLeagueWageMultiplier(leagueId?: string): number {
     case 'eredivisie':
     case 'primeira_liga':
       return 0.48;
+    case 'saudi_pro_league':
+      return 0.92;
+    case 'super_lig':
+      return 0.46;
+    case 'pro_league':
+      return 0.42;
+    case 'scottish_prem':
+    case 'austrian_bl':
+    case 'swiss_super':
+      return 0.36;
     case 'championship':
       return 0.42;
     case 'segunda':

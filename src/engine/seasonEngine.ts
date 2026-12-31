@@ -4844,6 +4844,7 @@ export function startNextSeason(state: GameState): void {
   // later seasons, which produced fixtures with undefined clubs and
   // crashed season 2. Fall back to the strongest unused clubs overall.
   const anyClubByRep = Object.values(state.clubs)
+    .filter((c) => c.country !== '沙特阿拉伯' && c.leagueId !== 'saudi_pro_league')
     .sort((a, b) => b.reputation - a.reputation)
     .map((c) => c.id);
   const uclList = takeUnique([...newEuroUCL, ...otherEuro, ...anyClubByRep], 36);

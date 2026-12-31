@@ -62,7 +62,12 @@ interface NewGameScreenProps {
   onOpenSettings: () => void;
 }
 
-const COUNTRIES = ['英格兰', '西班牙', '意大利', '德国', '法国', '荷兰', '葡萄牙'] as const;
+const COUNTRIES = [
+  '英格兰', '西班牙', '意大利', '德国', '法国', '荷兰', '葡萄牙',
+  '土耳其', '比利时', '苏格兰', '奥地利', '瑞士', '沙特阿拉伯'
+] as const;
+const TOTAL_LEAGUES = LEAGUE_CONFIGS.length;
+const TOTAL_CLUBS = LEAGUE_CONFIGS.reduce((sum, l) => sum + l.seeds.length, 0);
 const NATIONALITIES = ['中国', '英格兰', '西班牙', '德国', '法国', '意大利', '荷兰', '葡萄牙', '阿根廷', '巴西'];
 
 const ATTR_LABELS: { key: keyof ManagerAttributes; label: string; labelEn: string }[] = [
@@ -535,7 +540,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
             onClick={() => onChangeStage('club')}
             className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-sm shadow-lg flex items-center justify-center gap-2"
           >
-            <span>{tL(lang, '下一步：挑选执教俱乐部（14大联赛 272队）', 'Next: Choose Club (14 Leagues · 272 Clubs)')}</span>
+            <span>{tL(lang, `下一步：挑选执教俱乐部（${TOTAL_LEAGUES}大联赛 ${TOTAL_CLUBS}队）`, `Next: Choose Club (${TOTAL_LEAGUES} Leagues · ${TOTAL_CLUBS} Clubs)`)}</span>
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -567,7 +572,7 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
         <div className="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="text-sm font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-400" /> {tL(lang, '选择联赛与执教俱乐部（14大联赛共272队）', 'Choose League & Club (14 Leagues · 272 Clubs)')}
+              <Sparkles className="w-4 h-4 text-amber-400" /> {tL(lang, `选择联赛与执教俱乐部（${TOTAL_LEAGUES}大联赛共${TOTAL_CLUBS}队）`, `Choose League & Club (${TOTAL_LEAGUES} Leagues · ${TOTAL_CLUBS} Clubs)`)}
             </div>
             <div className="text-[11px] text-emerald-300 font-bold">
               {coachConfig.name} · {lang === 'en' ? LICENSE_EN[licenseLevel]?.label || licenseLevel : licenseLevel} · {tL(lang, `预计初始声望 ${previewStats.reputation}`, `Est. Rep ${previewStats.reputation}`)}
@@ -581,7 +586,10 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
                 key={c}
                 onClick={() => {
                   setCountry(c);
-                  const lg = LEAGUE_CONFIGS.find((l) => l.country === c && l.tier === tier)!;
+                  const lg =
+                    LEAGUE_CONFIGS.find((l) => l.country === c && l.tier === tier) ??
+                    LEAGUE_CONFIGS.find((l) => l.country === c)!;
+                  if (lg.tier !== tier) setTier(lg.tier);
                   setSelectedClubId(lg.seeds[0].id);
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 border transition ${
@@ -596,40 +604,48 @@ export const NewGameScreen: React.FC<NewGameScreenProps> = ({
           </div>
 
           {/* Tier 1 / Tier 2 Switch */}
-          <div className="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            {(() => {
-              const t1Lg = LEAGUE_CONFIGS.find((l) => l.country === country && l.tier === 1);
-              const t2Lg = LEAGUE_CONFIGS.find((l) => l.country === country && l.tier === 2);
+          {(() => {
+            const t1Lg = LEAGUE_CONFIGS.find((l) => l.country === country && l.tier === 1);
+            const t2Lg = LEAGUE_CONFIGS.find((l) => l.country === country && l.tier === 2);
+            if (!t2Lg) {
               return (
-                <>
-                  <button
-                    onClick={() => {
-                      setTier(1);
-                      if (t1Lg) setSelectedClubId(t1Lg.seeds[0].id);
-                    }}
-                    className={`py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                      tier === 1 ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
+                <div className="bg-slate-950 p-1 rounded-xl border border-slate-800">
+                  <div className="py-2 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white flex items-center justify-center gap-1.5">
                     <LeagueBadge leagueId={t1Lg?.id} size="xs" />
                     <span>{t1Lg ? `${displayLeague(t1Lg, lang)}${tL(lang, '（顶级）', ' (Tier 1)')}` : ''}</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setTier(2);
-                      if (t2Lg) setSelectedClubId(t2Lg.seeds[0].id);
-                    }}
-                    className={`py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                      tier === 2 ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <LeagueBadge leagueId={t2Lg?.id} size="xs" />
-                    <span>{t2Lg ? `${displayLeague(t2Lg, lang)}${tL(lang, '（二级）', ' (Tier 2)')}` : ''}</span>
-                  </button>
-                </>
+                  </div>
+                </div>
               );
-            })()}
-          </div>
+            }
+            return (
+              <div className="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button
+                  onClick={() => {
+                    setTier(1);
+                    if (t1Lg) setSelectedClubId(t1Lg.seeds[0].id);
+                  }}
+                  className={`py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                    tier === 1 ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <LeagueBadge leagueId={t1Lg?.id} size="xs" />
+                  <span>{t1Lg ? `${displayLeague(t1Lg, lang)}${tL(lang, '（顶级）', ' (Tier 1)')}` : ''}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setTier(2);
+                    setSelectedClubId(t2Lg.seeds[0].id);
+                  }}
+                  className={`py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+                    tier === 2 ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <LeagueBadge leagueId={t2Lg.id} size="xs" />
+                  <span>{`${displayLeague(t2Lg, lang)}${tL(lang, '（二级）', ' (Tier 2)')}`}</span>
+                </button>
+              </div>
+            );
+          })()}
 
           {/* Club Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[42vh] overflow-y-auto pr-1">

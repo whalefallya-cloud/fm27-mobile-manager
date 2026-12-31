@@ -42,7 +42,13 @@ const SHORT_COUNTRIES = [
   { country: '德国', t1: '德甲', t2: '德乙', t1En: 'Bundes.', t2En: '2. Bund.' },
   { country: '法国', t1: '法甲', t2: '法乙', t1En: 'Ligue 1', t2En: 'Ligue 2' },
   { country: '荷兰', t1: '荷甲', t2: '荷乙', t1En: 'Ered.', t2En: 'Eerste' },
-  { country: '葡萄牙', t1: '葡超', t2: '葡甲', t1En: 'Liga PT', t2En: 'PT2' }
+  { country: '葡萄牙', t1: '葡超', t2: '葡甲', t1En: 'Liga PT', t2En: 'PT2' },
+  { country: '土耳其', t1: '土超', t2: '', t1En: 'Süper Lig', t2En: '' },
+  { country: '比利时', t1: '比甲', t2: '', t1En: 'Pro Lge', t2En: '' },
+  { country: '苏格兰', t1: '苏超', t2: '', t1En: 'Scot. Prem', t2En: '' },
+  { country: '奥地利', t1: '奥甲', t2: '', t1En: 'AT Bund.', t2En: '' },
+  { country: '瑞士', t1: '瑞超', t2: '', t1En: 'Swiss SL', t2En: '' },
+  { country: '沙特阿拉伯', t1: '沙特联', t2: '', t1En: 'Saudi PL', t2En: '' }
 ] as const;
 
 const ROUND_NAME_EN: Record<string, string> = {
@@ -175,6 +181,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
 
   const activeLeagueCfg =
     LEAGUE_CONFIGS.find((l) => l.country === selectedCountry && l.tier === selectedTier) ??
+    LEAGUE_CONFIGS.find((l) => l.country === selectedCountry) ??
     LEAGUE_CONFIGS[0];
   const activeLeague = state.leagues[activeLeagueCfg.id];
 
@@ -255,11 +262,13 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
           </span>
           <span className="text-slate-400">
             {activeLeague.tier === 1
-              ? tL(
-                  lang,
-                  `1-${uclEnd}欧冠区 · ${uclEnd + 1}-${uelEnd}欧战区 · 末${activeLeague.relegationSpots}降级`,
-                  `Top ${uclEnd} UCL · ${uclEnd + 1}-${uelEnd} Europe · Bottom ${activeLeague.relegationSpots} Rel.`
-                )
+              ? (() => {
+                  const parts: string[] = [];
+                  if (uclEnd > 0) parts.push(tL(lang, `1-${uclEnd}欧冠区`, `Top ${uclEnd} UCL`));
+                  if (uelEnd > uclEnd) parts.push(tL(lang, `${uclEnd + 1}-${uelEnd}欧战区`, `${uclEnd + 1}-${uelEnd} Europe`));
+                  if (activeLeague.relegationSpots > 0) parts.push(tL(lang, `末${activeLeague.relegationSpots}降级`, `Bottom ${activeLeague.relegationSpots} Rel.`));
+                  return parts.length > 0 ? parts.join(' · ') : tL(lang, '顶级单级别联赛', 'Top-Flight League');
+                })()
               : tL(
                   lang,
                   `前${activeLeague.promotionSpots}名升级`,
@@ -702,8 +711,8 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
           <div className="text-xs text-slate-400 py-4 text-center">
             {tL(
               lang,
-              `当前为执教首个赛季（${state.season}/${String(state.season + 1).slice(-2)}），完赛跨季后将永久归档14国联赛完整积分榜、射手/助攻榜、国内杯与个人大奖！`,
-              `This is your debut season (${state.season}/${String(state.season + 1).slice(-2)}). Full standings for all 14 leagues, scoring/assist charts, domestic cups, and awards will be archived after season end.`
+              `当前为执教首个赛季（${state.season}/${String(state.season + 1).slice(-2)}），完赛跨季后将永久归档全部 ${Object.keys(state.leagues).length} 级联赛完整积分榜、射手/助攻榜、国内杯与个人大奖！`,
+              `This is your debut season (${state.season}/${String(state.season + 1).slice(-2)}). Full standings for all ${Object.keys(state.leagues).length} leagues, scoring/assist charts, domestic cups, and awards will be archived after season end.`
             )}
           </div>
         ) : (
@@ -737,8 +746,8 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
                 <div className="px-3 py-2 border-b border-slate-800 text-[11px] font-bold text-emerald-300">
                   {tL(
                     lang,
-                    `${activeLeague.name} · ${selectedArchive.season}/${String(selectedArchive.season + 1).slice(-2)} 最终排名（上方切换国家/级别可查全部14级联赛）`,
-                    `${displayLeague(activeLeague, lang)} · ${selectedArchive.season}/${String(selectedArchive.season + 1).slice(-2)} Final Standings (switch country/tier above for all 14 leagues)`
+                    `${activeLeague.name} · ${selectedArchive.season}/${String(selectedArchive.season + 1).slice(-2)} 最终排名（上方切换国家/级别可查全部 ${Object.keys(state.leagues).length} 级联赛）`,
+                    `${displayLeague(activeLeague, lang)} · ${selectedArchive.season}/${String(selectedArchive.season + 1).slice(-2)} Final Standings (switch country/tier above for all ${Object.keys(state.leagues).length} leagues)`
                   )}
                 </div>
                 <table className="fm-table w-full text-[11px]">
@@ -1240,7 +1249,7 @@ export const CompetitionsTab: React.FC<CompetitionsTabProps> = ({
           {/* Screenshot 8-style Horizontal League Tabs + Tier Toggle */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex gap-1.5 overflow-x-auto pb-1 flex-1">
-              {SHORT_COUNTRIES.map((item) => {
+              {SHORT_COUNTRIES.filter((item) => selectedTier === 1 || Boolean(item.t2)).map((item) => {
                 const active = selectedCountry === item.country;
                 const matchedLeague = LEAGUE_CONFIGS.find(
                   (l) => l.country === item.country && l.tier === selectedTier

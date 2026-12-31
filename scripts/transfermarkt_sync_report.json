@@ -1,14 +1,14 @@
 {
   "source": "dcaribou/transfermarkt-datasets",
   "seasons": "2019-2025 (2019/20 to 2025/26)",
-  "totalPlayersInLeagues": 718,
-  "tier1Covered": 678,
-  "tier1Total": 715,
+  "totalPlayersInLeagues": 2818,
+  "tier1Covered": 2146,
+  "tier1Total": 2815,
   "tier2Covered": 3,
   "tier2Total": 3,
-  "matchedFromTransfermarkt": 677,
+  "matchedFromTransfermarkt": 2145,
   "preservedFromManual": 4,
-  "stillMissingCount": 37,
+  "stillMissingCount": 669,
   "stillMissing": [
     {
       "englishName": "Aaron Epia",
@@ -17,6 +17,582 @@
       "ca": 104,
       "tier": 1,
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Abbas Al-Hassan",
+      "cnName": "Abbas Al-Hassan",
+      "age": 22,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdalellah Hawsawi",
+      "cnName": "Abdalellah Hawsawi",
+      "age": 25,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdelkader Bedrane",
+      "cnName": "Abdelkader Bedrane",
+      "age": 34,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdelmounaim Boutouil",
+      "cnName": "Abdelmounaim Boutouil",
+      "age": 28,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdoulie Mboge",
+      "cnName": "Abdoulie Mboge",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdul Aziz Al-Fawaz",
+      "cnName": "Abdul Aziz Al-Fawaz",
+      "age": 18,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulaziz Al-Aliwa",
+      "cnName": "Abdulaziz Al-Aliwa",
+      "age": 22,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulaziz Al-Awairdhi",
+      "cnName": "Abdulaziz Al-Awairdhi",
+      "age": 24,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulaziz Al-Bishi",
+      "cnName": "Abdulaziz Al-Bishi",
+      "age": 32,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulaziz Al-Dwehe",
+      "cnName": "Abdulaziz Al-Dwehe",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulaziz Al-Harabi",
+      "cnName": "Abdulaziz Al-Harabi",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulaziz Al-Harbi",
+      "cnName": "Abdulaziz Al-Harbi",
+      "age": 22,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulaziz Al-Hatila",
+      "cnName": "Abdulaziz Al-Hatila",
+      "age": 28,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulaziz Al-Suwailem",
+      "cnName": "Abdulaziz Al-Suwailem",
+      "age": 20,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulaziz Noor",
+      "cnName": "Abdulaziz Noor",
+      "age": 27,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulbasit Hawsawi",
+      "cnName": "Abdulbasit Hawsawi",
+      "age": 25,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulbasit Hindi",
+      "cnName": "Abdulbasit Hindi",
+      "age": 29,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulelah Al-Amri",
+      "cnName": "Abdulelah Al-Amri",
+      "age": 29,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulelah Al-Shammari",
+      "cnName": "Abdulelah Al-Shammari",
+      "age": 27,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulhadi Al-Harajin",
+      "cnName": "Abdulhadi Al-Harajin",
+      "age": 31,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulhakim Maghfouri",
+      "cnName": "Abdulhakim Maghfouri",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Abdo",
+      "cnName": "Abdullah Abdo",
+      "age": 24,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Al-Ammar",
+      "cnName": "Abdullah Al-Ammar",
+      "age": 32,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Al-Anazi",
+      "cnName": "Abdullah Al-Anazi",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Al-Hafith",
+      "cnName": "Abdullah Al-Hafith",
+      "age": 33,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Al-Hawsawi",
+      "cnName": "Abdullah Al-Hawsawi",
+      "age": 30,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Al-Khaibari",
+      "cnName": "Abdullah Al-Khaibari",
+      "age": 29,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Al-Qahtani",
+      "cnName": "Abdullah Al-Qahtani",
+      "age": 27,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Al-Salem",
+      "cnName": "Abdullah Al-Salem",
+      "age": 33,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Al-Shanqiti",
+      "cnName": "Abdullah Al-Shanqiti",
+      "age": 27,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Hassoun",
+      "cnName": "Abdullah Hassoun",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Khateeb",
+      "cnName": "Abdullah Khateeb",
+      "age": 31,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Madu",
+      "cnName": "Abdullah Madu",
+      "age": 33,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdullah Radif",
+      "cnName": "Abdullah Radif",
+      "age": 23,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulmalik Al-Jaber",
+      "cnName": "Abdulmalik Al-Jaber",
+      "age": 22,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulmalik Al-Marwani",
+      "cnName": "Abdulmalik Al-Marwani",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulmalik Al-Oyayari",
+      "cnName": "Abdulmalik Al-Oyayari",
+      "age": 22,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulquddus Atiah",
+      "cnName": "Abdulquddus Atiah",
+      "age": 29,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Anazi",
+      "cnName": "Abdulrahman Al-Anazi",
+      "age": 28,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Dakheel",
+      "cnName": "Abdulrahman Al-Dakheel",
+      "age": 30,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Dawsari",
+      "cnName": "Abdulrahman Al-Dawsari",
+      "age": 28,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Ghamdi",
+      "cnName": "Abdulrahman Al-Ghamdi",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Khaibre",
+      "cnName": "Abdulrahman Al-Khaibre",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Obaid",
+      "cnName": "Abdulrahman Al-Obaid",
+      "age": 33,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Oboud",
+      "cnName": "Abdulrahman Al-Oboud",
+      "age": 31,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Safari",
+      "cnName": "Abdulrahman Al-Safari",
+      "age": 33,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Sanbi",
+      "cnName": "Abdulrahman Al-Sanbi",
+      "age": 25,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Al-Shammari",
+      "cnName": "Abdulrahman Al-Shammari",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulrahman Ghareeb",
+      "cnName": "Abdulrahman Ghareeb",
+      "age": 29,
+      "ca": 110,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Abdulraouf Al-Duqayl",
+      "cnName": "Abdulraouf Al-Duqayl",
+      "age": 30,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Aboubacar Bah",
+      "cnName": "Aboubacar Bah",
+      "age": 20,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Adam Berry",
+      "cnName": "Adam Berry",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Adam Stejskal",
+      "cnName": "Adam Stejskal",
+      "age": 24,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Ademola Ola-Adebomi",
+      "cnName": "Ademola Ola-Adebomi",
+      "age": 22,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Adetunji Rasaq Adeshina",
+      "cnName": "Adetunji Rasaq Adeshina",
+      "age": 21,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Adrian Durrer",
+      "cnName": "Adrian Durrer",
+      "age": 25,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Adrien Llukes",
+      "cnName": "Adrien Llukes",
+      "age": 17,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Ahmad Al-Rehaili",
+      "cnName": "Ahmad Al-Rehaili",
+      "age": 31,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Abdu",
+      "cnName": "Ahmed Abdu",
+      "age": 29,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Al-Ghamdi",
+      "cnName": "Ahmed Al-Ghamdi",
+      "age": 24,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Al-Julaydan",
+      "cnName": "Ahmed Al-Julaydan",
+      "age": 22,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Al-Kassar",
+      "cnName": "Ahmed Al-Kassar",
+      "age": 35,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Al-Nakhli",
+      "cnName": "Ahmed Al-Nakhli",
+      "age": 24,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Al-Shamrani",
+      "cnName": "Ahmed Al-Shamrani",
+      "age": 24,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Al-Siyahi",
+      "cnName": "Ahmed Al-Siyahi",
+      "age": 21,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Asiri",
+      "cnName": "Ahmed Asiri",
+      "age": 34,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Bahusayn",
+      "cnName": "Ahmed Bahusayn",
+      "age": 25,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Bamsaud",
+      "cnName": "Ahmed Bamsaud",
+      "age": 30,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Kendouci",
+      "cnName": "Ahmed Kendouci",
+      "age": 27,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Ahmed Sharahili",
+      "cnName": "Ahmed Sharahili",
+      "age": 32,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Aiden McCallion",
+      "cnName": "Aiden McCallion",
+      "age": 18,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SCOTTISH_PREM_CLUBS"
+    },
+    {
+      "englishName": "Alaa Hejji",
+      "cnName": "Alaa Hejji",
+      "age": 30,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
     },
     {
       "englishName": "Alain Taho",
@@ -35,12 +611,276 @@
       "leagueExport": "SERIE_A_CLUBS"
     },
     {
+      "englishName": "Alem Pasic",
+      "cnName": "Alem Pasic",
+      "age": 28,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Alessandro Vogt",
+      "cnName": "Alessandro Vogt",
+      "age": 21,
+      "ca": 125,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Alexander Briedl",
+      "cnName": "Alexander Briedl",
+      "age": 24,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Alexander Eckmayr",
+      "cnName": "Alexander Eckmayr",
+      "age": 27,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Alexander Gorgon",
+      "cnName": "Alexander Gorgon",
+      "age": 37,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Alexander Hofleitner",
+      "cnName": "Alexander Hofleitner",
+      "age": 26,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Ali Abdulraouf",
+      "cnName": "Ali Abdulraouf",
+      "age": 22,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ali Al-Asmari",
+      "cnName": "Ali Al-Asmari",
+      "age": 29,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ali Al-Hassan",
+      "cnName": "Ali Al-Hassan",
+      "age": 29,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ali Al-Masoud",
+      "cnName": "Ali Al-Masoud",
+      "age": 22,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ali Al-Salem",
+      "cnName": "Ali Al-Salem",
+      "age": 27,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ali Azaizeh",
+      "cnName": "Ali Azaizeh",
+      "age": 22,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ali Hazazi",
+      "cnName": "Ali Hazazi",
+      "age": 32,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ali Kabacalman",
+      "cnName": "Ali Kabacalman",
+      "age": 30,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Ali Majrashi",
+      "cnName": "Ali Majrashi",
+      "age": 26,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ali Makki",
+      "cnName": "Ali Makki",
+      "age": 27,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Amin Al-Bukhari",
+      "cnName": "Amin Al-Bukhari",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Amir Sayoud",
+      "cnName": "Amir Sayoud",
+      "age": 35,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ammar Al-Khaibari",
+      "cnName": "Ammar Al-Khaibari",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ammar Helac",
+      "cnName": "Ammar Helac",
+      "age": 28,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Anderson",
+      "cnName": "Anderson",
+      "age": 28,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Andreas Leitner",
+      "cnName": "Andreas Leitner",
+      "age": 32,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Andrej Vasovic",
+      "cnName": "Andrej Vasovic",
+      "age": 18,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Andrin Hunziker",
+      "cnName": "Andrin Hunziker",
+      "age": 23,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
       "englishName": "Andy Robertson",
       "cnName": "安迪·罗伯逊",
       "age": 32,
       "ca": 152,
       "tier": 1,
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Ante Bajic",
+      "cnName": "Ante Bajic",
+      "age": 30,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Anteo Fetahu",
+      "cnName": "Anteo Fetahu",
+      "age": 24,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Antonio Spagnoli",
+      "cnName": "Antonio Spagnoli",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Antonio Van Wyk",
+      "cnName": "Antonio Van Wyk",
+      "age": 24,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Arbnor Prenqi",
+      "cnName": "Arbnor Prenqi",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Arda Yılmaz",
+      "cnName": "Arda Yılmaz",
+      "age": 18,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Arif Al-Haydar",
+      "cnName": "Arif Al-Haydar",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Arnaud Dobbels",
+      "cnName": "Arnaud Dobbels",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Art Smakaj",
+      "cnName": "Art Smakaj",
+      "age": 23,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
     },
     {
       "englishName": "Arthur Augusto",
@@ -51,12 +891,228 @@
       "leagueExport": "BUNDESLIGA_CLUBS"
     },
     {
+      "englishName": "Aschraf El Mahdioui",
+      "cnName": "Aschraf El Mahdioui",
+      "age": 30,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Awad Al-Nashri",
+      "cnName": "Awad Al-Nashri",
+      "age": 24,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Awad Dahal",
+      "cnName": "Awad Dahal",
+      "age": 21,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Awn Al-Saluli",
+      "cnName": "Awn Al-Saluli",
+      "age": 27,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ayman Fallatah",
+      "cnName": "Ayman Fallatah",
+      "age": 22,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ayman Yahya",
+      "cnName": "Ayman Yahya",
+      "age": 25,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Bader Munshi",
+      "cnName": "Bader Munshi",
+      "age": 27,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Bafodé Dansoko",
+      "cnName": "Bafodé Dansoko",
+      "age": 30,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Baltazar",
+      "cnName": "Baltazar",
+      "age": 26,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Basil Al-Sayyali",
+      "cnName": "Basil Al-Sayyali",
+      "age": 25,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Bassam Al-Hurayji",
+      "cnName": "Bassam Al-Hurayji",
+      "age": 26,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Behar Neziri",
+      "cnName": "Behar Neziri",
+      "age": 23,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Bela Dumrath",
+      "cnName": "Bela Dumrath",
+      "age": 22,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Belmin Dizdarevic",
+      "cnName": "Belmin Dizdarevic",
+      "age": 24,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Benedikt Zech",
+      "cnName": "Benedikt Zech",
+      "age": 35,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Benjamin Böckle",
+      "cnName": "Benjamin Böckle",
+      "age": 24,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Benjamin Kololli",
+      "cnName": "Benjamin Kololli",
+      "age": 34,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Benjamin Markus",
+      "cnName": "Benjamin Markus",
+      "age": 25,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Bento",
+      "cnName": "Bento",
+      "age": 27,
+      "ca": 125,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Berkay Aslan",
+      "cnName": "Berkay Aslan",
+      "age": 19,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Berke Can Evli",
+      "cnName": "Berke Can Evli",
+      "age": 17,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Brian Beyer",
+      "cnName": "Brian Beyer",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Brighton Labeau",
+      "cnName": "Brighton Labeau",
+      "age": 30,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
       "englishName": "Brooklyn Nfonkeu",
       "cnName": "布鲁克林·恩丰克",
       "age": 19,
       "ca": 108,
       "tier": 1,
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Bryan Teixeira",
+      "cnName": "Bryan Teixeira",
+      "age": 25,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Bung Meng Freimann",
+      "cnName": "Bung Meng Freimann",
+      "age": 20,
+      "ca": 117,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Carbone",
+      "cnName": "Carbone",
+      "age": 21,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Chima Okoroji",
+      "cnName": "Chima Okoroji",
+      "age": 29,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
     },
     {
       "englishName": "Christian Comotto",
@@ -67,12 +1123,492 @@
       "leagueExport": "SERIE_A_CLUBS"
     },
     {
+      "englishName": "Christian Huetz",
+      "cnName": "Christian Huetz",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Christian Lichtenberger",
+      "cnName": "Christian Lichtenberger",
+      "age": 30,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Christoph Lang",
+      "cnName": "Christoph Lang",
+      "age": 24,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Christoph Nicht",
+      "cnName": "Christoph Nicht",
+      "age": 32,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Christopher Cvetko",
+      "cnName": "Christopher Cvetko",
+      "age": 29,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Christopher Ibayi",
+      "cnName": "Christopher Ibayi",
+      "age": 30,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Cihan Memik",
+      "cnName": "Cihan Memik",
+      "age": 18,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Claudio Cassano",
+      "cnName": "Claudio Cassano",
+      "age": 22,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Colin Kleine-Bekel",
+      "cnName": "Colin Kleine-Bekel",
+      "age": 23,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Cristhoper Zambrano",
+      "cnName": "Cristhoper Zambrano",
+      "age": 22,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Cyrill May",
+      "cnName": "Cyrill May",
+      "age": 19,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Damienus Reverson",
+      "cnName": "Damienus Reverson",
+      "age": 22,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Damir Redzic",
+      "cnName": "Damir Redzic",
+      "age": 23,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Damjan Kovacevic",
+      "cnName": "Damjan Kovacevic",
+      "age": 21,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Daniel Antosch",
+      "cnName": "Daniel Antosch",
+      "age": 26,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Daniel Maderner",
+      "cnName": "Daniel Maderner",
+      "age": 30,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Daniel Nunoo",
+      "cnName": "Daniel Nunoo",
+      "age": 19,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Dario Marzino",
+      "cnName": "Dario Marzino",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Dario Ulrich",
+      "cnName": "Dario Ulrich",
+      "age": 28,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "David Bumberger",
+      "cnName": "David Bumberger",
+      "age": 27,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "David Djuric",
+      "cnName": "David Djuric",
+      "age": 20,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "David Falkner",
+      "cnName": "David Falkner",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "David Gugganig",
+      "cnName": "David Gugganig",
+      "age": 29,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "David Jaunegg",
+      "cnName": "David Jaunegg",
+      "age": 23,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "David Kaiki",
+      "cnName": "David Kaiki",
+      "age": 22,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "David Korherr",
+      "cnName": "David Korherr",
+      "age": 24,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "David Kubatta",
+      "cnName": "David Kubatta",
+      "age": 22,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "David Riegler",
+      "cnName": "David Riegler",
+      "age": 23,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "David Skubl",
+      "cnName": "David Skubl",
+      "age": 24,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "David von Ballmoos",
+      "cnName": "David von Ballmoos",
+      "age": 31,
+      "ca": 114,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "David Vujevic",
+      "cnName": "David Vujevic",
+      "age": 19,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Dejan Djokic",
+      "cnName": "Dejan Djokic",
+      "age": 25,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Dejan Radonjic",
+      "cnName": "Dejan Radonjic",
+      "age": 20,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Dejan Stojanovic",
+      "cnName": "Dejan Stojanovic",
+      "age": 32,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Demis Fiechter",
+      "cnName": "Demis Fiechter",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Dhari Al-Anazi",
+      "cnName": "Dhari Al-Anazi",
+      "age": 26,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Diego Besio",
+      "cnName": "Diego Besio",
+      "age": 20,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Diego Madritsch",
+      "cnName": "Diego Madritsch",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Diego Mina",
+      "cnName": "Diego Mina",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Dircssi Ngonzo",
+      "cnName": "Dircssi Ngonzo",
+      "age": 20,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Dominic Vincze",
+      "cnName": "Dominic Vincze",
+      "age": 22,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Dominik Franke",
+      "cnName": "Dominik Franke",
+      "age": 27,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Dominik Frieser",
+      "cnName": "Dominik Frieser",
+      "age": 32,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Dominik Kirnbauer",
+      "cnName": "Dominik Kirnbauer",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Dominik Reiter",
+      "cnName": "Dominik Reiter",
+      "age": 28,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Donat Rrudhani",
+      "cnName": "Donat Rrudhani",
+      "age": 27,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Donovan Pines",
+      "cnName": "Donovan Pines",
+      "age": 28,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Dorian Paloschi",
+      "cnName": "Dorian Paloschi",
+      "age": 20,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
       "englishName": "Ebrima Tunkara",
       "cnName": "埃布里马·通卡拉",
       "age": 17,
       "ca": 108,
       "tier": 1,
       "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Efe Berat Töruz",
+      "cnName": "Efe Berat Töruz",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Efe Doğan",
+      "cnName": "Efe Doğan",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Efe Yiğit Üstün",
+      "cnName": "Efe Yiğit Üstün",
+      "age": 18,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Ege Albayrak",
+      "cnName": "Ege Albayrak",
+      "age": 18,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Eid Al-Muwallad",
+      "cnName": "Eid Al-Muwallad",
+      "age": 24,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Elias Bakatukanda",
+      "cnName": "Elias Bakatukanda",
+      "age": 22,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Elias Havel",
+      "cnName": "Elias Havel",
+      "age": 23,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Elias Maluvunu",
+      "cnName": "Elias Maluvunu",
+      "age": 21,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Elias Mokwana",
+      "cnName": "Elias Mokwana",
+      "age": 26,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Elias Scherf",
+      "cnName": "Elias Scherf",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Elmin Rastoder",
+      "cnName": "Elmin Rastoder",
+      "age": 24,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Emad Al-Feda",
+      "cnName": "Emad Al-Feda",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
     },
     {
       "englishName": "Emanuel Emegha",
@@ -91,12 +1627,260 @@
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
     },
     {
+      "englishName": "Emilien Grosso",
+      "cnName": "Emilien Grosso",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Emin Kujovic",
+      "cnName": "Emin Kujovic",
+      "age": 21,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Emmanuel Chukwu",
+      "cnName": "Emmanuel Chukwu",
+      "age": 19,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Emmanuel Michael",
+      "cnName": "Emmanuel Michael",
+      "age": 20,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Enes Sali",
+      "cnName": "Enes Sali",
+      "age": 20,
+      "ca": 110,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Engin Can Biterge",
+      "cnName": "Engin Can Biterge",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Enzo Kana-Biyik",
+      "cnName": "Enzo Kana-Biyik",
+      "age": 19,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Erik Kojzek",
+      "cnName": "Erik Kojzek",
+      "age": 20,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Erkin Yalcin",
+      "cnName": "Erkin Yalcin",
+      "age": 22,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Evan Eghosa Aisowieren",
+      "cnName": "Evan Eghosa Aisowieren",
+      "age": 20,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Fabian Rohner",
+      "cnName": "Fabian Rohner",
+      "age": 27,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Fabian Rossdorfer",
+      "cnName": "Fabian Rossdorfer",
+      "age": 20,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Fabian Schillinger",
+      "cnName": "Fabian Schillinger",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Fabian Wilfinger",
+      "cnName": "Fabian Wilfinger",
+      "age": 22,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Fabio Fehr",
+      "cnName": "Fabio Fehr",
+      "age": 26,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Fahad Al-Abdulrazzaq",
+      "cnName": "Fahad Al-Abdulrazzaq",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Fahad Aqeel Al-Zubaidi",
+      "cnName": "Fahad Aqeel Al-Zubaidi",
+      "age": 24,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Faisal Al-Subiani",
+      "cnName": "Faisal Al-Subiani",
+      "age": 23,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Farhah Al-Shamrani",
+      "cnName": "Farhah Al-Shamrani",
+      "age": 20,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Faris Abdi",
+      "cnName": "Faris Abdi",
+      "age": 27,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Faris Al-Ghamdi",
+      "cnName": "Faris Al-Ghamdi",
+      "age": 23,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Fawaz Al-Sqoor",
+      "cnName": "Fawaz Al-Sqoor",
+      "age": 30,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Felix Wimmer",
+      "cnName": "Felix Wimmer",
+      "age": 27,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Filip Milojevic",
+      "cnName": "Filip Milojevic",
+      "age": 21,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Finn van Breemen",
+      "cnName": "Finn van Breemen",
+      "age": 23,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Firas Al-Buraikan",
+      "cnName": "Firas Al-Buraikan",
+      "age": 26,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Florian Flecker",
+      "cnName": "Florian Flecker",
+      "age": 30,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
       "englishName": "Floyd Samba",
       "cnName": "弗洛伊德·桑巴",
       "age": 18,
       "ca": 106,
       "tier": 1,
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Franz Stolz",
+      "cnName": "Franz Stolz",
+      "age": 25,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Franz-Ethan Meichtry",
+      "cnName": "Franz-Ethan Meichtry",
+      "age": 21,
+      "ca": 122,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Furkan Dursun",
+      "cnName": "Furkan Dursun",
+      "age": 21,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Gabriel Carvalho",
+      "cnName": "Gabriel Carvalho",
+      "age": 18,
+      "ca": 128,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
     },
     {
       "englishName": "Gabriel Mec",
@@ -107,12 +1891,124 @@
       "leagueExport": "PRIMEIRA_LIGA_CLUBS"
     },
     {
+      "englishName": "Genís Montolio",
+      "cnName": "Genís Montolio",
+      "age": 29,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Geovanny Balanta",
+      "cnName": "Geovanny Balanta",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Giacomo Koloto",
+      "cnName": "Giacomo Koloto",
+      "age": 18,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Giorgi Kavlashvili",
+      "cnName": "Giorgi Kavlashvili",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Gizo Mamageishvili",
+      "cnName": "Gizo Mamageishvili",
+      "age": 23,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Guga",
+      "cnName": "Guga",
+      "age": 19,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
       "englishName": "Guille Fernández",
       "cnName": "吉列·费尔南德斯",
       "age": 18,
       "ca": 126,
       "tier": 1,
       "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Habib Al-Watyan",
+      "cnName": "Habib Al-Watyan",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Habib Coulibaly",
+      "cnName": "Habib Coulibaly",
+      "age": 22,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Halil Yeral",
+      "cnName": "Halil Yeral",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Hamad Al-Jayzani",
+      "cnName": "Hamad Al-Jayzani",
+      "age": 33,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hamed Al-Ghamdi",
+      "cnName": "Hamed Al-Ghamdi",
+      "age": 27,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hamed Al-Shanqity",
+      "cnName": "Hamed Al-Shanqity",
+      "age": 21,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hammam Al-Hammami",
+      "cnName": "Hammam Al-Hammami",
+      "age": 22,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Haroune Camara",
+      "cnName": "Haroune Camara",
+      "age": 28,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
     },
     {
       "englishName": "Harrison Parker",
@@ -123,6 +2019,102 @@
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
     },
     {
+      "englishName": "Hassan Al-Ali",
+      "cnName": "Hassan Al-Ali",
+      "age": 25,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hassan Rabei",
+      "cnName": "Hassan Rabei",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hatem Al-Juhani",
+      "cnName": "Hatem Al-Juhani",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hattan Bahebri",
+      "cnName": "Hattan Bahebri",
+      "age": 33,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Haydeer Abdulkareem",
+      "cnName": "Haydeer Abdulkareem",
+      "age": 21,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hazzaa Al-Ghamdi",
+      "cnName": "Hazzaa Al-Ghamdi",
+      "age": 25,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Henrik Fehr",
+      "cnName": "Henrik Fehr",
+      "age": 16,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Hugo Vandermersch",
+      "cnName": "Hugo Vandermersch",
+      "age": 27,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Hussain Al-Eissa",
+      "cnName": "Hussain Al-Eissa",
+      "age": 25,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hussain Al-Sibyani",
+      "cnName": "Hussain Al-Sibyani",
+      "age": 25,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hussain Al-Zabdani",
+      "cnName": "Hussain Al-Zabdani",
+      "age": 31,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Hussain Qasim",
+      "cnName": "Hussain Qasim",
+      "age": 28,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
       "englishName": "Hwang In-beom",
       "cnName": "黄仁范",
       "age": 30,
@@ -131,12 +2123,92 @@
       "leagueExport": "PRIMEIRA_LIGA_CLUBS"
     },
     {
+      "englishName": "Ibrahim Al-Shuail",
+      "cnName": "Ibrahim Al-Shuail",
+      "age": 31,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ibrahim Bayesh",
+      "cnName": "Ibrahim Bayesh",
+      "age": 26,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ibrahim Mahnashi",
+      "cnName": "Ibrahim Mahnashi",
+      "age": 26,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ibrahim Zaied",
+      "cnName": "Ibrahim Zaied",
+      "age": 36,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ifeanyi Ndukwe",
+      "cnName": "Ifeanyi Ndukwe",
+      "age": 18,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Ilan Sauter",
+      "cnName": "Ilan Sauter",
+      "age": 25,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
       "englishName": "Illia Zabarnyi",
       "cnName": "伊利亚·扎巴尔尼",
       "age": 24,
       "ca": 158,
       "tier": 1,
       "leagueExport": "LIGUE_1_CLUBS"
+    },
+    {
+      "englishName": "Ilyas Chouaref",
+      "cnName": "Ilyas Chouaref",
+      "age": 25,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Imourane Hassane",
+      "cnName": "Imourane Hassane",
+      "age": 23,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Isak Dahlqvist",
+      "cnName": "Isak Dahlqvist",
+      "age": 24,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Islam Hawsawi",
+      "cnName": "Islam Hawsawi",
+      "age": 24,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
     },
     {
       "englishName": "Ismeal Kabia",
@@ -155,6 +2227,110 @@
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
     },
     {
+      "englishName": "Jacob Italiano",
+      "cnName": "Jacob Italiano",
+      "age": 24,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Jakob Knollmüller",
+      "cnName": "Jakob Knollmüller",
+      "age": 22,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Jakob Meierhofer",
+      "cnName": "Jakob Meierhofer",
+      "age": 28,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Jakob Schöller",
+      "cnName": "Jakob Schöller",
+      "age": 20,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Jalal Al-Salem",
+      "cnName": "Jalal Al-Salem",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Jamal Harkass",
+      "cnName": "Jamal Harkass",
+      "age": 30,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Jamie Lawrence",
+      "cnName": "Jamie Lawrence",
+      "age": 23,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Jamie Sneddon",
+      "cnName": "Jamie Sneddon",
+      "age": 28,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SCOTTISH_PREM_CLUBS"
+    },
+    {
+      "englishName": "Jan Bamert",
+      "cnName": "Jan Bamert",
+      "age": 28,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Jan Kronig",
+      "cnName": "Jan Kronig",
+      "age": 26,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Jassim Al-Oshbaan",
+      "cnName": "Jassim Al-Oshbaan",
+      "age": 31,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Jed Drew",
+      "cnName": "Jed Drew",
+      "age": 22,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Jehad Thakri",
+      "cnName": "Jehad Thakri",
+      "age": 24,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
       "englishName": "Jesús Fortea",
       "cnName": "赫苏斯·福尔特亚",
       "age": 19,
@@ -163,12 +2339,68 @@
       "leagueExport": "LA_LIGA_CLUBS"
     },
     {
+      "englishName": "Jill Stiel",
+      "cnName": "Jill Stiel",
+      "age": 18,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
       "englishName": "Joan Martínez",
       "cnName": "琼·马丁内斯",
       "age": 19,
       "ca": 132,
       "tier": 1,
       "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Joel Ruiz",
+      "cnName": "Joel Ruiz",
+      "age": 19,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Johannes Naschberger",
+      "cnName": "Johannes Naschberger",
+      "age": 26,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "John Buckley",
+      "cnName": "John Buckley",
+      "age": 26,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Jonas Mayer",
+      "cnName": "Jonas Mayer",
+      "age": 22,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Jonathan Scherzer",
+      "cnName": "Jonathan Scherzer",
+      "age": 30,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Joris Boguo",
+      "cnName": "Joris Boguo",
+      "age": 18,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
     },
     {
       "englishName": "Josh Nichols",
@@ -187,12 +2419,284 @@
       "leagueExport": "PRIMEIRA_LIGA_CLUBS"
     },
     {
+      "englishName": "Josias Lukembila",
+      "cnName": "Josias Lukembila",
+      "age": 26,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Jozo Stanic",
+      "cnName": "Jozo Stanic",
+      "age": 27,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "João Luiz",
+      "cnName": "João Luiz",
+      "age": 27,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Juan Pablo Cozzani",
+      "cnName": "Juan Pablo Cozzani",
+      "age": 27,
+      "ca": 119,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Juan Sebastián Pedroza",
+      "cnName": "Juan Sebastián Pedroza",
+      "age": 27,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Julian Bock",
+      "cnName": "Julian Bock",
+      "age": 22,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Julian Halwachs",
+      "cnName": "Julian Halwachs",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Julian Von Moos",
+      "cnName": "Julian Von Moos",
+      "age": 25,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Julián Quiñones",
+      "cnName": "Julián Quiñones",
+      "age": 29,
+      "ca": 129,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Jussef Nasrawe",
+      "cnName": "Jussef Nasrawe",
+      "age": 19,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Justin Hammel",
+      "cnName": "Justin Hammel",
+      "age": 25,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Justin Roth",
+      "cnName": "Justin Roth",
+      "age": 25,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Jürgen Heil",
+      "cnName": "Jürgen Heil",
+      "age": 29,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Kastriot Imeri",
+      "cnName": "Kastriot Imeri",
+      "age": 26,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Keshim Al-Qahtani",
+      "cnName": "Keshim Al-Qahtani",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Khaled Al-Lazam",
+      "cnName": "Khaled Al-Lazam",
+      "age": 27,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Khaled Al-Muqaitib",
+      "cnName": "Khaled Al-Muqaitib",
+      "age": 34,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Khaled Al-Rammah",
+      "cnName": "Khaled Al-Rammah",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Khaled Al-Shammari",
+      "cnName": "Khaled Al-Shammari",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Khaled Al-Sumairi",
+      "cnName": "Khaled Al-Sumairi",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Khalid Al-Subaie",
+      "cnName": "Khalid Al-Subaie",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Khalifah Al-Dawsari",
+      "cnName": "Khalifah Al-Dawsari",
+      "age": 27,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Khalil Al-Absi",
+      "cnName": "Khalil Al-Absi",
+      "age": 25,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Kieran O\\",
+      "cnName": "Kieran O\\",
+      "age": 30,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SCOTTISH_PREM_CLUBS"
+    },
+    {
+      "englishName": "Kjell Peersman",
+      "cnName": "Kjell Peersman",
+      "age": 22,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Konstantin Aleksa",
+      "cnName": "Konstantin Aleksa",
+      "age": 19,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Konstantin Schopp",
+      "cnName": "Konstantin Schopp",
+      "age": 20,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
       "englishName": "Kostas Tsimikas",
       "cnName": "科斯塔斯·齐米卡斯",
       "age": 30,
       "ca": 146,
       "tier": 1,
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Kreshnik Hajrizi",
+      "cnName": "Kreshnik Hajrizi",
+      "age": 27,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Kévin N\\",
+      "cnName": "Kévin N\\",
+      "age": 30,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Lars Villiger",
+      "cnName": "Lars Villiger",
+      "age": 23,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Laurent Seji",
+      "cnName": "Laurent Seji",
+      "age": 22,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Laurenz Orgler",
+      "cnName": "Laurenz Orgler",
+      "age": 21,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lawrence Ati Zigi",
+      "cnName": "Lawrence Ati Zigi",
+      "age": 29,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Leandro Antunes",
+      "cnName": "Leandro Antunes",
+      "age": 28,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
     },
     {
       "englishName": "Lee Kang-in",
@@ -219,12 +2723,1188 @@
       "leagueExport": "SERIE_A_CLUBS"
     },
     {
+      "englishName": "Levin Winkler",
+      "cnName": "Levin Winkler",
+      "age": 22,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Liam Chipperfield",
+      "cnName": "Liam Chipperfield",
+      "age": 22,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Lindrit Kamberi",
+      "cnName": "Lindrit Kamberi",
+      "age": 26,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Lisandru Tramoni",
+      "cnName": "Lisandru Tramoni",
+      "age": 23,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Livano Comenencia",
+      "cnName": "Livano Comenencia",
+      "age": 22,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Louis Rieder",
+      "cnName": "Louis Rieder",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Loïc Lüthi",
+      "cnName": "Loïc Lüthi",
+      "age": 22,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Luca Kronberger",
+      "cnName": "Luca Kronberger",
+      "age": 24,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lucas Monteiro",
+      "cnName": "Lucas Monteiro",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Lucas Silva",
+      "cnName": "Lucas Silva",
+      "age": 19,
+      "ca": 117,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Luciano Rodríguez",
+      "cnName": "Luciano Rodríguez",
+      "age": 22,
+      "ca": 126,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Lucien Dähler",
+      "cnName": "Lucien Dähler",
+      "age": 25,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Ludwig Vraa",
+      "cnName": "Ludwig Vraa",
+      "age": 21,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Luka Maric",
+      "cnName": "Luka Maric",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Luka Mikulic",
+      "cnName": "Luka Mikulic",
+      "age": 21,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Lukas Fridrikas",
+      "cnName": "Lukas Fridrikas",
+      "age": 28,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lukas Graf",
+      "cnName": "Lukas Graf",
+      "age": 31,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lukas Gugganig",
+      "cnName": "Lukas Gugganig",
+      "age": 31,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lukas Görtler",
+      "cnName": "Lukas Görtler",
+      "age": 32,
+      "ca": 110,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Lukas Jungwirth",
+      "cnName": "Lukas Jungwirth",
+      "age": 22,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lukas Jäger",
+      "cnName": "Lukas Jäger",
+      "age": 32,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lukas Kacavenda",
+      "cnName": "Lukas Kacavenda",
+      "age": 23,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lukas Spendlhofer",
+      "cnName": "Lukas Spendlhofer",
+      "age": 33,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lukas Sulzbacher",
+      "cnName": "Lukas Sulzbacher",
+      "age": 26,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Lukas Watkowiak",
+      "cnName": "Lukas Watkowiak",
+      "age": 30,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Lukas Wedl",
+      "cnName": "Lukas Wedl",
+      "age": 30,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "M\\",
+      "cnName": "M\\",
+      "age": 31,
+      "ca": 124,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Madallah Al-Olayan",
+      "cnName": "Madallah Al-Olayan",
+      "age": 31,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mailson",
+      "cnName": "Mailson",
+      "age": 29,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Majed Al-Ghamdi",
+      "cnName": "Majed Al-Ghamdi",
+      "age": 28,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Majed Dawran",
+      "cnName": "Majed Dawran",
+      "age": 22,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Majed Kanabah",
+      "cnName": "Majed Kanabah",
+      "age": 34,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Majed Khalifa",
+      "cnName": "Majed Khalifa",
+      "age": 22,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Majed Qasheesh",
+      "cnName": "Majed Qasheesh",
+      "age": 24,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Makhir Al-Rashidi",
+      "cnName": "Makhir Al-Rashidi",
+      "age": 27,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
       "englishName": "Maldini Kacurri",
       "cnName": "马尔迪尼·卡库里",
       "age": 21,
       "ca": 116,
       "tier": 1,
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Malek Ishuayed",
+      "cnName": "Malek Ishuayed",
+      "age": 19,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Mamadou Fofana",
+      "cnName": "Mamadou Fofana",
+      "age": 25,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mansor Al-Beshe",
+      "cnName": "Mansor Al-Beshe",
+      "age": 26,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mansour Camara",
+      "cnName": "Mansour Camara",
+      "age": 18,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mansour Hamzi",
+      "cnName": "Mansour Hamzi",
+      "age": 34,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Manuel Maranda",
+      "cnName": "Manuel Maranda",
+      "age": 29,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Marc Gutbub",
+      "cnName": "Marc Gutbub",
+      "age": 23,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Marcelo Grohe",
+      "cnName": "Marcelo Grohe",
+      "age": 39,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Marco Boras",
+      "cnName": "Marco Boras",
+      "age": 24,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Marco Hoffmann",
+      "cnName": "Marco Hoffmann",
+      "age": 22,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Marin Petkov",
+      "cnName": "Marin Petkov",
+      "age": 22,
+      "ca": 119,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Marin Prekodravac",
+      "cnName": "Marin Prekodravac",
+      "age": 21,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mark Grosse",
+      "cnName": "Mark Grosse",
+      "age": 27,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mark O\\",
+      "cnName": "Mark O\\",
+      "age": 30,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SCOTTISH_PREM_CLUBS"
+    },
+    {
+      "englishName": "Martin Kreuzriegler",
+      "cnName": "Martin Kreuzriegler",
+      "age": 32,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Martin Moormann",
+      "cnName": "Martin Moormann",
+      "age": 25,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Martin Rasner",
+      "cnName": "Martin Rasner",
+      "age": 31,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Marwan Al-Haidari",
+      "cnName": "Marwan Al-Haidari",
+      "age": 30,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Marwane Saadane",
+      "cnName": "Marwane Saadane",
+      "age": 34,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Marzouq Tambakti",
+      "cnName": "Marzouq Tambakti",
+      "age": 23,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Matej Cechal",
+      "cnName": "Matej Cechal",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mateo Borrell",
+      "cnName": "Mateo Borrell",
+      "age": 19,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Matheus Gonçalves",
+      "cnName": "Matheus Gonçalves",
+      "age": 20,
+      "ca": 126,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mathieu Patouillet",
+      "cnName": "Mathieu Patouillet",
+      "age": 22,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Matteo Di Giusto",
+      "cnName": "Matteo Di Giusto",
+      "age": 25,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Matteo Mantini",
+      "cnName": "Matteo Mantini",
+      "age": 18,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Matthias Phaëton",
+      "cnName": "Matthias Phaëton",
+      "age": 26,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Matthäus Taferner",
+      "cnName": "Matthäus Taferner",
+      "age": 25,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mattias Käit",
+      "cnName": "Mattias Käit",
+      "age": 28,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Maxime Dubosson",
+      "cnName": "Maxime Dubosson",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Maximilian Entrup",
+      "cnName": "Maximilian Entrup",
+      "age": 28,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Maximilian Fillafer",
+      "cnName": "Maximilian Fillafer",
+      "age": 21,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Maximilian Hennig",
+      "cnName": "Maximilian Hennig",
+      "age": 19,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mazou Bambara",
+      "cnName": "Mazou Bambara",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mehdi Al-Aboud",
+      "cnName": "Mehdi Al-Aboud",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Meshary Sanyor",
+      "cnName": "Meshary Sanyor",
+      "age": 24,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Michael Heule",
+      "cnName": "Michael Heule",
+      "age": 25,
+      "ca": 117,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Michael Sollbauer",
+      "cnName": "Michael Sollbauer",
+      "age": 36,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Miguel Carvalho",
+      "cnName": "Miguel Carvalho",
+      "age": 21,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Miguel Reichmuth",
+      "cnName": "Miguel Reichmuth",
+      "age": 22,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Mihailo Stevanovic",
+      "cnName": "Mihailo Stevanovic",
+      "age": 24,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Mike-Steven Bähre",
+      "cnName": "Mike-Steven Bähre",
+      "age": 30,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Milan Borjan",
+      "cnName": "Milan Borjan",
+      "age": 38,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mirko Kos",
+      "cnName": "Mirko Kos",
+      "age": 29,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mirlind Kryeziu",
+      "cnName": "Mirlind Kryeziu",
+      "age": 29,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Mishal Al-Alaeli",
+      "cnName": "Mishal Al-Alaeli",
+      "age": 22,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Moataz Al-Baqaawi",
+      "cnName": "Moataz Al-Baqaawi",
+      "age": 28,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mobarak Al-Rajeh",
+      "cnName": "Mobarak Al-Rajeh",
+      "age": 22,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Modou Kéba Cissé",
+      "cnName": "Modou Kéba Cissé",
+      "age": 20,
+      "ca": 123,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mohamed Al-Thani",
+      "cnName": "Mohamed Al-Thani",
+      "age": 29,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohamed Bangoura",
+      "cnName": "Mohamed Bangoura",
+      "age": 20,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Mohamed Ouédraogo",
+      "cnName": "Mohamed Ouédraogo",
+      "age": 23,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mohammad Al-Salkhadi",
+      "cnName": "Mohammad Al-Salkhadi",
+      "age": 24,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Abdulrahman",
+      "cnName": "Mohammed Abdulrahman",
+      "age": 23,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Abu Abd",
+      "cnName": "Mohammed Abu Abd",
+      "age": 24,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Abu Al-Shamat",
+      "cnName": "Mohammed Abu Al-Shamat",
+      "age": 23,
+      "ca": 115,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Absi",
+      "cnName": "Mohammed Al-Absi",
+      "age": 23,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Baqawi",
+      "cnName": "Mohammed Al-Baqawi",
+      "age": 31,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Burayk",
+      "cnName": "Mohammed Al-Burayk",
+      "age": 33,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Ghanem",
+      "cnName": "Mohammed Al-Ghanem",
+      "age": 18,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Jahif",
+      "cnName": "Mohammed Al-Jahif",
+      "age": 27,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Khabrani",
+      "cnName": "Mohammed Al-Khabrani",
+      "age": 32,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Khaibari",
+      "cnName": "Mohammed Al-Khaibari",
+      "age": 24,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Kunaydiri",
+      "cnName": "Mohammed Al-Kunaydiri",
+      "age": 25,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Kuwaykibi",
+      "cnName": "Mohammed Al-Kuwaykibi",
+      "age": 31,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Mahasneh",
+      "cnName": "Mohammed Al-Mahasneh",
+      "age": 29,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Sahihi",
+      "cnName": "Mohammed Al-Sahihi",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Shwirekh",
+      "cnName": "Mohammed Al-Shwirekh",
+      "age": 27,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Al-Yami",
+      "cnName": "Mohammed Al-Yami",
+      "age": 28,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Fallatah",
+      "cnName": "Mohammed Fallatah",
+      "age": 19,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Harbush",
+      "cnName": "Mohammed Harbush",
+      "age": 23,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Mahzari",
+      "cnName": "Mohammed Mahzari",
+      "age": 24,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Mazyad Al-Shammari",
+      "cnName": "Mohammed Mazyad Al-Shammari",
+      "age": 34,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Sawaan",
+      "cnName": "Mohammed Sawaan",
+      "age": 25,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Suhluli",
+      "cnName": "Mohammed Suhluli",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Sulaiman",
+      "cnName": "Mohammed Sulaiman",
+      "age": 22,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohammed Waleed Al-Dossary",
+      "cnName": "Mohammed Waleed Al-Dossary",
+      "age": 25,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohanad Al-Qaydhi",
+      "cnName": "Mohanad Al-Qaydhi",
+      "age": 28,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mohau Nkota",
+      "cnName": "Mohau Nkota",
+      "age": 21,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Moritz Wels",
+      "cnName": "Moritz Wels",
+      "age": 21,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mory Kera",
+      "cnName": "Mory Kera",
+      "age": 18,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Moses Usor",
+      "cnName": "Moses Usor",
+      "age": 24,
+      "ca": 123,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Mouhamed El Bachir Ngom",
+      "cnName": "Mouhamed El Bachir Ngom",
+      "age": 26,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Mourad Batna",
+      "cnName": "Mourad Batna",
+      "age": 36,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Moustapha Sémbène",
+      "cnName": "Moustapha Sémbène",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Muath Fagihy",
+      "cnName": "Muath Fagihy",
+      "age": 24,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Muhanad Al-Saad",
+      "cnName": "Muhanad Al-Saad",
+      "age": 23,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Muhannad Shanqeeti",
+      "cnName": "Muhannad Shanqeeti",
+      "age": 27,
+      "ca": 110,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Mukhtar Ali",
+      "cnName": "Mukhtar Ali",
+      "age": 28,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Murad Al-Hawsawi",
+      "cnName": "Murad Al-Hawsawi",
+      "age": 25,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Murat Satin",
+      "cnName": "Murat Satin",
+      "age": 29,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Murray Johnson",
+      "cnName": "Murray Johnson",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SCOTTISH_PREM_CLUBS"
+    },
+    {
+      "englishName": "Musibau Aziz",
+      "cnName": "Musibau Aziz",
+      "age": 19,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Muteb Al-Mufarrij",
+      "cnName": "Muteb Al-Mufarrij",
+      "age": 29,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "N\\",
+      "cnName": "恩戈洛·坎特",
+      "age": 35,
+      "ca": 143,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Nabil Dunga",
+      "cnName": "Nabil Dunga",
+      "age": 30,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Naif Asiri",
+      "cnName": "Naif Asiri",
+      "age": 25,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Naif Masoud",
+      "cnName": "Naif Masoud",
+      "age": 25,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Naser Al-Ghamdi",
+      "cnName": "Naser Al-Ghamdi",
+      "age": 25,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Nawaf Al-Aqidi",
+      "cnName": "Nawaf Al-Aqidi",
+      "age": 26,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Nawaf Al-Habashi",
+      "cnName": "Nawaf Al-Habashi",
+      "age": 28,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Nawaf Al-Harthi",
+      "cnName": "Nawaf Al-Harthi",
+      "age": 27,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Nawaf Al-Saadi",
+      "cnName": "Nawaf Al-Saadi",
+      "age": 25,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Nawaf Boushal",
+      "cnName": "Nawaf Boushal",
+      "age": 26,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Neil Volken",
+      "cnName": "Neil Volken",
+      "age": 19,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Nevio Di Giusto",
+      "cnName": "Nevio Di Giusto",
+      "age": 21,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Nevio Scherrer",
+      "cnName": "Nevio Scherrer",
+      "age": 18,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Nias Hefti",
+      "cnName": "Nias Hefti",
+      "age": 26,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Nick Suman",
+      "cnName": "Nick Suman",
+      "age": 26,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SCOTTISH_PREM_CLUBS"
+    },
+    {
+      "englishName": "Nicky Beloko",
+      "cnName": "Nicky Beloko",
+      "age": 26,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Nico Maier",
+      "cnName": "Nico Maier",
+      "age": 26,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Nicolas Glaus",
+      "cnName": "Nicolas Glaus",
+      "age": 24,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
     },
     {
       "englishName": "Nicolás González",
@@ -235,12 +3915,460 @@
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
     },
     {
+      "englishName": "Nikki Havenaar",
+      "cnName": "Nikki Havenaar",
+      "age": 31,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Niklas Steffen",
+      "cnName": "Niklas Steffen",
+      "age": 25,
+      "ca": 117,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Nils Reichmuth",
+      "cnName": "Nils Reichmuth",
+      "age": 24,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Nino Ziswiler",
+      "cnName": "Nino Ziswiler",
+      "age": 26,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Noah Rupp",
+      "cnName": "Noah Rupp",
+      "age": 22,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Noé Sow",
+      "cnName": "Noé Sow",
+      "age": 27,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Numa Lavanchy",
+      "cnName": "Numa Lavanchy",
+      "age": 32,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
       "englishName": "Oliver Irow",
       "cnName": "奥利弗·伊罗",
       "age": 20,
       "ca": 114,
       "tier": 1,
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Oliver Steurer",
+      "cnName": "Oliver Steurer",
+      "age": 31,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Olivier Mambwa",
+      "cnName": "Olivier Mambwa",
+      "age": 17,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Omar Al-Somah",
+      "cnName": "Omar Al-Somah",
+      "age": 37,
+      "ca": 122,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Omar Janneh",
+      "cnName": "Omar Janneh",
+      "age": 19,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Orlando Mosquera",
+      "cnName": "Orlando Mosquera",
+      "age": 31,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Osama Al-Bawardi",
+      "cnName": "Osama Al-Bawardi",
+      "age": 27,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Osama Al-Thumayri",
+      "cnName": "Osama Al-Thumayri",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Oscar Kabwit",
+      "cnName": "Oscar Kabwit",
+      "age": 21,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Oskar Annell",
+      "cnName": "Oskar Annell",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Ousmane Diawara",
+      "cnName": "Ousmane Diawara",
+      "age": 26,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Owen Jochmans",
+      "cnName": "Owen Jochmans",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Pascal Loretz",
+      "cnName": "Pascal Loretz",
+      "age": 23,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Patrick Greil",
+      "cnName": "Patrick Greil",
+      "age": 29,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Paul Gartler",
+      "cnName": "Paul Gartler",
+      "age": 29,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Paul Koller",
+      "cnName": "Paul Koller",
+      "age": 24,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Paul Komposch",
+      "cnName": "Paul Komposch",
+      "age": 25,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Paul Piffer",
+      "cnName": "Paul Piffer",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Paul Schermer",
+      "cnName": "Paul Schermer",
+      "age": 22,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Peter Kiedl",
+      "cnName": "Peter Kiedl",
+      "age": 22,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Peter Urminsky",
+      "cnName": "Peter Urminsky",
+      "age": 27,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SCOTTISH_PREM_CLUBS"
+    },
+    {
+      "englishName": "Petros",
+      "cnName": "Petros",
+      "age": 37,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Philip Weissenbacher",
+      "cnName": "Philip Weissenbacher",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Philipp Maybach",
+      "cnName": "Philipp Maybach",
+      "age": 18,
+      "ca": 117,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Philipp Pomer",
+      "cnName": "Philipp Pomer",
+      "age": 28,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Pius Dorn",
+      "cnName": "Pius Dorn",
+      "age": 29,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Qasem Lajami",
+      "cnName": "Qasem Lajami",
+      "age": 30,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Quincy Butler",
+      "cnName": "Quincy Butler",
+      "age": 24,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Radhi Al-Otaibi",
+      "cnName": "Radhi Al-Otaibi",
+      "age": 26,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Raed Ozaybi",
+      "cnName": "Raed Ozaybi",
+      "age": 24,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Raghed Al-Najjar",
+      "cnName": "Raghed Al-Najjar",
+      "age": 29,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Rakan Al-Najjar",
+      "cnName": "Rakan Al-Najjar",
+      "age": 31,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Rakan Al-Tulayhi",
+      "cnName": "Rakan Al-Tulayhi",
+      "age": 23,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Rakan Kaabi",
+      "cnName": "Rakan Kaabi",
+      "age": 23,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ramiro Enrique",
+      "cnName": "Ramiro Enrique",
+      "age": 25,
+      "ca": 120,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ramiz Harakaté",
+      "cnName": "Ramiz Harakaté",
+      "age": 24,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Ramzi Solan",
+      "cnName": "Ramzi Solan",
+      "age": 28,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Randy Schneider",
+      "cnName": "Randy Schneider",
+      "age": 24,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Rassa Rahmani",
+      "cnName": "Rassa Rahmani",
+      "age": 26,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Rayan Enad",
+      "cnName": "Rayan Enad",
+      "age": 25,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Rayan Hamed",
+      "cnName": "Rayan Hamed",
+      "age": 24,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Rayane Messi",
+      "cnName": "Rayane Messi",
+      "age": 19,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Remo Arnold",
+      "cnName": "Remo Arnold",
+      "age": 29,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Ricardo Mathias",
+      "cnName": "Ricardo Mathias",
+      "age": 19,
+      "ca": 125,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Rilind Nivokazi",
+      "cnName": "Rilind Nivokazi",
+      "age": 26,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Riyadh Sharahili",
+      "cnName": "Riyadh Sharahili",
+      "age": 33,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Roger Martínez",
+      "cnName": "Roger Martínez",
+      "age": 32,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Roman Buess",
+      "cnName": "Roman Buess",
+      "age": 33,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Romell Quioto",
+      "cnName": "Romell Quioto",
+      "age": 34,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ronivaldo",
+      "cnName": "Ronivaldo",
+      "age": 37,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
     },
     {
       "englishName": "Rory Finneran",
@@ -251,12 +4379,276 @@
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
     },
     {
+      "englishName": "Ryan Kessler",
+      "cnName": "Ryan Kessler",
+      "age": 20,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Rydnn McGuire",
+      "cnName": "Rydnn McGuire",
+      "age": 17,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SCOTTISH_PREM_CLUBS"
+    },
+    {
+      "englishName": "Rúben Dantas Fernandes",
+      "cnName": "Rúben Dantas Fernandes",
+      "age": 23,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Saad Al-Mousa",
+      "cnName": "Saad Al-Mousa",
+      "age": 23,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Saad Al-Nasser",
+      "cnName": "Saad Al-Nasser",
+      "age": 25,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Saad Balobaid",
+      "cnName": "Saad Balobaid",
+      "age": 26,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Sabri Dahal",
+      "cnName": "Sabri Dahal",
+      "age": 18,
+      "ca": 117,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Saeed Al-Hamsl",
+      "cnName": "Saeed Al-Hamsl",
+      "age": 30,
+      "ca": 100,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Saeed Al-Rubaie",
+      "cnName": "Saeed Al-Rubaie",
+      "age": 32,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Saeed Baattia",
+      "cnName": "Saeed Baattia",
+      "age": 25,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Saleh Al-Abbas",
+      "cnName": "Saleh Al-Abbas",
+      "age": 31,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Saleh Al-Amri",
+      "cnName": "Saleh Al-Amri",
+      "age": 32,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Saleh Al-Shehri",
+      "cnName": "Saleh Al-Shehri",
+      "age": 32,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Salem Al-Najdi",
+      "cnName": "Salem Al-Najdi",
+      "age": 23,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Salem M\\",
+      "cnName": "Salem M\\",
+      "age": 28,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Salif Tietietta",
+      "cnName": "Salif Tietietta",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Saliou Sané",
+      "cnName": "Saliou Sané",
+      "age": 33,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Salko Hamzic",
+      "cnName": "Salko Hamzic",
+      "age": 19,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Salman Al-Faraj",
+      "cnName": "Salman Al-Faraj",
+      "age": 36,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
       "englishName": "Salvi Esquivel",
       "cnName": "萨尔维·埃斯基韦尔",
       "age": 21,
       "ca": 120,
       "tier": 1,
       "leagueExport": "LA_LIGA_CLUBS"
+    },
+    {
+      "englishName": "Sami Al-Najei",
+      "cnName": "Sami Al-Najei",
+      "age": 29,
+      "ca": 103,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Samuel Adeniran",
+      "cnName": "Samuel Adeniran",
+      "age": 27,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Samuel Krasniqi",
+      "cnName": "Samuel Krasniqi",
+      "age": 21,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Samuel Marques",
+      "cnName": "Samuel Marques",
+      "age": 21,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Samuele Bengondo",
+      "cnName": "Samuele Bengondo",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Sandro Ingolitsch",
+      "cnName": "Sandro Ingolitsch",
+      "age": 29,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Sandro Wyss",
+      "cnName": "Sandro Wyss",
+      "age": 18,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Sanousi Al-Hawsawi",
+      "cnName": "Sanousi Al-Hawsawi",
+      "age": 27,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Sascha Horvath",
+      "cnName": "Sascha Horvath",
+      "age": 29,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Sattam Al-Tumbukti",
+      "cnName": "Sattam Al-Tumbukti",
+      "age": 24,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Saud Al-Rashid",
+      "cnName": "Saud Al-Rashid",
+      "age": 28,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Sebastian Walker",
+      "cnName": "Sebastian Walker",
+      "age": 20,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Serginho",
+      "cnName": "Serginho",
+      "age": 31,
+      "ca": 108,
+      "tier": 1,
+      "leagueExport": "SUPER_LIG_CLUBS"
+    },
+    {
+      "englishName": "Severin Ottiger",
+      "cnName": "Severin Ottiger",
+      "age": 23,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
     },
     {
       "englishName": "Shim Mheuka",
@@ -267,12 +4659,188 @@
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
     },
     {
+      "englishName": "Silas Huber",
+      "cnName": "Silas Huber",
+      "age": 21,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Silvan Sidler",
+      "cnName": "Silvan Sidler",
+      "age": 28,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Simon Caillet",
+      "cnName": "Simon Caillet",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Simon Pirkl",
+      "cnName": "Simon Pirkl",
+      "age": 29,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Simon Seidl",
+      "cnName": "Simon Seidl",
+      "age": 23,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Simone Stroscio",
+      "cnName": "Simone Stroscio",
+      "age": 22,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Sinan Karweina",
+      "cnName": "Sinan Karweina",
+      "age": 27,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Sofiane Bendebka",
+      "cnName": "Sofiane Bendebka",
+      "age": 33,
+      "ca": 110,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Souleymane Diaby",
+      "cnName": "Souleymane Diaby",
+      "age": 26,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Stephan Ambrosius",
+      "cnName": "Stephan Ambrosius",
+      "age": 27,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Stylianos Vrontis",
+      "cnName": "Stylianos Vrontis",
+      "age": 21,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Stéphane Cueni",
+      "cnName": "Stéphane Cueni",
+      "age": 25,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Sulaiman Hazazi",
+      "cnName": "Sulaiman Hazazi",
+      "age": 23,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Sultan Al-Ghannam",
+      "cnName": "Sultan Al-Ghannam",
+      "age": 32,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Sultan Al-Shehri",
+      "cnName": "Sultan Al-Shehri",
+      "age": 31,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Sultan Harun",
+      "cnName": "Sultan Harun",
+      "age": 20,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Sultan Tunkar",
+      "cnName": "Sultan Tunkar",
+      "age": 27,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
       "englishName": "Sékou Koné",
       "cnName": "塞库·科内",
       "age": 20,
       "ca": 120,
       "tier": 1,
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Tae-seok Lee",
+      "cnName": "Tae-seok Lee",
+      "age": 23,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Taisei Abe",
+      "cnName": "Taisei Abe",
+      "age": 22,
+      "ca": 117,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Talal Haji",
+      "cnName": "Talal Haji",
+      "age": 18,
+      "ca": 110,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Tariq Abdullah",
+      "cnName": "Tariq Abdullah",
+      "age": 30,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Teddy Okou",
+      "cnName": "Teddy Okou",
+      "age": 28,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
     },
     {
       "englishName": "Teddy Sharman-Lowe",
@@ -283,6 +4851,190 @@
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
     },
     {
+      "englishName": "Thamer Al-Khaibri",
+      "cnName": "Thamer Al-Khaibri",
+      "age": 20,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Theo Bergvall",
+      "cnName": "Theo Bergvall",
+      "age": 21,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Thomas Castella",
+      "cnName": "Thomas Castella",
+      "age": 33,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Thomas Geris",
+      "cnName": "Thomas Geris",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Thomas Goiginger",
+      "cnName": "Thomas Goiginger",
+      "age": 33,
+      "ca": 114,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Thomas Lopes",
+      "cnName": "Thomas Lopes",
+      "age": 19,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Thomas Sabitzer",
+      "cnName": "Thomas Sabitzer",
+      "age": 25,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Thomas Schiestl",
+      "cnName": "Thomas Schiestl",
+      "age": 23,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Thomas Turner",
+      "cnName": "Thomas Turner",
+      "age": 28,
+      "ca": 99,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Thorsten Schriebl",
+      "cnName": "Thorsten Schriebl",
+      "age": 27,
+      "ca": 105,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Théo Berdayes",
+      "cnName": "Théo Berdayes",
+      "age": 24,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Théo Golliard",
+      "cnName": "Théo Golliard",
+      "age": 23,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Tibault Citherlet",
+      "cnName": "Tibault Citherlet",
+      "age": 21,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Tijn Van Ingelgom",
+      "cnName": "Tijn Van Ingelgom",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Tim Meyer",
+      "cnName": "Tim Meyer",
+      "age": 22,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Tim Pfeiffer",
+      "cnName": "Tim Pfeiffer",
+      "age": 21,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Tim Spycher",
+      "cnName": "Tim Spycher",
+      "age": 22,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Tobias Anselm",
+      "cnName": "Tobias Anselm",
+      "age": 26,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Tobias Gruber",
+      "cnName": "Tobias Gruber",
+      "age": 21,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Tobias Gulliksen",
+      "cnName": "Tobias Gulliksen",
+      "age": 23,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Tobias Kainz",
+      "cnName": "Tobias Kainz",
+      "age": 33,
+      "ca": 102,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Tobias Koch",
+      "cnName": "Tobias Koch",
+      "age": 25,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Tobias Schützenauer",
+      "cnName": "Tobias Schützenauer",
+      "age": 29,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
       "englishName": "Toju Wellspring",
       "cnName": "托朱·韦尔斯普林",
       "age": 17,
@@ -291,12 +5043,316 @@
       "leagueExport": "PREMIER_LEAGUE_CLUBS"
     },
     {
+      "englishName": "Tom Gaal",
+      "cnName": "Tom Gaal",
+      "age": 25,
+      "ca": 115,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Tom Ritzy Hülsmann",
+      "cnName": "Tom Ritzy Hülsmann",
+      "age": 22,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Tozé",
+      "cnName": "Tozé",
+      "age": 33,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Tristan Panduro",
+      "cnName": "Tristan Panduro",
+      "age": 18,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "PRO_LEAGUE_CLUBS"
+    },
+    {
+      "englishName": "Turki Al-Ammar",
+      "cnName": "Turki Al-Ammar",
+      "age": 26,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Tyron Owusu",
+      "cnName": "Tyron Owusu",
+      "age": 23,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Téo Allix",
+      "cnName": "Téo Allix",
+      "age": 22,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Umeh Emmanuel",
+      "cnName": "Umeh Emmanuel",
+      "age": 21,
+      "ca": 112,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Unai Hernández",
+      "cnName": "Unai Hernández",
+      "age": 21,
+      "ca": 116,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Valentino Müller",
+      "cnName": "Valentino Müller",
+      "age": 27,
+      "ca": 110,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Valmir Matoshi",
+      "cnName": "Valmir Matoshi",
+      "age": 23,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Vasilije Markovic",
+      "cnName": "Vasilije Markovic",
+      "age": 18,
+      "ca": 118,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Vesel Demaku",
+      "cnName": "Vesel Demaku",
+      "age": 26,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Victor Lekhal",
+      "cnName": "Victor Lekhal",
+      "age": 32,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Viktor Baier",
+      "cnName": "Viktor Baier",
+      "age": 21,
+      "ca": 107,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Waleed Al-Ahmad",
+      "cnName": "Waleed Al-Ahmad",
+      "age": 27,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Walid Al-Enezi",
+      "cnName": "Walid Al-Enezi",
+      "age": 30,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Warren O\\",
+      "cnName": "Warren O\\",
+      "age": 27,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "SCOTTISH_PREM_CLUBS"
+    },
+    {
+      "englishName": "Wesley Delgado",
+      "cnName": "Wesley Delgado",
+      "age": 22,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Winsley Boteli",
+      "cnName": "Winsley Boteli",
+      "age": 20,
+      "ca": 122,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Yakou Méïté",
+      "cnName": "Yakou Méïté",
+      "age": 30,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
       "englishName": "Yann Aurel Bisseck",
       "cnName": "扬·比塞克",
       "age": 26,
       "ca": 154,
       "tier": 1,
       "leagueExport": "SERIE_A_CLUBS"
+    },
+    {
+      "englishName": "Yann Massombo",
+      "cnName": "Yann Massombo",
+      "age": 26,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Yannick Oberleitner",
+      "cnName": "Yannick Oberleitner",
+      "age": 24,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Yannick Vötter",
+      "cnName": "Yannick Vötter",
+      "age": 21,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Yasser Al-Shahrani",
+      "cnName": "Yasser Al-Shahrani",
+      "age": 34,
+      "ca": 113,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Yevgen Morozov",
+      "cnName": "Yevgen Morozov",
+      "age": 19,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Yoann Barbet",
+      "cnName": "Yoann Barbet",
+      "age": 33,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Young-jun Lee",
+      "cnName": "Young-jun Lee",
+      "age": 23,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "SWISS_SUPER_CLUBS"
+    },
+    {
+      "englishName": "Yousef Al-Honaifesh",
+      "cnName": "Yousef Al-Honaifesh",
+      "age": 20,
+      "ca": 97,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Yousef Al-Shammari",
+      "cnName": "Yousef Al-Shammari",
+      "age": 28,
+      "ca": 98,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Youssouf Oumarou",
+      "cnName": "Youssouf Oumarou",
+      "age": 33,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Yusuf Maart",
+      "cnName": "Yusuf Maart",
+      "age": 30,
+      "ca": 106,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Zakaria Hawsawi",
+      "cnName": "Zakaria Hawsawi",
+      "age": 25,
+      "ca": 111,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Zeteny Jano",
+      "cnName": "Zeteny Jano",
+      "age": 21,
+      "ca": 104,
+      "tier": 1,
+      "leagueExport": "AUSTRIAN_BL_CLUBS"
+    },
+    {
+      "englishName": "Ziyad Al-Jari",
+      "cnName": "Ziyad Al-Jari",
+      "age": 24,
+      "ca": 101,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ziyad Al-Johani",
+      "cnName": "Ziyad Al-Johani",
+      "age": 24,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Ziyad Al-Sahafi",
+      "cnName": "Ziyad Al-Sahafi",
+      "age": 31,
+      "ca": 109,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
+    },
+    {
+      "englishName": "Álvaro Medrán",
+      "cnName": "Álvaro Medrán",
+      "age": 32,
+      "ca": 121,
+      "tier": 1,
+      "leagueExport": "SAUDI_PRO_CLUBS"
     },
     {
       "englishName": "Đorđe Petrović",

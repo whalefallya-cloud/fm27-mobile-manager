@@ -23,8 +23,23 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 10, goals: 1, assists: 1, marketValue: 10000000 },
     { season: 2025, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 10000000 },
   ],
+  'aaron appindangoyé': [
+    { season: 2019, clubName: 'Sivasspor', competitionName: '土超', appearances: 29, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2020, clubName: 'Sivasspor', competitionName: '土超', appearances: 21, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2021, clubName: 'Sivasspor', competitionName: '土超', appearances: 4, goals: 0, assists: 1, marketValue: 325000 },
+    { season: 2022, clubName: 'Sivasspor', competitionName: '土超', appearances: 19, goals: 0, assists: 0, marketValue: 750000 },
+    { season: 2023, clubName: 'Sivasspor', competitionName: '土超', appearances: 31, goals: 1, assists: 2, marketValue: 800000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 4, goals: 0, assists: 0 },
+  ],
+  'aaron bibout': [
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 26, goals: 6, assists: 0, marketValue: 3500000 },
+  ],
   'aaron bouwman': [
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 12, goals: 1, assists: 0, marketValue: 3500000 },
+  ],
+  'aaron donnelly': [
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 17, goals: 0, assists: 2, marketValue: 500000 },
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 13, goals: 1, assists: 0, marketValue: 400000 },
   ],
   'aaron ramsdale': [
     { season: 2019, clubName: '伯恩茅斯', competitionName: '英超', appearances: 30, goals: 0, assists: 1, marketValue: 12500000 },
@@ -45,11 +60,99 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '西汉姆联', competitionName: '英超', appearances: 38, goals: 2, assists: 5, marketValue: 24000000 },
     { season: 2025, clubName: '西汉姆联', competitionName: '英超', appearances: 27, goals: 0, assists: 3, marketValue: 15000000 },
   ],
+  'abbosbek fayzullaev': [
+    { season: 2023, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 32, goals: 5, assists: 14, marketValue: 6000000 },
+    { season: 2024, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 39, goals: 3, assists: 8, marketValue: 8000000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 22, goals: 3, assists: 5, marketValue: 7000000 },
+  ],
+  'abdelkahar kadri': [
+    { season: 2021, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 22, goals: 1, assists: 6, marketValue: 2000000 },
+    { season: 2022, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 16, goals: 4, assists: 1, marketValue: 3300000 },
+    { season: 2023, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 27, goals: 4, assists: 3, marketValue: 2500000 },
+    { season: 2024, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 23, goals: 1, assists: 6, marketValue: 2200000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 32, goals: 2, assists: 5, marketValue: 2500000 },
+  ],
+  'abderrazak hamdallah': [
+    { season: 2025, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 1, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'abdoul ayinde': [
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 2, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'abdoul karim traoré': [
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 25, goals: 2, assists: 1, marketValue: 1000000 },
+  ],
+  'abdoulaye diaby': [
+    { season: 2024, clubName: 'FC St. Gallen 1879', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'abdoulaye doucouré': [
+    { season: 2019, clubName: '沃特福德', competitionName: '英超', appearances: 31, goals: 4, assists: 2, marketValue: 20000000 },
+    { season: 2020, clubName: '埃弗顿', competitionName: '英超', appearances: 32, goals: 3, assists: 3, marketValue: 25000000 },
+    { season: 2020, clubName: '沃特福德', competitionName: '英超', appearances: 6, goals: 0, assists: 0, marketValue: 25000000 },
+    { season: 2021, clubName: '埃弗顿', competitionName: '英超', appearances: 33, goals: 2, assists: 4, marketValue: 22000000 },
+    { season: 2022, clubName: '埃弗顿', competitionName: '英超', appearances: 26, goals: 5, assists: 2, marketValue: 12000000 },
+    { season: 2023, clubName: '埃弗顿', competitionName: '英超', appearances: 35, goals: 7, assists: 3, marketValue: 10000000 },
+    { season: 2024, clubName: '埃弗顿', competitionName: '英超', appearances: 35, goals: 3, assists: 2, marketValue: 7000000 },
+  ],
+  'abdoulaye sissako': [
+    { season: 2019, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 20, goals: 1, assists: 4, marketValue: 1600000 },
+    { season: 2020, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 20, goals: 0, assists: 1, marketValue: 1200000 },
+    { season: 2021, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 18, goals: 2, assists: 2, marketValue: 850000 },
+    { season: 2022, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 31, goals: 1, assists: 1, marketValue: 650000 },
+    { season: 2023, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 25, goals: 0, assists: 1, marketValue: 700000 },
+    { season: 2024, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 24, goals: 2, assists: 1, marketValue: 700000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 40, goals: 2, assists: 3, marketValue: 2000000 },
+  ],
   'abdukodir khusanov': [
     { season: 2023, clubName: '朗斯', competitionName: '法甲', appearances: 15, goals: 0, assists: 0, marketValue: 2500000 },
     { season: 2024, clubName: '朗斯', competitionName: '法甲', appearances: 15, goals: 0, assists: 0, marketValue: 35000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 10, goals: 1, assists: 0, marketValue: 35000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 36, goals: 0, assists: 0, marketValue: 50000000 },
+  ],
+  'abdullah yiğiter': [
+    { season: 2021, clubName: 'Hatayspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 100000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 175000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 250000 },
+  ],
+  'abdurrahim dursun': [
+    { season: 2019, clubName: 'Trabzonspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 8, goals: 0, assists: 1, marketValue: 350000 },
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 17, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 17, goals: 0, assists: 1, marketValue: 250000 },
+  ],
+  'abdülkadir ömür': [
+    { season: 2019, clubName: 'Trabzonspor', competitionName: '土超', appearances: 13, goals: 3, assists: 2, marketValue: 12500000 },
+    { season: 2020, clubName: 'Trabzonspor', competitionName: '土超', appearances: 28, goals: 2, assists: 4, marketValue: 8500000 },
+    { season: 2021, clubName: 'Trabzonspor', competitionName: '土超', appearances: 35, goals: 7, assists: 4, marketValue: 10500000 },
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 37, goals: 2, assists: 4, marketValue: 8000000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 16, goals: 0, assists: 6, marketValue: 7000000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 3600000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 25, goals: 0, assists: 2, marketValue: 1500000 },
+  ],
+  'abdülkerim bardakcı': [
+    { season: 2020, clubName: 'Konyaspor', competitionName: '土超', appearances: 37, goals: 2, assists: 4, marketValue: 1700000 },
+    { season: 2021, clubName: 'Konyaspor', competitionName: '土超', appearances: 33, goals: 5, assists: 3, marketValue: 5000000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 30, goals: 3, assists: 3, marketValue: 6500000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 41, goals: 6, assists: 0, marketValue: 9000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 43, goals: 4, assists: 3, marketValue: 7000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 41, goals: 0, assists: 1, marketValue: 6500000 },
+  ],
+  'ablie jallow': [
+    { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 23, goals: 5, assists: 1, marketValue: 800000 },
+    { season: 2023, clubName: 'FC Metz', competitionName: '法甲', appearances: 17, goals: 3, assists: 2, marketValue: 2000000 },
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 5, goals: 1, assists: 0, marketValue: 400000 },
+  ],
+  'abu francis': [
+    { season: 2019, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 16, goals: 2, assists: 3, marketValue: 1300000 },
+    { season: 2020, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 16, goals: 4, assists: 1, marketValue: 1000000 },
+    { season: 2021, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 16, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 26, goals: 1, assists: 3, marketValue: 1500000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 34, goals: 0, assists: 4, marketValue: 1800000 },
+    { season: 2025, clubName: '图卢兹', competitionName: '法甲', appearances: 8, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'abubakr barry': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 3000000 },
   ],
   'achraf hakimi': [
     { season: 2019, clubName: '多特蒙德', competitionName: '德甲', appearances: 45, goals: 9, assists: 10, marketValue: 54000000 },
@@ -60,10 +163,53 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 47, goals: 10, assists: 13, marketValue: 80000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 34, goals: 3, assists: 11, marketValue: 80000000 },
   ],
+  'adam daghim': [
+    { season: 2023, clubName: 'Aarhus GF', competitionName: '丹麦超', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 14, goals: 2, assists: 0, marketValue: 5000000 },
+    { season: 2025, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 28, goals: 2, assists: 3, marketValue: 7500000 },
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 7500000 },
+  ],
+  'adam idah': [
+    { season: 2019, clubName: '诺维奇', competitionName: '英超', appearances: 8, goals: 3, assists: 0, marketValue: 900000 },
+    { season: 2020, clubName: '诺维奇', competitionName: '英超', appearances: 7, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2021, clubName: '诺维奇', competitionName: '英超', appearances: 19, goals: 1, assists: 1, marketValue: 3000000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 14, goals: 8, assists: 2, marketValue: 3500000 },
+    { season: 2023, clubName: '诺维奇', competitionName: '英超', appearances: 6, goals: 1, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 44, goals: 13, assists: 1, marketValue: 6500000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 4500000 },
+  ],
+  'adam montgomery': [
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 16, goals: 0, assists: 1, marketValue: 450000 },
+    { season: 2021, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 1, marketValue: 450000 },
+    { season: 2022, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 24, goals: 0, assists: 1, marketValue: 500000 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 8, goals: 0, assists: 1, marketValue: 400000 },
+  ],
+  'adam nhaili': [
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 8, goals: 0, assists: 1, marketValue: 250000 },
+  ],
   'adam wharton': [
     { season: 2023, clubName: '水晶宫', competitionName: '英超', appearances: 16, goals: 0, assists: 3, marketValue: 30000000 },
     { season: 2024, clubName: '水晶宫', competitionName: '英超', appearances: 26, goals: 0, assists: 2, marketValue: 45000000 },
     { season: 2025, clubName: '水晶宫', competitionName: '英超', appearances: 39, goals: 1, assists: 6, marketValue: 70000000 },
+  ],
+  'adama traoré': [
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 16, goals: 2, assists: 1, marketValue: 1500000 },
+  ],
+  'adedire mebude': [
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 17, goals: 2, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 13, goals: 2, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 13, goals: 2, assists: 4, marketValue: 1500000 },
+  ],
+  'adem arous': [
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 21, goals: 1, assists: 1, marketValue: 4000000 },
+  ],
+  'adem zorgane': [
+    { season: 2021, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 30, goals: 2, assists: 6, marketValue: 4000000 },
+    { season: 2022, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 32, goals: 4, assists: 8, marketValue: 6000000 },
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 23, goals: 2, assists: 4, marketValue: 5000000 },
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 30, goals: 1, assists: 4, marketValue: 6000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 46, goals: 4, assists: 6, marketValue: 12000000 },
   ],
   'ademola lookman': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 13, goals: 0, assists: 0, marketValue: 13500000 },
@@ -75,6 +221,45 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 24, goals: 9, assists: 4, marketValue: 40000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 19, goals: 3, assists: 2, marketValue: 40000000 },
   ],
+  'adil aouchiche': [
+    { season: 2020, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 34, goals: 2, assists: 5, marketValue: 10000000 },
+    { season: 2021, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 35, goals: 0, assists: 4, marketValue: 6000000 },
+    { season: 2022, clubName: '洛里昂', competitionName: '法甲', appearances: 11, goals: 0, assists: 0, marketValue: 2200000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 23, goals: 3, assists: 1 },
+  ],
+  'adil demirbağ': [
+    { season: 2020, clubName: 'Konyaspor', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2021, clubName: 'Konyaspor', competitionName: '土超', appearances: 30, goals: 0, assists: 0, marketValue: 2300000 },
+    { season: 2022, clubName: 'Konyaspor', competitionName: '土超', appearances: 31, goals: 0, assists: 0, marketValue: 2300000 },
+    { season: 2023, clubName: 'Konyaspor', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 33, goals: 2, assists: 3, marketValue: 1800000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 24, goals: 2, assists: 2, marketValue: 3000000 },
+  ],
+  'adnane abid': [
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 34, goals: 2, assists: 5, marketValue: 2500000 },
+  ],
+  'adrian bajrami': [
+    { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 3, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'adrian barisic': [
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: '布拉加', competitionName: '葡超', appearances: 6, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'adrian benedyczak': [
+    { season: 2024, clubName: '帕尔马', competitionName: '意甲', appearances: 9, goals: 0, assists: 0, marketValue: 4500000 },
+    { season: 2025, clubName: '帕尔马', competitionName: '意甲', appearances: 17, goals: 2, assists: 2, marketValue: 5000000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 14, goals: 10, assists: 1, marketValue: 5000000 },
+  ],
+  'adrian grbic': [
+    { season: 2020, clubName: '洛里昂', competitionName: '法甲', appearances: 33, goals: 4, assists: 0, marketValue: 5000000 },
+    { season: 2021, clubName: '洛里昂', competitionName: '法甲', appearances: 16, goals: 1, assists: 0, marketValue: 2500000 },
+    { season: 2021, clubName: '维特斯', competitionName: '荷甲', appearances: 16, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'adriano bertaccini': [
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 27, goals: 16, assists: 1, marketValue: 4500000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 36, goals: 6, assists: 6, marketValue: 4000000 },
+  ],
   'adrien rabiot': [
     { season: 2019, clubName: '尤文图斯', competitionName: '意甲', appearances: 28, goals: 0, assists: 0, marketValue: 25500000 },
     { season: 2020, clubName: '尤文图斯', competitionName: '意甲', appearances: 56, goals: 6, assists: 4, marketValue: 30000000 },
@@ -83,6 +268,58 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '尤文图斯', competitionName: '意甲', appearances: 35, goals: 5, assists: 3, marketValue: 35000000 },
     { season: 2024, clubName: '马赛', competitionName: '法甲', appearances: 29, goals: 9, assists: 5, marketValue: 25000000 },
     { season: 2025, clubName: 'AC米兰', competitionName: '意甲', appearances: 32, goals: 6, assists: 5, marketValue: 18000000 },
+  ],
+  'afeez aremu': [
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 1, marketValue: 500000 },
+  ],
+  'afonso patrão': [
+    { season: 2024, clubName: '布拉加', competitionName: '葡超', appearances: 7, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 11, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'ageu': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 1300000 },
+  ],
+  'ahmed hassan': [
+    { season: 2019, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 9, goals: 4, assists: 0, marketValue: 2400000 },
+    { season: 2019, clubName: '布拉加', competitionName: '葡超', appearances: 7, goals: 1, assists: 1, marketValue: 2400000 },
+    { season: 2020, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 32, goals: 13, assists: 4, marketValue: 4000000 },
+    { season: 2021, clubName: 'Konyaspor', competitionName: '土超', appearances: 30, goals: 8, assists: 4, marketValue: 3000000 },
+    { season: 2021, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 5, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2022, clubName: 'Alanyaspor', competitionName: '土超', appearances: 24, goals: 10, assists: 1, marketValue: 2600000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 12, goals: 6, assists: 2, marketValue: 1200000 },
+    { season: 2023, clubName: 'Pendikspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: '勒阿弗尔', competitionName: '法甲', appearances: 16, goals: 3, assists: 1, marketValue: 800000 },
+    { season: 2024, clubName: '里奥阿维', competitionName: '葡超', appearances: 9, goals: 1, assists: 0, marketValue: 800000 },
+  ],
+  'ahmed hegazy': [
+    { season: 2020, clubName: '西布朗', competitionName: '英超', appearances: 1, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'ahmed kutucu': [
+    { season: 2019, clubName: '沙尔克04', competitionName: '德甲', appearances: 28, goals: 3, assists: 3, marketValue: 5400000 },
+    { season: 2020, clubName: 'Heracles Almelo', competitionName: '荷甲', appearances: 15, goals: 0, assists: 2, marketValue: 1700000 },
+    { season: 2020, clubName: '沙尔克04', competitionName: '德甲', appearances: 8, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 18, goals: 8, assists: 7, marketValue: 5000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 14, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 11, goals: 0, assists: 1, marketValue: 3000000 },
+  ],
+  'ahmed traore': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 14, goals: 1, assists: 0, marketValue: 400000 },
+  ],
+  'ahmet yıldırım': [
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 1, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'aidan denholm': [
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 19, goals: 0, assists: 1, marketValue: 250000 },
+    { season: 2024, clubName: 'Ross County FC', competitionName: '苏超', appearances: 15, goals: 0, assists: 1, marketValue: 250000 },
+  ],
+  'aidan nesbitt': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 150000 },
+  ],
+  'aiham ousou': [
+    { season: 2023, clubName: 'Cádiz CF', competitionName: '西甲', appearances: 6, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2023, clubName: 'BK Häcken', competitionName: '瑞超', appearances: 5, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 26, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 41, goals: 2, assists: 1, marketValue: 3000000 },
   ],
   'aitor paredes': [
     { season: 2022, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 17, goals: 0, assists: 0, marketValue: 1000000 },
@@ -95,6 +332,24 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '波尔图', competitionName: '葡超', appearances: 45, goals: 0, assists: 2, marketValue: 32000000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 40, goals: 2, assists: 0, marketValue: 32000000 },
   ],
+  'alan virginius': [
+    { season: 2022, clubName: '里尔', competitionName: '法甲', appearances: 15, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: 'Clermont Foot 63', competitionName: '法甲', appearances: 14, goals: 0, assists: 3, marketValue: 3500000 },
+    { season: 2024, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 8, goals: 1, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 7, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
+  'alassane ndao': [
+    { season: 2020, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 38, goals: 11, assists: 9, marketValue: 4500000 },
+    { season: 2021, clubName: 'Antalyaspor', competitionName: '土超', appearances: 15, goals: 3, assists: 0, marketValue: 2700000 },
+    { season: 2022, clubName: 'Antalyaspor', competitionName: '土超', appearances: 23, goals: 1, assists: 2, marketValue: 2200000 },
+    { season: 2023, clubName: 'Istanbulspor', competitionName: '土超', appearances: 21, goals: 1, assists: 1, marketValue: 1300000 },
+    { season: 2023, clubName: 'Konyaspor', competitionName: '土超', appearances: 16, goals: 2, assists: 3, marketValue: 1300000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 31, goals: 4, assists: 1 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 11, goals: 2, assists: 3 },
+  ],
+  'alban ajdini': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 6, goals: 2, assists: 0, marketValue: 500000 },
+  ],
   'alberto costa': [
     { season: 2024, clubName: '吉马良斯', competitionName: '葡超', appearances: 14, goals: 0, assists: 3, marketValue: 10000000 },
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 13, goals: 0, assists: 3, marketValue: 10000000 },
@@ -104,6 +359,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拉斯帕尔马斯', competitionName: '西甲', appearances: 31, goals: 4, assists: 4, marketValue: 15000000 },
     { season: 2024, clubName: '拉斯帕尔马斯', competitionName: '西甲', appearances: 36, goals: 6, assists: 1, marketValue: 25000000 },
     { season: 2025, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 45, goals: 10, assists: 6, marketValue: 50000000 },
+  ],
+  'albian ajeti': [
+    { season: 2019, clubName: '西汉姆联', competitionName: '英超', appearances: 9, goals: 0, assists: 0, marketValue: 4800000 },
+    { season: 2020, clubName: '凯尔特人', competitionName: '苏超', appearances: 29, goals: 6, assists: 4, marketValue: 3200000 },
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 14, goals: 3, assists: 1, marketValue: 2500000 },
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 4, goals: 1, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 9, goals: 1, assists: 1, marketValue: 700000 },
   ],
   'aleix garcía': [
     { season: 2019, clubName: 'Royal Excel Mouscron (-2022)', competitionName: '比甲', appearances: 23, goals: 5, assists: 3, marketValue: 3200000 },
@@ -125,6 +387,22 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼联', competitionName: '英超', appearances: 50, goals: 10, assists: 5, marketValue: 45000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 55, goals: 8, assists: 7, marketValue: 45000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 42, goals: 8, assists: 4, marketValue: 28000000 },
+  ],
+  'aleksa terzic': [
+    { season: 2021, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 15, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2022, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 25, goals: 1, assists: 3, marketValue: 2000000 },
+    { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 9, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 6, goals: 1, assists: 1, marketValue: 2500000 },
+  ],
+  'aleksandar dragovic': [
+    { season: 2019, clubName: '勒沃库森', competitionName: '德甲', appearances: 24, goals: 0, assists: 0, marketValue: 5200000 },
+    { season: 2020, clubName: '勒沃库森', competitionName: '德甲', appearances: 28, goals: 1, assists: 1, marketValue: 3500000 },
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'aleksandar jovanovic': [
+    { season: 2019, clubName: 'Aarhus GF', competitionName: '丹麦超', appearances: 7, goals: 0, assists: 0, marketValue: 550000 },
+    { season: 2024, clubName: 'FK Partizan Belgrade', competitionName: '塞超', appearances: 6, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'aleksandar pavlović': [
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 22, goals: 2, assists: 2, marketValue: 30000000 },
@@ -160,6 +438,39 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 23, goals: 1, assists: 0, marketValue: 50000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 42, goals: 0, assists: 1, marketValue: 30000000 },
   ],
+  'alessandro schöpf': [
+    { season: 2019, clubName: '沙尔克04', competitionName: '德甲', appearances: 25, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2020, clubName: '沙尔克04', competitionName: '德甲', appearances: 21, goals: 2, assists: 1, marketValue: 1500000 },
+    { season: 2021, clubName: 'Arminia Bielefeld', competitionName: '德甲', appearances: 33, goals: 1, assists: 3, marketValue: 2500000 },
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'alessio castro-montes': [
+    { season: 2019, clubName: 'KAA Gent', competitionName: '比甲', appearances: 29, goals: 2, assists: 4, marketValue: 2000000 },
+    { season: 2020, clubName: 'KAA Gent', competitionName: '比甲', appearances: 40, goals: 6, assists: 1, marketValue: 5000000 },
+    { season: 2021, clubName: 'KAA Gent', competitionName: '比甲', appearances: 35, goals: 4, assists: 4, marketValue: 4200000 },
+    { season: 2022, clubName: 'KAA Gent', competitionName: '比甲', appearances: 29, goals: 1, assists: 4, marketValue: 3800000 },
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 30, goals: 3, assists: 2, marketValue: 6000000 },
+    { season: 2023, clubName: 'KAA Gent', competitionName: '比甲', appearances: 4, goals: 0, assists: 1, marketValue: 6000000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 20, goals: 1, assists: 3, marketValue: 5000000 },
+    { season: 2025, clubName: '科隆', competitionName: '德甲', appearances: 14, goals: 1, assists: 3, marketValue: 2500000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'alex gogic': [
+    { season: 2019, clubName: 'Hamilton Academical FC', competitionName: '苏超', appearances: 31, goals: 1, assists: 1, marketValue: 300000 },
+    { season: 2020, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 33, goals: 1, assists: 1, marketValue: 500000 },
+    { season: 2021, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 13, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2021, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 11, goals: 1, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 28, goals: 2, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 35, goals: 2, assists: 1, marketValue: 500000 },
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 37, goals: 1, assists: 1, marketValue: 450000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 34, goals: 2, assists: 1, marketValue: 200000 },
+  ],
+  'alex iacovitti': [
+    { season: 2020, clubName: 'Ross County FC', competitionName: '苏超', appearances: 32, goals: 0, assists: 0, marketValue: 375000 },
+    { season: 2021, clubName: 'Ross County FC', competitionName: '苏超', appearances: 27, goals: 2, assists: 2, marketValue: 400000 },
+    { season: 2022, clubName: 'Ross County FC', competitionName: '苏超', appearances: 32, goals: 2, assists: 0, marketValue: 450000 },
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 16, goals: 3, assists: 0, marketValue: 400000 },
+  ],
   'alex meret': [
     { season: 2019, clubName: '那不勒斯', competitionName: '意甲', appearances: 23, goals: 0, assists: 0, marketValue: 28000000 },
     { season: 2020, clubName: '那不勒斯', competitionName: '意甲', appearances: 33, goals: 0, assists: 0, marketValue: 20000000 },
@@ -174,6 +485,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '伯恩茅斯', competitionName: '英超', appearances: 23, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '伯恩茅斯', competitionName: '英超', appearances: 39, goals: 4, assists: 1, marketValue: 50000000 },
   ],
+  'alex tamm': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 400000 },
+  ],
   'alexander bah': [
     { season: 2019, clubName: 'Sönderjyske Fodbold', competitionName: '丹麦超', appearances: 28, goals: 0, assists: 4, marketValue: 475000 },
     { season: 2020, clubName: 'Sönderjyske Fodbold', competitionName: '丹麦超', appearances: 14, goals: 4, assists: 4, marketValue: 4000000 },
@@ -183,6 +497,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 27, goals: 1, assists: 3, marketValue: 10000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 9, goals: 2, assists: 0, marketValue: 7000000 },
   ],
+  'alexander hack': [
+    { season: 2019, clubName: '美因茨', competitionName: '德甲', appearances: 14, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2020, clubName: '美因茨', competitionName: '德甲', appearances: 22, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2021, clubName: '美因茨', competitionName: '德甲', appearances: 30, goals: 3, assists: 1, marketValue: 2500000 },
+    { season: 2022, clubName: '美因茨', competitionName: '德甲', appearances: 22, goals: 1, assists: 0, marketValue: 2500000 },
+  ],
   'alexander isak': [
     { season: 2019, clubName: '皇家社会', competitionName: '西甲', appearances: 39, goals: 14, assists: 3, marketValue: 22500000 },
     { season: 2020, clubName: '皇家社会', competitionName: '西甲', appearances: 49, goals: 19, assists: 2, marketValue: 40000000 },
@@ -191,6 +511,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 40, goals: 25, assists: 2, marketValue: 75000000 },
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 37, goals: 24, assists: 6, marketValue: 120000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 22, goals: 4, assists: 1, marketValue: 85000000 },
+  ],
+  'alexander jensen': [
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 16, goals: 1, assists: 2, marketValue: 1500000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 27, goals: 0, assists: 0, marketValue: 1500000 },
   ],
   'alexander meyer': [
     { season: 2022, clubName: '多特蒙德', competitionName: '德甲', appearances: 12, goals: 0, assists: 0, marketValue: 1000000 },
@@ -206,6 +530,18 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 46, goals: 0, assists: 1, marketValue: 12000000 },
     { season: 2025, clubName: '斯图加特', competitionName: '德甲', appearances: 48, goals: 0, assists: 2, marketValue: 12000000 },
   ],
+  'alexander schlager': [
+    { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 4, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 11, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'alexander schwolow': [
+    { season: 2019, clubName: '弗赖堡', competitionName: '德甲', appearances: 25, goals: 0, assists: 0, marketValue: 7000000 },
+    { season: 2020, clubName: '柏林赫塔', competitionName: '德甲', appearances: 27, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2021, clubName: '柏林赫塔', competitionName: '德甲', appearances: 28, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2022, clubName: '沙尔克04', competitionName: '德甲', appearances: 25, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2024, clubName: '柏林联合', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 28, goals: 0, assists: 0, marketValue: 450000 },
+  ],
   'alexander sørloth': [
     { season: 2019, clubName: 'Trabzonspor', competitionName: '土超', appearances: 37, goals: 22, assists: 9, marketValue: 13000000 },
     { season: 2020, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 37, goals: 6, assists: 3, marketValue: 16000000 },
@@ -216,6 +552,33 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '马德里竞技', competitionName: '西甲', appearances: 53, goals: 24, assists: 2, marketValue: 25000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 54, goals: 20, assists: 1, marketValue: 18000000 },
   ],
+  'alexandre jankewitz': [
+    { season: 2020, clubName: '南安普顿', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'alexandre lacazette': [
+    { season: 2019, clubName: '阿森纳', competitionName: '英超', appearances: 30, goals: 9, assists: 5, marketValue: 48000000 },
+    { season: 2020, clubName: '阿森纳', competitionName: '英超', appearances: 50, goals: 19, assists: 5, marketValue: 28000000 },
+    { season: 2021, clubName: '阿森纳', competitionName: '英超', appearances: 31, goals: 4, assists: 7, marketValue: 15000000 },
+    { season: 2022, clubName: '里昂', competitionName: '法甲', appearances: 35, goals: 27, assists: 5, marketValue: 14000000 },
+    { season: 2023, clubName: '里昂', competitionName: '法甲', appearances: 29, goals: 19, assists: 3, marketValue: 9000000 },
+    { season: 2024, clubName: '里昂', competitionName: '法甲', appearances: 40, goals: 19, assists: 3, marketValue: 6000000 },
+  ],
+  'alexandre stanic': [
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 1, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'alexandros kyziridis': [
+    { season: 2019, clubName: 'Volou Neos Podosferikos Syllogos', competitionName: '希腊超', appearances: 3, goals: 0, assists: 0, marketValue: 50000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 34, goals: 4, assists: 8, marketValue: 3500000 },
+  ],
+  'alexis antunes': [
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 13, goals: 1, assists: 2, marketValue: 1500000 },
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 5, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'alexis beka beka': [
+    { season: 2021, clubName: 'Футбольный клуб "Локомотив" Москва', competitionName: '俄超', appearances: 26, goals: 0, assists: 4, marketValue: 3000000 },
+    { season: 2022, clubName: '尼斯', competitionName: '法甲', appearances: 16, goals: 1, assists: 0, marketValue: 4500000 },
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 7, goals: 1, assists: 0, marketValue: 300000 },
+  ],
   'alexis mac allister': [
     { season: 2019, clubName: '布莱顿', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 11000000 },
     { season: 2020, clubName: '布莱顿', competitionName: '英超', appearances: 29, goals: 1, assists: 2, marketValue: 10000000 },
@@ -225,14 +588,92 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 43, goals: 7, assists: 5, marketValue: 100000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 55, goals: 5, assists: 7, marketValue: 70000000 },
   ],
+  'alfa semedo': [
+    { season: 2021, clubName: '吉马良斯', competitionName: '葡超', appearances: 29, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: '吉马良斯', competitionName: '葡超', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'alfie dorrington': [
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 13, goals: 1, assists: 0 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 8, goals: 0, assists: 0 },
+  ],
+  'ali badra diabaté': [
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 6, goals: 0, assists: 1, marketValue: 1000000 },
+  ],
+  'ali demirbilek': [
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 1, goals: 0, assists: 0 },
+  ],
+  'ali emre yanar': [
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'ali jasim': [
+    { season: 2024, clubName: 'Almere City FC', competitionName: '荷甲', appearances: 11, goals: 1, assists: 0, marketValue: 550000 },
+  ],
+  'ali karimi': [
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 20, goals: 2, assists: 0, marketValue: 550000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 27, goals: 3, assists: 1, marketValue: 800000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 29, goals: 1, assists: 2 },
+  ],
+  'ali lajami': [
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 2, goals: 0, assists: 0, marketValue: 900000 },
+  ],
+  'ali maamar': [
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 29, goals: 0, assists: 3, marketValue: 2500000 },
+  ],
+  'ali sowe': [
+    { season: 2020, clubName: 'FK Rostov', competitionName: '俄超', appearances: 12, goals: 3, assists: 0, marketValue: 3000000 },
+    { season: 2021, clubName: 'FK Rostov', competitionName: '俄超', appearances: 19, goals: 4, assists: 1, marketValue: 2500000 },
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 32, goals: 12, assists: 4, marketValue: 3000000 },
+    { season: 2023, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 27, goals: 6, assists: 4, marketValue: 1700000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 36, goals: 19, assists: 2, marketValue: 1900000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 32, goals: 8, assists: 4, marketValue: 1500000 },
+  ],
+  'aliou baldé': [
+    { season: 2020, clubName: '费耶诺德', competitionName: '荷甲', appearances: 3, goals: 0, assists: 1, marketValue: 500000 },
+    { season: 2023, clubName: '尼斯', competitionName: '法甲', appearances: 7, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: '波鸿', competitionName: '德甲', appearances: 5, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'alireza jahanbakhsh': [
+    { season: 2019, clubName: '布莱顿', competitionName: '英超', appearances: 9, goals: 2, assists: 0, marketValue: 6500000 },
+    { season: 2020, clubName: '布莱顿', competitionName: '英超', appearances: 24, goals: 0, assists: 1, marketValue: 5000000 },
+    { season: 2021, clubName: '费耶诺德', competitionName: '荷甲', appearances: 33, goals: 7, assists: 4, marketValue: 3500000 },
+    { season: 2022, clubName: '费耶诺德', competitionName: '荷甲', appearances: 41, goals: 8, assists: 10, marketValue: 4000000 },
+    { season: 2023, clubName: '费耶诺德', competitionName: '荷甲', appearances: 23, goals: 1, assists: 2, marketValue: 3000000 },
+    { season: 2024, clubName: '海伦芬', competitionName: '荷甲', appearances: 20, goals: 3, assists: 3, marketValue: 1500000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 21, goals: 1, assists: 1, marketValue: 500000 },
+  ],
   'alisson becker': [
     { season: 2022, clubName: '利物浦', competitionName: '英超', appearances: 47, goals: 0, assists: 1 },
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 32, goals: 0, assists: 0 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 35, goals: 0, assists: 0 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 35, goals: 0, assists: 0 },
   ],
+  'alistair johnston': [
+    { season: 2022, clubName: '凯尔特人', competitionName: '苏超', appearances: 18, goals: 1, assists: 2, marketValue: 7000000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 38, goals: 1, assists: 6, marketValue: 8500000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 43, goals: 4, assists: 10, marketValue: 10000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 8000000 },
+  ],
+  'allahyar sayyadmanesh': [
+    { season: 2020, clubName: 'Zorya Lugansk', competitionName: '乌超', appearances: 26, goals: 6, assists: 3, marketValue: 2000000 },
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 26, goals: 6, assists: 6, marketValue: 4000000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 30, goals: 7, assists: 5, marketValue: 3500000 },
+  ],
   'allan': [
     { season: 2024, clubName: 'Sociedade Esportiva Palmeiras', competitionName: '巴甲', appearances: 3, goals: 0, assists: 1, marketValue: 4000000 },
+  ],
+  'allan campbell': [
+    { season: 2019, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 33, goals: 6, assists: 3, marketValue: 725000 },
+    { season: 2020, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 36, goals: 5, assists: 1, marketValue: 1300000 },
+    { season: 2024, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 8, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 8, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'allan godói': [
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 27, goals: 0, assists: 2, marketValue: 100000 },
+  ],
+  'alouis diriken': [
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 300000 },
   ],
   'alphadjo cissè': [
     { season: 2023, clubName: '维罗纳', competitionName: '意甲', appearances: 2, goals: 0, assists: 0, marketValue: 1400000 },
@@ -246,6 +687,14 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 31, goals: 3, assists: 4, marketValue: 50000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 23, goals: 1, assists: 5, marketValue: 40000000 },
   ],
+  'altin zeqiri': [
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 35, goals: 5, assists: 5, marketValue: 1800000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 27, goals: 3, assists: 3, marketValue: 1400000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 23, goals: 1, assists: 0, marketValue: 1000000 },
+  ],
+  'alvyn sanches': [
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 5, goals: 0, assists: 0, marketValue: 10000000 },
+  ],
   'amad diallo': [
     { season: 2019, clubName: '亚特兰大', competitionName: '意甲', appearances: 3, goals: 1, assists: 0 },
     { season: 2020, clubName: '曼联', competitionName: '英超', appearances: 8, goals: 1, assists: 1, marketValue: 18000000 },
@@ -255,6 +704,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 40, goals: 10, assists: 9, marketValue: 45000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 33, goals: 2, assists: 4, marketValue: 45000000 },
   ],
+  'amadou koné': [
+    { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 16, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'Stade Reims', competitionName: '法甲', appearances: 24, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
   'amadou onana': [
     { season: 2021, clubName: '里尔', competitionName: '法甲', appearances: 40, goals: 1, assists: 0, marketValue: 10000000 },
     { season: 2022, clubName: '埃弗顿', competitionName: '英超', appearances: 34, goals: 1, assists: 2, marketValue: 45000000 },
@@ -262,13 +715,31 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 33, goals: 5, assists: 0, marketValue: 50000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 37, goals: 2, assists: 0, marketValue: 45000000 },
   ],
+  'amady camara': [
+    { season: 2024, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: '南特', competitionName: '法甲', appearances: 10, goals: 0, assists: 0, marketValue: 900000 },
+  ],
+  'amando lapage': [
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 16, goals: 0, assists: 0, marketValue: 800000 },
+  ],
   'amar dedić': [
     { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 11, goals: 0, assists: 2, marketValue: 12000000 },
     { season: 2024, clubName: '马赛', competitionName: '法甲', appearances: 10, goals: 0, assists: 1, marketValue: 12000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 40, goals: 1, assists: 5, marketValue: 16000000 },
   ],
+  'amar fatah': [
+    { season: 2022, clubName: 'Allmänna Idrottsklubben', competitionName: '瑞超', appearances: 6, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'Willem II Tilburg', competitionName: '荷甲', appearances: 23, goals: 1, assists: 0, marketValue: 450000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 33, goals: 9, assists: 3, marketValue: 800000 },
+  ],
   'amara nallo': [
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 2, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'amin cherni': [
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 34, goals: 0, assists: 4, marketValue: 3500000 },
+  ],
+  'amine boukamir': [
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'amine gouiri': [
     { season: 2020, clubName: '尼斯', competitionName: '法甲', appearances: 36, goals: 14, assists: 7, marketValue: 30000000 },
@@ -290,6 +761,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 39, goals: 1, assists: 3, marketValue: 12000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 27, goals: 2, assists: 1, marketValue: 10000000 },
   ],
+  'amir saipi': [
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 0, marketValue: 1800000 },
+  ],
+  'anan khalaili': [
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 34, goals: 1, assists: 2, marketValue: 8000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 47, goals: 6, assists: 5, marketValue: 23000000 },
+  ],
   'anatoliy trubin': [
     { season: 2020, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 30, goals: 0, assists: 0, marketValue: 8000000 },
     { season: 2021, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 18, goals: 0, assists: 0, marketValue: 8000000 },
@@ -297,6 +775,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '本菲卡', competitionName: '葡超', appearances: 43, goals: 0, assists: 0, marketValue: 25000000 },
     { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 51, goals: 0, assists: 0, marketValue: 28000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 48, goals: 1, assists: 0, marketValue: 25000000 },
+  ],
+  'andraz sporar': [
+    { season: 2019, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 13, goals: 6, assists: 1, marketValue: 3200000 },
+    { season: 2020, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 22, goals: 5, assists: 2, marketValue: 5000000 },
+    { season: 2020, clubName: '布拉加', competitionName: '葡超', appearances: 18, goals: 3, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 28, goals: 11, assists: 4, marketValue: 5000000 },
+    { season: 2023, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 34, goals: 12, assists: 3, marketValue: 4000000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 10, goals: 3, assists: 0, marketValue: 1700000 },
+    { season: 2024, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 6, goals: 1, assists: 0, marketValue: 1700000 },
+  ],
+  'andre gray': [
+    { season: 2019, clubName: '沃特福德', competitionName: '英超', appearances: 23, goals: 2, assists: 1, marketValue: 9500000 },
+    { season: 2022, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 32, goals: 11, assists: 3, marketValue: 1800000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 12, goals: 0, assists: 0 },
   ],
   'andre harriman-annous': [
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 2, goals: 0, assists: 0 },
@@ -327,10 +819,57 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 6, goals: 0, assists: 0, marketValue: 12000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 18, goals: 1, assists: 0, marketValue: 8000000 },
   ],
+  'andreas gianniotis': [
+    { season: 2020, clubName: 'APS Atromitos Athinon', competitionName: '希腊超', appearances: 15, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2021, clubName: 'APS Atromitos Athinon', competitionName: '希腊超', appearances: 16, goals: 0, assists: 1, marketValue: 600000 },
+    { season: 2022, clubName: 'APS Atromitos Athinon', competitionName: '希腊超', appearances: 28, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 31, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 33, goals: 0, assists: 1, marketValue: 375000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 33, goals: 1, assists: 0, marketValue: 300000 },
+  ],
+  'andreas jungdal': [
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 40, goals: 0, assists: 0, marketValue: 3500000 },
+  ],
+  'andreas skov olsen': [
+    { season: 2019, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 19, goals: 1, assists: 0, marketValue: 6700000 },
+    { season: 2020, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 33, goals: 2, assists: 3, marketValue: 6500000 },
+    { season: 2021, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 19, goals: 0, assists: 2, marketValue: 12000000 },
+    { season: 2021, clubName: '布鲁日', competitionName: '比甲', appearances: 9, goals: 5, assists: 6, marketValue: 12000000 },
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 27, goals: 9, assists: 6, marketValue: 14000000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 33, goals: 13, assists: 4, marketValue: 18000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 25, goals: 8, assists: 4, marketValue: 14000000 },
+    { season: 2024, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 13, goals: 1, assists: 1, marketValue: 14000000 },
+    { season: 2025, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 10, goals: 2, assists: 0, marketValue: 6000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 10, goals: 1, assists: 3, marketValue: 6000000 },
+  ],
+  'andrei girotto': [
+    { season: 2019, clubName: '南特', competitionName: '法甲', appearances: 25, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2020, clubName: '南特', competitionName: '法甲', appearances: 34, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2021, clubName: '南特', competitionName: '法甲', appearances: 36, goals: 6, assists: 1, marketValue: 5000000 },
+    { season: 2022, clubName: '南特', competitionName: '法甲', appearances: 44, goals: 1, assists: 1, marketValue: 4000000 },
+  ],
+  'andrej bacanin': [
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 5, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
+  'andrejs ciganiks': [
+    { season: 2020, clubName: 'Zorya Lugansk', competitionName: '乌超', appearances: 25, goals: 0, assists: 1, marketValue: 700000 },
+  ],
   'andrey santos': [
     { season: 2023, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 11, goals: 1, assists: 0, marketValue: 15000000 },
     { season: 2024, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 32, goals: 10, assists: 4, marketValue: 35000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 46, goals: 3, assists: 4, marketValue: 40000000 },
+  ],
+  'andri fannar baldursson': [
+    { season: 2020, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 15, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2021, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 4, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2022, clubName: '奈梅亨', competitionName: '荷甲', appearances: 12, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'Idrottsföreningen Elfsborg', competitionName: '瑞超', appearances: 7, goals: 1, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 31, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'andri gudjohnsen': [
+    { season: 2023, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 23, goals: 10, assists: 1, marketValue: 2700000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 31, goals: 4, assists: 1, marketValue: 2000000 },
   ],
   'andriy lunin': [
     { season: 2021, clubName: '皇家马德里', competitionName: '西甲', appearances: 4, goals: 0, assists: 0, marketValue: 2500000 },
@@ -339,11 +878,38 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 14, goals: 0, assists: 1, marketValue: 18000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 12, goals: 0, assists: 0, marketValue: 12000000 },
   ],
+  'andré onana': [
+    { season: 2019, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 39, goals: 0, assists: 0, marketValue: 36000000 },
+    { season: 2020, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 26, goals: 0, assists: 0, marketValue: 30000000 },
+    { season: 2021, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 10, goals: 0, assists: 0, marketValue: 12000000 },
+    { season: 2022, clubName: '国际米兰', competitionName: '意甲', appearances: 41, goals: 0, assists: 0, marketValue: 35000000 },
+    { season: 2023, clubName: '曼联', competitionName: '英超', appearances: 51, goals: 0, assists: 0, marketValue: 35000000 },
+    { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 50, goals: 0, assists: 0, marketValue: 25000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 29, goals: 0, assists: 1, marketValue: 10000000 },
+  ],
+  'andrés andrade': [
+    { season: 2021, clubName: 'Arminia Bielefeld', competitionName: '德甲', appearances: 18, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'andrés ferrari': [
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 22, goals: 5, assists: 2, marketValue: 1500000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 20, goals: 3, assists: 1, marketValue: 2200000 },
+  ],
   'andy diouf': [
     { season: 2021, clubName: '雷恩', competitionName: '法甲', appearances: 5, goals: 0, assists: 0, marketValue: 500000 },
     { season: 2023, clubName: '朗斯', competitionName: '法甲', appearances: 29, goals: 1, assists: 0, marketValue: 9000000 },
     { season: 2024, clubName: '朗斯', competitionName: '法甲', appearances: 36, goals: 1, assists: 2, marketValue: 15000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 28, goals: 4, assists: 0, marketValue: 20000000 },
+  ],
+  'andy winter': [
+    { season: 2019, clubName: 'Hamilton Academical FC', competitionName: '苏超', appearances: 5, goals: 1, assists: 0, marketValue: 25000 },
+    { season: 2020, clubName: 'Hamilton Academical FC', competitionName: '苏超', appearances: 22, goals: 0, assists: 1, marketValue: 250000 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 125000 },
+  ],
+  'anfernee dijksteel': [
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 32, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'ange ahoussou': [
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 2500000 },
   ],
   'ange-yoan bonny': [
     { season: 2024, clubName: '帕尔马', competitionName: '意甲', appearances: 38, goals: 6, assists: 4, marketValue: 20000000 },
@@ -360,6 +926,18 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 51, goals: 4, assists: 6, marketValue: 20000000 },
     { season: 2025, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 9, goals: 0, assists: 0, marketValue: 4500000 },
   ],
+  'angelo fulgini': [
+    { season: 2019, clubName: '昂热', competitionName: '法甲', appearances: 20, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2020, clubName: '昂热', competitionName: '法甲', appearances: 33, goals: 7, assists: 3, marketValue: 12000000 },
+    { season: 2021, clubName: '昂热', competitionName: '法甲', appearances: 36, goals: 5, assists: 4, marketValue: 12000000 },
+    { season: 2022, clubName: '美因茨', competitionName: '德甲', appearances: 18, goals: 0, assists: 2, marketValue: 9000000 },
+    { season: 2022, clubName: '朗斯', competitionName: '法甲', appearances: 17, goals: 1, assists: 1, marketValue: 9000000 },
+    { season: 2023, clubName: '朗斯', competitionName: '法甲', appearances: 37, goals: 3, assists: 2, marketValue: 7000000 },
+    { season: 2024, clubName: '朗斯', competitionName: '法甲', appearances: 24, goals: 1, assists: 1, marketValue: 5000000 },
+  ],
+  'angelo gattermayer': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 1, marketValue: 600000 },
+  ],
   'angelo stiller': [
     { season: 2020, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 2500000 },
     { season: 2021, clubName: '霍芬海姆', competitionName: '德甲', appearances: 29, goals: 3, assists: 2, marketValue: 7000000 },
@@ -372,6 +950,42 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '维特斯', competitionName: '荷甲', appearances: 15, goals: 2, assists: 2, marketValue: 2000000 },
     { season: 2024, clubName: '费耶诺德', competitionName: '荷甲', appearances: 43, goals: 11, assists: 5, marketValue: 14000000 },
     { season: 2025, clubName: '费耶诺德', competitionName: '荷甲', appearances: 40, goals: 14, assists: 7, marketValue: 23000000 },
+  ],
+  'anouar ait el hadj': [
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 22, goals: 3, assists: 0, marketValue: 6000000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 25, goals: 2, assists: 1, marketValue: 4000000 },
+    { season: 2022, clubName: 'KRC Genk', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 4, goals: 1, assists: 0, marketValue: 1700000 },
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 12, goals: 2, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 28, goals: 3, assists: 2, marketValue: 3000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 46, goals: 3, assists: 6, marketValue: 5000000 },
+  ],
+  'anrie chase': [
+    { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 20, goals: 1, assists: 0, marketValue: 3000000 },
+  ],
+  'ante palaversa': [
+    { season: 2019, clubName: 'KV Oostende', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 3600000 },
+    { season: 2020, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 9, goals: 2, assists: 0, marketValue: 2500000 },
+    { season: 2020, clubName: '赫塔菲', competitionName: '西甲', appearances: 4, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2021, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 30, goals: 1, assists: 3, marketValue: 1500000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 31, goals: 2, assists: 4, marketValue: 600000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 13, goals: 0, assists: 2, marketValue: 550000 },
+  ],
+  'ante suto': [
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 9, goals: 4, assists: 1, marketValue: 700000 },
+  ],
+  'anthony dennis': [
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 32, goals: 0, assists: 3, marketValue: 4000000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 31, goals: 3, assists: 0, marketValue: 8000000 },
+  ],
+  'anthony descotte': [
+    { season: 2021, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 8, goals: 0, assists: 1, marketValue: 200000 },
+    { season: 2022, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: '乌得勒支', competitionName: '荷甲', appearances: 7, goals: 1, assists: 0, marketValue: 500000 },
+    { season: 2023, clubName: '乌得勒支', competitionName: '荷甲', appearances: 6, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: '乌得勒支', competitionName: '荷甲', appearances: 11, goals: 2, assists: 0, marketValue: 650000 },
+    { season: 2025, clubName: 'FC Volendam', competitionName: '荷甲', appearances: 14, goals: 4, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 600000 },
   ],
   'anthony elanga': [
     { season: 2021, clubName: '曼联', competitionName: '英超', appearances: 26, goals: 3, assists: 2, marketValue: 20000000 },
@@ -390,11 +1004,65 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 37, goals: 7, assists: 6, marketValue: 65000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 46, goals: 17, assists: 5, marketValue: 65000000 },
   ],
+  'anthony moris': [
+    { season: 2021, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 33, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 46, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 37, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 43, goals: 0, assists: 0, marketValue: 1800000 },
+  ],
+  'anthony musaba': [
+    { season: 2020, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 29, goals: 6, assists: 3, marketValue: 2200000 },
+    { season: 2021, clubName: '海伦芬', competitionName: '荷甲', appearances: 32, goals: 1, assists: 1, marketValue: 1200000 },
+    { season: 2022, clubName: '奈梅亨', competitionName: '荷甲', appearances: 18, goals: 2, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 17, goals: 1, assists: 4, marketValue: 7000000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 16, goals: 4, assists: 2, marketValue: 7000000 },
+  ],
+  'anthony racioppi': [
+    { season: 2020, clubName: 'Dijon FCO', competitionName: '法甲', appearances: 21, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'anthony ralston': [
+    { season: 2019, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 24, goals: 0, assists: 3, marketValue: 450000 },
+    { season: 2019, clubName: '凯尔特人', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 37, goals: 5, assists: 7, marketValue: 2000000 },
+    { season: 2022, clubName: '凯尔特人', competitionName: '苏超', appearances: 12, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 15, goals: 0, assists: 1, marketValue: 1800000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 18, goals: 2, assists: 3, marketValue: 1500000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 29, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'anthony valencia': [
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 13, goals: 2, assists: 1, marketValue: 1000000 },
+    { season: 2023, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 26, goals: 2, assists: 2, marketValue: 1200000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 23, goals: 4, assists: 2, marketValue: 1800000 },
+  ],
+  'anto grgic': [
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 4, goals: 1, assists: 0, marketValue: 1200000 },
+  ],
+  'antoine bernier': [
+    { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 29, goals: 1, assists: 4, marketValue: 600000 },
+    { season: 2022, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 22, goals: 3, assists: 5, marketValue: 1000000 },
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 21, goals: 2, assists: 1, marketValue: 700000 },
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 28, goals: 3, assists: 5, marketValue: 1500000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 40, goals: 7, assists: 3, marketValue: 1500000 },
+  ],
+  'antoine colassin': [
+    { season: 2019, clubName: '安德莱赫特', competitionName: '比甲', appearances: 4, goals: 3, assists: 0, marketValue: 2300000 },
+    { season: 2020, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2022, clubName: '海伦芬', competitionName: '荷甲', appearances: 24, goals: 3, assists: 1, marketValue: 650000 },
+    { season: 2024, clubName: 'Beerschot VA', competitionName: '比甲', appearances: 19, goals: 2, assists: 5, marketValue: 750000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 31, goals: 2, assists: 2, marketValue: 600000 },
+  ],
   'antoine griezmann': [
     { season: 2022, clubName: '马德里竞技', competitionName: '西甲', appearances: 48, goals: 16, assists: 17 },
     { season: 2023, clubName: '马德里竞技', competitionName: '西甲', appearances: 48, goals: 24, assists: 8 },
     { season: 2024, clubName: '马德里竞技', competitionName: '西甲', appearances: 48, goals: 14, assists: 9 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 49, goals: 9, assists: 7 },
+  ],
+  'antoine makoumbou': [
+    { season: 2023, clubName: '卡利亚里', competitionName: '意甲', appearances: 35, goals: 1, assists: 0, marketValue: 4500000 },
+    { season: 2024, clubName: '卡利亚里', competitionName: '意甲', appearances: 34, goals: 0, assists: 3, marketValue: 3500000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 34, goals: 1, assists: 1, marketValue: 4000000 },
   ],
   'antoine semenyo': [
     { season: 2022, clubName: '伯恩茅斯', competitionName: '英超', appearances: 11, goals: 1, assists: 0, marketValue: 9000000 },
@@ -409,6 +1077,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'Viborg FF', competitionName: '丹麦超', appearances: 4, goals: 0, assists: 1, marketValue: 3000000 },
     { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 40, goals: 3, assists: 5, marketValue: 7000000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 35, goals: 3, assists: 5, marketValue: 5000000 },
+  ],
+  'anton tanghe': [
+    { season: 2020, clubName: 'KV Oostende', competitionName: '比甲', appearances: 29, goals: 1, assists: 0, marketValue: 1600000 },
+    { season: 2021, clubName: 'KV Oostende', competitionName: '比甲', appearances: 21, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: 'KV Oostende', competitionName: '比甲', appearances: 30, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 21, goals: 3, assists: 0, marketValue: 700000 },
   ],
   'antonee robinson': [
     { season: 2020, clubName: '富勒姆', competitionName: '英超', appearances: 29, goals: 0, assists: 0, marketValue: 7000000 },
@@ -436,6 +1110,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'antonio vergara': [
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 19, goals: 3, assists: 4, marketValue: 15000000 },
   ],
+  'antonios papadopoulos': [
+    { season: 2022, clubName: '多特蒙德', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2024, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 4, goals: 1, assists: 0, marketValue: 3500000 },
+  ],
   'antony': [
     { season: 2020, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 46, goals: 10, assists: 10, marketValue: 25000000 },
     { season: 2021, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 33, goals: 12, assists: 10, marketValue: 35000000 },
@@ -457,8 +1136,24 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 39, goals: 1, assists: 3, marketValue: 32000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 37, goals: 1, assists: 1, marketValue: 25000000 },
   ],
+  'anıl yiğit çınar': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 16, goals: 2, assists: 0, marketValue: 500000 },
+  ],
   'ao tanaka': [
     { season: 2025, clubName: '利兹联', competitionName: '英超', appearances: 33, goals: 4, assists: 0, marketValue: 13000000 },
+  ],
+  'arbnor muja': [
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 21, goals: 3, assists: 4, marketValue: 2500000 },
+    { season: 2023, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 31, goals: 6, assists: 3, marketValue: 4500000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 13, goals: 1, assists: 0, marketValue: 4500000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 33, goals: 3, assists: 1, marketValue: 3400000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 26, goals: 6, assists: 2, marketValue: 2500000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'archie brown': [
+    { season: 2023, clubName: 'KAA Gent', competitionName: '比甲', appearances: 23, goals: 0, assists: 3, marketValue: 5000000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 33, goals: 1, assists: 5, marketValue: 7000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 36, goals: 4, assists: 6, marketValue: 12000000 },
   ],
   'archie gray': [
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 41, goals: 0, assists: 0, marketValue: 38000000 },
@@ -470,6 +1165,69 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 12, goals: 6, assists: 0, marketValue: 30000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 45, goals: 6, assists: 9, marketValue: 45000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 54, goals: 6, assists: 16, marketValue: 90000000 },
+  ],
+  'arda kızıldağ': [
+    { season: 2020, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 32, goals: 1, assists: 1, marketValue: 1300000 },
+    { season: 2022, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 8, goals: 1, assists: 0, marketValue: 700000 },
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 7, goals: 0, assists: 1, marketValue: 700000 },
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 29, goals: 4, assists: 0, marketValue: 750000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 25, goals: 2, assists: 0, marketValue: 900000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 25, goals: 1, assists: 0, marketValue: 800000 },
+  ],
+  'arda okan kurtulan': [
+    { season: 2024, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 27, goals: 1, assists: 4, marketValue: 350000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 31, goals: 4, assists: 3, marketValue: 7000000 },
+  ],
+  'arda yavuz': [
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 2, goals: 0, assists: 0, marketValue: 50000 },
+  ],
+  'arda ünyay': [
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'arielson': [
+    { season: 2023, clubName: 'FK Polissya Zhytomyr', competitionName: '乌超', appearances: 16, goals: 1, assists: 2, marketValue: 350000 },
+  ],
+  'arif boşluk': [
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 475000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 3, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 16, goals: 0, assists: 1, marketValue: 450000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 13, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'arif kocaman': [
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 14, goals: 1, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 25, goals: 0, assists: 1, marketValue: 1800000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 8, goals: 1, assists: 0 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 5, goals: 0, assists: 0 },
+  ],
+  'arjan malic': [
+    { season: 2024, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 3, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 7, goals: 0, assists: 0, marketValue: 1800000 },
+  ],
+  'armin gigovic': [
+    { season: 2020, clubName: 'FK Rostov', competitionName: '俄超', appearances: 17, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2022, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 10, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2022, clubName: 'FC Midtjylland', competitionName: '丹麦超', appearances: 7, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2023, clubName: 'FC Midtjylland', competitionName: '丹麦超', appearances: 28, goals: 1, assists: 3, marketValue: 2000000 },
+    { season: 2024, clubName: '基尔', competitionName: '德甲', appearances: 32, goals: 5, assists: 2, marketValue: 3000000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 8, goals: 3, assists: 0, marketValue: 2500000 },
+  ],
+  'armstrong oko-flex': [
+    { season: 2020, clubName: '凯尔特人', competitionName: '苏超', appearances: 2, goals: 0, assists: 0 },
+  ],
+  'arne engels': [
+    { season: 2022, clubName: '奥格斯堡', competitionName: '德甲', appearances: 18, goals: 0, assists: 4, marketValue: 7500000 },
+    { season: 2023, clubName: '奥格斯堡', competitionName: '德甲', appearances: 33, goals: 3, assists: 5, marketValue: 9000000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 45, goals: 10, assists: 8, marketValue: 12000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 36, goals: 5, assists: 5, marketValue: 20000000 },
+  ],
+  'arseniy batagov': [
+    { season: 2019, clubName: 'SC Dnipro-1', competitionName: '乌超', appearances: 12, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2020, clubName: 'SC Dnipro-1', competitionName: '乌超', appearances: 16, goals: 1, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: 'Zorya Lugansk', competitionName: '乌超', appearances: 32, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'Zorya Lugansk', competitionName: '乌超', appearances: 27, goals: 2, assists: 2, marketValue: 2000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 18, goals: 1, assists: 1, marketValue: 4500000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 24, goals: 0, assists: 2, marketValue: 11000000 },
   ],
   'artem dovbyk': [
     { season: 2019, clubName: 'Sönderjyske Fodbold', competitionName: '丹麦超', appearances: 18, goals: 4, assists: 1, marketValue: 325000 },
@@ -484,6 +1242,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'artem stepanov': [
     { season: 2025, clubName: '乌得勒支', competitionName: '荷甲', appearances: 13, goals: 4, assists: 1, marketValue: 5000000 },
   ],
+  'arthur piedfort': [
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 17, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 20, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 36, goals: 3, assists: 3, marketValue: 4000000 },
+  ],
   'arthur theate': [
     { season: 2020, clubName: 'KV Oostende', competitionName: '比甲', appearances: 29, goals: 3, assists: 0, marketValue: 5000000 },
     { season: 2021, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 31, goals: 2, assists: 1, marketValue: 15000000 },
@@ -493,9 +1256,52 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '法兰克福', competitionName: '德甲', appearances: 42, goals: 0, assists: 0, marketValue: 24000000 },
     { season: 2025, clubName: '法兰克福', competitionName: '德甲', appearances: 33, goals: 1, assists: 1, marketValue: 17000000 },
   ],
+  'ashley maynard-brewer': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 12, goals: 0, assists: 0, marketValue: 300000 },
+  ],
   'assan ouédraogo': [
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 5, goals: 0, assists: 0, marketValue: 7000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 20, goals: 4, assists: 4, marketValue: 28000000 },
+  ],
+  'aston oxborough': [
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 22, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'ataberk dadakdeniz': [
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'atakan çankaya': [
+    { season: 2020, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 24, goals: 1, assists: 0, marketValue: 1400000 },
+    { season: 2021, clubName: 'Göztepe', competitionName: '土超', appearances: 24, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 20, goals: 0, assists: 1, marketValue: 1300000 },
+    { season: 2023, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 24, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 17, goals: 1, assists: 2 },
+  ],
+  'atsuki ito': [
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 26, goals: 2, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 29, goals: 4, assists: 3, marketValue: 2500000 },
+  ],
+  'attila mocsi': [
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 29, goals: 2, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 33, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 25, goals: 2, assists: 0, marketValue: 2000000 },
+  ],
+  'attila szalai': [
+    { season: 2020, clubName: '费内巴切', competitionName: '土超', appearances: 21, goals: 3, assists: 0, marketValue: 7000000 },
+    { season: 2021, clubName: '费内巴切', competitionName: '土超', appearances: 39, goals: 1, assists: 2, marketValue: 12000000 },
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 46, goals: 3, assists: 2, marketValue: 14000000 },
+    { season: 2023, clubName: '霍芬海姆', competitionName: '德甲', appearances: 5, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '弗赖堡', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 15, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'august de wannemacker': [
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'aurélien scheidler': [
+    { season: 2020, clubName: 'Dijon FCO', competitionName: '法甲', appearances: 10, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 21, goals: 6, assists: 2, marketValue: 1800000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 36, goals: 9, assists: 4, marketValue: 2000000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
   ],
   'aurélien tchouaméni': [
     { season: 2019, clubName: 'FC Girondins Bordeaux', competitionName: '法甲', appearances: 15, goals: 0, assists: 1, marketValue: 15500000 },
@@ -507,6 +1313,14 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 54, goals: 2, assists: 1, marketValue: 75000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 52, goals: 2, assists: 2, marketValue: 70000000 },
   ],
+  'auston trusty': [
+    { season: 2023, clubName: '谢菲尔德联', competitionName: '英超', appearances: 34, goals: 0, assists: 0, marketValue: 7000000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 32, goals: 1, assists: 1, marketValue: 6000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 32, goals: 2, assists: 0, marketValue: 6000000 },
+  ],
+  'axel kayombo': [
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
   'ayase ueda': [
     { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 34, goals: 18, assists: 1, marketValue: 6000000 },
     { season: 2023, clubName: '费耶诺德', competitionName: '荷甲', appearances: 37, goals: 5, assists: 2, marketValue: 8000000 },
@@ -517,16 +1331,106 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 6, goals: 0, assists: 0, marketValue: 5000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 18, goals: 0, assists: 1, marketValue: 30000000 },
   ],
+  'ayumu ohata': [
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 2, goals: 0, assists: 0, marketValue: 500000 },
+  ],
   'ayyoub bouaddi': [
     { season: 2023, clubName: '里尔', competitionName: '法甲', appearances: 9, goals: 0, assists: 0, marketValue: 6000000 },
     { season: 2024, clubName: '里尔', competitionName: '法甲', appearances: 33, goals: 0, assists: 2, marketValue: 28000000 },
     { season: 2025, clubName: '里尔', competitionName: '法甲', appearances: 40, goals: 0, assists: 1, marketValue: 50000000 },
+  ],
+  'babacar fati': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 8, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'bahadır güngördü': [
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2023, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 32, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 22, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'bahadır öztürk': [
+    { season: 2019, clubName: 'Antalyaspor', competitionName: '土超', appearances: 11, goals: 0, assists: 1, marketValue: 525000 },
+    { season: 2020, clubName: 'Antalyaspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 225000 },
+    { season: 2021, clubName: 'Antalyaspor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 25, goals: 1, assists: 1, marketValue: 500000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'bailey rice': [
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'baran gezek': [
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 17, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'baran moğultay': [
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'barney stewart': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 18, goals: 10, assists: 2, marketValue: 1000000 },
+  ],
+  'bart schenkeveld': [
+    { season: 2019, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 22, goals: 2, assists: 3, marketValue: 650000 },
+    { season: 2020, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 24, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2021, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 17, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 23, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2023, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 28, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 16, goals: 0, assists: 0, marketValue: 800000 },
   ],
   'bart verbruggen': [
     { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 17, goals: 0, assists: 0, marketValue: 10000000 },
     { season: 2023, clubName: '布莱顿', competitionName: '英超', appearances: 27, goals: 0, assists: 0, marketValue: 18000000 },
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 40, goals: 0, assists: 1, marketValue: 30000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 38, goals: 0, assists: 0, marketValue: 40000000 },
+  ],
+  'bartuğ elmaz': [
+    { season: 2023, clubName: 'Sivasspor', competitionName: '土超', appearances: 12, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 16, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'barış alper yılmaz': [
+    { season: 2021, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 22, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 25, goals: 4, assists: 2, marketValue: 4000000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 51, goals: 6, assists: 11, marketValue: 17000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 43, goals: 13, assists: 5, marketValue: 21000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 42, goals: 9, assists: 14, marketValue: 30000000 },
+  ],
+  'barış kalaycı': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 29, goals: 1, assists: 3, marketValue: 1800000 },
+  ],
+  'bas langenbick': [
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 1, goals: 0, assists: 0, marketValue: 50000 },
+  ],
+  'bastien toma': [
+    { season: 2020, clubName: 'KRC Genk', competitionName: '比甲', appearances: 16, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2022, clubName: 'FC Paços de Ferreira', competitionName: '葡超', appearances: 15, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'FC St. Gallen 1879', competitionName: '瑞士超', appearances: 5, goals: 2, assists: 1 },
+  ],
+  'batuhan şen': [
+    { season: 2022, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 425000 },
+  ],
+  'becir omeragic': [
+    { season: 2023, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 28, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2024, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 22, goals: 0, assists: 0, marketValue: 4500000 },
+  ],
+  'bedirhan özyurt': [
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 12, goals: 0, assists: 1, marketValue: 200000 },
+  ],
+  'belmin beganovic': [
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 6, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'ben brannan': [
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 17, goals: 1, assists: 0, marketValue: 400000 },
+  ],
+  'ben broggio': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 12, goals: 4, assists: 1, marketValue: 400000 },
+  ],
+  'ben parkinson': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 6, goals: 1, assists: 0, marketValue: 150000 },
   ],
   'ben white': [
     { season: 2020, clubName: '布莱顿', competitionName: '英超', appearances: 38, goals: 0, assists: 0, marketValue: 28000000 },
@@ -535,6 +1439,44 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿森纳', competitionName: '英超', appearances: 51, goals: 4, assists: 5, marketValue: 55000000 },
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 26, goals: 0, assists: 2, marketValue: 45000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 30, goals: 1, assists: 2, marketValue: 30000000 },
+  ],
+  'bendegúz bolla': [
+    { season: 2024, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 4, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 0, assists: 2, marketValue: 3000000 },
+  ],
+  'beni baningime': [
+    { season: 2021, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 26, goals: 2, assists: 2, marketValue: 1000000 },
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 30, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 27, goals: 0, assists: 3, marketValue: 1500000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 22, goals: 0, assists: 1, marketValue: 1500000 },
+  ],
+  'benito raman': [
+    { season: 2019, clubName: '沙尔克04', competitionName: '德甲', appearances: 28, goals: 7, assists: 4, marketValue: 8000000 },
+    { season: 2020, clubName: '沙尔克04', competitionName: '德甲', appearances: 27, goals: 5, assists: 0, marketValue: 3000000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 36, goals: 11, assists: 6, marketValue: 3000000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 26, goals: 5, assists: 2, marketValue: 2000000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 11, goals: 0, assists: 1, marketValue: 1300000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 24, goals: 13, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 29, goals: 3, assists: 3, marketValue: 800000 },
+  ],
+  'benjamin bouchouari': [
+    { season: 2024, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 25, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 17, goals: 0, assists: 0, marketValue: 4500000 },
+  ],
+  'benjamin fredrick': [
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 14, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'benjamin nygren': [
+    { season: 2019, clubName: 'KRC Genk', competitionName: '比甲', appearances: 3, goals: 1, assists: 0, marketValue: 2700000 },
+    { season: 2020, clubName: '海伦芬', competitionName: '荷甲', appearances: 32, goals: 7, assists: 5, marketValue: 2000000 },
+    { season: 2020, clubName: 'KRC Genk', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2021, clubName: '海伦芬', competitionName: '荷甲', appearances: 19, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2021, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 4, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 21, goals: 5, assists: 3, marketValue: 700000 },
+    { season: 2023, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 22, goals: 4, assists: 1, marketValue: 2000000 },
+    { season: 2024, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 22, goals: 10, assists: 3, marketValue: 6000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 49, goals: 20, assists: 6, marketValue: 14000000 },
   ],
   'benjamin pavard': [
     { season: 2019, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 45, goals: 4, assists: 7, marketValue: 28000000 },
@@ -550,6 +1492,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 45, goals: 21, assists: 6, marketValue: 70000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 32, goals: 12, assists: 1, marketValue: 75000000 },
   ],
+  'benoit de jaegere': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 17, goals: 0, assists: 0, marketValue: 500000 },
+  ],
   'benoît badiashile': [
     { season: 2019, clubName: '摩纳哥', competitionName: '法甲', appearances: 16, goals: 0, assists: 0, marketValue: 18000000 },
     { season: 2020, clubName: '摩纳哥', competitionName: '法甲', appearances: 35, goals: 2, assists: 1, marketValue: 28000000 },
@@ -560,6 +1505,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 9, goals: 0, assists: 0, marketValue: 22000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 16, goals: 0, assists: 0, marketValue: 15000000 },
   ],
+  'benoît nyssen': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 28, goals: 2, assists: 3, marketValue: 600000 },
+  ],
   'berat djimsiti': [
     { season: 2019, clubName: '亚特兰大', competitionName: '意甲', appearances: 31, goals: 2, assists: 1, marketValue: 12000000 },
     { season: 2020, clubName: '亚特兰大', competitionName: '意甲', appearances: 56, goals: 1, assists: 3, marketValue: 22000000 },
@@ -568,6 +1516,42 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '亚特兰大', competitionName: '意甲', appearances: 54, goals: 1, assists: 1, marketValue: 10000000 },
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 47, goals: 2, assists: 2, marketValue: 6000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 47, goals: 1, assists: 0, marketValue: 4000000 },
+  ],
+  'berat özdemir': [
+    { season: 2019, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 26, goals: 2, assists: 0, marketValue: 1800000 },
+    { season: 2020, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 18, goals: 3, assists: 0, marketValue: 3500000 },
+    { season: 2020, clubName: 'Trabzonspor', competitionName: '土超', appearances: 15, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2021, clubName: 'Trabzonspor', competitionName: '土超', appearances: 39, goals: 0, assists: 1, marketValue: 4700000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 32, goals: 1, assists: 1, marketValue: 6000000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 35, goals: 0, assists: 2, marketValue: 4200000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'beres owusu': [
+    { season: 2024, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 1, goals: 0, assists: 0, marketValue: 350000 },
+  ],
+  'berkan kutlu': [
+    { season: 2020, clubName: 'Alanyaspor', competitionName: '土超', appearances: 38, goals: 3, assists: 2, marketValue: 3300000 },
+    { season: 2021, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 47, goals: 0, assists: 3, marketValue: 4800000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 24, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 28, goals: 2, assists: 1, marketValue: 3800000 },
+    { season: 2023, clubName: '热那亚', competitionName: '意甲', appearances: 8, goals: 0, assists: 0, marketValue: 3800000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 37, goals: 0, assists: 1, marketValue: 3200000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 13, goals: 2, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 9, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'berkay özcan': [
+    { season: 2019, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 19, goals: 0, assists: 0, marketValue: 2300000 },
+    { season: 2020, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 45, goals: 0, assists: 1, marketValue: 3500000 },
+    { season: 2021, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 35, goals: 3, assists: 1, marketValue: 4000000 },
+    { season: 2022, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 39, goals: 4, assists: 4, marketValue: 4400000 },
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 34, goals: 2, assists: 3, marketValue: 4200000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 17, goals: 1, assists: 1, marketValue: 2300000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 14, goals: 1, assists: 1, marketValue: 2300000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 33, goals: 0, assists: 2, marketValue: 1200000 },
+  ],
+  'bernard nguene': [
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 14, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: '尼斯', competitionName: '法甲', appearances: 10, goals: 0, assists: 0, marketValue: 1000000 },
   ],
   'bernardo silva': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 38, goals: 6, assists: 8, marketValue: 80000000 },
@@ -587,6 +1571,40 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '富勒姆', competitionName: '英超', appearances: 40, goals: 0, assists: 1, marketValue: 10000000 },
     { season: 2025, clubName: '富勒姆', competitionName: '英超', appearances: 38, goals: 0, assists: 0, marketValue: 6000000 },
   ],
+  'bert esselink': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 23, goals: 1, assists: 0, marketValue: 350000 },
+  ],
+  'besfort zeneli': [
+    { season: 2024, clubName: 'Idrottsföreningen Elfsborg', competitionName: '瑞超', appearances: 15, goals: 1, assists: 3, marketValue: 4000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 15, goals: 3, assists: 7, marketValue: 6000000 },
+  ],
+  'beyatt lekoueiry': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 6, goals: 1, assists: 3, marketValue: 1500000 },
+  ],
+  'biel': [
+    { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 5, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
+  'bilal bafdili': [
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 11, goals: 2, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 25, goals: 2, assists: 0, marketValue: 900000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 19, goals: 1, assists: 3, marketValue: 1000000 },
+  ],
+  'bilal bayazıt': [
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 30, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 35, goals: 0, assists: 0, marketValue: 2800000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 25, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 28, goals: 0, assists: 0, marketValue: 1800000 },
+  ],
+  'bilal boutobba': [
+    { season: 2023, clubName: 'Clermont Foot 63', competitionName: '法甲', appearances: 27, goals: 1, assists: 1, marketValue: 1800000 },
+    { season: 2024, clubName: 'Hatayspor', competitionName: '土超', appearances: 28, goals: 11, assists: 3, marketValue: 1700000 },
+  ],
+  'bill antonio': [
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 12, goals: 3, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 8, goals: 0, assists: 2, marketValue: 1200000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 33, goals: 1, assists: 1, marketValue: 1200000 },
+  ],
   'billy gilmour': [
     { season: 2019, clubName: '切尔西', competitionName: '英超', appearances: 7, goals: 0, assists: 0, marketValue: 5400000 },
     { season: 2020, clubName: '切尔西', competitionName: '英超', appearances: 13, goals: 0, assists: 0, marketValue: 10000000 },
@@ -596,11 +1614,63 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 28, goals: 0, assists: 1, marketValue: 20000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 20, goals: 1, assists: 0, marketValue: 20000000 },
   ],
+  'billy koumetio': [
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 18, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 17, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'birger verstraete': [
+    { season: 2019, clubName: '科隆', competitionName: '德甲', appearances: 10, goals: 0, assists: 1, marketValue: 3200000 },
+    { season: 2020, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 24, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2021, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 38, goals: 2, assists: 2, marketValue: 2800000 },
+    { season: 2022, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 20, goals: 2, assists: 0, marketValue: 1800000 },
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 10, goals: 1, assists: 0, marketValue: 1800000 },
+    { season: 2023, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 21, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 26, goals: 0, assists: 3, marketValue: 1800000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 26, goals: 0, assists: 0, marketValue: 900000 },
+  ],
+  'bjorn meijer': [
+    { season: 2021, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 26, goals: 2, assists: 3, marketValue: 3000000 },
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 39, goals: 4, assists: 6, marketValue: 10000000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 21, goals: 1, assists: 0, marketValue: 6000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 7, goals: 0, assists: 2, marketValue: 4000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 38, goals: 1, assists: 3, marketValue: 3000000 },
+  ],
+  'blair spittal': [
+    { season: 2019, clubName: 'Ross County FC', competitionName: '苏超', appearances: 21, goals: 2, assists: 0, marketValue: 325000 },
+    { season: 2020, clubName: 'Ross County FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2021, clubName: 'Ross County FC', competitionName: '苏超', appearances: 30, goals: 4, assists: 3, marketValue: 450000 },
+    { season: 2022, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 35, goals: 4, assists: 6, marketValue: 550000 },
+    { season: 2023, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 34, goals: 9, assists: 9, marketValue: 850000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 39, goals: 4, assists: 6, marketValue: 800000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 20, goals: 0, assists: 2, marketValue: 600000 },
+  ],
+  'blaz kramer': [
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 30, goals: 9, assists: 3, marketValue: 1100000 },
+    { season: 2024, clubName: 'Legia Warszawa', competitionName: '波兰超', appearances: 5, goals: 2, assists: 3, marketValue: 1100000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 11, goals: 5, assists: 0, marketValue: 900000 },
+  ],
+  'bledian krasniqi': [
+    { season: 2024, clubName: 'FC Zürich', competitionName: '瑞士超', appearances: 3, goals: 0, assists: 0, marketValue: 1700000 },
+  ],
+  'blendi idrizi': [
+    { season: 2020, clubName: '沙尔克04', competitionName: '德甲', appearances: 3, goals: 1, assists: 0, marketValue: 400000 },
+  ],
+  'bo de kerf': [
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'boris matic': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
   'borja sainz': [
     { season: 2019, clubName: '阿拉维斯', competitionName: '西甲', appearances: 17, goals: 1, assists: 0, marketValue: 300000 },
     { season: 2020, clubName: '阿拉维斯', competitionName: '西甲', appearances: 27, goals: 1, assists: 2, marketValue: 2000000 },
     { season: 2022, clubName: 'Giresunspor', competitionName: '土超', appearances: 32, goals: 9, assists: 4, marketValue: 2200000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 43, goals: 6, assists: 6, marketValue: 20000000 },
+  ],
+  'botond balogh': [
+    { season: 2020, clubName: '帕尔马', competitionName: '意甲', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: '帕尔马', competitionName: '意甲', appearances: 30, goals: 0, assists: 1, marketValue: 2400000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 21, goals: 0, assists: 0, marketValue: 2500000 },
   ],
   'boubacar kamara': [
     { season: 2019, clubName: '马赛', competitionName: '法甲', appearances: 24, goals: 1, assists: 2, marketValue: 27000000 },
@@ -611,6 +1681,21 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 40, goals: 1, assists: 0, marketValue: 40000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 26, goals: 1, assists: 4, marketValue: 40000000 },
   ],
+  'bouke boersma': [
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 17, goals: 3, assists: 3, marketValue: 2500000 },
+  ],
+  'brad halliday': [
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 8, goals: 0, assists: 0, marketValue: 250000 },
+  ],
+  'brad lyons': [
+    { season: 2022, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2023, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 21, goals: 2, assists: 1, marketValue: 350000 },
+    { season: 2024, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 37, goals: 1, assists: 2, marketValue: 350000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 30, goals: 1, assists: 1, marketValue: 350000 },
+  ],
+  'brad spencer': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 37, goals: 1, assists: 2, marketValue: 225000 },
+  ],
   'bradley barcola': [
     { season: 2021, clubName: '里昂', competitionName: '法甲', appearances: 13, goals: 0, assists: 2, marketValue: 1000000 },
     { season: 2022, clubName: '里昂', competitionName: '法甲', appearances: 26, goals: 5, assists: 9, marketValue: 18000000 },
@@ -618,6 +1703,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '里昂', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 50000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 55, goals: 17, assists: 16, marketValue: 70000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 49, goals: 13, assists: 8, marketValue: 70000000 },
+  ],
+  'bradley mazikou': [
+    { season: 2022, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 26, goals: 0, assists: 2, marketValue: 1200000 },
+    { season: 2024, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 800000 },
   ],
   'brahim díaz': [
     { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 8, goals: 1, assists: 1, marketValue: 13500000 },
@@ -634,6 +1724,22 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 20, goals: 3, assists: 3, marketValue: 28000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 14, goals: 3, assists: 3, marketValue: 28000000 },
   ],
+  'brandon mechele': [
+    { season: 2019, clubName: '布鲁日', competitionName: '比甲', appearances: 32, goals: 0, assists: 3, marketValue: 4800000 },
+    { season: 2020, clubName: '布鲁日', competitionName: '比甲', appearances: 33, goals: 3, assists: 0, marketValue: 7000000 },
+    { season: 2021, clubName: '布鲁日', competitionName: '比甲', appearances: 36, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 39, goals: 2, assists: 0, marketValue: 4500000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 35, goals: 4, assists: 0, marketValue: 3000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 43, goals: 3, assists: 2, marketValue: 3500000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 54, goals: 7, assists: 3, marketValue: 2800000 },
+  ],
+  'brandon soppy': [
+    { season: 2020, clubName: '雷恩', competitionName: '法甲', appearances: 11, goals: 0, assists: 0, marketValue: 7000000 },
+    { season: 2021, clubName: '乌迪内斯', competitionName: '意甲', appearances: 30, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: '亚特兰大', competitionName: '意甲', appearances: 16, goals: 0, assists: 4, marketValue: 9000000 },
+    { season: 2023, clubName: '都灵', competitionName: '意甲', appearances: 5, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 5, goals: 0, assists: 0, marketValue: 1800000 },
+  ],
   'bremer': [
     { season: 2019, clubName: '都灵', competitionName: '意甲', appearances: 26, goals: 4, assists: 3, marketValue: 3500000 },
     { season: 2020, clubName: '都灵', competitionName: '意甲', appearances: 44, goals: 6, assists: 1, marketValue: 10000000 },
@@ -648,6 +1754,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 37, goals: 5, assists: 10 },
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 50, goals: 18, assists: 4 },
     { season: 2025, clubName: '水晶宫', competitionName: '英超', appearances: 48, goals: 2, assists: 3 },
+  ],
+  'brent gabriël': [
+    { season: 2019, clubName: 'SK Beveren', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 36, goals: 0, assists: 1, marketValue: 1000000 },
+  ],
+  'bruce anderson': [
+    { season: 2019, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 14, goals: 1, assists: 1, marketValue: 250000 },
+    { season: 2020, clubName: 'Hamilton Academical FC', competitionName: '苏超', appearances: 9, goals: 2, assists: 3, marketValue: 350000 },
+    { season: 2020, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2021, clubName: 'Livingston FC', competitionName: '苏超', appearances: 30, goals: 11, assists: 5, marketValue: 600000 },
+    { season: 2022, clubName: 'Livingston FC', competitionName: '苏超', appearances: 27, goals: 5, assists: 3, marketValue: 600000 },
+    { season: 2023, clubName: 'Livingston FC', competitionName: '苏超', appearances: 33, goals: 5, assists: 0, marketValue: 550000 },
+    { season: 2024, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 29, goals: 9, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 32, goals: 4, assists: 2, marketValue: 300000 },
   ],
   'bruno fernandes': [
     { season: 2019, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 27, goals: 15, assists: 14, marketValue: 48000000 },
@@ -669,12 +1789,61 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 42, goals: 5, assists: 7, marketValue: 80000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 41, goals: 9, assists: 8, marketValue: 70000000 },
   ],
+  'bruno petkovic': [
+    { season: 2024, clubName: '萨格勒布迪纳摩', competitionName: '欧冠', appearances: 5, goals: 2, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 18, goals: 7, assists: 0, marketValue: 1500000 },
+  ],
+  'bruno varela': [
+    { season: 2019, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 3, goals: 0, assists: 0, marketValue: 2400000 },
+    { season: 2020, clubName: '吉马良斯', competitionName: '葡超', appearances: 31, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2021, clubName: '吉马良斯', competitionName: '葡超', appearances: 27, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2022, clubName: '吉马良斯', competitionName: '葡超', appearances: 32, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2023, clubName: '吉马良斯', competitionName: '葡超', appearances: 30, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2024, clubName: '吉马良斯', competitionName: '葡超', appearances: 40, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'bruno viana': [
+    { season: 2019, clubName: '布拉加', competitionName: '葡超', appearances: 43, goals: 1, assists: 1, marketValue: 4800000 },
+    { season: 2020, clubName: '布拉加', competitionName: '葡超', appearances: 23, goals: 2, assists: 0, marketValue: 7000000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 28, goals: 0, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'bruny nsimba': [
+    { season: 2020, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 5, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 10, goals: 1, assists: 0, marketValue: 400000 },
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 29, goals: 6, assists: 2, marketValue: 2000000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 28, goals: 9, assists: 4, marketValue: 2500000 },
+  ],
+  'bryan goncalves': [
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 19, goals: 0, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 26, goals: 1, assists: 2, marketValue: 500000 },
+  ],
+  'bryan heynen': [
+    { season: 2019, clubName: 'KRC Genk', competitionName: '比甲', appearances: 19, goals: 1, assists: 5, marketValue: 5500000 },
+    { season: 2020, clubName: 'KRC Genk', competitionName: '比甲', appearances: 24, goals: 2, assists: 4, marketValue: 9000000 },
+    { season: 2021, clubName: 'KRC Genk', competitionName: '比甲', appearances: 40, goals: 5, assists: 1, marketValue: 6500000 },
+    { season: 2022, clubName: 'KRC Genk', competitionName: '比甲', appearances: 33, goals: 10, assists: 5, marketValue: 11000000 },
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 28, goals: 6, assists: 3, marketValue: 10000000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 28, goals: 0, assists: 2, marketValue: 11000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 53, goals: 6, assists: 3, marketValue: 8000000 },
+  ],
   'bryan mbeumo': [
     { season: 2021, clubName: '布伦特福德', competitionName: '英超', appearances: 36, goals: 7, assists: 7, marketValue: 22000000 },
     { season: 2022, clubName: '布伦特福德', competitionName: '英超', appearances: 38, goals: 9, assists: 8, marketValue: 35000000 },
     { season: 2023, clubName: '布伦特福德', competitionName: '英超', appearances: 27, goals: 9, assists: 6, marketValue: 40000000 },
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 39, goals: 20, assists: 8, marketValue: 55000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 34, goals: 12, assists: 3, marketValue: 75000000 },
+  ],
+  'bryan reynolds': [
+    { season: 2020, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 5, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2021, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 9, goals: 1, assists: 0, marketValue: 3500000 },
+    { season: 2022, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 27, goals: 1, assists: 5, marketValue: 4000000 },
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 27, goals: 0, assists: 4, marketValue: 3000000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 27, goals: 1, assists: 4, marketValue: 3500000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 39, goals: 2, assists: 4, marketValue: 3500000 },
+  ],
+  'bryan soumaré': [
+    { season: 2019, clubName: 'Dijon FCO', competitionName: '法甲', appearances: 12, goals: 0, assists: 0, marketValue: 725000 },
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 200000 },
   ],
   'bukayo saka': [
     { season: 2019, clubName: '阿森纳', competitionName: '英超', appearances: 31, goals: 3, assists: 9, marketValue: 20000000 },
@@ -684,6 +1853,105 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿森纳', competitionName: '英超', appearances: 47, goals: 20, assists: 14, marketValue: 140000000 },
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 34, goals: 12, assists: 13, marketValue: 150000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 48, goals: 11, assists: 9, marketValue: 110000000 },
+  ],
+  'burak bozan': [
+    { season: 2021, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 50000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 18, goals: 0, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 14, goals: 0, assists: 2, marketValue: 600000 },
+  ],
+  'burak i̇nce': [
+    { season: 2021, clubName: 'Arminia Bielefeld', competitionName: '德甲', appearances: 5, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'Slask Wroclaw', competitionName: '波兰超', appearances: 3, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'bénie traoré': [
+    { season: 2023, clubName: '南特', competitionName: '法甲', appearances: 14, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2023, clubName: '谢菲尔德联', competitionName: '英超', appearances: 9, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 1, marketValue: 8000000 },
+  ],
+  'bünyamin balcı': [
+    { season: 2019, clubName: 'Antalyaspor', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 75000 },
+    { season: 2020, clubName: 'Antalyaspor', competitionName: '土超', appearances: 40, goals: 2, assists: 3, marketValue: 3400000 },
+    { season: 2021, clubName: 'Antalyaspor', competitionName: '土超', appearances: 34, goals: 2, assists: 4, marketValue: 4000000 },
+    { season: 2022, clubName: 'Antalyaspor', competitionName: '土超', appearances: 34, goals: 0, assists: 4, marketValue: 4000000 },
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 23, goals: 1, assists: 3, marketValue: 3000000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 20, goals: 0, assists: 1, marketValue: 2200000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 33, goals: 0, assists: 4, marketValue: 2000000 },
+  ],
+  'cafú': [
+    { season: 2019, clubName: 'Legia Warszawa', competitionName: '波兰超', appearances: 3, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2019, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 3, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2020, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 5, goals: 1, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 34, goals: 1, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 25, goals: 0, assists: 1, marketValue: 250000 },
+  ],
+  'calegari': [
+    { season: 2024, clubName: '法马利康', competitionName: '葡超', appearances: 18, goals: 0, assists: 1, marketValue: 3500000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 22, goals: 1, assists: 3, marketValue: 2500000 },
+  ],
+  'calem nieuwenhof': [
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 26, goals: 2, assists: 2, marketValue: 1000000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 10, goals: 2, assists: 0, marketValue: 1000000 },
+  ],
+  'callum hendry': [
+    { season: 2019, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 23, goals: 8, assists: 1, marketValue: 150000 },
+    { season: 2020, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2020, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 11, goals: 2, assists: 0, marketValue: 350000 },
+    { season: 2021, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 18, goals: 6, assists: 0, marketValue: 425000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 150000 },
+  ],
+  'callum jones': [
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 27, goals: 1, assists: 0, marketValue: 300000 },
+  ],
+  'callum mcgregor': [
+    { season: 2019, clubName: '凯尔特人', competitionName: '苏超', appearances: 46, goals: 12, assists: 10, marketValue: 4000000 },
+    { season: 2020, clubName: '凯尔特人', competitionName: '苏超', appearances: 46, goals: 4, assists: 7, marketValue: 7000000 },
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 42, goals: 4, assists: 4, marketValue: 8000000 },
+    { season: 2022, clubName: '凯尔特人', competitionName: '苏超', appearances: 34, goals: 3, assists: 3, marketValue: 8500000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 39, goals: 2, assists: 5, marketValue: 8500000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 45, goals: 10, assists: 2, marketValue: 5000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 47, goals: 2, assists: 2, marketValue: 2000000 },
+  ],
+  'callum slattery': [
+    { season: 2021, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 27, goals: 2, assists: 0, marketValue: 375000 },
+    { season: 2022, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 30, goals: 4, assists: 2, marketValue: 475000 },
+    { season: 2023, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 20, goals: 1, assists: 0, marketValue: 450000 },
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 11, goals: 4, assists: 1, marketValue: 450000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 28, goals: 3, assists: 8, marketValue: 700000 },
+  ],
+  'calum ward': [
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 33, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'calvin miller': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 37, goals: 6, assists: 9, marketValue: 600000 },
+  ],
+  'cameron carter-vickers': [
+    { season: 2020, clubName: '伯恩茅斯', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 36, goals: 4, assists: 1, marketValue: 7000000 },
+    { season: 2022, clubName: '凯尔特人', competitionName: '苏超', appearances: 36, goals: 1, assists: 0, marketValue: 13000000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 27, goals: 1, assists: 1, marketValue: 14000000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 38, goals: 1, assists: 1, marketValue: 14000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 12, goals: 0, assists: 0, marketValue: 9000000 },
+  ],
+  'cameron congreve': [
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 32, goals: 2, assists: 6, marketValue: 450000 },
+  ],
+  'cammy devlin': [
+    { season: 2021, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 27, goals: 1, assists: 2, marketValue: 600000 },
+    { season: 2022, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 30, goals: 2, assists: 6, marketValue: 750000 },
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 25, goals: 3, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 30, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 25, goals: 1, assists: 0, marketValue: 2000000 },
+  ],
+  'cammy kerr': [
+    { season: 2021, clubName: 'Dundee FC', competitionName: '苏超', appearances: 33, goals: 0, assists: 2, marketValue: 350000 },
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 75000 },
+  ],
+  'can keleş': [
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 35, goals: 5, assists: 4, marketValue: 2000000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 16, goals: 3, assists: 3, marketValue: 2200000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 2200000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 24, goals: 0, assists: 1, marketValue: 1200000 },
   ],
   'can uzun': [
     { season: 2024, clubName: '法兰克福', competitionName: '德甲', appearances: 31, goals: 5, assists: 3, marketValue: 18000000 },
@@ -695,6 +1963,16 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 26, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 16, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '布伦特福德', competitionName: '英超', appearances: 38, goals: 0, assists: 0, marketValue: 28000000 },
+  ],
+  'carlo boukhalfa': [
+    { season: 2024, clubName: '圣保利', competitionName: '德甲', appearances: 27, goals: 2, assists: 0, marketValue: 2000000 },
+  ],
+  'carlo holse': [
+    { season: 2019, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 17, goals: 0, assists: 2, marketValue: 1100000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 33, goals: 5, assists: 3, marketValue: 3200000 },
+    { season: 2023, clubName: 'Rosenborg Ballklub', competitionName: '挪超', appearances: 4, goals: 1, assists: 0, marketValue: 3200000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 34, goals: 7, assists: 2, marketValue: 3800000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 32, goals: 8, assists: 4, marketValue: 7000000 },
   ],
   'carlos augusto': [
     { season: 2022, clubName: '蒙扎', competitionName: '意甲', appearances: 37, goals: 6, assists: 5, marketValue: 15000000 },
@@ -708,6 +1986,25 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 39, goals: 3, assists: 2, marketValue: 40000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 35, goals: 0, assists: 0, marketValue: 55000000 },
   ],
+  'carlos forbs': [
+    { season: 2023, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 30, goals: 3, assists: 5, marketValue: 8000000 },
+    { season: 2024, clubName: '狼队', competitionName: '英超', appearances: 10, goals: 0, assists: 1, marketValue: 8000000 },
+    { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 6, goals: 0, assists: 0, marketValue: 8000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 50, goals: 11, assists: 12, marketValue: 20000000 },
+  ],
+  'carlos júnior': [
+    { season: 2019, clubName: 'CD Santa Clara', competitionName: '葡超', appearances: 31, goals: 5, assists: 5, marketValue: 650000 },
+    { season: 2020, clubName: 'CD Santa Clara', competitionName: '葡超', appearances: 37, goals: 17, assists: 5, marketValue: 3500000 },
+  ],
+  'carlos mané': [
+    { season: 2019, clubName: '里奥阿维', competitionName: '葡超', appearances: 30, goals: 1, assists: 6, marketValue: 1400000 },
+    { season: 2020, clubName: '里奥阿维', competitionName: '葡超', appearances: 40, goals: 6, assists: 5, marketValue: 1500000 },
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 29, goals: 2, assists: 0, marketValue: 1600000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 25, goals: 4, assists: 5, marketValue: 1800000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 25, goals: 5, assists: 2, marketValue: 1200000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 30, goals: 3, assists: 2, marketValue: 900000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 22, goals: 0, assists: 1, marketValue: 600000 },
+  ],
   'carney chukwuemeka': [
     { season: 2021, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 12, goals: 0, assists: 1, marketValue: 6000000 },
     { season: 2022, clubName: '切尔西', competitionName: '英超', appearances: 15, goals: 0, assists: 0, marketValue: 15000000 },
@@ -715,12 +2012,30 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 16, goals: 1, assists: 0, marketValue: 18000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 39, goals: 3, assists: 2, marketValue: 20000000 },
   ],
+  'casper højer': [
+    { season: 2019, clubName: 'Aarhus GF', competitionName: '丹麦超', appearances: 27, goals: 1, assists: 4, marketValue: 550000 },
+    { season: 2020, clubName: 'Aarhus GF', competitionName: '丹麦超', appearances: 26, goals: 2, assists: 6, marketValue: 2500000 },
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 27, goals: 1, assists: 3, marketValue: 1700000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 27, goals: 1, assists: 7, marketValue: 1200000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 32, goals: 0, assists: 2, marketValue: 1000000 },
+  ],
+  'casper nielsen': [
+    { season: 2021, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 33, goals: 7, assists: 6, marketValue: 5500000 },
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 40, goals: 7, assists: 1, marketValue: 6500000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 28, goals: 2, assists: 1, marketValue: 3500000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 21, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 26, goals: 5, assists: 3, marketValue: 1500000 },
+  ],
   'castello lukeba': [
     { season: 2021, clubName: '里昂', competitionName: '法甲', appearances: 30, goals: 2, assists: 0, marketValue: 20000000 },
     { season: 2022, clubName: '里昂', competitionName: '法甲', appearances: 34, goals: 2, assists: 0, marketValue: 25000000 },
     { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 41, goals: 1, assists: 0, marketValue: 40000000 },
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 31, goals: 0, assists: 0, marketValue: 40000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 29, goals: 1, assists: 1, marketValue: 50000000 },
+  ],
+  'celil yüksel': [
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 20, goals: 0, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 22, goals: 0, assists: 1, marketValue: 800000 },
   ],
   'charles de ketelaere': [
     { season: 2019, clubName: '布鲁日', competitionName: '比甲', appearances: 19, goals: 1, assists: 1, marketValue: 7600000 },
@@ -731,12 +2046,69 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 50, goals: 13, assists: 13, marketValue: 35000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 42, goals: 5, assists: 7, marketValue: 30000000 },
   ],
+  'charles herrmann': [
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'charles vanhoutte': [
+    { season: 2020, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 28, goals: 0, assists: 1, marketValue: 700000 },
+    { season: 2021, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 31, goals: 1, assists: 0, marketValue: 800000 },
+    { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 29, goals: 1, assists: 3, marketValue: 1200000 },
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 36, goals: 0, assists: 3, marketValue: 4500000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 35, goals: 1, assists: 5, marketValue: 6000000 },
+    { season: 2025, clubName: '尼斯', competitionName: '法甲', appearances: 33, goals: 1, assists: 3, marketValue: 7000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 6, goals: 0, assists: 1, marketValue: 7000000 },
+  ],
+  'charles-andré raux-yao': [
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 15, goals: 2, assists: 0, marketValue: 700000 },
+  ],
+  'check keita': [
+    { season: 2022, clubName: 'Stade Reims', competitionName: '法甲', appearances: 9, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 16, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 42, goals: 3, assists: 0, marketValue: 3500000 },
+  ],
+  'cheick condé': [
+    { season: 2024, clubName: '威尼斯', competitionName: '意甲', appearances: 9, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'FC Zürich', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 0, marketValue: 1800000 },
+  ],
+  'cheick mamadou diabaté': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
   'chema andrés': [
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 3, goals: 0, assists: 0, marketValue: 800000 },
     { season: 2025, clubName: '斯图加特', competitionName: '德甲', appearances: 38, goals: 4, assists: 2, marketValue: 20000000 },
   ],
+  'cherif ndiaye': [
+    { season: 2020, clubName: 'Göztepe', competitionName: '土超', appearances: 39, goals: 10, assists: 2, marketValue: 2000000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 12, goals: 8, assists: 2, marketValue: 2200000 },
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 8, goals: 5, assists: 3, marketValue: 3500000 },
+    { season: 2023, clubName: 'Red Star Belgrade', competitionName: '塞超', appearances: 6, goals: 1, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: 'Red Star Belgrade', competitionName: '塞超', appearances: 10, goals: 2, assists: 1, marketValue: 5000000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 23, goals: 7, assists: 3, marketValue: 5000000 },
+    { season: 2025, clubName: 'Red Star Belgrade', competitionName: '塞超', appearances: 5, goals: 2, assists: 2, marketValue: 5000000 },
+  ],
+  'cheveyo tsawa': [
+    { season: 2024, clubName: 'FC Zürich', competitionName: '瑞士超', appearances: 1, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'chibuike nwaiwu': [
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 16, goals: 3, assists: 1, marketValue: 10000000 },
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 3, goals: 1, assists: 0, marketValue: 10000000 },
+  ],
   'chido obi': [
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 8, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
+  'chris bedia': [
+    { season: 2019, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2023, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 10, goals: 4, assists: 0, marketValue: 2500000 },
+    { season: 2023, clubName: '柏林联合', competitionName: '德甲', appearances: 7, goals: 1, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 10, goals: 3, assists: 1, marketValue: 3000000 },
+  ],
+  'chris cadden': [
+    { season: 2020, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2021, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 31, goals: 3, assists: 3, marketValue: 650000 },
+    { season: 2022, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 33, goals: 1, assists: 4, marketValue: 700000 },
+    { season: 2023, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 8, goals: 1, assists: 0, marketValue: 650000 },
+    { season: 2024, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 30, goals: 0, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 25, goals: 2, assists: 2, marketValue: 500000 },
   ],
   'chris führich': [
     { season: 2021, clubName: '斯图加特', competitionName: '德甲', appearances: 26, goals: 3, assists: 2, marketValue: 4000000 },
@@ -747,6 +2119,38 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   ],
   'chris rigg': [
     { season: 2025, clubName: '桑德兰', competitionName: '英超', appearances: 20, goals: 1, assists: 1, marketValue: 25000000 },
+  ],
+  'chris smalling': [
+    { season: 2019, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 30, goals: 2, assists: 1, marketValue: 16000000 },
+    { season: 2020, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 28, goals: 1, assists: 2, marketValue: 12000000 },
+    { season: 2021, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 28, goals: 3, assists: 0, marketValue: 8000000 },
+    { season: 2022, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 47, goals: 3, assists: 1, marketValue: 8000000 },
+    { season: 2023, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 12, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'christ inao oulaï': [
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 25, goals: 2, assists: 4, marketValue: 23000000 },
+  ],
+  'christiaan ravych': [
+    { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 26, goals: 1, assists: 0, marketValue: 1800000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 15, goals: 0, assists: 2, marketValue: 4000000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 33, goals: 2, assists: 0, marketValue: 4500000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 27, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'christian bassogog': [
+    { season: 2023, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 13, goals: 2, assists: 0, marketValue: 1500000 },
+  ],
+  'christian borchgrevink': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 450000 },
+  ],
+  'christian burgess': [
+    { season: 2021, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 28, goals: 4, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 43, goals: 4, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 36, goals: 2, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 30, goals: 0, assists: 2, marketValue: 2200000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 44, goals: 2, assists: 5, marketValue: 1800000 },
+  ],
+  'christian fassnacht': [
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 8, goals: 1, assists: 0, marketValue: 2000000 },
   ],
   'christian kofane': [
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 44, goals: 7, assists: 9, marketValue: 40000000 },
@@ -760,6 +2164,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 50, goals: 17, assists: 12, marketValue: 50000000 },
     { season: 2025, clubName: 'AC米兰', competitionName: '意甲', appearances: 34, goals: 10, assists: 4, marketValue: 40000000 },
   ],
+  'christian witzig': [
+    { season: 2024, clubName: 'FC St. Gallen 1879', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 1, marketValue: 5000000 },
+  ],
+  'christian zawieschitzky': [
+    { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 300000 },
+  ],
   'christoph baumgartner': [
     { season: 2019, clubName: '霍芬海姆', competitionName: '德甲', appearances: 28, goals: 7, assists: 6, marketValue: 5400000 },
     { season: 2020, clubName: '霍芬海姆', competitionName: '德甲', appearances: 41, goals: 9, assists: 7, marketValue: 22000000 },
@@ -768,6 +2178,26 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 40, goals: 5, assists: 3, marketValue: 18000000 },
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 43, goals: 5, assists: 2, marketValue: 12000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 37, goals: 17, assists: 9, marketValue: 40000000 },
+  ],
+  'christopher bonsu baah': [
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 32, goals: 1, assists: 1, marketValue: 3500000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 28, goals: 3, assists: 4, marketValue: 7500000 },
+  ],
+  'christopher lungoyi': [
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 29, goals: 2, assists: 2, marketValue: 800000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 29, goals: 3, assists: 3, marketValue: 1000000 },
+  ],
+  'christopher operi': [
+    { season: 2021, clubName: 'KAA Gent', competitionName: '比甲', appearances: 12, goals: 0, assists: 1, marketValue: 500000 },
+    { season: 2023, clubName: '勒阿弗尔', competitionName: '法甲', appearances: 28, goals: 3, assists: 5, marketValue: 4000000 },
+    { season: 2024, clubName: '勒阿弗尔', competitionName: '法甲', appearances: 13, goals: 0, assists: 2, marketValue: 3800000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 11, goals: 1, assists: 0, marketValue: 3800000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 28, goals: 2, assists: 6, marketValue: 4000000 },
+  ],
+  'christopher scott': [
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 21, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 31, goals: 6, assists: 2, marketValue: 2200000 },
   ],
   'christos mandas': [
     { season: 2019, clubName: 'APS Atromitos Athinon', competitionName: '希腊超', appearances: 9, goals: 0, assists: 0, marketValue: 325000 },
@@ -783,10 +2213,35 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 41, goals: 10, assists: 8, marketValue: 25000000 },
     { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 50, goals: 21, assists: 29, marketValue: 40000000 },
   ],
+  'chukwubuikem ikwuemesi': [
+    { season: 2023, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 27, goals: 3, assists: 2, marketValue: 1800000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 27, goals: 4, assists: 2, marketValue: 2000000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 34, goals: 4, assists: 0, marketValue: 1200000 },
+  ],
+  'cihan çanak': [
+    { season: 2022, clubName: 'Standard Liège', competitionName: '比甲', appearances: 29, goals: 1, assists: 3, marketValue: 4000000 },
+    { season: 2023, clubName: 'Standard Liège', competitionName: '比甲', appearances: 20, goals: 0, assists: 2, marketValue: 3500000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 29, goals: 1, assists: 1, marketValue: 3500000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'cihat çelik': [
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 2, goals: 0, assists: 0 },
+  ],
+  'clark robertson': [
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 19, goals: 1, assists: 0, marketValue: 200000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 15, goals: 2, assists: 1, marketValue: 100000 },
+  ],
   'claudio echeverri': [
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 3, goals: 1, assists: 0, marketValue: 18000000 },
     { season: 2025, clubName: '赫罗纳', competitionName: '西甲', appearances: 17, goals: 1, assists: 1, marketValue: 15000000 },
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 11, goals: 0, assists: 1, marketValue: 15000000 },
+  ],
+  'claudy mbuyi': [
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 3, assists: 0, marketValue: 1200000 },
+  ],
+  'cláudio braga': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 34, goals: 14, assists: 5, marketValue: 7000000 },
   ],
   'cláudio ramos': [
     { season: 2019, clubName: 'CD Tondela', competitionName: '葡超', appearances: 29, goals: 0, assists: 0, marketValue: 1600000 },
@@ -794,6 +2249,14 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '波尔图', competitionName: '葡超', appearances: 4, goals: 0, assists: 0, marketValue: 1500000 },
     { season: 2024, clubName: '波尔图', competitionName: '葡超', appearances: 7, goals: 0, assists: 0, marketValue: 1200000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 3, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'cláudio winck': [
+    { season: 2020, clubName: 'CS Marítimo', competitionName: '葡超', appearances: 29, goals: 0, assists: 5, marketValue: 800000 },
+    { season: 2021, clubName: 'CS Marítimo', competitionName: '葡超', appearances: 31, goals: 4, assists: 1, marketValue: 800000 },
+    { season: 2022, clubName: 'CS Marítimo', competitionName: '葡超', appearances: 36, goals: 6, assists: 3, marketValue: 500000 },
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 32, goals: 3, assists: 2, marketValue: 700000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 29, goals: 3, assists: 10, marketValue: 800000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 27, goals: 3, assists: 2, marketValue: 800000 },
   ],
   'cody gakpo': [
     { season: 2019, clubName: '埃因霍温', competitionName: '荷甲', appearances: 39, goals: 8, assists: 9, marketValue: 7200000 },
@@ -804,6 +2267,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 53, goals: 16, assists: 6, marketValue: 50000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 43, goals: 13, assists: 6, marketValue: 70000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 52, goals: 9, assists: 6, marketValue: 60000000 },
+  ],
+  'colby donovan': [
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 25, goals: 0, assists: 4, marketValue: 1500000 },
   ],
   'cole campbell': [
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
@@ -816,6 +2282,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 3, goals: 2, assists: 0, marketValue: 80000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 43, goals: 15, assists: 10, marketValue: 120000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 36, goals: 14, assists: 4, marketValue: 100000000 },
+  ],
+  'colin coosemans': [
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 39, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 44, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'connor allan': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 23, goals: 1, assists: 0, marketValue: 400000 },
+  ],
+  'connor barron': [
+    { season: 2021, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 14, goals: 1, assists: 2, marketValue: 500000 },
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 28, goals: 1, assists: 2, marketValue: 1000000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 37, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 31, goals: 0, assists: 2, marketValue: 2500000 },
   ],
   'conor bradley': [
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 23, goals: 1, assists: 6, marketValue: 15000000 },
@@ -839,6 +2319,33 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '里昂', competitionName: '法甲', appearances: 44, goals: 10, assists: 9, marketValue: 12000000 },
     { season: 2025, clubName: '里昂', competitionName: '法甲', appearances: 37, goals: 15, assists: 4, marketValue: 10000000 },
   ],
+  'corsin konietzke': [
+    { season: 2024, clubName: 'FC St. Gallen 1879', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'craig gordon': [
+    { season: 2019, clubName: '凯尔特人', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 37, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2022, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 18, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 37, goals: 0, assists: 0, marketValue: 50000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 50000 },
+  ],
+  'craig halkett': [
+    { season: 2019, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 27, goals: 3, assists: 2, marketValue: 475000 },
+    { season: 2021, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 31, goals: 2, assists: 0, marketValue: 600000 },
+    { season: 2022, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 550000 },
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 11, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 15, goals: 1, assists: 0, marketValue: 200000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 28, goals: 4, assists: 0, marketValue: 500000 },
+  ],
+  'craig sibbald': [
+    { season: 2019, clubName: 'Livingston FC', competitionName: '苏超', appearances: 20, goals: 2, assists: 2, marketValue: 300000 },
+    { season: 2020, clubName: 'Livingston FC', competitionName: '苏超', appearances: 30, goals: 1, assists: 1, marketValue: 400000 },
+    { season: 2021, clubName: 'Livingston FC', competitionName: '苏超', appearances: 11, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2022, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 34, goals: 1, assists: 1, marketValue: 375000 },
+    { season: 2024, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 13, goals: 1, assists: 1, marketValue: 350000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 30, goals: 4, assists: 0, marketValue: 250000 },
+  ],
   'cristhian mosquera': [
     { season: 2021, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 7, goals: 0, assists: 0, marketValue: 1000000 },
     { season: 2022, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 4, goals: 0, assists: 0, marketValue: 1000000 },
@@ -856,6 +2363,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 25, goals: 1, assists: 2, marketValue: 50000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 32, goals: 6, assists: 4, marketValue: 45000000 },
   ],
+  'cristiano ronaldo': [
+    { season: 2019, clubName: '尤文图斯', competitionName: '意甲', appearances: 37, goals: 28, assists: 6, marketValue: 60000000 },
+    { season: 2020, clubName: '尤文图斯', competitionName: '意甲', appearances: 53, goals: 45, assists: 5, marketValue: 45000000 },
+    { season: 2021, clubName: '曼联', competitionName: '英超', appearances: 38, goals: 24, assists: 3, marketValue: 30000000 },
+    { season: 2022, clubName: '曼联', competitionName: '英超', appearances: 16, goals: 3, assists: 2, marketValue: 15000000 },
+  ],
   'curtis jones': [
     { season: 2019, clubName: '利物浦', competitionName: '英超', appearances: 6, goals: 2, assists: 0, marketValue: 1800000 },
     { season: 2020, clubName: '利物浦', competitionName: '英超', appearances: 36, goals: 3, assists: 5, marketValue: 30000000 },
@@ -864,6 +2377,60 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 36, goals: 5, assists: 3, marketValue: 35000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 41, goals: 3, assists: 6, marketValue: 45000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 49, goals: 3, assists: 3, marketValue: 35000000 },
+  ],
+  'célestin de schrevel': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 2, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'césar garza': [
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'césar huerta': [
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 11, goals: 2, assists: 2, marketValue: 6000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 15, goals: 1, assists: 0, marketValue: 3500000 },
+  ],
+  'daam foulon': [
+    { season: 2019, clubName: 'SK Beveren', competitionName: '比甲', appearances: 23, goals: 0, assists: 3, marketValue: 625000 },
+    { season: 2020, clubName: 'Benevento Calcio', competitionName: '意甲', appearances: 24, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 30, goals: 2, assists: 2, marketValue: 1700000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 20, goals: 3, assists: 4, marketValue: 2500000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 33, goals: 0, assists: 5, marketValue: 2000000 },
+  ],
+  'daan dierckx': [
+    { season: 2020, clubName: '帕尔马', competitionName: '意甲', appearances: 8, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 20, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'daan heymans': [
+    { season: 2019, clubName: 'SK Beveren', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2020, clubName: 'SK Beveren', competitionName: '比甲', appearances: 30, goals: 8, assists: 4, marketValue: 1000000 },
+    { season: 2021, clubName: '威尼斯', competitionName: '意甲', appearances: 10, goals: 1, assists: 1, marketValue: 1200000 },
+    { season: 2021, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 10, goals: 2, assists: 1, marketValue: 1200000 },
+    { season: 2022, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 33, goals: 6, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 29, goals: 1, assists: 2, marketValue: 1500000 },
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 29, goals: 11, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 40, goals: 14, assists: 8, marketValue: 6000000 },
+  ],
+  'daizen maeda': [
+    { season: 2019, clubName: 'CS Marítimo', competitionName: '葡超', appearances: 23, goals: 3, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 15, goals: 6, assists: 1, marketValue: 3500000 },
+    { season: 2022, clubName: '凯尔特人', competitionName: '苏超', appearances: 41, goals: 9, assists: 6, marketValue: 6000000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 32, goals: 9, assists: 3, marketValue: 7000000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 44, goals: 27, assists: 8, marketValue: 15000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 44, goals: 8, assists: 9, marketValue: 13000000 },
+  ],
+  'dal varesanovic': [
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 33, goals: 9, assists: 2, marketValue: 2400000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 32, goals: 3, assists: 3, marketValue: 2400000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'damian kelvin': [
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'dan agyei': [
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 31, goals: 5, assists: 0, marketValue: 1200000 },
+  ],
+  'dan barlaser': [
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 31, goals: 0, assists: 3, marketValue: 1200000 },
   ],
   'dan burn': [
     { season: 2019, clubName: '布莱顿', competitionName: '英超', appearances: 28, goals: 0, assists: 0, marketValue: 4000000 },
@@ -875,6 +2442,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 40, goals: 1, assists: 1, marketValue: 6000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 44, goals: 2, assists: 6, marketValue: 4000000 },
   ],
+  'dan nlundulu': [
+    { season: 2020, clubName: '南安普顿', competitionName: '英超', appearances: 16, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 29, goals: 4, assists: 1, marketValue: 350000 },
+  ],
+  'dane scarlett': [
+    { season: 2020, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 3, goals: 0, assists: 1, marketValue: 250000 },
+    { season: 2023, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 7, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 5, goals: 1, assists: 2, marketValue: 2000000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 5, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
   'dani olmo': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 13, goals: 4, assists: 1, marketValue: 31500000 },
     { season: 2019, clubName: '萨格勒布迪纳摩', competitionName: '欧冠', appearances: 11, goals: 5, assists: 4, marketValue: 31500000 },
@@ -884,6 +2462,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 25, goals: 8, assists: 5, marketValue: 50000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 39, goals: 12, assists: 7, marketValue: 60000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 49, goals: 8, assists: 10, marketValue: 60000000 },
+  ],
+  'dani van den heuvel': [
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 11, goals: 0, assists: 0, marketValue: 800000 },
   ],
   'dani vivian': [
     { season: 2021, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 27, goals: 2, assists: 1, marketValue: 12000000 },
@@ -898,6 +2479,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 40, goals: 4, assists: 3, marketValue: 8000000 },
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 27, goals: 4, assists: 6, marketValue: 12000000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 20, goals: 6, assists: 1, marketValue: 12000000 },
+  ],
+  'daniel dos santos': [
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'daniel johnson': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 17, goals: 1, assists: 3, marketValue: 250000 },
   ],
   'daniel maldini': [
     { season: 2020, clubName: 'AC米兰', competitionName: '意甲', appearances: 10, goals: 0, assists: 0, marketValue: 800000 },
@@ -922,6 +2509,26 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'daniel yáñez': [
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 2, goals: 0, assists: 1 },
   ],
+  'daniele verde': [
+    { season: 2019, clubName: 'Athlitiki Enosi Konstantinoupoleos', competitionName: '希腊超', appearances: 27, goals: 4, assists: 4, marketValue: 1200000 },
+    { season: 2020, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 24, goals: 8, assists: 2, marketValue: 1500000 },
+    { season: 2021, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 34, goals: 8, assists: 7, marketValue: 5000000 },
+    { season: 2022, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 28, goals: 6, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 8, goals: 1, assists: 4, marketValue: 700000 },
+  ],
+  'daniil khudyakov': [
+    { season: 2021, clubName: 'Футбольный клуб "Локомотив" Москва', competitionName: '俄超', appearances: 15, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: 'Футбольный клуб "Локомотив" Москва', competitionName: '俄超', appearances: 19, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'danijel aleksic': [
+    { season: 2019, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 26, goals: 7, assists: 2, marketValue: 2400000 },
+    { season: 2020, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 39, goals: 6, assists: 2, marketValue: 2500000 },
+    { season: 2021, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 32, goals: 6, assists: 3, marketValue: 2200000 },
+    { season: 2022, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 36, goals: 12, assists: 2, marketValue: 2000000 },
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 21, goals: 1, assists: 1, marketValue: 850000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 29, goals: 4, assists: 0 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 3, goals: 1, assists: 0 },
+  ],
   'danilho doekhi': [
     { season: 2019, clubName: '维特斯', competitionName: '荷甲', appearances: 30, goals: 0, assists: 1, marketValue: 800000 },
     { season: 2020, clubName: '维特斯', competitionName: '荷甲', appearances: 37, goals: 1, assists: 1, marketValue: 3000000 },
@@ -930,6 +2537,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '柏林联合', competitionName: '德甲', appearances: 28, goals: 2, assists: 0, marketValue: 17000000 },
     { season: 2024, clubName: '柏林联合', competitionName: '德甲', appearances: 36, goals: 1, assists: 0, marketValue: 13000000 },
     { season: 2025, clubName: '柏林联合', competitionName: '德甲', appearances: 37, goals: 7, assists: 1, marketValue: 13000000 },
+  ],
+  'danilo pereira': [
+    { season: 2019, clubName: '波尔图', competitionName: '葡超', appearances: 32, goals: 0, assists: 1, marketValue: 24000000 },
+    { season: 2020, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 36, goals: 2, assists: 1, marketValue: 20000000 },
+    { season: 2020, clubName: '波尔图', competitionName: '葡超', appearances: 8, goals: 2, assists: 0, marketValue: 20000000 },
+    { season: 2021, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 35, goals: 5, assists: 0, marketValue: 14000000 },
+    { season: 2022, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 41, goals: 2, assists: 0, marketValue: 10000000 },
+    { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 29, goals: 0, assists: 0, marketValue: 8000000 },
+  ],
+  'danny finlayson': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 32, goals: 0, assists: 1, marketValue: 200000 },
   ],
   'danny welbeck': [
     { season: 2019, clubName: '沃特福德', competitionName: '英超', appearances: 12, goals: 0, assists: 0, marketValue: 5500000 },
@@ -941,6 +2559,75 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 34, goals: 11, assists: 4, marketValue: 5000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 40, goals: 14, assists: 2, marketValue: 3000000 },
   ],
+  'danny wilson': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 28, goals: 1, assists: 0, marketValue: 100000 },
+  ],
+  'dante polvara': [
+    { season: 2022, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 28, goals: 0, assists: 3, marketValue: 400000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 11, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 21, goals: 2, assists: 1, marketValue: 800000 },
+  ],
+  'dante vanzeir': [
+    { season: 2019, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 18, goals: 3, assists: 1, marketValue: 1300000 },
+    { season: 2021, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 29, goals: 13, assists: 10, marketValue: 5500000 },
+    { season: 2022, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 27, goals: 12, assists: 2, marketValue: 5000000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 8, goals: 4, assists: 1, marketValue: 5000000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 15, goals: 2, assists: 4, marketValue: 1800000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 1800000 },
+  ],
+  'danylo sikan': [
+    { season: 2019, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 4, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2020, clubName: 'FK Mariupol', competitionName: '乌超', appearances: 16, goals: 4, assists: 2, marketValue: 1500000 },
+    { season: 2022, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 33, goals: 9, assists: 2, marketValue: 4000000 },
+    { season: 2023, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 42, goals: 16, assists: 5, marketValue: 7000000 },
+    { season: 2024, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 19, goals: 4, assists: 1, marketValue: 6000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 14, goals: 3, assists: 1, marketValue: 6000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 13, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 9, goals: 2, assists: 1, marketValue: 4000000 },
+  ],
+  'darian males': [
+    { season: 2024, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 9, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 8, goals: 1, assists: 1, marketValue: 1200000 },
+  ],
+  'dario naamo': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 17, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'dario saric': [
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 32, goals: 3, assists: 0, marketValue: 1800000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 24, goals: 1, assists: 1, marketValue: 700000 },
+  ],
+  'darko churlinov': [
+    { season: 2020, clubName: '斯图加特', competitionName: '德甲', appearances: 16, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2022, clubName: '伯恩利', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 2200000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 26, goals: 0, assists: 3, marketValue: 1500000 },
+  ],
+  'darwin núñez': [
+    { season: 2020, clubName: '本菲卡', competitionName: '葡超', appearances: 40, goals: 11, assists: 12, marketValue: 20000000 },
+    { season: 2021, clubName: '本菲卡', competitionName: '葡超', appearances: 39, goals: 34, assists: 4, marketValue: 55000000 },
+    { season: 2022, clubName: '利物浦', competitionName: '英超', appearances: 40, goals: 15, assists: 3, marketValue: 65000000 },
+    { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 54, goals: 18, assists: 13, marketValue: 70000000 },
+    { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 41, goals: 6, assists: 5, marketValue: 45000000 },
+  ],
+  'darío benavides': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 20, goals: 0, assists: 1, marketValue: 400000 },
+  ],
+  'dave richards': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 13, goals: 0, assists: 0, marketValue: 75000 },
+  ],
+  'david atanga': [
+    { season: 2021, clubName: 'KV Oostende', competitionName: '比甲', appearances: 18, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: 'KV Oostende', competitionName: '比甲', appearances: 28, goals: 5, assists: 1, marketValue: 500000 },
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'david bates': [
+    { season: 2020, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 19, goals: 0, assists: 1, marketValue: 700000 },
+    { season: 2021, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 30, goals: 1, assists: 2, marketValue: 450000 },
+    { season: 2022, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 25, goals: 2, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 27, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 2200000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 18, goals: 1, assists: 0, marketValue: 1800000 },
+  ],
   'david de gea': [
     { season: 2019, clubName: '曼联', competitionName: '英超', appearances: 33, goals: 0, assists: 0, marketValue: 40000000 },
     { season: 2020, clubName: '曼联', competitionName: '英超', appearances: 44, goals: 0, assists: 1, marketValue: 18000000 },
@@ -948,6 +2635,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2022, clubName: '曼联', competitionName: '英超', appearances: 56, goals: 0, assists: 0, marketValue: 13000000 },
     { season: 2024, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 37, goals: 0, assists: 1, marketValue: 5000000 },
     { season: 2025, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 39, goals: 0, assists: 0, marketValue: 3500000 },
+  ],
+  'david hrncar': [
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 25, goals: 2, assists: 2, marketValue: 1200000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 18, goals: 2, assists: 0, marketValue: 500000 },
   ],
   'david neres': [
     { season: 2019, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 20, goals: 6, assists: 2, marketValue: 36000000 },
@@ -972,10 +2663,33 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 52, goals: 0, assists: 0, marketValue: 40000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 50, goals: 0, assists: 0, marketValue: 30000000 },
   ],
+  'david tijanic': [
+    { season: 2021, clubName: 'Göztepe', competitionName: '土超', appearances: 33, goals: 4, assists: 0, marketValue: 1400000 },
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 33, goals: 5, assists: 9, marketValue: 1800000 },
+  ],
+  'david toshevski': [
+    { season: 2020, clubName: 'FK Rostov', competitionName: '俄超', appearances: 7, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 25, goals: 4, assists: 0, marketValue: 600000 },
+  ],
+  'david watson': [
+    { season: 2022, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 6, goals: 0, assists: 0, marketValue: 100000 },
+    { season: 2023, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 34, goals: 5, assists: 3, marketValue: 1000000 },
+    { season: 2024, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 36, goals: 4, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 31, goals: 3, assists: 2, marketValue: 2000000 },
+  ],
   'davide bartesaghi': [
     { season: 2023, clubName: 'AC米兰', competitionName: '意甲', appearances: 8, goals: 0, assists: 0, marketValue: 1000000 },
     { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 7, goals: 0, assists: 0, marketValue: 1800000 },
     { season: 2025, clubName: 'AC米兰', competitionName: '意甲', appearances: 33, goals: 2, assists: 1, marketValue: 22000000 },
+  ],
+  'davide biraschi': [
+    { season: 2019, clubName: '热那亚', competitionName: '意甲', appearances: 20, goals: 0, assists: 1, marketValue: 3200000 },
+    { season: 2020, clubName: '热那亚', competitionName: '意甲', appearances: 20, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2021, clubName: '热那亚', competitionName: '意甲', appearances: 16, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2021, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 14, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2022, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 29, goals: 2, assists: 0, marketValue: 1300000 },
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 30, goals: 0, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 400000 },
   ],
   'davide frattesi': [
     { season: 2021, clubName: '萨索洛', competitionName: '意甲', appearances: 38, goals: 4, assists: 4, marketValue: 20000000 },
@@ -994,6 +2708,28 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 43, goals: 5, assists: 8, marketValue: 5000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 48, goals: 4, assists: 4, marketValue: 3500000 },
   ],
+  'davie selke': [
+    { season: 2019, clubName: '柏林赫塔', competitionName: '德甲', appearances: 21, goals: 1, assists: 2, marketValue: 8000000 },
+    { season: 2019, clubName: '云达不莱梅', competitionName: '德甲', appearances: 13, goals: 1, assists: 0, marketValue: 8000000 },
+    { season: 2020, clubName: '云达不莱梅', competitionName: '德甲', appearances: 26, goals: 3, assists: 0, marketValue: 2800000 },
+    { season: 2021, clubName: '柏林赫塔', competitionName: '德甲', appearances: 28, goals: 5, assists: 0, marketValue: 1800000 },
+    { season: 2022, clubName: '科隆', competitionName: '德甲', appearances: 17, goals: 5, assists: 0, marketValue: 2500000 },
+    { season: 2022, clubName: '柏林赫塔', competitionName: '德甲', appearances: 14, goals: 2, assists: 1, marketValue: 2500000 },
+    { season: 2023, clubName: '科隆', competitionName: '德甲', appearances: 21, goals: 6, assists: 0, marketValue: 2800000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 28, goals: 13, assists: 2, marketValue: 2800000 },
+  ],
+  'davinson sánchez': [
+    { season: 2019, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 33, goals: 0, assists: 0, marketValue: 48000000 },
+    { season: 2020, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 35, goals: 2, assists: 0, marketValue: 32000000 },
+    { season: 2021, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 24, goals: 2, assists: 0, marketValue: 28000000 },
+    { season: 2022, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 23, goals: 0, assists: 0, marketValue: 15000000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 29, goals: 2, assists: 2, marketValue: 17000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 40, goals: 4, assists: 2, marketValue: 20000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 41, goals: 2, assists: 0, marketValue: 16000000 },
+  ],
+  'davis opoku': [
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 21, goals: 0, assists: 2, marketValue: 800000 },
+  ],
   'davy klaassen': [
     { season: 2019, clubName: '云达不莱梅', competitionName: '德甲', appearances: 37, goals: 9, assists: 7, marketValue: 12000000 },
     { season: 2020, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 46, goals: 16, assists: 5, marketValue: 17000000 },
@@ -1004,6 +2740,14 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 4, goals: 1, assists: 0, marketValue: 4000000 },
     { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 35, goals: 8, assists: 2, marketValue: 3500000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 39, goals: 6, assists: 2, marketValue: 2000000 },
+  ],
+  'davy roef': [
+    { season: 2020, clubName: 'KAA Gent', competitionName: '比甲', appearances: 12, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2021, clubName: 'KAA Gent', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: 'KAA Gent', competitionName: '比甲', appearances: 13, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2023, clubName: 'KAA Gent', competitionName: '比甲', appearances: 17, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 31, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 40, goals: 0, assists: 0, marketValue: 2500000 },
   ],
   'dayot upamecano': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 36, goals: 0, assists: 2, marketValue: 45000000 },
@@ -1029,6 +2773,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 3, goals: 0, assists: 0, marketValue: 60000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 42, goals: 2, assists: 2, marketValue: 60000000 },
   ],
+  'declan john': [
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 15, goals: 2, assists: 0, marketValue: 250000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 33, goals: 1, assists: 6, marketValue: 150000 },
+  ],
   'declan rice': [
     { season: 2019, clubName: '西汉姆联', competitionName: '英超', appearances: 33, goals: 0, assists: 2, marketValue: 49500000 },
     { season: 2020, clubName: '西汉姆联', competitionName: '英超', appearances: 41, goals: 3, assists: 2, marketValue: 65000000 },
@@ -1037,6 +2785,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿森纳', competitionName: '英超', appearances: 51, goals: 7, assists: 10, marketValue: 120000000 },
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 49, goals: 8, assists: 9, marketValue: 120000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 54, goals: 5, assists: 11, marketValue: 120000000 },
+  ],
+  'deian sorescu': [
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 16, goals: 4, assists: 2, marketValue: 1000000 },
+    { season: 2023, clubName: 'Raków Częstochowa', competitionName: '波兰超', appearances: 11, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 34, goals: 5, assists: 7, marketValue: 2000000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 25, goals: 3, assists: 2, marketValue: 1500000 },
   ],
   'dejan kulusevski': [
     { season: 2019, clubName: '帕尔马', competitionName: '意甲', appearances: 29, goals: 6, assists: 7, marketValue: 31500000 },
@@ -1048,6 +2802,38 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 39, goals: 8, assists: 3, marketValue: 55000000 },
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 45, goals: 9, assists: 8, marketValue: 50000000 },
   ],
+  'dejan zukic': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 1, assists: 0, marketValue: 3000000 },
+  ],
+  'demir ege tıknaz': [
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 25, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2024, clubName: '里奥阿维', competitionName: '葡超', appearances: 28, goals: 4, assists: 2, marketValue: 5000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 15, goals: 1, assists: 1, marketValue: 8000000 },
+    { season: 2025, clubName: '布拉加', competitionName: '葡超', appearances: 14, goals: 1, assists: 2, marketValue: 8000000 },
+  ],
+  'denis drăguș': [
+    { season: 2020, clubName: 'FC Crotone', competitionName: '意甲', appearances: 9, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2021, clubName: 'Standard Liège', competitionName: '比甲', appearances: 28, goals: 6, assists: 2, marketValue: 900000 },
+    { season: 2022, clubName: 'Standard Liège', competitionName: '比甲', appearances: 19, goals: 4, assists: 0, marketValue: 1400000 },
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 32, goals: 14, assists: 2, marketValue: 4000000 },
+    { season: 2023, clubName: 'Standard Liège', competitionName: '比甲', appearances: 6, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 24, goals: 3, assists: 1, marketValue: 3500000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 11, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'denis makarov': [
+    { season: 2019, clubName: 'FC Rubin Kazan', competitionName: '俄超', appearances: 4, goals: 0, assists: 0, marketValue: 675000 },
+    { season: 2020, clubName: 'FC Rubin Kazan', competitionName: '俄超', appearances: 35, goals: 11, assists: 1, marketValue: 4000000 },
+    { season: 2021, clubName: 'FK Dinamo Moskva', competitionName: '俄超', appearances: 30, goals: 5, assists: 7, marketValue: 6000000 },
+    { season: 2022, clubName: 'FK Dinamo Moskva', competitionName: '俄超', appearances: 32, goals: 6, assists: 1, marketValue: 3500000 },
+    { season: 2023, clubName: 'FK Dinamo Moskva', competitionName: '俄超', appearances: 25, goals: 5, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: 'FK Dinamo Moskva', competitionName: '俄超', appearances: 20, goals: 3, assists: 5, marketValue: 1200000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 13, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'FK Dinamo Moskva', competitionName: '俄超', appearances: 12, goals: 3, assists: 1, marketValue: 1200000 },
+  ],
+  'denis radu': [
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 15, goals: 0, assists: 2, marketValue: 800000 },
+  ],
   'denis zakaria': [
     { season: 2019, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 31, goals: 2, assists: 2, marketValue: 36000000 },
     { season: 2020, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 32, goals: 1, assists: 1, marketValue: 30000000 },
@@ -1058,6 +2844,28 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 34, goals: 7, assists: 4, marketValue: 30000000 },
     { season: 2025, clubName: '摩纳哥', competitionName: '法甲', appearances: 30, goals: 2, assists: 1, marketValue: 25000000 },
   ],
+  'deniz dilmen': [
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 3, goals: 0, assists: 0 },
+  ],
+  'deniz dönmezer': [
+    { season: 2024, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'deniz ertaş': [
+    { season: 2023, clubName: 'Konyaspor', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 12, goals: 0, assists: 1, marketValue: 3500000 },
+  ],
+  'deniz türüç': [
+    { season: 2019, clubName: '费内巴切', competitionName: '土超', appearances: 22, goals: 2, assists: 0, marketValue: 2800000 },
+    { season: 2020, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 37, goals: 3, assists: 3, marketValue: 3100000 },
+    { season: 2020, clubName: '费内巴切', competitionName: '土超', appearances: 7, goals: 1, assists: 1, marketValue: 3100000 },
+    { season: 2021, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 33, goals: 6, assists: 1, marketValue: 2700000 },
+    { season: 2022, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 35, goals: 8, assists: 2, marketValue: 2700000 },
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 34, goals: 2, assists: 12, marketValue: 1700000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 40, goals: 5, assists: 9, marketValue: 1200000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 17, goals: 1, assists: 1, marketValue: 500000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 13, goals: 1, assists: 2, marketValue: 500000 },
+  ],
   'deniz undav': [
     { season: 2021, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 33, goals: 25, assists: 10, marketValue: 8000000 },
     { season: 2022, clubName: '布莱顿', competitionName: '英超', appearances: 27, goals: 7, assists: 1, marketValue: 10000000 },
@@ -1065,10 +2873,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 38, goals: 13, assists: 6, marketValue: 20000000 },
     { season: 2025, clubName: '斯图加特', competitionName: '德甲', appearances: 45, goals: 25, assists: 14, marketValue: 22000000 },
   ],
+  'dennis eckert ayensa': [
+    { season: 2022, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 12, goals: 2, assists: 1, marketValue: 400000 },
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 29, goals: 9, assists: 3, marketValue: 2500000 },
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 23, goals: 6, assists: 3, marketValue: 2500000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 6, goals: 1, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 35, goals: 5, assists: 0, marketValue: 2000000 },
+  ],
+  'dennis geiger': [
+    { season: 2019, clubName: '霍芬海姆', competitionName: '德甲', appearances: 23, goals: 0, assists: 3, marketValue: 11000000 },
+    { season: 2020, clubName: '霍芬海姆', competitionName: '德甲', appearances: 14, goals: 1, assists: 2, marketValue: 10000000 },
+    { season: 2021, clubName: '霍芬海姆', competitionName: '德甲', appearances: 22, goals: 2, assists: 2, marketValue: 9000000 },
+    { season: 2022, clubName: '霍芬海姆', competitionName: '德甲', appearances: 28, goals: 1, assists: 4, marketValue: 8000000 },
+    { season: 2023, clubName: '霍芬海姆', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2024, clubName: '霍芬海姆', competitionName: '德甲', appearances: 25, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 8, goals: 1, assists: 0, marketValue: 1000000 },
+  ],
   'dennis man': [
     { season: 2020, clubName: '帕尔马', competitionName: '意甲', appearances: 14, goals: 2, assists: 1, marketValue: 10000000 },
     { season: 2024, clubName: '帕尔马', competitionName: '意甲', appearances: 34, goals: 4, assists: 5, marketValue: 10000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 35, goals: 11, assists: 7, marketValue: 15000000 },
+  ],
+  'dennis praet': [
+    { season: 2019, clubName: '莱斯特城', competitionName: '英超', appearances: 25, goals: 1, assists: 2, marketValue: 19000000 },
+    { season: 2020, clubName: '莱斯特城', competitionName: '英超', appearances: 29, goals: 2, assists: 2, marketValue: 18000000 },
+    { season: 2021, clubName: '都灵', competitionName: '意甲', appearances: 24, goals: 2, assists: 2, marketValue: 13000000 },
+    { season: 2022, clubName: '莱斯特城', competitionName: '英超', appearances: 24, goals: 1, assists: 0, marketValue: 7000000 },
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 16, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 31, goals: 0, assists: 0, marketValue: 1500000 },
   ],
   'denzel dumfries': [
     { season: 2019, clubName: '埃因霍温', competitionName: '荷甲', appearances: 40, goals: 8, assists: 4, marketValue: 12000000 },
@@ -1087,10 +2919,47 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 34, goals: 0, assists: 1, marketValue: 40000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 28, goals: 0, assists: 1, marketValue: 30000000 },
   ],
+  'deybi flores': [
+    { season: 2021, clubName: 'Panetolikos Agrinio', competitionName: '希腊超', appearances: 30, goals: 2, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: 'Panetolikos Agrinio', competitionName: '希腊超', appearances: 17, goals: 2, assists: 2, marketValue: 500000 },
+  ],
   'diego moreira': [
     { season: 2023, clubName: '里昂', competitionName: '法甲', appearances: 7, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2024, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 32, goals: 2, assists: 7, marketValue: 18000000 },
     { season: 2025, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 28, goals: 4, assists: 8, marketValue: 25000000 },
+  ],
+  'dikeni salifou': [
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 18, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'dimitar mitov': [
+    { season: 2023, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 34, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 22, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 33, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'dimitri lavalée': [
+    { season: 2019, clubName: 'Standard Liège', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2020, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 11, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 30, goals: 1, assists: 0, marketValue: 850000 },
+    { season: 2022, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 21, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2024, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 7, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'dimitrios goutas': [
+    { season: 2019, clubName: 'APS Atromitos Athinon', competitionName: '希腊超', appearances: 31, goals: 2, assists: 1, marketValue: 475000 },
+    { season: 2020, clubName: 'APS Atromitos Athinon', competitionName: '希腊超', appearances: 27, goals: 4, assists: 0, marketValue: 700000 },
+    { season: 2021, clubName: 'Sivasspor', competitionName: '土超', appearances: 35, goals: 5, assists: 1, marketValue: 3000000 },
+    { season: 2022, clubName: 'Sivasspor', competitionName: '土超', appearances: 33, goals: 0, assists: 2, marketValue: 2700000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 33, goals: 3, assists: 1, marketValue: 800000 },
+  ],
+  'dimitrios kourbelis': [
+    { season: 2019, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 28, goals: 2, assists: 0, marketValue: 1600000 },
+    { season: 2020, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 10, goals: 1, assists: 0, marketValue: 1800000 },
+    { season: 2021, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 7, goals: 0, assists: 1, marketValue: 1200000 },
+    { season: 2022, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 28, goals: 1, assists: 2, marketValue: 1500000 },
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 1400000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 1400000 },
   ],
   'diogo costa': [
     { season: 2019, clubName: '波尔图', competitionName: '葡超', appearances: 6, goals: 0, assists: 0, marketValue: 4500000 },
@@ -1110,6 +2979,16 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 50, goals: 3, assists: 4, marketValue: 30000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 36, goals: 1, assists: 3, marketValue: 30000000 },
   ],
+  'diogo gonçalves': [
+    { season: 2019, clubName: '法马利康', competitionName: '葡超', appearances: 24, goals: 3, assists: 6, marketValue: 1600000 },
+    { season: 2020, clubName: '本菲卡', competitionName: '葡超', appearances: 27, goals: 2, assists: 5, marketValue: 8000000 },
+    { season: 2020, clubName: '法马利康', competitionName: '葡超', appearances: 4, goals: 2, assists: 1, marketValue: 8000000 },
+    { season: 2021, clubName: '本菲卡', competitionName: '葡超', appearances: 34, goals: 0, assists: 2, marketValue: 5000000 },
+    { season: 2022, clubName: '本菲卡', competitionName: '葡超', appearances: 18, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2022, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 9, goals: 4, assists: 1, marketValue: 4000000 },
+    { season: 2023, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 31, goals: 9, assists: 6, marketValue: 5500000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 7, goals: 2, assists: 0, marketValue: 2500000 },
+  ],
   'diogo leite': [
     { season: 2019, clubName: '波尔图', competitionName: '葡超', appearances: 8, goals: 1, assists: 0, marketValue: 5400000 },
     { season: 2020, clubName: '波尔图', competitionName: '葡超', appearances: 29, goals: 1, assists: 0, marketValue: 10000000 },
@@ -1119,12 +2998,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '柏林联合', competitionName: '德甲', appearances: 31, goals: 1, assists: 2, marketValue: 17000000 },
     { season: 2025, clubName: '柏林联合', competitionName: '德甲', appearances: 25, goals: 0, assists: 1, marketValue: 12000000 },
   ],
+  'dion kacuri': [
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'dirk abels': [
+    { season: 2019, clubName: '鹿特丹斯巴达', competitionName: '荷甲', appearances: 27, goals: 0, assists: 2, marketValue: 400000 },
+    { season: 2020, clubName: '鹿特丹斯巴达', competitionName: '荷甲', appearances: 32, goals: 1, assists: 3, marketValue: 400000 },
+    { season: 2021, clubName: '鹿特丹斯巴达', competitionName: '荷甲', appearances: 35, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: '鹿特丹斯巴达', competitionName: '荷甲', appearances: 26, goals: 1, assists: 2, marketValue: 650000 },
+  ],
+  'dirk asare': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 11, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
   'djed spence': [
     { season: 2022, clubName: '雷恩', competitionName: '法甲', appearances: 10, goals: 0, assists: 0, marketValue: 10000000 },
     { season: 2022, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 5, goals: 0, assists: 0, marketValue: 10000000 },
     { season: 2023, clubName: '热那亚', competitionName: '意甲', appearances: 16, goals: 0, assists: 0, marketValue: 8000000 },
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 31, goals: 1, assists: 2, marketValue: 20000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 44, goals: 0, assists: 0, marketValue: 30000000 },
+  ],
+  'djeidi gassama': [
+    { season: 2022, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 19, goals: 2, assists: 2, marketValue: 650000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 49, goals: 8, assists: 6, marketValue: 6000000 },
+  ],
+  'djenairo daniels': [
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 7, goals: 2, assists: 0, marketValue: 200000 },
+  ],
+  'djibril lamego': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 30, goals: 0, assists: 0, marketValue: 1500000 },
   ],
   'dodô': [
     { season: 2019, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 23, goals: 2, assists: 4, marketValue: 3600000 },
@@ -1152,10 +3053,28 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 41, goals: 14, assists: 7, marketValue: 40000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 20, goals: 6, assists: 0, marketValue: 28000000 },
   ],
+  'dominic thompson': [
+    { season: 2021, clubName: '布伦特福德', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 33, goals: 1, assists: 1, marketValue: 400000 },
+  ],
+  'dominik baumgartner': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'dominik fitz': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 4, goals: 3, assists: 3, marketValue: 1500000 },
+  ],
   'dominik livaković': [
     { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 34, goals: 0, assists: 0, marketValue: 11000000 },
     { season: 2023, clubName: '萨格勒布迪纳摩', competitionName: '欧冠', appearances: 4, goals: 0, assists: 0, marketValue: 11000000 },
     { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 32, goals: 0, assists: 1, marketValue: 9000000 },
+  ],
+  'dominik pech': [
+    { season: 2024, clubName: 'SK Slavia Prague', competitionName: '欧联', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 7, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
+  'dominik schmid': [
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 9, goals: 0, assists: 0, marketValue: 3000000 },
   ],
   'dominik szoboszlai': [
     { season: 2020, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 8, goals: 4, assists: 0, marketValue: 25000000 },
@@ -1164,6 +3083,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 45, goals: 7, assists: 4, marketValue: 75000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 46, goals: 7, assists: 9, marketValue: 80000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 53, goals: 13, assists: 12, marketValue: 100000000 },
+  ],
+  'donis avdijaj': [
+    { season: 2019, clubName: 'Trabzonspor', competitionName: '土超', appearances: 16, goals: 1, assists: 1, marketValue: 1000000 },
+    { season: 2019, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2020, clubName: 'FC Emmen', competitionName: '荷甲', appearances: 10, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'donyell malen': [
     { season: 2019, clubName: '埃因霍温', competitionName: '荷甲', appearances: 25, goals: 17, assists: 9, marketValue: 25000000 },
@@ -1176,9 +3100,51 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 29, goals: 7, assists: 2, marketValue: 45000000 },
     { season: 2025, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 20, goals: 15, assists: 3, marketValue: 45000000 },
   ],
+  'dorgeles nene': [
+    { season: 2022, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 29, goals: 8, assists: 4, marketValue: 3500000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 35, goals: 10, assists: 9, marketValue: 20000000 },
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 4, goals: 1, assists: 0, marketValue: 20000000 },
+  ],
+  'dorukhan toköz': [
+    { season: 2019, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 4800000 },
+    { season: 2020, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 34, goals: 0, assists: 3, marketValue: 4700000 },
+    { season: 2021, clubName: 'Trabzonspor', competitionName: '土超', appearances: 29, goals: 2, assists: 2, marketValue: 7000000 },
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 24, goals: 0, assists: 1, marketValue: 2100000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 26, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'doğucan haspolat': [
+    { season: 2019, clubName: 'Kasimpasa', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2020, clubName: 'Kasimpasa', competitionName: '土超', appearances: 13, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 31, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 20, goals: 1, assists: 1, marketValue: 2400000 },
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 18, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 29, goals: 3, assists: 6, marketValue: 5000000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 38, goals: 1, assists: 5, marketValue: 5000000 },
+  ],
+  'doğukan sinik': [
+    { season: 2019, clubName: 'Antalyaspor', competitionName: '土超', appearances: 17, goals: 0, assists: 1, marketValue: 1800000 },
+    { season: 2020, clubName: 'Antalyaspor', competitionName: '土超', appearances: 25, goals: 1, assists: 3, marketValue: 2000000 },
+    { season: 2021, clubName: 'Antalyaspor', competitionName: '土超', appearances: 32, goals: 3, assists: 7, marketValue: 4000000 },
+    { season: 2022, clubName: 'Antalyaspor', competitionName: '土超', appearances: 12, goals: 3, assists: 1, marketValue: 3500000 },
+    { season: 2023, clubName: 'Hatayspor', competitionName: '土超', appearances: 9, goals: 1, assists: 2, marketValue: 2000000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 20, goals: 0, assists: 2, marketValue: 1000000 },
+  ],
+  'drissa camara': [
+    { season: 2020, clubName: '帕尔马', competitionName: '意甲', appearances: 3, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2024, clubName: '帕尔马', competitionName: '意甲', appearances: 22, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 26, goals: 3, assists: 9, marketValue: 3500000 },
+  ],
   'dro fernández': [
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 13, goals: 1, assists: 0, marketValue: 10000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 5, goals: 0, assists: 1, marketValue: 10000000 },
+  ],
+  'dujon sterling': [
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 28, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 30, goals: 0, assists: 1, marketValue: 3500000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 13, goals: 1, assists: 1, marketValue: 2500000 },
   ],
   'dušan vlahović': [
     { season: 2019, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 28, goals: 8, assists: 2, marketValue: 16000000 },
@@ -1189,6 +3155,27 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '尤文图斯', competitionName: '意甲', appearances: 38, goals: 18, assists: 3, marketValue: 65000000 },
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 44, goals: 17, assists: 5, marketValue: 35000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 23, goals: 10, assists: 2, marketValue: 35000000 },
+  ],
+  'dylan bronn': [
+    { season: 2019, clubName: 'FC Metz', competitionName: '法甲', appearances: 9, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2019, clubName: 'KAA Gent', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2020, clubName: 'FC Metz', competitionName: '法甲', appearances: 38, goals: 2, assists: 0, marketValue: 6000000 },
+    { season: 2021, clubName: 'FC Metz', competitionName: '法甲', appearances: 30, goals: 1, assists: 2, marketValue: 4000000 },
+    { season: 2022, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 24, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2023, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 6, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'dylan levitt': [
+    { season: 2022, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 28, goals: 5, assists: 3, marketValue: 800000 },
+    { season: 2023, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 32, goals: 2, assists: 2, marketValue: 800000 },
+    { season: 2024, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 17, goals: 2, assists: 1, marketValue: 650000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 18, goals: 0, assists: 0, marketValue: 650000 },
+  ],
+  'dylan ourega': [
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 8, goals: 1, assists: 1, marketValue: 1000000 },
+  ],
+  'dylan tait': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 37, goals: 3, assists: 1, marketValue: 800000 },
   ],
   'dávid hancko': [
     { season: 2022, clubName: '费耶诺德', competitionName: '荷甲', appearances: 45, goals: 4, assists: 5, marketValue: 25000000 },
@@ -1210,6 +3197,35 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '水晶宫', competitionName: '英超', appearances: 40, goals: 12, assists: 10, marketValue: 55000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 51, goals: 10, assists: 6, marketValue: 65000000 },
   ],
+  'ebrima colley': [
+    { season: 2020, clubName: '维罗纳', competitionName: '意甲', appearances: 25, goals: 2, assists: 0, marketValue: 4000000 },
+    { season: 2020, clubName: '亚特兰大', competitionName: '意甲', appearances: 3, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2021, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 13, goals: 1, assists: 1, marketValue: 3200000 },
+    { season: 2022, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 27, goals: 1, assists: 7, marketValue: 3000000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'edan diop': [
+    { season: 2022, clubName: '摩纳哥', competitionName: '法甲', appearances: 8, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2023, clubName: '摩纳哥', competitionName: '法甲', appearances: 10, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 33, goals: 7, assists: 3, marketValue: 3000000 },
+  ],
+  'eddie beach': [
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0 },
+  ],
+  'edgaras utkus': [
+    { season: 2021, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 24, goals: 3, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 24, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 21, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 19, goals: 3, assists: 0, marketValue: 1600000 },
+  ],
+  'edimilson fernandes': [
+    { season: 2019, clubName: '美因茨', competitionName: '德甲', appearances: 25, goals: 1, assists: 0, marketValue: 5500000 },
+    { season: 2020, clubName: '美因茨', competitionName: '德甲', appearances: 15, goals: 0, assists: 1, marketValue: 5000000 },
+    { season: 2022, clubName: '美因茨', competitionName: '德甲', appearances: 34, goals: 0, assists: 3, marketValue: 5500000 },
+    { season: 2023, clubName: '美因茨', competitionName: '德甲', appearances: 23, goals: 0, assists: 2, marketValue: 3500000 },
+    { season: 2024, clubName: '布雷斯特', competitionName: '法甲', appearances: 29, goals: 1, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 7, goals: 0, assists: 4, marketValue: 2200000 },
+  ],
   'edmond tapsoba': [
     { season: 2019, clubName: '吉马良斯', competitionName: '葡超', appearances: 31, goals: 8, assists: 1, marketValue: 18000000 },
     { season: 2019, clubName: '勒沃库森', competitionName: '德甲', appearances: 19, goals: 0, assists: 0, marketValue: 18000000 },
@@ -1219,6 +3235,15 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 46, goals: 3, assists: 1, marketValue: 45000000 },
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 43, goals: 0, assists: 2, marketValue: 35000000 },
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 44, goals: 5, assists: 3, marketValue: 35000000 },
+  ],
+  'edmund baidoo': [
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 12, goals: 2, assists: 0, marketValue: 8000000 },
+  ],
+  'edouard mendy': [
+    { season: 2019, clubName: '雷恩', competitionName: '法甲', appearances: 28, goals: 0, assists: 0, marketValue: 7000000 },
+    { season: 2020, clubName: '切尔西', competitionName: '英超', appearances: 43, goals: 0, assists: 0, marketValue: 25000000 },
+    { season: 2021, clubName: '切尔西', competitionName: '英超', appearances: 48, goals: 0, assists: 0, marketValue: 32000000 },
+    { season: 2022, clubName: '切尔西', competitionName: '英超', appearances: 11, goals: 0, assists: 0, marketValue: 12000000 },
   ],
   'eduardo camavinga': [
     { season: 2019, clubName: '雷恩', competitionName: '法甲', appearances: 30, goals: 1, assists: 2, marketValue: 37500000 },
@@ -1239,11 +3264,65 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 28, goals: 1, assists: 0, marketValue: 18000000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 25, goals: 2, assists: 2, marketValue: 17000000 },
   ],
+  'efkan bekiroğlu': [
+    { season: 2020, clubName: 'Alanyaspor', competitionName: '土超', appearances: 23, goals: 2, assists: 1, marketValue: 550000 },
+    { season: 2021, clubName: 'Alanyaspor', competitionName: '土超', appearances: 31, goals: 3, assists: 2, marketValue: 2000000 },
+    { season: 2022, clubName: 'Alanyaspor', competitionName: '土超', appearances: 25, goals: 4, assists: 2, marketValue: 2400000 },
+    { season: 2023, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 30, goals: 9, assists: 6, marketValue: 2200000 },
+    { season: 2024, clubName: 'Sivasspor', competitionName: '土超', appearances: 14, goals: 2, assists: 3, marketValue: 1200000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 25, goals: 3, assists: 3, marketValue: 1000000 },
+  ],
+  'egemen aydın': [
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 1, goals: 0, assists: 0, marketValue: 50000 },
+  ],
+  'ekrem kılıçarslan': [
+    { season: 2021, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 1, goals: 0, assists: 0, marketValue: 50000 },
+  ],
+  'el bilal touré': [
+    { season: 2019, clubName: 'Stade Reims', competitionName: '法甲', appearances: 7, goals: 3, assists: 0, marketValue: 2300000 },
+    { season: 2020, clubName: 'Stade Reims', competitionName: '法甲', appearances: 35, goals: 4, assists: 1, marketValue: 8000000 },
+    { season: 2021, clubName: 'Stade Reims', competitionName: '法甲', appearances: 21, goals: 2, assists: 4, marketValue: 6500000 },
+    { season: 2022, clubName: '阿尔梅里亚', competitionName: '西甲', appearances: 22, goals: 7, assists: 2, marketValue: 12000000 },
+    { season: 2022, clubName: 'Stade Reims', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 12000000 },
+    { season: 2023, clubName: '亚特兰大', competitionName: '意甲', appearances: 17, goals: 3, assists: 1, marketValue: 20000000 },
+    { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 17, goals: 3, assists: 1, marketValue: 15000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 22, goals: 5, assists: 5, marketValue: 13000000 },
+  ],
   'el chadaille bitshiabu': [
     { season: 2022, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 14, goals: 0, assists: 0, marketValue: 7000000 },
     { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 12000000 },
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 28, goals: 0, assists: 0, marketValue: 18000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 14, goals: 0, assists: 0, marketValue: 18000000 },
+  ],
+  'elayis tavsan': [
+    { season: 2021, clubName: '奈梅亨', competitionName: '荷甲', appearances: 34, goals: 7, assists: 1, marketValue: 1400000 },
+    { season: 2022, clubName: '奈梅亨', competitionName: '荷甲', appearances: 35, goals: 4, assists: 5, marketValue: 1400000 },
+    { season: 2023, clubName: '奈梅亨', competitionName: '荷甲', appearances: 10, goals: 3, assists: 3, marketValue: 1000000 },
+    { season: 2023, clubName: '维罗纳', competitionName: '意甲', appearances: 3, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 15, goals: 2, assists: 2, marketValue: 1500000 },
+  ],
+  'eldor shomurodov': [
+    { season: 2019, clubName: 'FK Rostov', competitionName: '俄超', appearances: 25, goals: 11, assists: 8, marketValue: 5200000 },
+    { season: 2020, clubName: '热那亚', competitionName: '意甲', appearances: 32, goals: 8, assists: 2, marketValue: 7000000 },
+    { season: 2020, clubName: 'FK Rostov', competitionName: '俄超', appearances: 14, goals: 1, assists: 1, marketValue: 7000000 },
+    { season: 2021, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 31, goals: 5, assists: 4, marketValue: 8000000 },
+    { season: 2022, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 15, goals: 1, assists: 1, marketValue: 6000000 },
+    { season: 2022, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 8, goals: 1, assists: 0, marketValue: 6000000 },
+    { season: 2023, clubName: '卡利亚里', competitionName: '意甲', appearances: 24, goals: 3, assists: 3, marketValue: 5000000 },
+    { season: 2024, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 37, goals: 7, assists: 5, marketValue: 5000000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 40, goals: 22, assists: 6, marketValue: 7000000 },
+  ],
+  'elias jelert': [
+    { season: 2023, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 36, goals: 0, assists: 1, marketValue: 5500000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 32, goals: 1, assists: 0 },
+    { season: 2025, clubName: '南安普顿', competitionName: '英超', appearances: 3, goals: 0, assists: 0 },
+  ],
+  'elias pihlström': [
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 1, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'elijah just': [
+    { season: 2022, clubName: 'AC Horsens', competitionName: '丹麦超', appearances: 20, goals: 0, assists: 2, marketValue: 350000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 32, goals: 7, assists: 8, marketValue: 2500000 },
   ],
   'elliot anderson': [
     { season: 2022, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 23, goals: 0, assists: 1, marketValue: 8000000 },
@@ -1251,11 +3330,106 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '诺丁汉森林', competitionName: '英超', appearances: 42, goals: 2, assists: 6, marketValue: 32000000 },
     { season: 2025, clubName: '诺丁汉森林', competitionName: '英超', appearances: 50, goals: 4, assists: 5, marketValue: 75000000 },
   ],
+  'elliot watt': [
+    { season: 2024, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 30, goals: 5, assists: 3, marketValue: 2000000 },
+  ],
+  'elton kabangu': [
+    { season: 2019, clubName: 'Willem II Tilburg', competitionName: '荷甲', appearances: 4, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2021, clubName: 'Willem II Tilburg', competitionName: '荷甲', appearances: 24, goals: 3, assists: 0, marketValue: 350000 },
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 13, goals: 1, assists: 1, marketValue: 700000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 15, goals: 8, assists: 2, marketValue: 600000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 12, goals: 0, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 14, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'emersonn': [
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 14, goals: 1, assists: 0, marketValue: 1400000 },
+    { season: 2025, clubName: '图卢兹', competitionName: '法甲', appearances: 27, goals: 6, assists: 2, marketValue: 8000000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 3, goals: 1, assists: 0, marketValue: 8000000 },
+  ],
+  'emile acquah': [
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 13, goals: 0, assists: 0, marketValue: 200000 },
+  ],
   'emiliano martínez': [
     { season: 2022, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 37, goals: 0, assists: 0 },
     { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 47, goals: 0, assists: 0 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 53, goals: 0, assists: 0 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 44, goals: 0, assists: 0 },
+  ],
+  'emin bayram': [
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 23, goals: 1, assists: 2, marketValue: 4000000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 21, goals: 1, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 38, goals: 4, assists: 2, marketValue: 4000000 },
+  ],
+  'emir karic': [
+    { season: 2023, clubName: 'SV Darmstadt 98', competitionName: '德甲', appearances: 28, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 10, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'emir ortakaya': [
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'emirhan topçu': [
+    { season: 2021, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 32, goals: 1, assists: 4, marketValue: 4300000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 36, goals: 1, assists: 1, marketValue: 5500000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 26, goals: 1, assists: 0, marketValue: 7000000 },
+  ],
+  'emmanuel agbadou': [
+    { season: 2020, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 23, goals: 1, assists: 0, marketValue: 1200000 },
+    { season: 2021, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 33, goals: 5, assists: 0, marketValue: 2500000 },
+    { season: 2022, clubName: 'Stade Reims', competitionName: '法甲', appearances: 29, goals: 0, assists: 3, marketValue: 7500000 },
+    { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 32, goals: 1, assists: 1, marketValue: 9000000 },
+    { season: 2024, clubName: '狼队', competitionName: '英超', appearances: 18, goals: 1, assists: 0, marketValue: 20000000 },
+    { season: 2024, clubName: 'Stade Reims', competitionName: '法甲', appearances: 14, goals: 0, assists: 0, marketValue: 20000000 },
+    { season: 2025, clubName: '狼队', competitionName: '英超', appearances: 17, goals: 0, assists: 2, marketValue: 16000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 13, goals: 1, assists: 1, marketValue: 16000000 },
+  ],
+  'emmanuel agyei': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 9, goals: 1, assists: 1, marketValue: 250000 },
+  ],
+  'emmanuel agyemang': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'emmanuel boateng': [
+    { season: 2022, clubName: '里奥阿维', competitionName: '葡超', appearances: 30, goals: 6, assists: 0, marketValue: 700000 },
+    { season: 2023, clubName: '里奥阿维', competitionName: '葡超', appearances: 29, goals: 7, assists: 4, marketValue: 1000000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 16, goals: 4, assists: 2, marketValue: 1600000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 11, goals: 1, assists: 0, marketValue: 1200000 },
+  ],
+  'emmanuel danso': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 11, goals: 0, assists: 1, marketValue: 400000 },
+  ],
+  'emmanuel fernandez': [
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 27, goals: 5, assists: 0, marketValue: 18000000 },
+  ],
+  'emmanuel kakou': [
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 17, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 24, goals: 2, assists: 1, marketValue: 2000000 },
+  ],
+  'emmanuel longelo': [
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 33, goals: 6, assists: 4, marketValue: 1500000 },
+  ],
+  'emmanuel tsimba': [
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'emre akbaba': [
+    { season: 2019, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 12, goals: 3, assists: 1, marketValue: 2400000 },
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 32, goals: 6, assists: 3, marketValue: 2500000 },
+    { season: 2021, clubName: 'Alanyaspor', competitionName: '土超', appearances: 31, goals: 10, assists: 4, marketValue: 4000000 },
+    { season: 2021, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 27, goals: 7, assists: 4, marketValue: 1800000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 38, goals: 8, assists: 2, marketValue: 1300000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 36, goals: 7, assists: 3, marketValue: 800000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 23, goals: 4, assists: 0, marketValue: 400000 },
+  ],
+  'emre bilgin': [
+    { season: 2021, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 125000 },
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 325000 },
   ],
   'emre can': [
     { season: 2019, clubName: '多特蒙德', competitionName: '德甲', appearances: 15, goals: 2, assists: 1, marketValue: 24000000 },
@@ -1267,10 +3441,50 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 45, goals: 6, assists: 2, marketValue: 7000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 16, goals: 3, assists: 0, marketValue: 3000000 },
   ],
+  'emre kılınç': [
+    { season: 2019, clubName: 'Sivasspor', competitionName: '土超', appearances: 23, goals: 7, assists: 4, marketValue: 4500000 },
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 38, goals: 4, assists: 5, marketValue: 5000000 },
+    { season: 2020, clubName: 'Sivasspor', competitionName: '土超', appearances: 5, goals: 1, assists: 1, marketValue: 5000000 },
+    { season: 2021, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 36, goals: 5, assists: 2, marketValue: 3000000 },
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 28, goals: 2, assists: 3, marketValue: 2800000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 33, goals: 4, assists: 5, marketValue: 2000000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 31, goals: 3, assists: 12, marketValue: 1800000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 18, goals: 1, assists: 6, marketValue: 1000000 },
+  ],
+  'emre mor': [
+    { season: 2019, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2020, clubName: '塞尔塔', competitionName: '西甲', appearances: 13, goals: 1, assists: 1, marketValue: 700000 },
+    { season: 2021, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 26, goals: 5, assists: 3, marketValue: 1700000 },
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 37, goals: 4, assists: 2, marketValue: 4200000 },
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 9, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 18, goals: 1, assists: 4, marketValue: 1400000 },
+  ],
   'endrick': [
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 37, goals: 7, assists: 1, marketValue: 35000000 },
     { season: 2025, clubName: '里昂', competitionName: '法甲', appearances: 18, goals: 6, assists: 7, marketValue: 40000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 3, goals: 0, assists: 0, marketValue: 40000000 },
+  ],
+  'enis bardhi': [
+    { season: 2019, clubName: 'Levante UD', competitionName: '西甲', appearances: 28, goals: 4, assists: 4, marketValue: 12000000 },
+    { season: 2020, clubName: 'Levante UD', competitionName: '西甲', appearances: 34, goals: 5, assists: 2, marketValue: 15000000 },
+    { season: 2021, clubName: 'Levante UD', competitionName: '西甲', appearances: 32, goals: 3, assists: 3, marketValue: 8000000 },
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 38, goals: 7, assists: 0, marketValue: 4700000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 35, goals: 7, assists: 4, marketValue: 6500000 },
+    { season: 2024, clubName: 'Bodrum FK', competitionName: '土超', appearances: 15, goals: 1, assists: 3, marketValue: 3000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 13, goals: 0, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 32, goals: 5, assists: 5, marketValue: 2500000 },
+  ],
+  'enis destan': [
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 33, goals: 9, assists: 4, marketValue: 4800000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 24, goals: 1, assists: 2, marketValue: 3000000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'enrique lofolomo': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 22, goals: 0, assists: 2, marketValue: 1000000 },
+  ],
+  'enver kulasin': [
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 700000 },
   ],
   'enzo fernández': [
     { season: 2022, clubName: '本菲卡', competitionName: '葡超', appearances: 26, goals: 3, assists: 7, marketValue: 80000000 },
@@ -1279,8 +3493,55 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 43, goals: 7, assists: 10, marketValue: 75000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 56, goals: 15, assists: 8, marketValue: 90000000 },
   ],
+  'enzo millot': [
+    { season: 2021, clubName: '斯图加特', competitionName: '德甲', appearances: 6, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2022, clubName: '斯图加特', competitionName: '德甲', appearances: 27, goals: 2, assists: 1, marketValue: 7000000 },
+    { season: 2023, clubName: '斯图加特', competitionName: '德甲', appearances: 35, goals: 6, assists: 11, marketValue: 30000000 },
+    { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 43, goals: 12, assists: 8, marketValue: 35000000 },
+  ],
+  'enzo roco': [
+    { season: 2019, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 11, goals: 1, assists: 0, marketValue: 600000 },
+    { season: 2020, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 31, goals: 3, assists: 1, marketValue: 2000000 },
+    { season: 2020, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2021, clubName: 'Elche CF', competitionName: '西甲', appearances: 32, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2022, clubName: 'Elche CF', competitionName: '西甲', appearances: 23, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 7, goals: 0, assists: 0 },
+  ],
   'equi fernández': [
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 30, goals: 0, assists: 1, marketValue: 20000000 },
+  ],
+  'ercan kara': [
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 23, goals: 3, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 8, goals: 0, assists: 1, marketValue: 800000 },
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 1, assists: 0, marketValue: 900000 },
+  ],
+  'erdem canpolat': [
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 125000 },
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2023, clubName: 'Pendikspor', competitionName: '土超', appearances: 34, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'erdoğan yeşilyurt': [
+    { season: 2019, clubName: 'Sivasspor', competitionName: '土超', appearances: 24, goals: 4, assists: 2, marketValue: 800000 },
+    { season: 2020, clubName: 'Sivasspor', competitionName: '土超', appearances: 35, goals: 3, assists: 6, marketValue: 1800000 },
+    { season: 2021, clubName: 'Sivasspor', competitionName: '土超', appearances: 34, goals: 1, assists: 3, marketValue: 1800000 },
+    { season: 2022, clubName: 'Sivasspor', competitionName: '土超', appearances: 32, goals: 3, assists: 0, marketValue: 1800000 },
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 34, goals: 3, assists: 3, marketValue: 1200000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 11, goals: 0, assists: 4, marketValue: 800000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 8, goals: 0, assists: 1, marketValue: 300000 },
+  ],
+  'eren elmalı': [
+    { season: 2020, clubName: 'Kasimpasa', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 125000 },
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 32, goals: 1, assists: 3, marketValue: 3200000 },
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 41, goals: 0, assists: 3, marketValue: 3600000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 35, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 22, goals: 0, assists: 1, marketValue: 5000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 13, goals: 0, assists: 1, marketValue: 5000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 35, goals: 3, assists: 0, marketValue: 5000000 },
+  ],
+  'erhan erentürk': [
+    { season: 2022, clubName: 'Konyaspor', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 200000 },
   ],
   'eric garcía': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 9, goals: 0, assists: 0, marketValue: 6300000 },
@@ -1290,6 +3551,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '赫罗纳', competitionName: '西甲', appearances: 31, goals: 5, assists: 0, marketValue: 20000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 45, goals: 5, assists: 3, marketValue: 18000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 51, goals: 1, assists: 2, marketValue: 40000000 },
+  ],
+  'erick nunes': [
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 30, goals: 0, assists: 2, marketValue: 1200000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 15, goals: 0, assists: 1, marketValue: 600000 },
   ],
   'erling haaland': [
     { season: 2019, clubName: '多特蒙德', competitionName: '德甲', appearances: 18, goals: 16, assists: 3, marketValue: 72000000 },
@@ -1309,6 +3574,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 49, goals: 17, assists: 6, marketValue: 22000000 },
     { season: 2025, clubName: '斯图加特', competitionName: '德甲', appearances: 37, goals: 15, assists: 5, marketValue: 22000000 },
   ],
+  'ernest muci': [
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 13, goals: 3, assists: 0, marketValue: 13000000 },
+    { season: 2023, clubName: 'Legia Warszawa', competitionName: '波兰超', appearances: 6, goals: 2, assists: 0, marketValue: 13000000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 35, goals: 5, assists: 4, marketValue: 10000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 26, goals: 11, assists: 4, marketValue: 11000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 11000000 },
+  ],
   'ernest nuamah': [
     { season: 2022, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 25, goals: 11, assists: 4, marketValue: 6000000 },
     { season: 2023, clubName: '里昂', competitionName: '法甲', appearances: 29, goals: 3, assists: 2, marketValue: 18000000 },
@@ -1316,14 +3588,55 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '里昂', competitionName: '法甲', appearances: 32, goals: 6, assists: 2, marketValue: 15000000 },
     { season: 2025, clubName: '里昂', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 10000000 },
   ],
+  'ersin destanoğlu': [
+    { season: 2019, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 50000 },
+    { season: 2020, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 41, goals: 0, assists: 0, marketValue: 5500000 },
+    { season: 2021, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 37, goals: 0, assists: 0, marketValue: 10000000 },
+    { season: 2022, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 26, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'ertuğrul taşkıran': [
+    { season: 2019, clubName: 'Konyaspor', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 50000 },
+    { season: 2020, clubName: 'Kasimpasa', competitionName: '土超', appearances: 19, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2020, clubName: 'Konyaspor', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 27, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 100000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 34, goals: 0, assists: 0, marketValue: 75000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 34, goals: 0, assists: 0, marketValue: 75000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 100000 },
+  ],
+  'esapa osong': [
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 8, goals: 0, assists: 0 },
+  ],
+  'ester sokler': [
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 27, goals: 1, assists: 1, marketValue: 400000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 21, goals: 2, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 4, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
   'estêvão': [
     { season: 2024, clubName: 'Sociedade Esportiva Palmeiras', competitionName: '巴甲', appearances: 4, goals: 0, assists: 0, marketValue: 60000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 36, goals: 8, assists: 4, marketValue: 80000000 },
+  ],
+  'ethan hamilton': [
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 31, goals: 2, assists: 0, marketValue: 400000 },
+  ],
+  'ethan ingram': [
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 24, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 250000 },
   ],
   'ethan nwaneri': [
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 33, goals: 6, assists: 2, marketValue: 55000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 12, goals: 1, assists: 0, marketValue: 35000000 },
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 9, goals: 2, assists: 1, marketValue: 35000000 },
+  ],
+  'ethan ross': [
+    { season: 2020, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 28, goals: 1, assists: 2, marketValue: 250000 },
+  ],
+  'ethan williams': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 24, goals: 1, assists: 3, marketValue: 500000 },
   ],
   'evan ferguson': [
     { season: 2021, clubName: '布莱顿', competitionName: '英超', appearances: 3, goals: 0, assists: 1, marketValue: 600000 },
@@ -1332,6 +3645,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 13, goals: 1, assists: 0, marketValue: 25000000 },
     { season: 2024, clubName: '西汉姆联', competitionName: '英超', appearances: 8, goals: 0, assists: 0, marketValue: 25000000 },
     { season: 2025, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 22, goals: 5, assists: 2, marketValue: 20000000 },
+  ],
+  'evan mooney': [
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 8, goals: 1, assists: 1, marketValue: 250000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 12, goals: 0, assists: 0, marketValue: 300000 },
   ],
   'evan ndicka': [
     { season: 2019, clubName: '法兰克福', competitionName: '德甲', appearances: 33, goals: 2, assists: 2, marketValue: 22500000 },
@@ -1350,10 +3667,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '伯恩茅斯', competitionName: '英超', appearances: 34, goals: 12, assists: 5, marketValue: 35000000 },
     { season: 2025, clubName: '伯恩茅斯', competitionName: '英超', appearances: 38, goals: 6, assists: 4, marketValue: 35000000 },
   ],
+  'ewan wilson': [
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 28, goals: 1, assists: 0, marketValue: 700000 },
+  ],
+  'ewoud pletinckx': [
+    { season: 2019, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 22, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2020, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 23, goals: 2, assists: 0, marketValue: 1600000 },
+    { season: 2021, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 27, goals: 1, assists: 1, marketValue: 1200000 },
+    { season: 2022, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 32, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 30, goals: 3, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 11, goals: 1, assists: 1, marketValue: 1800000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 40, goals: 3, assists: 0, marketValue: 1800000 },
+  ],
   'exequiel palacios': [
     { season: 2022, clubName: '勒沃库森', competitionName: '德甲', appearances: 34, goals: 4, assists: 2 },
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 36, goals: 6, assists: 5 },
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 32, goals: 1, assists: 2 },
+  ],
+  'eythor bjørgolfsson': [
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 10, goals: 1, assists: 2, marketValue: 400000 },
+  ],
+  'eyüp aydın': [
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 10, goals: 0, assists: 1, marketValue: 1300000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'ezgjan alioski': [
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 25, goals: 1, assists: 2, marketValue: 4000000 },
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 4, goals: 1, assists: 0, marketValue: 400000 },
   ],
   'ezri konsa': [
     { season: 2019, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 19, goals: 0, assists: 2, marketValue: 6500000 },
@@ -1373,12 +3714,25 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 37, goals: 4, assists: 0, marketValue: 7000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 21, goals: 1, assists: 0, marketValue: 4000000 },
   ],
+  'fabian wohlmuth': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 700000 },
+  ],
   'fabiano parisi': [
     { season: 2021, clubName: 'FC Empoli', competitionName: '意甲', appearances: 25, goals: 0, assists: 1, marketValue: 4500000 },
     { season: 2022, clubName: 'FC Empoli', competitionName: '意甲', appearances: 34, goals: 2, assists: 2, marketValue: 10000000 },
     { season: 2023, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 26, goals: 0, assists: 1, marketValue: 9500000 },
     { season: 2024, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 29, goals: 2, assists: 1, marketValue: 6000000 },
     { season: 2025, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 25, goals: 1, assists: 2, marketValue: 6000000 },
+  ],
+  'fabinho': [
+    { season: 2019, clubName: '利物浦', competitionName: '英超', appearances: 33, goals: 2, assists: 3, marketValue: 56000000 },
+    { season: 2020, clubName: '利物浦', competitionName: '英超', appearances: 47, goals: 0, assists: 2, marketValue: 60000000 },
+    { season: 2021, clubName: '利物浦', competitionName: '英超', appearances: 45, goals: 8, assists: 1, marketValue: 60000000 },
+    { season: 2022, clubName: '利物浦', competitionName: '英超', appearances: 48, goals: 0, assists: 2, marketValue: 42000000 },
+  ],
+  'fabio ferraro': [
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 30, goals: 0, assists: 5, marketValue: 1300000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 29, goals: 1, assists: 3, marketValue: 1200000 },
   ],
   'fabián ruiz': [
     { season: 2019, clubName: '那不勒斯', competitionName: '意甲', appearances: 36, goals: 3, assists: 4, marketValue: 48000000 },
@@ -1396,6 +3750,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '朗斯', competitionName: '法甲', appearances: 38, goals: 1, assists: 4, marketValue: 25000000 },
     { season: 2024, clubName: '朗斯', competitionName: '法甲', appearances: 30, goals: 0, assists: 1, marketValue: 25000000 },
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 22, goals: 0, assists: 1, marketValue: 18000000 },
+  ],
+  'faisal al-ghamdi': [
+    { season: 2024, clubName: 'Beerschot VA', competitionName: '比甲', appearances: 21, goals: 0, assists: 1, marketValue: 1500000 },
+  ],
+  'farouck adekami': [
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 21, goals: 2, assists: 2, marketValue: 1800000 },
+  ],
+  'fashion sakala': [
+    { season: 2019, clubName: 'KV Oostende', competitionName: '比甲', appearances: 28, goals: 8, assists: 3, marketValue: 1200000 },
+    { season: 2020, clubName: 'KV Oostende', competitionName: '比甲', appearances: 28, goals: 13, assists: 3, marketValue: 4000000 },
+    { season: 2021, clubName: '流浪者', competitionName: '苏超', appearances: 44, goals: 10, assists: 3, marketValue: 4500000 },
+    { season: 2022, clubName: '流浪者', competitionName: '苏超', appearances: 32, goals: 8, assists: 8, marketValue: 5500000 },
+  ],
+  'fatih aksoy': [
+    { season: 2019, clubName: 'Sivasspor', competitionName: '土超', appearances: 20, goals: 0, assists: 2, marketValue: 800000 },
+    { season: 2020, clubName: 'Alanyaspor', competitionName: '土超', appearances: 26, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2020, clubName: 'Sivasspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2021, clubName: 'Alanyaspor', competitionName: '土超', appearances: 32, goals: 1, assists: 2, marketValue: 3800000 },
+    { season: 2022, clubName: 'Alanyaspor', competitionName: '土超', appearances: 27, goals: 0, assists: 0, marketValue: 3200000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 21, goals: 1, assists: 0, marketValue: 2300000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 25, goals: 0, assists: 0, marketValue: 1600000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'fedde leysen': [
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 30, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 35, goals: 1, assists: 1, marketValue: 3500000 },
   ],
   'federico chiesa': [
     { season: 2019, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 27, goals: 7, assists: 5, marketValue: 48000000 },
@@ -1432,12 +3814,50 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 61, goals: 11, assists: 8, marketValue: 130000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 52, goals: 9, assists: 13, marketValue: 90000000 },
   ],
+  'fedor chalov': [
+    { season: 2019, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 34, goals: 6, assists: 6, marketValue: 14500000 },
+    { season: 2020, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 41, goals: 10, assists: 8, marketValue: 10000000 },
+    { season: 2022, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 41, goals: 24, assists: 6, marketValue: 12000000 },
+    { season: 2023, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 41, goals: 16, assists: 5, marketValue: 11000000 },
+    { season: 2024, clubName: 'Panthessalonikios Athlitikos Omilos Konstantinoupoliton', competitionName: '希腊超', appearances: 34, goals: 5, assists: 5, marketValue: 7500000 },
+    { season: 2025, clubName: 'Panthessalonikios Athlitikos Omilos Konstantinoupoliton', competitionName: '希腊超', appearances: 24, goals: 3, assists: 1, marketValue: 4000000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 14, goals: 2, assists: 1, marketValue: 4000000 },
+  ],
+  'felipe augusto': [
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 9, goals: 1, assists: 1, marketValue: 3000000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 31, goals: 3, assists: 2, marketValue: 2200000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 32, goals: 13, assists: 0, marketValue: 15000000 },
+  ],
+  'felippe cardoso': [
+    { season: 2022, clubName: 'Casa Pia AC', competitionName: '葡超', appearances: 11, goals: 4, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'Casa Pia AC', competitionName: '葡超', appearances: 33, goals: 8, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'RFK Akhmat Grozny', competitionName: '俄超', appearances: 17, goals: 1, assists: 0, marketValue: 750000 },
+  ],
   'felix nmecha': [
     { season: 2021, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 18, goals: 0, assists: 1, marketValue: 2000000 },
     { season: 2022, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 32, goals: 3, assists: 6, marketValue: 15000000 },
     { season: 2023, clubName: '多特蒙德', competitionName: '德甲', appearances: 29, goals: 2, assists: 2, marketValue: 20000000 },
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 39, goals: 6, assists: 3, marketValue: 28000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 44, goals: 5, assists: 3, marketValue: 50000000 },
+  ],
+  'felix passlack': [
+    { season: 2019, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 28, goals: 3, assists: 4, marketValue: 1300000 },
+    { season: 2020, clubName: '多特蒙德', competitionName: '德甲', appearances: 14, goals: 1, assists: 0, marketValue: 2500000 },
+    { season: 2021, clubName: '多特蒙德', competitionName: '德甲', appearances: 15, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2022, clubName: '多特蒙德', competitionName: '德甲', appearances: 5, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: '波鸿', competitionName: '德甲', appearances: 16, goals: 2, assists: 2, marketValue: 1800000 },
+    { season: 2024, clubName: '波鸿', competitionName: '德甲', appearances: 32, goals: 1, assists: 6, marketValue: 2000000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 9, goals: 2, assists: 1, marketValue: 700000 },
+    { season: 2025, clubName: '波鸿', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'felix uduokhai': [
+    { season: 2019, clubName: '奥格斯堡', competitionName: '德甲', appearances: 26, goals: 0, assists: 0, marketValue: 6800000 },
+    { season: 2020, clubName: '奥格斯堡', competitionName: '德甲', appearances: 31, goals: 1, assists: 0, marketValue: 16000000 },
+    { season: 2021, clubName: '奥格斯堡', competitionName: '德甲', appearances: 14, goals: 0, assists: 0, marketValue: 10000000 },
+    { season: 2022, clubName: '奥格斯堡', competitionName: '德甲', appearances: 20, goals: 0, assists: 1, marketValue: 8500000 },
+    { season: 2023, clubName: '奥格斯堡', competitionName: '德甲', appearances: 33, goals: 2, assists: 0, marketValue: 7000000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 33, goals: 0, assists: 0, marketValue: 7000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 3500000 },
   ],
   'ferdi kadıoğlu': [
     { season: 2019, clubName: '费内巴切', competitionName: '土超', appearances: 18, goals: 2, assists: 3, marketValue: 2500000 },
@@ -1463,6 +3883,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 46, goals: 8, assists: 10, marketValue: 50000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 48, goals: 13, assists: 17, marketValue: 100000000 },
   ],
+  'fernando pacheco': [
+    { season: 2019, clubName: '阿拉维斯', competitionName: '西甲', appearances: 27, goals: 0, assists: 0, marketValue: 14500000 },
+    { season: 2020, clubName: '阿拉维斯', competitionName: '西甲', appearances: 38, goals: 0, assists: 0, marketValue: 8000000 },
+    { season: 2021, clubName: '阿拉维斯', competitionName: '西甲', appearances: 34, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: '西班牙人', competitionName: '西甲', appearances: 16, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
   'ferran torres': [
     { season: 2019, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 40, goals: 6, assists: 7, marketValue: 45000000 },
     { season: 2020, clubName: '曼城', competitionName: '英超', appearances: 33, goals: 12, assists: 2, marketValue: 50000000 },
@@ -1474,6 +3900,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 45, goals: 19, assists: 7, marketValue: 40000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 49, goals: 21, assists: 3, marketValue: 50000000 },
   ],
+  'festy ebosele': [
+    { season: 2022, clubName: '乌迪内斯', competitionName: '意甲', appearances: 18, goals: 0, assists: 1, marketValue: 3500000 },
+    { season: 2023, clubName: '乌迪内斯', competitionName: '意甲', appearances: 32, goals: 0, assists: 1, marketValue: 6000000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 4600000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 17, goals: 1, assists: 0, marketValue: 2500000 },
+  ],
+  'fidan aliti': [
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 35, goals: 0, assists: 2, marketValue: 1000000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 34, goals: 1, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 30, goals: 0, assists: 1, marketValue: 900000 },
+  ],
   'fikayo tomori': [
     { season: 2019, clubName: '切尔西', competitionName: '英超', appearances: 22, goals: 2, assists: 1, marketValue: 16000000 },
     { season: 2020, clubName: 'AC米兰', competitionName: '意甲', appearances: 22, goals: 1, assists: 0, marketValue: 28000000 },
@@ -1483,8 +3920,65 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 35, goals: 0, assists: 2, marketValue: 20000000 },
     { season: 2025, clubName: 'AC米兰', competitionName: '意甲', appearances: 37, goals: 0, assists: 3, marketValue: 17000000 },
   ],
+  'filip krastev': [
+    { season: 2023, clubName: 'PEC Zwolle', competitionName: '荷甲', appearances: 14, goals: 2, assists: 1, marketValue: 3000000 },
+    { season: 2024, clubName: 'PEC Zwolle', competitionName: '荷甲', appearances: 32, goals: 6, assists: 6, marketValue: 4000000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 11, goals: 0, assists: 1, marketValue: 3000000 },
+  ],
+  'filip lissah': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 29, goals: 2, assists: 1, marketValue: 500000 },
+  ],
+  'filip mladenovic': [
+    { season: 2023, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 36, goals: 2, assists: 4, marketValue: 900000 },
+    { season: 2024, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 33, goals: 0, assists: 5, marketValue: 700000 },
+    { season: 2025, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 16, goals: 2, assists: 1, marketValue: 300000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 10, goals: 1, assists: 0, marketValue: 300000 },
+  ],
+  'filip rózga': [
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 7, goals: 0, assists: 1, marketValue: 2800000 },
+  ],
+  'filip ugrinic': [
+    { season: 2019, clubName: 'FC Emmen', competitionName: '荷甲', appearances: 13, goals: 0, assists: 0, marketValue: 525000 },
+    { season: 2024, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 9, goals: 1, assists: 2, marketValue: 7000000 },
+    { season: 2025, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 30, goals: 0, assists: 3, marketValue: 6000000 },
+  ],
   'filippo mané': [
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'findlay curtis': [
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 5, goals: 0, assists: 1, marketValue: 100000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 19, goals: 2, assists: 2, marketValue: 2000000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 9, goals: 1, assists: 1, marketValue: 2000000 },
+  ],
+  'finlay robertson': [
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 29, goals: 0, assists: 5, marketValue: 200000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 22, goals: 2, assists: 0, marketValue: 600000 },
+  ],
+  'finn yeats': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 18, goals: 3, assists: 0, marketValue: 500000 },
+  ],
+  'flavius daniliuc': [
+    { season: 2020, clubName: '尼斯', competitionName: '法甲', appearances: 23, goals: 1, assists: 0, marketValue: 6000000 },
+    { season: 2021, clubName: '尼斯', competitionName: '法甲', appearances: 24, goals: 0, assists: 0, marketValue: 8000000 },
+    { season: 2022, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 27, goals: 0, assists: 2, marketValue: 8000000 },
+    { season: 2023, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 15, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2024, clubName: '维罗纳', competitionName: '意甲', appearances: 18, goals: 0, assists: 0, marketValue: 2700000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 7, goals: 1, assists: 1, marketValue: 5000000 },
+  ],
+  'florent hadergjonaj': [
+    { season: 2019, clubName: 'Kasimpasa', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2020, clubName: 'Kasimpasa', competitionName: '土超', appearances: 40, goals: 2, assists: 2, marketValue: 4000000 },
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 33, goals: 2, assists: 3, marketValue: 4000000 },
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 25, goals: 3, assists: 1, marketValue: 3100000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 31, goals: 2, assists: 3, marketValue: 2000000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 33, goals: 4, assists: 5, marketValue: 1500000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 29, goals: 6, assists: 10, marketValue: 1800000 },
+  ],
+  'florian ayé': [
+    { season: 2019, clubName: 'Brescia Calcio', competitionName: '意甲', appearances: 17, goals: 0, assists: 0, marketValue: 1600000 },
+    { season: 2020, clubName: 'Brescia Calcio', competitionName: '意甲', appearances: 6, goals: 0, assists: 1, marketValue: 3000000 },
+    { season: 2024, clubName: '欧塞尔', competitionName: '法甲', appearances: 26, goals: 2, assists: 0, marketValue: 1200000 },
   ],
   'florian wirtz': [
     { season: 2019, clubName: '勒沃库森', competitionName: '德甲', appearances: 8, goals: 1, assists: 0 },
@@ -1494,6 +3988,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 49, goals: 18, assists: 20, marketValue: 130000000 },
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 45, goals: 16, assists: 15, marketValue: 140000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 49, goals: 7, assists: 10, marketValue: 100000000 },
+  ],
+  'flávio': [
+    { season: 2020, clubName: 'Trabzonspor', competitionName: '土超', appearances: 31, goals: 1, assists: 2, marketValue: 2000000 },
+    { season: 2021, clubName: 'Giresunspor', competitionName: '土超', appearances: 35, goals: 0, assists: 2, marketValue: 2000000 },
   ],
   'folarin balogun': [
     { season: 2020, clubName: '阿森纳', competitionName: '英超', appearances: 5, goals: 2, assists: 1, marketValue: 4000000 },
@@ -1511,12 +4009,27 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 20, goals: 4, assists: 2, marketValue: 16000000 },
     { season: 2025, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 5, goals: 0, assists: 0, marketValue: 16000000 },
   ],
+  'fousseni diabaté': [
+    { season: 2019, clubName: 'Amiens SC', competitionName: '法甲', appearances: 20, goals: 1, assists: 3, marketValue: 2200000 },
+    { season: 2020, clubName: 'Göztepe', competitionName: '土超', appearances: 18, goals: 3, assists: 3, marketValue: 2300000 },
+    { season: 2020, clubName: 'Trabzonspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 2300000 },
+    { season: 2021, clubName: 'Giresunspor', competitionName: '土超', appearances: 34, goals: 6, assists: 3, marketValue: 2700000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 27, goals: 1, assists: 4, marketValue: 800000 },
+  ],
   'francesco camarda': [
     { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 14, goals: 0, assists: 0, marketValue: 10000000 },
     { season: 2025, clubName: '莱切', competitionName: '意甲', appearances: 23, goals: 1, assists: 1, marketValue: 15000000 },
   ],
+  'francesco ruberto': [
+    { season: 2023, clubName: 'FC Vizela', competitionName: '葡超', appearances: 7, goals: 0, assists: 0, marketValue: 300000 },
+  ],
   'francis onyeka': [
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 2, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'francisco calvo': [
+    { season: 2022, clubName: 'Konyaspor', competitionName: '土超', appearances: 35, goals: 4, assists: 0, marketValue: 1700000 },
+    { season: 2023, clubName: 'Konyaspor', competitionName: '土超', appearances: 17, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'Hatayspor', competitionName: '土超', appearances: 25, goals: 1, assists: 1, marketValue: 800000 },
   ],
   'francisco conceição': [
     { season: 2020, clubName: '波尔图', competitionName: '葡超', appearances: 16, goals: 0, assists: 1, marketValue: 8000000 },
@@ -1545,6 +4058,22 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 47, goals: 9, assists: 17, marketValue: 35000000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 47, goals: 11, assists: 17, marketValue: 40000000 },
   ],
+  'franck kessié': [
+    { season: 2019, clubName: 'AC米兰', competitionName: '意甲', appearances: 28, goals: 1, assists: 2, marketValue: 20000000 },
+    { season: 2020, clubName: 'AC米兰', competitionName: '意甲', appearances: 60, goals: 17, assists: 6, marketValue: 55000000 },
+    { season: 2021, clubName: 'AC米兰', competitionName: '意甲', appearances: 39, goals: 7, assists: 1, marketValue: 45000000 },
+    { season: 2022, clubName: '巴塞罗那', competitionName: '西甲', appearances: 43, goals: 3, assists: 3, marketValue: 25000000 },
+  ],
+  'franco tongya': [
+    { season: 2022, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 16, goals: 2, assists: 1, marketValue: 800000 },
+    { season: 2023, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 6, goals: 1, assists: 0, marketValue: 900000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 28, goals: 5, assists: 5, marketValue: 2000000 },
+  ],
+  'franjo ivanović': [
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 34, goals: 15, assists: 6, marketValue: 13000000 },
+    { season: 2024, clubName: 'HNK Rijeka', competitionName: '欧联', appearances: 6, goals: 1, assists: 1, marketValue: 13000000 },
+    { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 38, goals: 7, assists: 3, marketValue: 15000000 },
+  ],
   'frank anguissa': [
     { season: 2019, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 33, goals: 1, assists: 2, marketValue: 20000000 },
     { season: 2020, clubName: '富勒姆', competitionName: '英超', appearances: 37, goals: 0, assists: 3, marketValue: 25000000 },
@@ -1555,6 +4084,25 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 37, goals: 6, assists: 5, marketValue: 27000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 22, goals: 4, assists: 2, marketValue: 15000000 },
   ],
+  'frans krätzig': [
+    { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 7, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2024, clubName: '1. Fußballclub Heidenheim 1846', competitionName: '德甲', appearances: 16, goals: 1, assists: 2, marketValue: 3500000 },
+    { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 4, goals: 0, assists: 1, marketValue: 3500000 },
+    { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 7, goals: 1, assists: 0, marketValue: 2800000 },
+  ],
+  'fraser taylor': [
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 9, goals: 0, assists: 0, marketValue: 150000 },
+  ],
+  'fred': [
+    { season: 2019, clubName: '曼联', competitionName: '英超', appearances: 37, goals: 2, assists: 4, marketValue: 17500000 },
+    { season: 2020, clubName: '曼联', competitionName: '英超', appearances: 52, goals: 1, assists: 2, marketValue: 22000000 },
+    { season: 2021, clubName: '曼联', competitionName: '英超', appearances: 36, goals: 4, assists: 6, marketValue: 20000000 },
+    { season: 2022, clubName: '曼联', competitionName: '英超', appearances: 50, goals: 5, assists: 5, marketValue: 20000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 27, goals: 3, assists: 4, marketValue: 17000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 43, goals: 5, assists: 7, marketValue: 10000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 41, goals: 4, assists: 4, marketValue: 4500000 },
+  ],
   'fredrik aursnes': [
     { season: 2021, clubName: '费耶诺德', competitionName: '荷甲', appearances: 34, goals: 1, assists: 4, marketValue: 12000000 },
     { season: 2021, clubName: 'Molde Fotballklubb', competitionName: '挪超', appearances: 3, goals: 0, assists: 0, marketValue: 12000000 },
@@ -1562,6 +4110,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '本菲卡', competitionName: '葡超', appearances: 49, goals: 2, assists: 9, marketValue: 20000000 },
     { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 48, goals: 3, assists: 9, marketValue: 20000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 45, goals: 4, assists: 7, marketValue: 15000000 },
+  ],
+  'fredrik hammar': [
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 38, goals: 1, assists: 1, marketValue: 3000000 },
   ],
   'frenkie de jong': [
     { season: 2019, clubName: '巴塞罗那', competitionName: '西甲', appearances: 38, goals: 2, assists: 4, marketValue: 72000000 },
@@ -1571,6 +4123,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 30, goals: 2, assists: 0, marketValue: 70000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 46, goals: 2, assists: 2, marketValue: 45000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 38, goals: 1, assists: 8, marketValue: 35000000 },
+  ],
+  'furkan bayır': [
+    { season: 2021, clubName: 'Alanyaspor', competitionName: '土超', appearances: 15, goals: 0, assists: 0, marketValue: 1100000 },
+    { season: 2022, clubName: 'Alanyaspor', competitionName: '土超', appearances: 32, goals: 1, assists: 1, marketValue: 2800000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 31, goals: 0, assists: 1, marketValue: 2300000 },
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 10, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'furkan bekleviç': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 2, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'furkan demir': [
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'furkan soyalp': [
+    { season: 2019, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2020, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 27, goals: 2, assists: 1, marketValue: 300000 },
+    { season: 2021, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 26, goals: 3, assists: 4, marketValue: 1000000 },
+    { season: 2022, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 20, goals: 1, assists: 7, marketValue: 1200000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 30, goals: 1, assists: 3, marketValue: 800000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 18, goals: 2, assists: 1, marketValue: 400000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 28, goals: 1, assists: 0, marketValue: 400000 },
+  ],
+  'fábio martins': [
+    { season: 2019, clubName: '法马利康', competitionName: '葡超', appearances: 25, goals: 9, assists: 5, marketValue: 3200000 },
+    { season: 2020, clubName: '法马利康', competitionName: '葡超', appearances: 5, goals: 3, assists: 1, marketValue: 9000000 },
   ],
   'fábio silva': [
     { season: 2019, clubName: '波尔图', competitionName: '葡超', appearances: 16, goals: 1, assists: 1, marketValue: 9000000 },
@@ -1582,6 +4162,18 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '狼队', competitionName: '英超', appearances: 10, goals: 1, assists: 0, marketValue: 11000000 },
     { season: 2024, clubName: '拉斯帕尔马斯', competitionName: '西甲', appearances: 25, goals: 10, assists: 3, marketValue: 20000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 39, goals: 3, assists: 7, marketValue: 22000000 },
+  ],
+  'félix lemaréchal': [
+    { season: 2022, clubName: '布雷斯特', competitionName: '法甲', appearances: 13, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 21, goals: 0, assists: 3, marketValue: 5000000 },
+    { season: 2024, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 27, goals: 4, assists: 3, marketValue: 10000000 },
+    { season: 2025, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 13, goals: 0, assists: 4, marketValue: 6000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 6000000 },
+  ],
+  'fıratcan üzüm': [
+    { season: 2019, clubName: 'Trabzonspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 200000 },
   ],
   'gabri veiga': [
     { season: 2020, clubName: '塞尔塔', competitionName: '西甲', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
@@ -1613,8 +4205,50 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 47, goals: 10, assists: 6, marketValue: 55000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 52, goals: 11, assists: 7, marketValue: 45000000 },
   ],
+  'gabriel sara': [
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 42, goals: 2, assists: 10, marketValue: 22000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 39, goals: 6, assists: 5, marketValue: 27000000 },
+  ],
+  'gabriel sigua': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
   'gabriel slonina': [
     { season: 2023, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 28, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'gaius makouta': [
+    { season: 2021, clubName: '博阿维斯塔', competitionName: '葡超', appearances: 34, goals: 2, assists: 4, marketValue: 1500000 },
+    { season: 2022, clubName: '博阿维斯塔', competitionName: '葡超', appearances: 36, goals: 2, assists: 7, marketValue: 3000000 },
+    { season: 2023, clubName: '博阿维斯塔', competitionName: '葡超', appearances: 31, goals: 2, assists: 2, marketValue: 3000000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 34, goals: 1, assists: 3, marketValue: 2100000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 33, goals: 1, assists: 0, marketValue: 2000000 },
+  ],
+  'galeno': [
+    { season: 2019, clubName: '布拉加', competitionName: '葡超', appearances: 36, goals: 5, assists: 10, marketValue: 5500000 },
+    { season: 2020, clubName: '布拉加', competitionName: '葡超', appearances: 45, goals: 6, assists: 9, marketValue: 10000000 },
+    { season: 2021, clubName: '布拉加', competitionName: '葡超', appearances: 22, goals: 9, assists: 3, marketValue: 12000000 },
+    { season: 2021, clubName: '波尔图', competitionName: '葡超', appearances: 16, goals: 1, assists: 0, marketValue: 12000000 },
+    { season: 2022, clubName: '波尔图', competitionName: '葡超', appearances: 46, goals: 12, assists: 6, marketValue: 20000000 },
+    { season: 2023, clubName: '波尔图', competitionName: '葡超', appearances: 41, goals: 14, assists: 10, marketValue: 25000000 },
+    { season: 2024, clubName: '波尔图', competitionName: '葡超', appearances: 29, goals: 11, assists: 2, marketValue: 24000000 },
+  ],
+  'gaoussou diakité': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 6, goals: 2, assists: 0, marketValue: 3000000 },
+  ],
+  'gary magnée': [
+    { season: 2021, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 16, goals: 1, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 31, goals: 3, assists: 2, marketValue: 1000000 },
+    { season: 2023, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 24, goals: 2, assists: 4, marketValue: 1200000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 27, goals: 0, assists: 3, marketValue: 1500000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 34, goals: 4, assists: 7, marketValue: 2200000 },
+  ],
+  'gastón álvarez': [
+    { season: 2022, clubName: '赫塔菲', competitionName: '西甲', appearances: 25, goals: 2, assists: 0, marketValue: 5000000 },
+    { season: 2023, clubName: '赫塔菲', competitionName: '西甲', appearances: 37, goals: 2, assists: 0, marketValue: 15000000 },
+  ],
+  'gauthier gallon': [
+    { season: 2021, clubName: 'ESTAC Troyes', competitionName: '法甲', appearances: 31, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2022, clubName: 'ESTAC Troyes', competitionName: '法甲', appearances: 30, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 13, goals: 0, assists: 0, marketValue: 600000 },
   ],
   'gavi': [
     { season: 2021, clubName: '巴塞罗那', competitionName: '西甲', appearances: 47, goals: 2, assists: 6, marketValue: 60000000 },
@@ -1622,6 +4256,28 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 15, goals: 2, assists: 1, marketValue: 90000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 42, goals: 3, assists: 3, marketValue: 60000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 13, goals: 0, assists: 1, marketValue: 30000000 },
+  ],
+  'gavin molloy': [
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 19, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 15, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'gaël ondoua': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 3, goals: 0, assists: 0, marketValue: 250000 },
+  ],
+  'gedson fernandes': [
+    { season: 2019, clubName: '本菲卡', competitionName: '葡超', appearances: 12, goals: 0, assists: 0, marketValue: 13500000 },
+    { season: 2019, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 10, goals: 0, assists: 0, marketValue: 13500000 },
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 17, goals: 0, assists: 3, marketValue: 12500000 },
+    { season: 2020, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 12500000 },
+    { season: 2021, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 11, goals: 3, assists: 3, marketValue: 6500000 },
+    { season: 2021, clubName: '本菲卡', competitionName: '葡超', appearances: 3, goals: 0, assists: 0, marketValue: 6500000 },
+    { season: 2022, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 33, goals: 3, assists: 6, marketValue: 12000000 },
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 35, goals: 3, assists: 5, marketValue: 15000000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 44, goals: 12, assists: 2, marketValue: 18000000 },
+    { season: 2025, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 34, goals: 6, assists: 3, marketValue: 16000000 },
+  ],
+  'geoffrey kondo': [
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 10, goals: 1, assists: 1, marketValue: 3000000 },
   ],
   'geoffrey kondogbia': [
     { season: 2019, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 28, goals: 2, assists: 0, marketValue: 22500000 },
@@ -1632,6 +4288,18 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '马赛', competitionName: '法甲', appearances: 40, goals: 1, assists: 1, marketValue: 12000000 },
     { season: 2024, clubName: '马赛', competitionName: '法甲', appearances: 25, goals: 0, assists: 0, marketValue: 7000000 },
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 15, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
+  'george bello': [
+    { season: 2021, clubName: 'Arminia Bielefeld', competitionName: '德甲', appearances: 10, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
+  'george ilenikhena': [
+    { season: 2023, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 35, goals: 9, assists: 1, marketValue: 10000000 },
+    { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 30, goals: 5, assists: 2, marketValue: 15000000 },
+    { season: 2025, clubName: '摩纳哥', competitionName: '法甲', appearances: 18, goals: 2, assists: 0, marketValue: 10000000 },
+  ],
+  'george stanger': [
+    { season: 2020, clubName: 'Hamilton Academical FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 100000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 15, goals: 2, assists: 0, marketValue: 200000 },
   ],
   'georges mikautadze': [
     { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 28, goals: 9, assists: 1, marketValue: 2200000 },
@@ -1648,6 +4316,35 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2022, clubName: '利兹联', competitionName: '英超', appearances: 13, goals: 0, assists: 1, marketValue: 18000000 },
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 32, goals: 8, assists: 4, marketValue: 32000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 35, goals: 3, assists: 4, marketValue: 30000000 },
+  ],
+  'georginio wijnaldum': [
+    { season: 2019, clubName: '利物浦', competitionName: '英超', appearances: 40, goals: 5, assists: 0, marketValue: 40000000 },
+    { season: 2020, clubName: '利物浦', competitionName: '英超', appearances: 57, goals: 4, assists: 0, marketValue: 30000000 },
+    { season: 2021, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 37, goals: 3, assists: 3, marketValue: 18000000 },
+    { season: 2022, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 23, goals: 2, assists: 1, marketValue: 8000000 },
+  ],
+  'georgios koutsias': [
+    { season: 2020, clubName: 'Panthessalonikios Athlitikos Omilos Konstantinoupoliton', competitionName: '希腊超', appearances: 6, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2022, clubName: 'Volou Neos Podosferikos Syllogos', competitionName: '希腊超', appearances: 23, goals: 5, assists: 1, marketValue: 2000000 },
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'georgios masouras': [
+    { season: 2019, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 42, goals: 8, assists: 5, marketValue: 1600000 },
+    { season: 2020, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 43, goals: 9, assists: 5, marketValue: 6000000 },
+    { season: 2021, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 39, goals: 12, assists: 6, marketValue: 10000000 },
+    { season: 2022, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 37, goals: 4, assists: 2, marketValue: 6000000 },
+    { season: 2023, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 36, goals: 9, assists: 6, marketValue: 4000000 },
+    { season: 2024, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 17, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: '波鸿', competitionName: '德甲', appearances: 14, goals: 2, assists: 0, marketValue: 2000000 },
+  ],
+  'georgiy dzhikiya': [
+    { season: 2019, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 29, goals: 1, assists: 2, marketValue: 8000000 },
+    { season: 2020, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 36, goals: 0, assists: 2, marketValue: 9000000 },
+    { season: 2021, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 40, goals: 1, assists: 1, marketValue: 8000000 },
+    { season: 2022, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 30, goals: 0, assists: 2, marketValue: 7500000 },
+    { season: 2023, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 12, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: 'FC Khimki (-2025)', competitionName: '俄超', appearances: 19, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 15, goals: 2, assists: 0, marketValue: 1000000 },
   ],
   'georgiy sudakov': [
     { season: 2020, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 14, goals: 1, assists: 0, marketValue: 800000 },
@@ -1674,6 +4371,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 38, goals: 11, assists: 8, marketValue: 10000000 },
     { season: 2024, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 18, goals: 3, assists: 2, marketValue: 4000000 },
     { season: 2025, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 24, goals: 10, assists: 0, marketValue: 2500000 },
+  ],
+  'gerard vandeplas': [
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'german onugkha': [
+    { season: 2020, clubName: 'PFK Tambov (-2021)', competitionName: '俄超', appearances: 13, goals: 6, assists: 0, marketValue: 650000 },
+    { season: 2020, clubName: 'Vejle Boldklub', competitionName: '丹麦超', appearances: 10, goals: 1, assists: 1, marketValue: 650000 },
+    { season: 2021, clubName: 'FC Rubin Kazan', competitionName: '俄超', appearances: 25, goals: 3, assists: 0, marketValue: 500000 },
+    { season: 2021, clubName: 'PFK Krylya Sovetov Samara', competitionName: '俄超', appearances: 4, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2023, clubName: 'Vejle Boldklub', competitionName: '丹麦超', appearances: 23, goals: 7, assists: 0, marketValue: 1700000 },
+    { season: 2024, clubName: 'Vejle Boldklub', competitionName: '丹麦超', appearances: 11, goals: 10, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 5, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 27, goals: 8, assists: 1, marketValue: 1800000 },
   ],
   'gerónimo rulli': [
     { season: 2019, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 25, goals: 0, assists: 0, marketValue: 8000000 },
@@ -1725,6 +4436,15 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 43, goals: 0, assists: 0, marketValue: 45000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 45000000 },
   ],
+  'giannis papanikolaou': [
+    { season: 2019, clubName: 'Panionios Athens', competitionName: '希腊超', appearances: 25, goals: 1, assists: 1, marketValue: 350000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 22, goals: 0, assists: 0, marketValue: 1400000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 30, goals: 1, assists: 1, marketValue: 1200000 },
+  ],
+  'gideon jung': [
+    { season: 2021, clubName: 'SpVgg Greuther Fürth', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 4, goals: 0, assists: 0 },
+  ],
   'giorgi mamardashvili': [
     { season: 2021, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 21, goals: 0, assists: 0, marketValue: 10000000 },
     { season: 2022, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 42, goals: 0, assists: 0, marketValue: 25000000 },
@@ -1738,6 +4458,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '亚特兰大', competitionName: '意甲', appearances: 44, goals: 2, assists: 3, marketValue: 45000000 },
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 8, goals: 0, assists: 0, marketValue: 35000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 30, goals: 3, assists: 1, marketValue: 38000000 },
+  ],
+  'giotto morandi': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 1, marketValue: 350000 },
   ],
   'giovani lo celso': [
     { season: 2019, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 30, goals: 2, assists: 1, marketValue: 40000000 },
@@ -1770,6 +4493,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '费耶诺德', competitionName: '荷甲', appearances: 33, goals: 3, assists: 8, marketValue: 16000000 },
     { season: 2025, clubName: '费耶诺德', competitionName: '荷甲', appearances: 20, goals: 2, assists: 3, marketValue: 25000000 },
   ],
+  'godfried frimpong': [
+    { season: 2021, clubName: 'Moreirense FC', competitionName: '葡超', appearances: 12, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2023, clubName: 'Moreirense FC', competitionName: '葡超', appearances: 32, goals: 1, assists: 2, marketValue: 1000000 },
+    { season: 2024, clubName: 'Moreirense FC', competitionName: '葡超', appearances: 30, goals: 1, assists: 3, marketValue: 2000000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 27, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
   'gonçalo borges': [
     { season: 2022, clubName: '波尔图', competitionName: '葡超', appearances: 18, goals: 0, assists: 0, marketValue: 2000000 },
     { season: 2023, clubName: '波尔图', competitionName: '葡超', appearances: 22, goals: 0, assists: 3, marketValue: 3000000 },
@@ -1792,6 +4521,23 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 38, goals: 13, assists: 4, marketValue: 40000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 44, goals: 11, assists: 1, marketValue: 30000000 },
   ],
+  'gora diouf': [
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 18, goals: 1, assists: 1, marketValue: 1500000 },
+  ],
+  'grant hanley': [
+    { season: 2019, clubName: '诺维奇', competitionName: '英超', appearances: 18, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2021, clubName: '诺维奇', competitionName: '英超', appearances: 35, goals: 1, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 21, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'greg kiltie': [
+    { season: 2019, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 13, goals: 2, assists: 0, marketValue: 325000 },
+    { season: 2020, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 27, goals: 7, assists: 4, marketValue: 450000 },
+    { season: 2021, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 24, goals: 4, assists: 4, marketValue: 400000 },
+    { season: 2022, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 32, goals: 2, assists: 3, marketValue: 375000 },
+    { season: 2023, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 35, goals: 4, assists: 7, marketValue: 600000 },
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 27, goals: 0, assists: 1, marketValue: 500000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 29, goals: 4, assists: 4, marketValue: 250000 },
+  ],
   'gregor kobel': [
     { season: 2020, clubName: '斯图加特', competitionName: '德甲', appearances: 34, goals: 0, assists: 0, marketValue: 13000000 },
     { season: 2021, clubName: '多特蒙德', competitionName: '德甲', appearances: 40, goals: 0, assists: 0, marketValue: 22000000 },
@@ -1800,6 +4546,14 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 50, goals: 0, assists: 0, marketValue: 40000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 49, goals: 0, assists: 0, marketValue: 40000000 },
   ],
+  'gregory wüthrich': [
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 2, marketValue: 1500000 },
+  ],
+  'griffin yow': [
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 20, goals: 6, assists: 4, marketValue: 4000000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 24, goals: 4, assists: 3, marketValue: 4000000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 16, goals: 3, assists: 0, marketValue: 2000000 },
+  ],
   'guglielmo vicario': [
     { season: 2020, clubName: '卡利亚里', competitionName: '意甲', appearances: 7, goals: 0, assists: 1, marketValue: 2000000 },
     { season: 2021, clubName: 'FC Empoli', competitionName: '意甲', appearances: 39, goals: 0, assists: 0, marketValue: 10000000 },
@@ -1807,6 +4561,26 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 40, goals: 0, assists: 0, marketValue: 35000000 },
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 33, goals: 0, assists: 0, marketValue: 32000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 43, goals: 0, assists: 0, marketValue: 18000000 },
+  ],
+  'guilherme': [
+    { season: 2019, clubName: 'Konyaspor', competitionName: '土超', appearances: 9, goals: 0, assists: 1, marketValue: 475000 },
+    { season: 2020, clubName: 'Konyaspor', competitionName: '土超', appearances: 36, goals: 1, assists: 5, marketValue: 850000 },
+    { season: 2021, clubName: 'Konyaspor', competitionName: '土超', appearances: 38, goals: 4, assists: 5, marketValue: 1500000 },
+    { season: 2022, clubName: 'Konyaspor', competitionName: '土超', appearances: 38, goals: 3, assists: 9, marketValue: 1200000 },
+    { season: 2023, clubName: 'Konyaspor', competitionName: '土超', appearances: 37, goals: 5, assists: 7, marketValue: 700000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 34, goals: 0, assists: 8, marketValue: 475000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 22, goals: 0, assists: 1, marketValue: 200000 },
+  ],
+  'guilherme luiz': [
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 13, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'guilherme smith': [
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 24, goals: 4, assists: 2, marketValue: 4000000 },
+  ],
+  'guillaume dietsch': [
+    { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 33, goals: 0, assists: 0, marketValue: 850000 },
+    { season: 2022, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 23, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 14, goals: 0, assists: 0, marketValue: 250000 },
   ],
   'gustav isaksen': [
     { season: 2019, clubName: 'FC Midtjylland', competitionName: '丹麦超', appearances: 15, goals: 0, assists: 1, marketValue: 325000 },
@@ -1818,6 +4592,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 49, goals: 6, assists: 6, marketValue: 20000000 },
     { season: 2025, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 34, goals: 5, assists: 1, marketValue: 15000000 },
   ],
+  'gustav mortensen': [
+    { season: 2022, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 3, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2023, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 5, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 20, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
   'guus til': [
     { season: 2019, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 18, goals: 1, assists: 3, marketValue: 9500000 },
     { season: 2020, clubName: '弗赖堡', competitionName: '德甲', appearances: 7, goals: 0, assists: 0, marketValue: 4500000 },
@@ -1827,6 +4607,86 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '埃因霍温', competitionName: '荷甲', appearances: 40, goals: 10, assists: 6, marketValue: 12000000 },
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 49, goals: 13, assists: 15, marketValue: 12000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 40, goals: 17, assists: 8, marketValue: 15000000 },
+  ],
+  'gyrano kerk': [
+    { season: 2019, clubName: '乌得勒支', competitionName: '荷甲', appearances: 30, goals: 11, assists: 12, marketValue: 4000000 },
+    { season: 2020, clubName: '乌得勒支', competitionName: '荷甲', appearances: 36, goals: 9, assists: 7, marketValue: 6000000 },
+    { season: 2021, clubName: 'Футбольный клуб "Локомотив" Москва', competitionName: '俄超', appearances: 28, goals: 5, assists: 4, marketValue: 5500000 },
+    { season: 2022, clubName: 'Футбольный клуб "Локомотив" Москва', competitionName: '俄超', appearances: 23, goals: 3, assists: 1, marketValue: 4000000 },
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 12, goals: 4, assists: 2, marketValue: 4000000 },
+    { season: 2023, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 33, goals: 3, assists: 2, marketValue: 2200000 },
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 29, goals: 5, assists: 6, marketValue: 3000000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 27, goals: 3, assists: 5, marketValue: 3000000 },
+  ],
+  'gökhan akkan': [
+    { season: 2019, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2020, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 34, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2021, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 27, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 1600000 },
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 31, goals: 0, assists: 1, marketValue: 1600000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 550000 },
+    { season: 2024, clubName: 'Bodrum FK', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 550000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'gökhan değirmenci': [
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 50000 },
+  ],
+  'gökhan gül': [
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 38, goals: 2, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 25, goals: 2, assists: 3, marketValue: 1700000 },
+  ],
+  'gökhan sazdağı': [
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 24, goals: 2, assists: 0, marketValue: 450000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 31, goals: 1, assists: 5, marketValue: 750000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 34, goals: 0, assists: 5, marketValue: 1000000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 30, goals: 0, assists: 4, marketValue: 1200000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 17, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'göktan gürpüz': [
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 5, goals: 1, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 29, goals: 0, assists: 6, marketValue: 2000000 },
+  ],
+  'görkem sağlam': [
+    { season: 2019, clubName: 'Willem II Tilburg', competitionName: '荷甲', appearances: 3, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2020, clubName: 'Willem II Tilburg', competitionName: '荷甲', appearances: 24, goals: 3, assists: 4, marketValue: 700000 },
+    { season: 2021, clubName: 'Willem II Tilburg', competitionName: '荷甲', appearances: 23, goals: 1, assists: 3, marketValue: 600000 },
+    { season: 2022, clubName: 'Giresunspor', competitionName: '土超', appearances: 29, goals: 1, assists: 0, marketValue: 600000 },
+    { season: 2023, clubName: 'Hatayspor', competitionName: '土超', appearances: 31, goals: 2, assists: 4, marketValue: 850000 },
+    { season: 2024, clubName: 'Hatayspor', competitionName: '土超', appearances: 31, goals: 4, assists: 9, marketValue: 1100000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'günay güvenç': [
+    { season: 2019, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 27, goals: 0, assists: 0, marketValue: 725000 },
+    { season: 2020, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 42, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2021, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 35, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2022, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 22, goals: 0, assists: 2, marketValue: 2000000 },
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'güray vural': [
+    { season: 2019, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 24, goals: 4, assists: 3, marketValue: 600000 },
+    { season: 2020, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 38, goals: 1, assists: 5, marketValue: 775000 },
+    { season: 2021, clubName: 'Antalyaspor', competitionName: '土超', appearances: 36, goals: 1, assists: 6, marketValue: 800000 },
+    { season: 2022, clubName: 'Antalyaspor', competitionName: '土超', appearances: 30, goals: 4, assists: 3, marketValue: 550000 },
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 30, goals: 1, assists: 3, marketValue: 225000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 28, goals: 0, assists: 1 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 4, goals: 2, assists: 0 },
+  ],
+  'güven yalçın': [
+    { season: 2019, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 21, goals: 2, assists: 0, marketValue: 3200000 },
+    { season: 2020, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 19, goals: 3, assists: 1, marketValue: 2200000 },
+    { season: 2021, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 30, goals: 6, assists: 3, marketValue: 3000000 },
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 32, goals: 9, assists: 4, marketValue: 1700000 },
+    { season: 2024, clubName: 'FC Arouca', competitionName: '葡超', appearances: 23, goals: 3, assists: 1, marketValue: 1200000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 28, goals: 8, assists: 0, marketValue: 1000000 },
+  ],
+  'habib keïta': [
+    { season: 2021, clubName: '里昂', competitionName: '法甲', appearances: 6, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2022, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 18, goals: 0, assists: 2, marketValue: 650000 },
+    { season: 2023, clubName: 'Clermont Foot 63', competitionName: '法甲', appearances: 27, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 28, goals: 1, assists: 2, marketValue: 2500000 },
   ],
   'haji wright': [
     { season: 2019, clubName: 'VVV-Venlo', competitionName: '荷甲', appearances: 23, goals: 1, assists: 1, marketValue: 350000 },
@@ -1842,6 +4702,74 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '国际米兰', competitionName: '意甲', appearances: 40, goals: 15, assists: 3, marketValue: 45000000 },
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 47, goals: 11, assists: 8, marketValue: 30000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 30, goals: 12, assists: 7, marketValue: 16000000 },
+  ],
+  'halil akbunar': [
+    { season: 2019, clubName: 'Göztepe', competitionName: '土超', appearances: 29, goals: 5, assists: 2, marketValue: 1100000 },
+    { season: 2020, clubName: 'Göztepe', competitionName: '土超', appearances: 42, goals: 9, assists: 14, marketValue: 4800000 },
+    { season: 2021, clubName: 'Göztepe', competitionName: '土超', appearances: 32, goals: 4, assists: 7, marketValue: 3500000 },
+    { season: 2022, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 14, goals: 2, assists: 4, marketValue: 2200000 },
+    { season: 2023, clubName: 'Pendikspor', competitionName: '土超', appearances: 37, goals: 5, assists: 3, marketValue: 1400000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 29, goals: 3, assists: 3, marketValue: 850000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 12, goals: 2, assists: 0, marketValue: 600000 },
+  ],
+  'halil dervişoğlu': [
+    { season: 2019, clubName: '鹿特丹斯巴达', competitionName: '荷甲', appearances: 19, goals: 5, assists: 3, marketValue: 1800000 },
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 12, goals: 3, assists: 2, marketValue: 2900000 },
+    { season: 2020, clubName: '特温特', competitionName: '荷甲', appearances: 10, goals: 0, assists: 0, marketValue: 2900000 },
+    { season: 2021, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 32, goals: 4, assists: 1, marketValue: 3000000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 18, goals: 2, assists: 1, marketValue: 1000000 },
+    { season: 2023, clubName: 'Hatayspor', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 29, goals: 3, assists: 4, marketValue: 900000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 21, goals: 1, assists: 0, marketValue: 700000 },
+  ],
+  'hamad al-yami': [
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'hamza abdallah': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'hamza akman': [
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 10, goals: 0, assists: 1, marketValue: 300000 },
+  ],
+  'hamza güreler': [
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 9, goals: 1, assists: 0, marketValue: 200000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 25, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 1800000 },
+  ],
+  'hannes delcroix': [
+    { season: 2019, clubName: 'RKC Waalwijk', competitionName: '荷甲', appearances: 24, goals: 1, assists: 1, marketValue: 450000 },
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 23, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 7, goals: 1, assists: 0, marketValue: 3500000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 20, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2023, clubName: '伯恩利', competitionName: '英超', appearances: 15, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'hannes van der bruggen': [
+    { season: 2019, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 25, goals: 3, assists: 2, marketValue: 1200000 },
+    { season: 2020, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 17, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2020, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 10, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2021, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 29, goals: 0, assists: 2, marketValue: 750000 },
+    { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 21, goals: 0, assists: 2, marketValue: 550000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 23, goals: 0, assists: 1, marketValue: 750000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 31, goals: 1, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 32, goals: 0, assists: 1, marketValue: 400000 },
+  ],
+  'hans vanaken': [
+    { season: 2019, clubName: '布鲁日', competitionName: '比甲', appearances: 41, goals: 17, assists: 3, marketValue: 12000000 },
+    { season: 2020, clubName: '布鲁日', competitionName: '比甲', appearances: 36, goals: 11, assists: 7, marketValue: 13000000 },
+    { season: 2021, clubName: '布鲁日', competitionName: '比甲', appearances: 39, goals: 12, assists: 10, marketValue: 16000000 },
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 43, goals: 10, assists: 5, marketValue: 10000000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 34, goals: 6, assists: 9, marketValue: 7000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 42, goals: 10, assists: 12, marketValue: 7000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 54, goals: 12, assists: 7, marketValue: 5000000 },
+  ],
+  'haris hajradinovic': [
+    { season: 2019, clubName: 'Kasimpasa', competitionName: '土超', appearances: 25, goals: 3, assists: 6, marketValue: 2400000 },
+    { season: 2020, clubName: 'Kasimpasa', competitionName: '土超', appearances: 41, goals: 6, assists: 9, marketValue: 3200000 },
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 36, goals: 2, assists: 7, marketValue: 3300000 },
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 33, goals: 2, assists: 2, marketValue: 2500000 },
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 38, goals: 5, assists: 16, marketValue: 2700000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 34, goals: 9, assists: 9, marketValue: 2000000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 7, goals: 2, assists: 0, marketValue: 1200000 },
   ],
   'harry amass': [
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 7, goals: 0, assists: 0, marketValue: 5000000 },
@@ -1864,6 +4792,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 39, goals: 4, assists: 1, marketValue: 13000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 25, goals: 2, assists: 2, marketValue: 8000000 },
   ],
+  'harry milne': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 29, goals: 1, assists: 6, marketValue: 550000 },
+  ],
+  'harry sharp': [
+    { season: 2021, clubName: 'Dundee FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 100000 },
+  ],
   'harvey barnes': [
     { season: 2019, clubName: '莱斯特城', competitionName: '英超', appearances: 32, goals: 7, assists: 6, marketValue: 17500000 },
     { season: 2020, clubName: '莱斯特城', competitionName: '英超', appearances: 42, goals: 13, assists: 6, marketValue: 35000000 },
@@ -1872,6 +4806,23 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 23, goals: 5, assists: 3, marketValue: 35000000 },
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 36, goals: 9, assists: 5, marketValue: 35000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 57, goals: 16, assists: 6, marketValue: 32000000 },
+  ],
+  'hassan tambakti': [
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 1600000 },
+  ],
+  'hatim es-saoubi': [
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'heinz lindner': [
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 1, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'hendrik van crombrugge': [
+    { season: 2019, clubName: '安德莱赫特', competitionName: '比甲', appearances: 28, goals: 0, assists: 0, marketValue: 5500000 },
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 12, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 38, goals: 0, assists: 0, marketValue: 5500000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 21, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 18, goals: 0, assists: 0, marketValue: 900000 },
   ],
   'henrikh mkhitaryan': [
     { season: 2019, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 19, goals: 6, assists: 4, marketValue: 20000000 },
@@ -1882,6 +4833,29 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '国际米兰', competitionName: '意甲', appearances: 46, goals: 2, assists: 11, marketValue: 6000000 },
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 53, goals: 1, assists: 5, marketValue: 4000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 38, goals: 4, assists: 3, marketValue: 3000000 },
+  ],
+  'henry cartwright': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 32, goals: 1, assists: 0, marketValue: 150000 },
+  ],
+  'henry lawrence': [
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 26, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 30, goals: 2, assists: 1, marketValue: 4000000 },
+  ],
+  'henry onyekuru': [
+    { season: 2019, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 10, goals: 1, assists: 2, marketValue: 8000000 },
+    { season: 2019, clubName: '摩纳哥', competitionName: '法甲', appearances: 4, goals: 0, assists: 1, marketValue: 8000000 },
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 14, goals: 5, assists: 4, marketValue: 7000000 },
+    { season: 2020, clubName: '摩纳哥', competitionName: '法甲', appearances: 4, goals: 0, assists: 1, marketValue: 7000000 },
+    { season: 2021, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 27, goals: 1, assists: 1, marketValue: 5000000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 28, goals: 8, assists: 3, marketValue: 5500000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 17, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'heriberto jurado': [
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'hicham mahou': [
+    { season: 2020, clubName: '尼斯', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 5, goals: 0, assists: 0, marketValue: 900000 },
   ],
   'hiroki ito': [
     { season: 2021, clubName: '斯图加特', competitionName: '德甲', appearances: 31, goals: 1, assists: 1, marketValue: 4500000 },
@@ -1894,6 +4868,18 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '热那亚', competitionName: '意甲', appearances: 6, goals: 0, assists: 1, marketValue: 5000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 35, goals: 1, assists: 0, marketValue: 30000000 },
   ],
+  'houssem aouar': [
+    { season: 2019, clubName: '里昂', competitionName: '法甲', appearances: 30, goals: 4, assists: 6, marketValue: 49500000 },
+    { season: 2020, clubName: '里昂', competitionName: '法甲', appearances: 33, goals: 7, assists: 6, marketValue: 42000000 },
+    { season: 2021, clubName: '里昂', competitionName: '法甲', appearances: 45, goals: 8, assists: 4, marketValue: 25000000 },
+    { season: 2022, clubName: '里昂', competitionName: '法甲', appearances: 16, goals: 1, assists: 1, marketValue: 13000000 },
+    { season: 2023, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 25, goals: 4, assists: 0, marketValue: 10000000 },
+  ],
+  'hrvoje smolcic': [
+    { season: 2022, clubName: '法兰克福', competitionName: '德甲', appearances: 14, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '法兰克福', competitionName: '德甲', appearances: 13, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 26, goals: 1, assists: 1, marketValue: 2000000 },
+  ],
   'hugo ekitiké': [
     { season: 2020, clubName: 'Vejle Boldklub', competitionName: '丹麦超', appearances: 3, goals: 0, assists: 0, marketValue: 600000 },
     { season: 2021, clubName: 'Stade Reims', competitionName: '法甲', appearances: 24, goals: 10, assists: 4, marketValue: 28000000 },
@@ -1902,10 +4888,51 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '法兰克福', competitionName: '德甲', appearances: 48, goals: 22, assists: 12, marketValue: 75000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 45, goals: 17, assists: 6, marketValue: 80000000 },
   ],
+  'hugo gambor': [
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 23, goals: 1, assists: 0, marketValue: 1000000 },
+  ],
   'hugo larsson': [
     { season: 2023, clubName: '法兰克福', competitionName: '德甲', appearances: 33, goals: 2, assists: 2, marketValue: 28000000 },
     { season: 2024, clubName: '法兰克福', competitionName: '德甲', appearances: 47, goals: 6, assists: 2, marketValue: 40000000 },
     { season: 2025, clubName: '法兰克福', competitionName: '德甲', appearances: 34, goals: 2, assists: 3, marketValue: 28000000 },
+  ],
+  'hugo siquet': [
+    { season: 2020, clubName: 'Standard Liège', competitionName: '比甲', appearances: 17, goals: 0, assists: 5, marketValue: 5000000 },
+    { season: 2021, clubName: 'Standard Liège', competitionName: '比甲', appearances: 17, goals: 0, assists: 1, marketValue: 5500000 },
+    { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 14, goals: 2, assists: 2, marketValue: 3300000 },
+    { season: 2022, clubName: '弗赖堡', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 3300000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 20, goals: 0, assists: 3, marketValue: 5000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 18, goals: 2, assists: 1, marketValue: 4000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 40, goals: 0, assists: 2, marketValue: 4000000 },
+  ],
+  'hugo vetlesen': [
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 34, goals: 2, assists: 4, marketValue: 7000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 31, goals: 1, assists: 2, marketValue: 4000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 35, goals: 5, assists: 6, marketValue: 5000000 },
+  ],
+  'hyeon-gyu oh': [
+    { season: 2022, clubName: '凯尔特人', competitionName: '苏超', appearances: 15, goals: 3, assists: 0, marketValue: 1800000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 26, goals: 5, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 27, goals: 7, assists: 2, marketValue: 3500000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 30, goals: 10, assists: 3, marketValue: 15000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 13, goals: 6, assists: 3, marketValue: 15000000 },
+  ],
+  'hyllarion goore': [
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 33, goals: 5, assists: 4, marketValue: 4000000 },
+  ],
+  'hyun-jun yang': [
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 30, goals: 1, assists: 3, marketValue: 2000000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 29, goals: 5, assists: 6, marketValue: 2500000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 38, goals: 8, assists: 2, marketValue: 5000000 },
+  ],
+  'hyun-seok hong': [
+    { season: 2022, clubName: 'KAA Gent', competitionName: '比甲', appearances: 33, goals: 5, assists: 6, marketValue: 5500000 },
+    { season: 2023, clubName: 'KAA Gent', competitionName: '比甲', appearances: 26, goals: 5, assists: 5, marketValue: 9000000 },
+    { season: 2024, clubName: '美因茨', competitionName: '德甲', appearances: 23, goals: 0, assists: 1, marketValue: 3500000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 7, goals: 2, assists: 3, marketValue: 3500000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 18, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: '南特', competitionName: '法甲', appearances: 6, goals: 0, assists: 0, marketValue: 2500000 },
   ],
   'hákon arnar haraldsson': [
     { season: 2021, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 5, goals: 1, assists: 0, marketValue: 1000000 },
@@ -1913,15 +4940,73 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '里尔', competitionName: '法甲', appearances: 35, goals: 7, assists: 4, marketValue: 18000000 },
     { season: 2025, clubName: '里尔', competitionName: '法甲', appearances: 44, goals: 9, assists: 5, marketValue: 25000000 },
   ],
+  'hélio varela': [
+    { season: 2023, clubName: 'Portimonense SC', competitionName: '葡超', appearances: 34, goals: 6, assists: 3, marketValue: 2500000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 11, goals: 0, assists: 1, marketValue: 1200000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'héliton': [
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 34, goals: 1, assists: 2, marketValue: 950000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 32, goals: 0, assists: 1, marketValue: 1000000 },
+  ],
+  'hüseyin türkmen': [
+    { season: 2019, clubName: 'Trabzonspor', competitionName: '土超', appearances: 28, goals: 0, assists: 1, marketValue: 3200000 },
+    { season: 2020, clubName: 'Trabzonspor', competitionName: '土超', appearances: 14, goals: 0, assists: 1, marketValue: 1400000 },
+    { season: 2021, clubName: 'Trabzonspor', competitionName: '土超', appearances: 13, goals: 0, assists: 1, marketValue: 600000 },
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 15, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 275000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 100000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 300000 },
+  ],
   'ian maatsen': [
     { season: 2023, clubName: '多特蒙德', competitionName: '德甲', appearances: 23, goals: 3, assists: 2, marketValue: 40000000 },
     { season: 2023, clubName: '切尔西', competitionName: '英超', appearances: 15, goals: 0, assists: 0, marketValue: 40000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 43, goals: 2, assists: 2, marketValue: 28000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 43, goals: 1, assists: 2, marketValue: 30000000 },
   ],
+  'ianis hagi': [
+    { season: 2019, clubName: 'KRC Genk', competitionName: '比甲', appearances: 19, goals: 3, assists: 4, marketValue: 4500000 },
+    { season: 2019, clubName: '流浪者', competitionName: '苏超', appearances: 12, goals: 3, assists: 2, marketValue: 4500000 },
+    { season: 2020, clubName: '流浪者', competitionName: '苏超', appearances: 39, goals: 7, assists: 11, marketValue: 6500000 },
+    { season: 2021, clubName: '流浪者', competitionName: '苏超', appearances: 24, goals: 3, assists: 2, marketValue: 7000000 },
+    { season: 2022, clubName: '流浪者', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '阿拉维斯', competitionName: '西甲', appearances: 26, goals: 2, assists: 2, marketValue: 2000000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 29, goals: 4, assists: 7, marketValue: 1500000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 26, goals: 3, assists: 2, marketValue: 1800000 },
+  ],
+  'ibe hautekiet': [
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 25, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 36, goals: 2, assists: 1, marketValue: 4000000 },
+  ],
+  'ibrahim diakité': [
+    { season: 2022, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2022, clubName: 'Stade Reims', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 5, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 23, goals: 2, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 19, goals: 0, assists: 1, marketValue: 1000000 },
+  ],
+  'ibrahim karamoko': [
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 31, goals: 1, assists: 0, marketValue: 3000000 },
+  ],
   'ibrahim mbaye': [
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 11, goals: 1, assists: 2, marketValue: 3000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 29, goals: 3, assists: 2, marketValue: 30000000 },
+  ],
+  'ibrahim olawoyin': [
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 36, goals: 8, assists: 3, marketValue: 1800000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 32, goals: 6, assists: 7, marketValue: 2200000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 28, goals: 1, assists: 1, marketValue: 2200000 },
+  ],
+  'ibrahim said': [
+    { season: 2021, clubName: 'Viborg FF', competitionName: '丹麦超', appearances: 15, goals: 1, assists: 1, marketValue: 300000 },
+    { season: 2022, clubName: 'Viborg FF', competitionName: '丹麦超', appearances: 32, goals: 3, assists: 5, marketValue: 700000 },
+    { season: 2023, clubName: 'Viborg FF', competitionName: '丹麦超', appearances: 23, goals: 2, assists: 5, marketValue: 1000000 },
+    { season: 2024, clubName: 'Viborg FF', competitionName: '丹麦超', appearances: 16, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 35, goals: 3, assists: 0, marketValue: 2000000 },
+  ],
+  'ibrahima diaby': [
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 26, goals: 2, assists: 1, marketValue: 1500000 },
   ],
   'ibrahima konaté': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 11, goals: 0, assists: 0, marketValue: 40500000 },
@@ -1932,10 +5017,27 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 38, goals: 2, assists: 2, marketValue: 60000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 51, goals: 2, assists: 0, marketValue: 45000000 },
   ],
+  'ibrahima sory bangoura': [
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 25, goals: 0, assists: 0, marketValue: 8000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 37, goals: 0, assists: 0, marketValue: 6000000 },
+  ],
   'igor thiago': [
     { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 32, goals: 18, assists: 3, marketValue: 25000000 },
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 8, goals: 0, assists: 0, marketValue: 18000000 },
     { season: 2025, clubName: '布伦特福德', competitionName: '英超', appearances: 40, goals: 25, assists: 1, marketValue: 65000000 },
+  ],
+  'iker kortajarena': [
+    { season: 2025, clubName: 'SD Huesca', competitionName: '西甲', appearances: 2, goals: 1, assists: 0, marketValue: 800000 },
+  ],
+  'ilay camara': [
+    { season: 2023, clubName: 'RWD Molenbeek', competitionName: '比甲', appearances: 22, goals: 3, assists: 5, marketValue: 1500000 },
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 26, goals: 0, assists: 5, marketValue: 4000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 26, goals: 2, assists: 2, marketValue: 3500000 },
+  ],
+  'ilias sebaoui': [
+    { season: 2021, clubName: 'Beerschot VA', competitionName: '比甲', appearances: 10, goals: 3, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: '海伦芬', competitionName: '荷甲', appearances: 33, goals: 4, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 40, goals: 5, assists: 5, marketValue: 3500000 },
   ],
   'iliman ndiaye': [
     { season: 2023, clubName: '马赛', competitionName: '法甲', appearances: 46, goals: 4, assists: 5, marketValue: 15000000 },
@@ -1946,6 +5048,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2020, clubName: '利兹联', competitionName: '英超', appearances: 35, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2021, clubName: '利兹联', competitionName: '英超', appearances: 39, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2022, clubName: '利兹联', competitionName: '英超', appearances: 37, goals: 0, assists: 0, marketValue: 20000000 },
+  ],
+  'imari samuels': [
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 100000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 30, goals: 0, assists: 1, marketValue: 300000 },
+  ],
+  'indrit tuci': [
+    { season: 2024, clubName: 'AC Sparta Prague', competitionName: '欧冠', appearances: 4, goals: 1, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 20, goals: 3, assists: 0, marketValue: 600000 },
+  ],
+  'isa sakamoto': [
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 9, goals: 3, assists: 2, marketValue: 2500000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 38, goals: 6, assists: 4, marketValue: 4000000 },
+  ],
+  'isaac babadi': [
+    { season: 2023, clubName: '埃因霍温', competitionName: '荷甲', appearances: 22, goals: 2, assists: 0, marketValue: 6000000 },
+    { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 13, goals: 1, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 17, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'isaac mbenza': [
+    { season: 2019, clubName: 'Amiens SC', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 5500000 },
+    { season: 2021, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2022, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 34, goals: 4, assists: 8, marketValue: 2200000 },
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 23, goals: 1, assists: 3, marketValue: 1200000 },
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 28, goals: 3, assists: 1, marketValue: 800000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 350000 },
+  ],
+  'isaac pappoe': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 250000 },
   ],
   'isak hien': [
     { season: 2022, clubName: '维罗纳', competitionName: '意甲', appearances: 32, goals: 0, assists: 0, marketValue: 6000000 },
@@ -1964,11 +5094,44 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Real Betis Balompié', competitionName: '西甲', appearances: 24, goals: 10, assists: 8, marketValue: 6000000 },
     { season: 2025, clubName: 'Real Betis Balompié', competitionName: '西甲', appearances: 9, goals: 1, assists: 1, marketValue: 3500000 },
   ],
+  'islam chesnokov': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 8, goals: 1, assists: 0, marketValue: 1200000 },
+  ],
   'ismael saibari': [
     { season: 2022, clubName: '埃因霍温', competitionName: '荷甲', appearances: 28, goals: 0, assists: 2, marketValue: 2300000 },
     { season: 2023, clubName: '埃因霍温', competitionName: '荷甲', appearances: 31, goals: 8, assists: 5, marketValue: 16000000 },
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 44, goals: 15, assists: 14, marketValue: 27000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 37, goals: 19, assists: 9, marketValue: 40000000 },
+  ],
+  'ismail jakobs': [
+    { season: 2019, clubName: '科隆', competitionName: '德甲', appearances: 20, goals: 2, assists: 2, marketValue: 2700000 },
+    { season: 2020, clubName: '科隆', competitionName: '德甲', appearances: 25, goals: 2, assists: 2, marketValue: 7000000 },
+    { season: 2021, clubName: '摩纳哥', competitionName: '法甲', appearances: 34, goals: 0, assists: 2, marketValue: 7000000 },
+    { season: 2022, clubName: '摩纳哥', competitionName: '法甲', appearances: 40, goals: 0, assists: 3, marketValue: 6000000 },
+    { season: 2023, clubName: '摩纳哥', competitionName: '法甲', appearances: 22, goals: 1, assists: 2, marketValue: 8000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 20, goals: 0, assists: 2, marketValue: 7000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 37, goals: 0, assists: 1, marketValue: 8000000 },
+  ],
+  'ismaila coulibaly': [
+    { season: 2020, clubName: 'Beerschot VA', competitionName: '比甲', appearances: 22, goals: 5, assists: 0, marketValue: 3000000 },
+    { season: 2021, clubName: 'Beerschot VA', competitionName: '比甲', appearances: 20, goals: 0, assists: 2, marketValue: 2000000 },
+  ],
+  'ismaila soro': [
+    { season: 2020, clubName: '凯尔特人', competitionName: '苏超', appearances: 21, goals: 1, assists: 1, marketValue: 900000 },
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: 'FC Arouca', competitionName: '葡超', appearances: 29, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'iurie iovu': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 30, goals: 1, assists: 0, marketValue: 400000 },
+  ],
+  'ivan brnic': [
+    { season: 2023, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 4, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 11, goals: 3, assists: 0, marketValue: 1600000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 33, goals: 5, assists: 3, marketValue: 2000000 },
+  ],
+  'ivan dolcek': [
+    { season: 2021, clubName: '法马利康', competitionName: '葡超', appearances: 9, goals: 1, assists: 0, marketValue: 250000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 30, goals: 5, assists: 4, marketValue: 900000 },
   ],
   'ivan perišić': [
     { season: 2019, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 30, goals: 6, assists: 9, marketValue: 17500000 },
@@ -1989,6 +5152,18 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 32, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2025, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 29, goals: 0, assists: 0, marketValue: 3000000 },
   ],
+  'ivan toney': [
+    { season: 2021, clubName: '布伦特福德', competitionName: '英超', appearances: 35, goals: 13, assists: 5, marketValue: 35000000 },
+    { season: 2022, clubName: '布伦特福德', competitionName: '英超', appearances: 33, goals: 20, assists: 4, marketValue: 35000000 },
+    { season: 2023, clubName: '布伦特福德', competitionName: '英超', appearances: 17, goals: 4, assists: 2, marketValue: 50000000 },
+  ],
+  'ivo grbic': [
+    { season: 2021, clubName: '里尔', competitionName: '法甲', appearances: 27, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2022, clubName: '马德里竞技', competitionName: '西甲', appearances: 13, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2023, clubName: '谢菲尔德联', competitionName: '英超', appearances: 10, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 22, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 32, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
   'iñaki williams': [
     { season: 2019, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 39, goals: 10, assists: 3, marketValue: 40000000 },
     { season: 2020, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 53, goals: 8, assists: 9, marketValue: 25000000 },
@@ -1997,6 +5172,56 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 39, goals: 14, assists: 5, marketValue: 25000000 },
     { season: 2024, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 50, goals: 11, assists: 9, marketValue: 15000000 },
     { season: 2025, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 39, goals: 4, assists: 6, marketValue: 8000000 },
+  ],
+  'iñigo martínez': [
+    { season: 2019, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 35, goals: 1, assists: 3, marketValue: 25500000 },
+    { season: 2020, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 39, goals: 2, assists: 2, marketValue: 20000000 },
+    { season: 2021, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 34, goals: 4, assists: 0, marketValue: 25000000 },
+    { season: 2022, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 18, goals: 1, assists: 0, marketValue: 10000000 },
+    { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 25, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 46, goals: 3, assists: 6, marketValue: 5000000 },
+  ],
+  'i̇brahim kaya': [
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 30, goals: 6, assists: 1, marketValue: 1500000 },
+  ],
+  'i̇rfan can eğribayat': [
+    { season: 2020, clubName: 'Göztepe', competitionName: '土超', appearances: 35, goals: 0, assists: 0, marketValue: 3300000 },
+    { season: 2021, clubName: 'Göztepe', competitionName: '土超', appearances: 30, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 1900000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 19, goals: 0, assists: 0, marketValue: 2800000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'i̇rfan can kahveci': [
+    { season: 2019, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 34, goals: 6, assists: 4, marketValue: 7000000 },
+    { season: 2020, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 29, goals: 5, assists: 3, marketValue: 11000000 },
+    { season: 2020, clubName: '费内巴切', competitionName: '土超', appearances: 12, goals: 0, assists: 2, marketValue: 11000000 },
+    { season: 2021, clubName: '费内巴切', competitionName: '土超', appearances: 28, goals: 4, assists: 8, marketValue: 8500000 },
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 37, goals: 7, assists: 5, marketValue: 6500000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 37, goals: 16, assists: 11, marketValue: 10000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 40, goals: 3, assists: 3, marketValue: 7000000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 16, goals: 2, assists: 3, marketValue: 3000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
+  'i̇smail köybaşı': [
+    { season: 2019, clubName: '格拉纳达', competitionName: '西甲', appearances: 6, goals: 1, assists: 0, marketValue: 325000 },
+    { season: 2020, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 20, goals: 3, assists: 2, marketValue: 450000 },
+    { season: 2021, clubName: 'Trabzonspor', competitionName: '土超', appearances: 16, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 26, goals: 2, assists: 0, marketValue: 50000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 50000 },
+  ],
+  'i̇smail yüksek': [
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 28, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 36, goals: 1, assists: 6, marketValue: 12000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 29, goals: 0, assists: 2, marketValue: 11000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 40, goals: 2, assists: 3, marketValue: 15000000 },
+  ],
+  'jack butland': [
+    { season: 2021, clubName: '水晶宫', competitionName: '英超', appearances: 14, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 49, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 38, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 48, goals: 0, assists: 0, marketValue: 1500000 },
   ],
   'jack fletcher': [
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 1000000 },
@@ -2010,10 +5235,47 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 31, goals: 3, assists: 4, marketValue: 28000000 },
     { season: 2025, clubName: '埃弗顿', competitionName: '英超', appearances: 22, goals: 2, assists: 6, marketValue: 20000000 },
   ],
+  'jack hamilton': [
+    { season: 2023, clubName: 'Livingston FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2024, clubName: 'Ross County FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 125000 },
+  ],
+  'jack hendry': [
+    { season: 2020, clubName: 'KV Oostende', competitionName: '比甲', appearances: 27, goals: 2, assists: 1, marketValue: 3500000 },
+    { season: 2021, clubName: '布鲁日', competitionName: '比甲', appearances: 25, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2021, clubName: 'KV Oostende', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 6, goals: 0, assists: 1, marketValue: 3000000 },
+    { season: 2022, clubName: 'US Cremonese', competitionName: '意甲', appearances: 6, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
   'jack hinshelwood': [
     { season: 2023, clubName: '布莱顿', competitionName: '英超', appearances: 17, goals: 3, assists: 0, marketValue: 16000000 },
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 29, goals: 5, assists: 3, marketValue: 24000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 30, goals: 4, assists: 4, marketValue: 28000000 },
+  ],
+  'jack iredale': [
+    { season: 2024, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 26, goals: 1, assists: 1, marketValue: 250000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 37, goals: 0, assists: 1, marketValue: 250000 },
+  ],
+  'jack milne': [
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 8, goals: 0, assists: 0, marketValue: 50000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 35, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'jack thomson': [
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'jackson muleka': [
+    { season: 2020, clubName: 'Standard Liège', competitionName: '比甲', appearances: 23, goals: 7, assists: 1, marketValue: 4000000 },
+    { season: 2021, clubName: 'Standard Liège', competitionName: '比甲', appearances: 19, goals: 2, assists: 1, marketValue: 5000000 },
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 14, goals: 12, assists: 5, marketValue: 5000000 },
+    { season: 2022, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 29, goals: 5, assists: 1, marketValue: 4000000 },
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 36, goals: 7, assists: 1, marketValue: 4000000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 29, goals: 6, assists: 4, marketValue: 2800000 },
+  ],
+  'jacob devaney': [
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 11, goals: 1, assists: 0, marketValue: 250000 },
+  ],
+  'jacob peter hödl': [
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 9, goals: 0, assists: 0, marketValue: 5000000 },
   ],
   'jacob ramsey': [
     { season: 2020, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 22, goals: 0, assists: 0, marketValue: 5000000 },
@@ -2028,6 +5290,24 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'FC Empoli', competitionName: '意甲', appearances: 31, goals: 1, assists: 2, marketValue: 6000000 },
     { season: 2024, clubName: 'FC Empoli', competitionName: '意甲', appearances: 22, goals: 6, assists: 1, marketValue: 10000000 },
     { season: 2025, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 23, goals: 0, assists: 0, marketValue: 8500000 },
+  ],
+  'jadel katongo': [
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'jake young': [
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 12, goals: 2, assists: 1, marketValue: 225000 },
+  ],
+  'jakob kiilerich': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 29, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'jakob napoleon romsaas': [
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 39, goals: 2, assists: 4, marketValue: 1200000 },
+  ],
+  'jakub kaluzinski': [
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 31, goals: 0, assists: 2, marketValue: 2100000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 35, goals: 0, assists: 8, marketValue: 3500000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 9, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 2500000 },
   ],
   'jakub kiwior': [
     { season: 2021, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 23, goals: 0, assists: 0, marketValue: 3000000 },
@@ -2044,6 +5324,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 38, goals: 12, assists: 8, marketValue: 120000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 43, goals: 21, assists: 8, marketValue: 140000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 24, goals: 5, assists: 6, marketValue: 100000000 },
+  ],
+  'james brown': [
+    { season: 2023, clubName: 'Ross County FC', competitionName: '苏超', appearances: 30, goals: 1, assists: 2, marketValue: 200000 },
+    { season: 2024, clubName: 'Ross County FC', competitionName: '苏超', appearances: 27, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 15, goals: 0, assists: 2, marketValue: 200000 },
   ],
   'james maddison': [
     { season: 2019, clubName: '莱斯特城', competitionName: '英超', appearances: 32, goals: 6, assists: 3, marketValue: 48000000 },
@@ -2064,9 +5349,27 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 7, goals: 0, assists: 0, marketValue: 2000000 },
   ],
+  'james tavernier': [
+    { season: 2019, clubName: '流浪者', competitionName: '苏超', appearances: 42, goals: 3, assists: 14, marketValue: 4800000 },
+    { season: 2020, clubName: '流浪者', competitionName: '苏超', appearances: 41, goals: 17, assists: 14, marketValue: 8000000 },
+    { season: 2021, clubName: '流浪者', competitionName: '苏超', appearances: 52, goals: 15, assists: 16, marketValue: 10000000 },
+    { season: 2022, clubName: '流浪者', competitionName: '苏超', appearances: 47, goals: 17, assists: 7, marketValue: 7500000 },
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 50, goals: 21, assists: 9, marketValue: 6500000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 44, goals: 4, assists: 11, marketValue: 1500000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 46, goals: 12, assists: 5, marketValue: 500000 },
+  ],
   'james trafford': [
     { season: 2023, clubName: '伯恩利', competitionName: '英超', appearances: 28, goals: 0, assists: 0, marketValue: 18000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 16, goals: 0, assists: 0, marketValue: 25000000 },
+  ],
+  'jamie atangana': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'jamie brandon': [
+    { season: 2019, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 9, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2022, clubName: 'Livingston FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2023, clubName: 'Livingston FC', competitionName: '苏超', appearances: 31, goals: 1, assists: 2, marketValue: 225000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 11, goals: 0, assists: 0, marketValue: 250000 },
   ],
   'jamie gittens': [
     { season: 2021, clubName: '多特蒙德', competitionName: '德甲', appearances: 4, goals: 0, assists: 0, marketValue: 4000000 },
@@ -2081,6 +5384,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '斯图加特', competitionName: '德甲', appearances: 38, goals: 4, assists: 7, marketValue: 9000000 },
     { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 37, goals: 5, assists: 4, marketValue: 20000000 },
     { season: 2025, clubName: '斯图加特', competitionName: '德甲', appearances: 49, goals: 11, assists: 12, marketValue: 40000000 },
+  ],
+  'jamie mcgrath': [
+    { season: 2019, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 11, goals: 0, assists: 0, marketValue: 75000 },
+    { season: 2020, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 34, goals: 10, assists: 5, marketValue: 900000 },
+    { season: 2022, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 30, goals: 7, assists: 3, marketValue: 500000 },
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 35, goals: 9, assists: 2, marketValue: 900000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 21, goals: 4, assists: 6, marketValue: 1200000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 37, goals: 9, assists: 3, marketValue: 1200000 },
+  ],
+  'jamie roche': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 6, goals: 1, assists: 0, marketValue: 3500000 },
+  ],
+  'jamie smith': [
+    { season: 2025, clubName: 'Hamilton Academical FC', competitionName: '苏超', appearances: 1, goals: 0, assists: 0 },
   ],
   'jan bednarek': [
     { season: 2019, clubName: '南安普顿', competitionName: '英超', appearances: 32, goals: 1, assists: 0, marketValue: 12000000 },
@@ -2107,6 +5424,18 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 38, goals: 1, assists: 1, marketValue: 32000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 40, goals: 3, assists: 3, marketValue: 45000000 },
   ],
+  'jan-carlo simić': [
+    { season: 2023, clubName: 'AC米兰', competitionName: '意甲', appearances: 6, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 34, goals: 3, assists: 2, marketValue: 8000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 12000000 },
+  ],
+  'janderson': [
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 32, goals: 6, assists: 4, marketValue: 6000000 },
+  ],
+  'janis antiste': [
+    { season: 2021, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 19, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 1, assists: 0, marketValue: 1000000 },
+  ],
   'janis blaswich': [
     { season: 2019, clubName: 'Heracles Almelo', competitionName: '荷甲', appearances: 26, goals: 0, assists: 1, marketValue: 800000 },
     { season: 2020, clubName: 'Heracles Almelo', competitionName: '荷甲', appearances: 27, goals: 0, assists: 0, marketValue: 800000 },
@@ -2116,10 +5445,37 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 9, goals: 0, assists: 0, marketValue: 700000 },
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 18, goals: 0, assists: 0, marketValue: 700000 },
   ],
+  'jankat yılmaz': [
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'jannes horn': [
+    { season: 2020, clubName: '科隆', competitionName: '德甲', appearances: 31, goals: 0, assists: 3, marketValue: 3000000 },
+    { season: 2021, clubName: '科隆', competitionName: '德甲', appearances: 12, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2022, clubName: '波鸿', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 5, goals: 1, assists: 1, marketValue: 1200000 },
+  ],
+  'jannik schuster': [
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 18000000 },
+  ],
+  'jannik wanner': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 1, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'jaouen hadjam': [
+    { season: 2022, clubName: '南特', competitionName: '法甲', appearances: 13, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: '南特', competitionName: '法甲', appearances: 8, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 8, goals: 0, assists: 0, marketValue: 9000000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 8, goals: 0, assists: 0, marketValue: 7000000 },
+  ],
   'jarell quansah': [
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 33, goals: 3, assists: 3, marketValue: 22000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 19, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 44, goals: 5, assists: 0, marketValue: 45000000 },
+  ],
+  'jarne steuckers': [
+    { season: 2020, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 29, goals: 4, assists: 6, marketValue: 4000000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 30, goals: 8, assists: 7, marketValue: 11000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 39, goals: 0, assists: 11, marketValue: 5000000 },
   ],
   'jarrad branthwaite': [
     { season: 2020, clubName: '埃弗顿', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 3000000 },
@@ -2138,9 +5494,51 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '西汉姆联', competitionName: '英超', appearances: 35, goals: 14, assists: 10, marketValue: 40000000 },
     { season: 2025, clubName: '西汉姆联', competitionName: '英超', appearances: 42, goals: 11, assists: 12, marketValue: 30000000 },
   ],
+  'jason remeseiro': [
+    { season: 2019, clubName: '赫塔菲', competitionName: '西甲', appearances: 20, goals: 1, assists: 4, marketValue: 4800000 },
+    { season: 2020, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 21, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2020, clubName: '赫塔菲', competitionName: '西甲', appearances: 6, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2021, clubName: '阿拉维斯', competitionName: '西甲', appearances: 14, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2021, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 7, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2023, clubName: 'FC Arouca', competitionName: '葡超', appearances: 39, goals: 7, assists: 6, marketValue: 3000000 },
+    { season: 2024, clubName: 'FC Arouca', competitionName: '葡超', appearances: 32, goals: 5, assists: 2, marketValue: 2500000 },
+  ],
+  'jaurès assoumou': [
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 6, goals: 1, assists: 0, marketValue: 2000000 },
+  ],
+  'jawad el yamiq': [
+    { season: 2019, clubName: '热那亚', competitionName: '意甲', appearances: 4, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2020, clubName: '巴拉多利德', competitionName: '西甲', appearances: 20, goals: 0, assists: 1, marketValue: 1200000 },
+    { season: 2022, clubName: '巴拉多利德', competitionName: '西甲', appearances: 25, goals: 1, assists: 0, marketValue: 2000000 },
+  ],
   'jayden danns': [
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 5, goals: 2, assists: 0, marketValue: 1000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 3, goals: 1, assists: 0, marketValue: 800000 },
+  ],
+  'jayden oosterwolde': [
+    { season: 2020, clubName: '特温特', competitionName: '荷甲', appearances: 26, goals: 1, assists: 3, marketValue: 1200000 },
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 31, goals: 1, assists: 0, marketValue: 13000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 13000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 43, goals: 0, assists: 1, marketValue: 20000000 },
+  ],
+  'jayden richardson': [
+    { season: 2022, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 34, goals: 0, assists: 1, marketValue: 350000 },
+  ],
+  'jean marcelin': [
+    { season: 2020, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 20, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 15, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'jean-kévin duverne': [
+    { season: 2019, clubName: '布雷斯特', competitionName: '法甲', appearances: 14, goals: 0, assists: 0, marketValue: 1600000 },
+    { season: 2020, clubName: '布雷斯特', competitionName: '法甲', appearances: 27, goals: 1, assists: 0, marketValue: 3500000 },
+    { season: 2021, clubName: '布雷斯特', competitionName: '法甲', appearances: 37, goals: 1, assists: 3, marketValue: 4000000 },
+    { season: 2022, clubName: '布雷斯特', competitionName: '法甲', appearances: 34, goals: 0, assists: 2, marketValue: 4000000 },
+    { season: 2023, clubName: '南特', competitionName: '法甲', appearances: 19, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: '南特', competitionName: '法甲', appearances: 9, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 7, goals: 3, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 22, goals: 1, assists: 1, marketValue: 2000000 },
   ],
   'jean-philippe mateta': [
     { season: 2019, clubName: '美因茨', competitionName: '德甲', appearances: 18, goals: 3, assists: 1, marketValue: 17500000 },
@@ -2167,6 +5565,19 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'Go Ahead Eagles', competitionName: '荷甲', appearances: 36, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 5, goals: 0, assists: 0, marketValue: 2500000 },
   ],
+  'jeh': [
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 16, goals: 2, assists: 1, marketValue: 1000000 },
+  ],
+  'jelle vossen': [
+    { season: 2019, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 6, goals: 2, assists: 0, marketValue: 950000 },
+    { season: 2020, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 29, goals: 6, assists: 1, marketValue: 700000 },
+    { season: 2021, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 30, goals: 17, assists: 0, marketValue: 800000 },
+    { season: 2022, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 31, goals: 9, assists: 2, marketValue: 400000 },
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 17, goals: 2, assists: 0, marketValue: 100000 },
+  ],
+  'jeppe erenbjerg': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 35, goals: 13, assists: 5, marketValue: 4000000 },
+  ],
   'jerdy schouten': [
     { season: 2019, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 15, goals: 0, assists: 1, marketValue: 3200000 },
     { season: 2020, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 40, goals: 1, assists: 1, marketValue: 9000000 },
@@ -2191,11 +5602,89 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 48, goals: 5, assists: 12, marketValue: 50000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 35, goals: 2, assists: 2, marketValue: 35000000 },
   ],
+  'jeremy agbonifo': [
+    { season: 2024, clubName: '朗斯', competitionName: '法甲', appearances: 8, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2024, clubName: 'BK Häcken', competitionName: '瑞超', appearances: 5, goals: 3, assists: 1, marketValue: 5000000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 5, goals: 1, assists: 0, marketValue: 4500000 },
+  ],
+  'jerome opoku': [
+    { season: 2021, clubName: 'Vejle Boldklub', competitionName: '丹麦超', appearances: 18, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2022, clubName: 'FC Arouca', competitionName: '葡超', appearances: 27, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 28, goals: 4, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'FC Arouca', competitionName: '葡超', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 38, goals: 3, assists: 4, marketValue: 5000000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 34, goals: 0, assists: 2, marketValue: 5000000 },
+  ],
+  'jerry afriyie': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 31, goals: 5, assists: 1, marketValue: 1200000 },
+  ],
+  'jesper ceesay': [
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 31, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'jesper karlsson': [
+    { season: 2020, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 38, goals: 12, assists: 9, marketValue: 8000000 },
+    { season: 2021, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 39, goals: 18, assists: 13, marketValue: 14000000 },
+    { season: 2022, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 25, goals: 11, assists: 4, marketValue: 18000000 },
+    { season: 2023, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 8, goals: 0, assists: 0, marketValue: 8000000 },
+    { season: 2024, clubName: '莱切', competitionName: '意甲', appearances: 13, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2024, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 7, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 19, goals: 5, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: '乌得勒支', competitionName: '荷甲', appearances: 16, goals: 4, assists: 1, marketValue: 3000000 },
+  ],
+  'jessic ngankam': [
+    { season: 2019, clubName: '柏林赫塔', competitionName: '德甲', appearances: 4, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2020, clubName: '柏林赫塔', competitionName: '德甲', appearances: 15, goals: 2, assists: 0, marketValue: 1200000 },
+    { season: 2021, clubName: 'SpVgg Greuther Fürth', competitionName: '德甲', appearances: 6, goals: 2, assists: 1, marketValue: 2000000 },
+    { season: 2022, clubName: '柏林赫塔', competitionName: '德甲', appearances: 18, goals: 4, assists: 2, marketValue: 5000000 },
+    { season: 2023, clubName: '法兰克福', competitionName: '德甲', appearances: 19, goals: 3, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: '美因茨', competitionName: '德甲', appearances: 7, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: '法兰克福', competitionName: '德甲', appearances: 4, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'jesurun rak-sakyi': [
+    { season: 2023, clubName: '水晶宫', competitionName: '英超', appearances: 8, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 11, goals: 4, assists: 1, marketValue: 6000000 },
+  ],
+  'jesús medina': [
+    { season: 2021, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 12, goals: 1, assists: 2, marketValue: 5000000 },
+    { season: 2022, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 33, goals: 11, assists: 8, marketValue: 7000000 },
+    { season: 2023, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 33, goals: 5, assists: 4, marketValue: 5000000 },
+    { season: 2024, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 24, goals: 3, assists: 3, marketValue: 3000000 },
+  ],
+  'jeyland mitchell': [
+    { season: 2024, clubName: '费耶诺德', competitionName: '荷甲', appearances: 9, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 7, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
+  'jhon durán': [
+    { season: 2022, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 12, goals: 0, assists: 0, marketValue: 12000000 },
+    { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 27, goals: 6, assists: 0, marketValue: 20000000 },
+    { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 27, goals: 10, assists: 0, marketValue: 35000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 18, goals: 4, assists: 3, marketValue: 15000000 },
+    { season: 2025, clubName: 'AO FK Zenit Sankt-Peterburg', competitionName: '俄超', appearances: 9, goals: 2, assists: 0, marketValue: 15000000 },
+  ],
+  'jhon espinoza': [
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 22, goals: 0, assists: 0, marketValue: 550000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'jin-ho jo': [
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 20, goals: 1, assists: 1, marketValue: 1000000 },
+  ],
+  'jo coppens': [
+    { season: 2022, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 150000 },
+  ],
   'joan garcía': [
     { season: 2021, clubName: '西班牙人', competitionName: '西甲', appearances: 4, goals: 0, assists: 0, marketValue: 400000 },
     { season: 2022, clubName: '西班牙人', competitionName: '西甲', appearances: 4, goals: 0, assists: 0, marketValue: 400000 },
     { season: 2024, clubName: '西班牙人', competitionName: '西甲', appearances: 38, goals: 0, assists: 0, marketValue: 25000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 45, goals: 0, assists: 0, marketValue: 45000000 },
+  ],
+  'joane gadou': [
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 11, goals: 0, assists: 0, marketValue: 20000000 },
+  ],
+  'joaquin seys': [
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 36, goals: 2, assists: 0, marketValue: 8000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 53, goals: 5, assists: 8, marketValue: 20000000 },
   ],
   'jobe bellingham': [
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 3, goals: 1, assists: 1, marketValue: 22000000 },
@@ -2210,6 +5699,25 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 14, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 33, goals: 0, assists: 2, marketValue: 13000000 },
   ],
+  'joe hugill': [
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 10, goals: 3, assists: 2, marketValue: 400000 },
+  ],
+  'joe mendes': [
+    { season: 2022, clubName: 'Allmänna Idrottsklubben', competitionName: '瑞超', appearances: 6, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2022, clubName: '布拉加', competitionName: '葡超', appearances: 4, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2023, clubName: '布拉加', competitionName: '葡超', appearances: 27, goals: 0, assists: 2, marketValue: 3000000 },
+    { season: 2024, clubName: '布拉加', competitionName: '葡超', appearances: 5, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 28, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'joe rothwell': [
+    { season: 2022, clubName: '伯恩茅斯', competitionName: '英超', appearances: 21, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2023, clubName: '伯恩茅斯', competitionName: '英超', appearances: 13, goals: 1, assists: 0, marketValue: 2500000 },
+    { season: 2023, clubName: '南安普顿', competitionName: '英超', appearances: 3, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 18, goals: 0, assists: 2 },
+  ],
+  'joe westley': [
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 18, goals: 2, assists: 1, marketValue: 150000 },
+  ],
   'joe willock': [
     { season: 2019, clubName: '阿森纳', competitionName: '英超', appearances: 34, goals: 3, assists: 0, marketValue: 16000000 },
     { season: 2020, clubName: '阿森纳', competitionName: '英超', appearances: 22, goals: 3, assists: 4, marketValue: 16000000 },
@@ -2219,6 +5727,25 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 14, goals: 2, assists: 0, marketValue: 30000000 },
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 35, goals: 3, assists: 2, marketValue: 22000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 39, goals: 1, assists: 3, marketValue: 14000000 },
+  ],
+  'joedrick pupe': [
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 25, goals: 0, assists: 5, marketValue: 1200000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 8, goals: 1, assists: 0, marketValue: 1300000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 1300000 },
+  ],
+  'joel cotterill': [
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 12, goals: 1, assists: 0, marketValue: 150000 },
+  ],
+  'joel nouble': [
+    { season: 2021, clubName: 'Livingston FC', competitionName: '苏超', appearances: 13, goals: 0, assists: 3, marketValue: 375000 },
+    { season: 2022, clubName: 'Livingston FC', competitionName: '苏超', appearances: 27, goals: 7, assists: 2, marketValue: 550000 },
+    { season: 2023, clubName: 'Livingston FC', competitionName: '苏超', appearances: 30, goals: 2, assists: 2, marketValue: 350000 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 6, goals: 0, assists: 2, marketValue: 150000 },
+  ],
+  'joel ordóñez': [
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 11, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 35, goals: 1, assists: 0, marketValue: 28000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 44, goals: 4, assists: 0, marketValue: 33000000 },
   ],
   'joelinton': [
     { season: 2019, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 37, goals: 4, assists: 4, marketValue: 20000000 },
@@ -2242,6 +5769,21 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'jofre torrents': [
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 4, goals: 0, assists: 0 },
   ],
+  'johannes eggestein': [
+    { season: 2019, clubName: '云达不莱梅', competitionName: '德甲', appearances: 15, goals: 1, assists: 0, marketValue: 4500000 },
+    { season: 2020, clubName: 'LASK', competitionName: '奥超', appearances: 6, goals: 2, assists: 1, marketValue: 4000000 },
+    { season: 2020, clubName: '云达不莱梅', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2021, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 22, goals: 0, assists: 4, marketValue: 1800000 },
+    { season: 2024, clubName: '圣保利', competitionName: '德甲', appearances: 29, goals: 4, assists: 6, marketValue: 2500000 },
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 3, goals: 1, assists: 0, marketValue: 2200000 },
+  ],
+  'johannes handl': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 2, goals: 0, assists: 0, marketValue: 450000 },
+  ],
+  'john koutroumbis': [
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 23, goals: 1, assists: 0, marketValue: 350000 },
+  ],
   'john mcginn': [
     { season: 2019, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 22, goals: 3, assists: 2, marketValue: 16000000 },
     { season: 2020, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 43, goals: 3, assists: 7, marketValue: 30000000 },
@@ -2250,6 +5792,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 41, goals: 6, assists: 4, marketValue: 30000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 48, goals: 4, assists: 6, marketValue: 16000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 43, goals: 10, assists: 7, marketValue: 13000000 },
+  ],
+  'john mellberg': [
+    { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'john souttar': [
+    { season: 2019, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 9, goals: 0, assists: 1, marketValue: 1200000 },
+    { season: 2021, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 28, goals: 4, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: '流浪者', competitionName: '苏超', appearances: 8, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 37, goals: 1, assists: 2, marketValue: 3000000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 32, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 35, goals: 0, assists: 0, marketValue: 2000000 },
   ],
   'john stones': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 17, goals: 0, assists: 1, marketValue: 36000000 },
@@ -2265,13 +5818,35 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Real Betis Balompié', competitionName: '西甲', appearances: 33, goals: 3, assists: 1, marketValue: 25000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 30, goals: 1, assists: 0, marketValue: 20000000 },
   ],
+  'johnny kenny': [
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 6, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 19, goals: 5, assists: 2, marketValue: 1200000 },
+  ],
   'jon aramburu': [
     { season: 2023, clubName: '皇家社会', competitionName: '西甲', appearances: 15, goals: 0, assists: 0, marketValue: 2500000 },
     { season: 2024, clubName: '皇家社会', competitionName: '西甲', appearances: 49, goals: 1, assists: 1, marketValue: 15000000 },
     { season: 2025, clubName: '皇家社会', competitionName: '西甲', appearances: 42, goals: 1, assists: 0, marketValue: 15000000 },
   ],
+  'jon gorenc stankovic': [
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 10, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'jon mccracken': [
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 17, goals: 0, assists: 1, marketValue: 500000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 35, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'jonah ayunga': [
+    { season: 2022, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 20, goals: 3, assists: 2, marketValue: 450000 },
+    { season: 2023, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 19, goals: 2, assists: 0, marketValue: 450000 },
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 27, goals: 2, assists: 6, marketValue: 450000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 23, goals: 3, assists: 0, marketValue: 350000 },
+  ],
   'jonah kusi-asare': [
     { season: 2025, clubName: '富勒姆', competitionName: '英超', appearances: 10, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
+  'jonas adjetey': [
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 7, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2025, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 4, goals: 0, assists: 0, marketValue: 6000000 },
   ],
   'jonas hofmann': [
     { season: 2019, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 29, goals: 5, assists: 3, marketValue: 7000000 },
@@ -2288,6 +5863,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'jonas urbig': [
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 12, goals: 0, assists: 0, marketValue: 12000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 19, goals: 0, assists: 0, marketValue: 18000000 },
+  ],
+  'jonathan asp jensen': [
+    { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 1, goals: 0, assists: 0, marketValue: 1300000 },
   ],
   'jonathan burkardt': [
     { season: 2019, clubName: '美因茨', competitionName: '德甲', appearances: 9, goals: 1, assists: 0, marketValue: 1800000 },
@@ -2306,6 +5884,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '里尔', competitionName: '法甲', appearances: 36, goals: 20, assists: 5, marketValue: 50000000 },
     { season: 2024, clubName: '里尔', competitionName: '法甲', appearances: 46, goals: 25, assists: 9, marketValue: 45000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 46, goals: 8, assists: 5, marketValue: 30000000 },
+  ],
+  'jonathan okita': [
+    { season: 2021, clubName: '奈梅亨', competitionName: '荷甲', appearances: 29, goals: 7, assists: 6, marketValue: 800000 },
+    { season: 2024, clubName: 'Bodrum FK', competitionName: '土超', appearances: 16, goals: 0, assists: 0, marketValue: 450000 },
   ],
   'jonathan tah': [
     { season: 2019, clubName: '勒沃库森', competitionName: '德甲', appearances: 37, goals: 0, assists: 1, marketValue: 29500000 },
@@ -2326,6 +5908,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 45, goals: 1, assists: 6, marketValue: 2500000 },
     { season: 2025, clubName: '布伦特福德', competitionName: '英超', appearances: 34, goals: 1, assists: 3, marketValue: 1200000 },
   ],
+  'jordan mcghee': [
+    { season: 2021, clubName: 'Dundee FC', competitionName: '苏超', appearances: 32, goals: 1, assists: 2, marketValue: 350000 },
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 29, goals: 4, assists: 0, marketValue: 350000 },
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 25, goals: 4, assists: 0, marketValue: 350000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 100000 },
+  ],
   'jordan pickford': [
     { season: 2019, clubName: '埃弗顿', competitionName: '英超', appearances: 32, goals: 0, assists: 0, marketValue: 28000000 },
     { season: 2020, clubName: '埃弗顿', competitionName: '英超', appearances: 38, goals: 0, assists: 0, marketValue: 22000000 },
@@ -2334,6 +5922,40 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '埃弗顿', competitionName: '英超', appearances: 42, goals: 0, assists: 0, marketValue: 22000000 },
     { season: 2024, clubName: '埃弗顿', competitionName: '英超', appearances: 40, goals: 0, assists: 1, marketValue: 18000000 },
     { season: 2025, clubName: '埃弗顿', competitionName: '英超', appearances: 39, goals: 0, assists: 0, marketValue: 13000000 },
+  ],
+  'jordan smith': [
+    { season: 2024, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 23, goals: 0, assists: 0, marketValue: 100000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 50000 },
+  ],
+  'jordi altena': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 12, goals: 0, assists: 1, marketValue: 600000 },
+  ],
+  'jordi liongola': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 31, goals: 2, assists: 8, marketValue: 1500000 },
+  ],
+  'jorge fernandes': [
+    { season: 2019, clubName: 'Kasimpasa', competitionName: '土超', appearances: 15, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2020, clubName: '吉马良斯', competitionName: '葡超', appearances: 31, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2020, clubName: 'Kasimpasa', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2021, clubName: '吉马良斯', competitionName: '葡超', appearances: 17, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2022, clubName: '吉马良斯', competitionName: '葡超', appearances: 7, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: '吉马良斯', competitionName: '葡超', appearances: 31, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2024, clubName: '吉马良斯', competitionName: '葡超', appearances: 11, goals: 1, assists: 0, marketValue: 2000000 },
+  ],
+  'joris kayembe': [
+    { season: 2019, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 8, goals: 0, assists: 2, marketValue: 550000 },
+    { season: 2020, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 36, goals: 1, assists: 4, marketValue: 3000000 },
+    { season: 2021, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 34, goals: 1, assists: 6, marketValue: 3000000 },
+    { season: 2022, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 30, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 23, goals: 1, assists: 2, marketValue: 2500000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 29, goals: 1, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 39, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'jorne spileers': [
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 32, goals: 1, assists: 1, marketValue: 5000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 10, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 32, goals: 1, assists: 1, marketValue: 3000000 },
   ],
   'jorrel hato': [
     { season: 2022, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 15, goals: 0, assists: 0, marketValue: 5000000 },
@@ -2351,9 +5973,46 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 10, goals: 0, assists: 0, marketValue: 12000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 10, goals: 0, assists: 0, marketValue: 10000000 },
   ],
+  'joseph nonge': [
+    { season: 2023, clubName: '尤文图斯', competitionName: '意甲', appearances: 4, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 25, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'joseph opoku': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 33, goals: 10, assists: 6, marketValue: 4500000 },
+  ],
   'josh acheampong': [
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 5, goals: 0, assists: 0, marketValue: 8000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 30, goals: 2, assists: 0, marketValue: 25000000 },
+  ],
+  'josh brownhill': [
+    { season: 2019, clubName: '伯恩利', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 5500000 },
+    { season: 2020, clubName: '伯恩利', competitionName: '英超', appearances: 39, goals: 0, assists: 1, marketValue: 7000000 },
+    { season: 2021, clubName: '伯恩利', competitionName: '英超', appearances: 36, goals: 2, assists: 3, marketValue: 7000000 },
+    { season: 2023, clubName: '伯恩利', competitionName: '英超', appearances: 35, goals: 4, assists: 3, marketValue: 15000000 },
+  ],
+  'josh campbell': [
+    { season: 2021, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 30, goals: 1, assists: 4, marketValue: 400000 },
+    { season: 2022, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 32, goals: 8, assists: 4, marketValue: 750000 },
+    { season: 2023, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 19, goals: 5, assists: 0, marketValue: 900000 },
+    { season: 2024, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 31, goals: 4, assists: 2, marketValue: 1200000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 28, goals: 1, assists: 3, marketValue: 1200000 },
+  ],
+  'josh clarke': [
+    { season: 2025, clubName: 'Partick Thistle FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'josh mulligan': [
+    { season: 2021, clubName: 'Dundee FC', competitionName: '苏超', appearances: 8, goals: 1, assists: 0, marketValue: 125000 },
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 15, goals: 1, assists: 0, marketValue: 350000 },
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 31, goals: 0, assists: 5, marketValue: 800000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 29, goals: 2, assists: 5, marketValue: 3000000 },
+  ],
+  'joshua brenet': [
+    { season: 2019, clubName: '维特斯', competitionName: '荷甲', appearances: 4, goals: 0, assists: 0, marketValue: 2400000 },
+    { season: 2021, clubName: '特温特', competitionName: '荷甲', appearances: 13, goals: 2, assists: 1, marketValue: 1300000 },
+    { season: 2022, clubName: '特温特', competitionName: '荷甲', appearances: 37, goals: 8, assists: 4, marketValue: 4000000 },
+    { season: 2023, clubName: '特温特', competitionName: '荷甲', appearances: 20, goals: 2, assists: 4, marketValue: 3500000 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 15, goals: 0, assists: 2, marketValue: 1000000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 11, goals: 0, assists: 2, marketValue: 1000000 },
   ],
   'joshua kimmich': [
     { season: 2019, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 46, goals: 6, assists: 12, marketValue: 64000000 },
@@ -2364,6 +6023,18 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 54, goals: 3, assists: 14, marketValue: 45000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 49, goals: 2, assists: 13, marketValue: 35000000 },
   ],
+  'joshua king': [
+    { season: 2019, clubName: '伯恩茅斯', competitionName: '英超', appearances: 20, goals: 4, assists: 2, marketValue: 16000000 },
+    { season: 2020, clubName: '埃弗顿', competitionName: '英超', appearances: 11, goals: 0, assists: 0, marketValue: 8000000 },
+    { season: 2020, clubName: '伯恩茅斯', competitionName: '英超', appearances: 8, goals: 5, assists: 4, marketValue: 8000000 },
+    { season: 2021, clubName: '沃特福德', competitionName: '英超', appearances: 32, goals: 5, assists: 3, marketValue: 8000000 },
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 23, goals: 5, assists: 1, marketValue: 5000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 21, goals: 3, assists: 4, marketValue: 2300000 },
+    { season: 2024, clubName: '图卢兹', competitionName: '法甲', appearances: 28, goals: 6, assists: 4, marketValue: 1800000 },
+  ],
+  'joshua zimmerman': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 250000 },
+  ],
   'joshua zirkzee': [
     { season: 2019, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 12, goals: 4, assists: 1, marketValue: 6300000 },
     { season: 2020, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 5, goals: 0, assists: 0, marketValue: 8000000 },
@@ -2373,6 +6044,14 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 37, goals: 12, assists: 7, marketValue: 50000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 46, goals: 6, assists: 3, marketValue: 30000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 26, goals: 2, assists: 1, marketValue: 20000000 },
+  ],
+  'josimar alcócer': [
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 24, goals: 1, assists: 0, marketValue: 2200000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 35, goals: 3, assists: 4, marketValue: 3000000 },
+  ],
+  'josip calusic': [
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 100000 },
   ],
   'josip stanišić': [
     { season: 2021, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 17, goals: 1, assists: 1, marketValue: 4000000 },
@@ -2387,6 +6066,37 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 45, goals: 3, assists: 0, marketValue: 24000000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 31, goals: 0, assists: 0, marketValue: 12000000 },
   ],
+  'josué homawoo': [
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 30, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'josué kongolo': [
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 3500000 },
+  ],
+  'josé marsà': [
+    { season: 2022, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 6, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 29, goals: 0, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 33, goals: 1, assists: 3, marketValue: 3500000 },
+  ],
+  'jota': [
+    { season: 2019, clubName: '本菲卡', competitionName: '葡超', appearances: 21, goals: 2, assists: 2, marketValue: 9000000 },
+    { season: 2020, clubName: '巴拉多利德', competitionName: '西甲', appearances: 18, goals: 2, assists: 0, marketValue: 3500000 },
+    { season: 2020, clubName: '本菲卡', competitionName: '葡超', appearances: 5, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 32, goals: 9, assists: 11, marketValue: 7500000 },
+    { season: 2022, clubName: '凯尔特人', competitionName: '苏超', appearances: 37, goals: 15, assists: 11, marketValue: 13000000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 15, goals: 5, assists: 2, marketValue: 8000000 },
+    { season: 2024, clubName: '雷恩', competitionName: '法甲', appearances: 9, goals: 1, assists: 0, marketValue: 8000000 },
+  ],
+  'jota silva': [
+    { season: 2022, clubName: '吉马良斯', competitionName: '葡超', appearances: 37, goals: 3, assists: 4, marketValue: 1500000 },
+    { season: 2023, clubName: '吉马良斯', competitionName: '葡超', appearances: 36, goals: 12, assists: 6, marketValue: 12000000 },
+    { season: 2024, clubName: '诺丁汉森林', competitionName: '英超', appearances: 37, goals: 4, assists: 3, marketValue: 15000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 18, goals: 5, assists: 1, marketValue: 10000000 },
+  ],
+  'jovan mijatovic': [
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 5, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 14, goals: 0, assists: 1, marketValue: 2200000 },
+  ],
   'joão cancelo': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 22, goals: 0, assists: 1, marketValue: 36000000 },
     { season: 2020, clubName: '曼城', competitionName: '英超', appearances: 47, goals: 3, assists: 6, marketValue: 55000000 },
@@ -2394,14 +6104,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2022, clubName: '曼城', competitionName: '英超', appearances: 25, goals: 2, assists: 5, marketValue: 50000000 },
     { season: 2022, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 21, goals: 1, assists: 6, marketValue: 50000000 },
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 42, goals: 4, assists: 5, marketValue: 25000000 },
-    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: 'KLUB', appearances: 3, goals: 0, assists: 0, marketValue: 15000000 },
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 15000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 23, goals: 2, assists: 4, marketValue: 8000000 },
+  ],
+  'joão costa': [
+    { season: 2023, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 5, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'joão félix': [
+    { season: 2019, clubName: '马德里竞技', competitionName: '西甲', appearances: 33, goals: 8, assists: 3, marketValue: 81000000 },
+    { season: 2020, clubName: '马德里竞技', competitionName: '西甲', appearances: 43, goals: 11, assists: 6, marketValue: 80000000 },
+    { season: 2021, clubName: '马德里竞技', competitionName: '西甲', appearances: 35, goals: 10, assists: 6, marketValue: 70000000 },
+    { season: 2022, clubName: '马德里竞技', competitionName: '西甲', appearances: 20, goals: 5, assists: 3, marketValue: 50000000 },
+    { season: 2022, clubName: '切尔西', competitionName: '英超', appearances: 20, goals: 4, assists: 0, marketValue: 50000000 },
+    { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 44, goals: 10, assists: 6, marketValue: 30000000 },
+    { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 21, goals: 3, assists: 1, marketValue: 20000000 },
+    { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 13, goals: 3, assists: 1, marketValue: 20000000 },
   ],
   'joão gomes': [
     { season: 2022, clubName: '狼队', competitionName: '英超', appearances: 11, goals: 1, assists: 0, marketValue: 18000000 },
     { season: 2023, clubName: '狼队', competitionName: '英超', appearances: 38, goals: 2, assists: 1, marketValue: 35000000 },
     { season: 2024, clubName: '狼队', competitionName: '英超', appearances: 39, goals: 4, assists: 2, marketValue: 40000000 },
     { season: 2025, clubName: '狼队', competitionName: '英超', appearances: 41, goals: 1, assists: 3, marketValue: 40000000 },
+  ],
+  'joão mendes': [
+    { season: 2020, clubName: 'CD Tondela', competitionName: '葡超', appearances: 6, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2022, clubName: 'GD Chaves', competitionName: '葡超', appearances: 33, goals: 2, assists: 2, marketValue: 800000 },
+    { season: 2023, clubName: '吉马良斯', competitionName: '葡超', appearances: 28, goals: 7, assists: 3, marketValue: 2000000 },
+    { season: 2024, clubName: '吉马良斯', competitionName: '葡超', appearances: 36, goals: 5, assists: 3, marketValue: 2000000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 26, goals: 0, assists: 4, marketValue: 1000000 },
   ],
   'joão neves': [
     { season: 2022, clubName: '本菲卡', competitionName: '葡超', appearances: 20, goals: 1, assists: 1, marketValue: 10000000 },
@@ -2430,12 +6160,29 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 16, goals: 1, assists: 1, marketValue: 6000000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 29, goals: 0, assists: 2, marketValue: 15000000 },
   ],
+  'joão tornich': [
+    { season: 2022, clubName: 'Portimonense SC', competitionName: '葡超', appearances: 5, goals: 0, assists: 0 },
+    { season: 2023, clubName: 'Portimonense SC', competitionName: '葡超', appearances: 29, goals: 2, assists: 1, marketValue: 800000 },
+  ],
+  'joël ito': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 33, goals: 1, assists: 1, marketValue: 900000 },
+  ],
+  'joël mall': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 150000 },
+  ],
+  'joël monteiro': [
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 9, goals: 3, assists: 2, marketValue: 3500000 },
+  ],
   'joško gvardiol': [
     { season: 2021, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 46, goals: 2, assists: 3, marketValue: 35000000 },
     { season: 2022, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 41, goals: 3, assists: 0, marketValue: 75000000 },
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 42, goals: 5, assists: 3, marketValue: 75000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 52, goals: 6, assists: 2, marketValue: 75000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 26, goals: 2, assists: 5, marketValue: 70000000 },
+  ],
+  'juan': [
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 26, goals: 7, assists: 5, marketValue: 2500000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 32, goals: 11, assists: 5, marketValue: 12000000 },
   ],
   'juan foyth': [
     { season: 2019, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 7, goals: 0, assists: 0, marketValue: 13500000 },
@@ -2445,6 +6192,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 16, goals: 1, assists: 1, marketValue: 15000000 },
     { season: 2024, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 19, goals: 1, assists: 0, marketValue: 15000000 },
     { season: 2025, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 18, goals: 0, assists: 0, marketValue: 8000000 },
+  ],
+  'juan josé perea': [
+    { season: 2019, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 22, goals: 3, assists: 1, marketValue: 325000 },
+    { season: 2020, clubName: 'Volou Neos Podosferikos Syllogos', competitionName: '希腊超', appearances: 26, goals: 3, assists: 1, marketValue: 600000 },
+    { season: 2021, clubName: 'PAS Giannina', competitionName: '希腊超', appearances: 24, goals: 6, assists: 4, marketValue: 1200000 },
+    { season: 2022, clubName: '斯图加特', competitionName: '德甲', appearances: 19, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'FC Zürich', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 1, marketValue: 2000000 },
   ],
   'juan musso': [
     { season: 2019, clubName: '乌迪内斯', competitionName: '意甲', appearances: 29, goals: 0, assists: 0, marketValue: 12000000 },
@@ -2462,6 +6216,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 42, goals: 23, assists: 13, marketValue: 180000000 },
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 54, goals: 15, assists: 15, marketValue: 180000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 43, goals: 8, assists: 5, marketValue: 130000000 },
+  ],
+  'jules gaudin': [
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'jules koundé': [
     { season: 2019, clubName: '塞维利亚', competitionName: '西甲', appearances: 32, goals: 2, assists: 1, marketValue: 22500000 },
@@ -2491,15 +6248,71 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 45, goals: 2, assists: 4, marketValue: 20000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 44, goals: 0, assists: 18, marketValue: 25000000 },
   ],
+  'julian weigl': [
+    { season: 2019, clubName: '多特蒙德', competitionName: '德甲', appearances: 20, goals: 1, assists: 0, marketValue: 18500000 },
+    { season: 2019, clubName: '本菲卡', competitionName: '葡超', appearances: 15, goals: 1, assists: 0, marketValue: 18500000 },
+    { season: 2020, clubName: '本菲卡', competitionName: '葡超', appearances: 43, goals: 1, assists: 0, marketValue: 20000000 },
+    { season: 2021, clubName: '本菲卡', competitionName: '葡超', appearances: 45, goals: 3, assists: 4, marketValue: 22000000 },
+    { season: 2022, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 24, goals: 1, assists: 1, marketValue: 10000000 },
+    { season: 2022, clubName: '本菲卡', competitionName: '葡超', appearances: 3, goals: 0, assists: 0, marketValue: 10000000 },
+    { season: 2023, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 35, goals: 2, assists: 3, marketValue: 6000000 },
+    { season: 2024, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 35, goals: 0, assists: 2, marketValue: 6000000 },
+  ],
   'julien duranville': [
     { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 6, goals: 1, assists: 0, marketValue: 8500000 },
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 23, goals: 1, assists: 1, marketValue: 8500000 },
+  ],
+  'julius eskesen': [
+    { season: 2019, clubName: 'Sönderjyske Fodbold', competitionName: '丹麦超', appearances: 7, goals: 1, assists: 1, marketValue: 250000 },
+    { season: 2019, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 6, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2020, clubName: 'Sönderjyske Fodbold', competitionName: '丹麦超', appearances: 29, goals: 0, assists: 1, marketValue: 500000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 12, goals: 2, assists: 0, marketValue: 750000 },
+  ],
+  'julián cuesta': [
+    { season: 2019, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 24, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2020, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 12, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2021, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 19, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 32, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2023, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 30, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2024, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 28, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 200000 },
   ],
   'julián álvarez': [
     { season: 2022, clubName: '曼城', competitionName: '英超', appearances: 47, goals: 16, assists: 5, marketValue: 60000000 },
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 54, goals: 19, assists: 13, marketValue: 90000000 },
     { season: 2024, clubName: '马德里竞技', competitionName: '西甲', appearances: 57, goals: 29, assists: 8, marketValue: 100000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 49, goals: 20, assists: 9, marketValue: 100000000 },
+  ],
+  'juninho bacuna': [
+    { season: 2025, clubName: 'FC Volendam', competitionName: '荷甲', appearances: 13, goals: 0, assists: 2, marketValue: 1700000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 1700000 },
+  ],
+  'junior kadile': [
+    { season: 2021, clubName: '法马利康', competitionName: '葡超', appearances: 4, goals: 1, assists: 0, marketValue: 200000 },
+    { season: 2022, clubName: '法马利康', competitionName: '葡超', appearances: 17, goals: 1, assists: 0, marketValue: 600000 },
+    { season: 2024, clubName: 'Almere City FC', competitionName: '荷甲', appearances: 31, goals: 5, assists: 2, marketValue: 650000 },
+    { season: 2025, clubName: 'Almere City FC', competitionName: '荷甲', appearances: 3, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'junior olaitan': [
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 17, goals: 2, assists: 0, marketValue: 7000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 14, goals: 2, assists: 2, marketValue: 7000000 },
+  ],
+  'junya ito': [
+    { season: 2019, clubName: 'KRC Genk', competitionName: '比甲', appearances: 36, goals: 5, assists: 7, marketValue: 4500000 },
+    { season: 2020, clubName: 'KRC Genk', competitionName: '比甲', appearances: 32, goals: 10, assists: 12, marketValue: 8000000 },
+    { season: 2021, clubName: 'KRC Genk', competitionName: '比甲', appearances: 43, goals: 8, assists: 18, marketValue: 7500000 },
+    { season: 2022, clubName: 'Stade Reims', competitionName: '法甲', appearances: 35, goals: 6, assists: 5, marketValue: 10000000 },
+    { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 31, goals: 3, assists: 7, marketValue: 8000000 },
+    { season: 2024, clubName: 'Stade Reims', competitionName: '法甲', appearances: 33, goals: 4, assists: 5, marketValue: 6000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 36, goals: 7, assists: 5, marketValue: 3000000 },
+  ],
+  'jure balkovec': [
+    { season: 2020, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 33, goals: 2, assists: 6, marketValue: 2400000 },
+    { season: 2021, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 30, goals: 1, assists: 2, marketValue: 2300000 },
+    { season: 2022, clubName: 'Alanyaspor', competitionName: '土超', appearances: 29, goals: 4, assists: 1, marketValue: 2200000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 28, goals: 3, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 25, goals: 1, assists: 2 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 17, goals: 0, assists: 0 },
   ],
   'jurriën timber': [
     { season: 2020, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 30, goals: 1, assists: 0, marketValue: 11000000 },
@@ -2508,6 +6321,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿森纳', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 38000000 },
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 44, goals: 2, assists: 4, marketValue: 55000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 43, goals: 4, assists: 7, marketValue: 70000000 },
+  ],
+  'jusef erabi': [
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 20, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Hammarby IF', competitionName: '瑞超', appearances: 4, goals: 1, assists: 0, marketValue: 2000000 },
+  ],
+  'justin heekeren': [
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 2, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'justin kluivert': [
     { season: 2019, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 28, goals: 7, assists: 2, marketValue: 22500000 },
@@ -2529,10 +6349,30 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 39, goals: 7, assists: 9, marketValue: 50000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 47, goals: 8, assists: 14, marketValue: 75000000 },
   ],
+  'jérémy frick': [
+    { season: 2024, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 3, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'jérémy guillemenot': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 5, goals: 1, assists: 0, marketValue: 400000 },
+  ],
   'jérémy jacquet': [
     { season: 2023, clubName: 'Clermont Foot 63', competitionName: '法甲', appearances: 6, goals: 0, assists: 1, marketValue: 500000 },
     { season: 2024, clubName: '雷恩', competitionName: '法甲', appearances: 11, goals: 0, assists: 1, marketValue: 10000000 },
     { season: 2025, clubName: '雷恩', competitionName: '法甲', appearances: 19, goals: 0, assists: 0, marketValue: 55000000 },
+  ],
+  'jérémy petris': [
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 7, goals: 0, assists: 1, marketValue: 1200000 },
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 27, goals: 0, assists: 2, marketValue: 2800000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'jérôme onguéné': [
+    { season: 2020, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2020, clubName: '热那亚', competitionName: '意甲', appearances: 4, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 13, goals: 0, assists: 2, marketValue: 250000 },
+  ],
+  'jérôme prior': [
+    { season: 2022, clubName: 'PAS Giannina', competitionName: '希腊超', appearances: 4, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 34, goals: 0, assists: 1, marketValue: 150000 },
   ],
   'jørgen strand larsen': [
     { season: 2020, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 31, goals: 9, assists: 6, marketValue: 3500000 },
@@ -2544,6 +6384,35 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '狼队', competitionName: '英超', appearances: 26, goals: 6, assists: 2, marketValue: 40000000 },
     { season: 2025, clubName: '水晶宫', competitionName: '英超', appearances: 14, goals: 3, assists: 0, marketValue: 40000000 },
   ],
+  'kaan ayhan': [
+    { season: 2019, clubName: 'Fortuna Düsseldorf', competitionName: '德甲', appearances: 34, goals: 2, assists: 3, marketValue: 7000000 },
+    { season: 2020, clubName: '萨索洛', competitionName: '意甲', appearances: 20, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2021, clubName: '萨索洛', competitionName: '意甲', appearances: 24, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: '萨索洛', competitionName: '意甲', appearances: 11, goals: 1, assists: 0, marketValue: 3700000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 3700000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 47, goals: 1, assists: 3, marketValue: 4700000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 38, goals: 1, assists: 4, marketValue: 4000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 23, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'kacper kozlowski': [
+    { season: 2021, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 6, goals: 0, assists: 1, marketValue: 8000000 },
+    { season: 2022, clubName: '维特斯', competitionName: '荷甲', appearances: 30, goals: 3, assists: 5, marketValue: 8000000 },
+    { season: 2023, clubName: '维特斯', competitionName: '荷甲', appearances: 33, goals: 3, assists: 5, marketValue: 5000000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 27, goals: 4, assists: 5, marketValue: 4200000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 31, goals: 6, assists: 3, marketValue: 6000000 },
+  ],
+  'kadir seven': [
+    { season: 2022, clubName: 'Giresunspor', competitionName: '土超', appearances: 15, goals: 0, assists: 0, marketValue: 350000 },
+  ],
+  'kai andrews': [
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 9, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 10, goals: 1, assists: 1, marketValue: 500000 },
+  ],
+  'kai fotheringham': [
+    { season: 2022, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 2, marketValue: 200000 },
+    { season: 2024, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 15, goals: 0, assists: 0, marketValue: 375000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 350000 },
+  ],
   'kai havertz': [
     { season: 2019, clubName: '勒沃库森', competitionName: '德甲', appearances: 42, goals: 16, assists: 9, marketValue: 81000000 },
     { season: 2020, clubName: '切尔西', competitionName: '英超', appearances: 44, goals: 6, assists: 8, marketValue: 70000000 },
@@ -2554,6 +6423,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 32, goals: 13, assists: 5, marketValue: 65000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 23, goals: 6, assists: 5, marketValue: 55000000 },
   ],
+  'kaio césar': [
+    { season: 2023, clubName: '吉马良斯', competitionName: '葡超', appearances: 12, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: '吉马良斯', competitionName: '葡超', appearances: 24, goals: 3, assists: 4, marketValue: 5000000 },
+  ],
+  'kaito matsuzawa': [
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 32, goals: 2, assists: 2, marketValue: 800000 },
+  ],
+  'kalidou koulibaly': [
+    { season: 2019, clubName: '那不勒斯', competitionName: '意甲', appearances: 25, goals: 0, assists: 0, marketValue: 56000000 },
+    { season: 2020, clubName: '那不勒斯', competitionName: '意甲', appearances: 45, goals: 1, assists: 0, marketValue: 48000000 },
+    { season: 2021, clubName: '那不勒斯', competitionName: '意甲', appearances: 34, goals: 3, assists: 3, marketValue: 35000000 },
+    { season: 2022, clubName: '切尔西', competitionName: '英超', appearances: 31, goals: 2, assists: 1, marketValue: 15000000 },
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 6000000 },
+  ],
   'kamaldeen sulemana': [
     { season: 2019, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 5, goals: 1, assists: 0, marketValue: 100000 },
     { season: 2020, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 21, goals: 4, assists: 6, marketValue: 9000000 },
@@ -2563,12 +6446,19 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '南安普顿', competitionName: '英超', appearances: 28, goals: 2, assists: 2, marketValue: 13000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 37, goals: 3, assists: 2, marketValue: 17000000 },
   ],
+  'kamiel van de perre': [
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 39, goals: 0, assists: 3, marketValue: 8000000 },
+  ],
   'kamil grabara': [
     { season: 2020, clubName: 'Aarhus GF', competitionName: '丹麦超', appearances: 25, goals: 0, assists: 0, marketValue: 2500000 },
     { season: 2021, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 28, goals: 0, assists: 0, marketValue: 4000000 },
     { season: 2023, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 39, goals: 0, assists: 0, marketValue: 12000000 },
     { season: 2024, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 32, goals: 0, assists: 0, marketValue: 14000000 },
     { season: 2025, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 35, goals: 0, assists: 0, marketValue: 12000000 },
+  ],
+  'kang-hee lee': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'kaoru mitoma': [
     { season: 2021, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 21, goals: 5, assists: 4, marketValue: 2500000 },
@@ -2577,17 +6467,54 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 40, goals: 11, assists: 4, marketValue: 40000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 27, goals: 3, assists: 1, marketValue: 22000000 },
   ],
+  'karamba gassama': [
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 15, goals: 0, assists: 1, marketValue: 500000 },
+  ],
   'karim adeyemi': [
     { season: 2022, clubName: '多特蒙德', competitionName: '德甲', appearances: 32, goals: 9, assists: 6, marketValue: 40000000 },
     { season: 2023, clubName: '多特蒙德', competitionName: '德甲', appearances: 34, goals: 5, assists: 2, marketValue: 28000000 },
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 39, goals: 12, assists: 9, marketValue: 45000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 41, goals: 10, assists: 8, marketValue: 40000000 },
   ],
+  'karim benzema': [
+    { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 41, goals: 22, assists: 10, marketValue: 32000000 },
+    { season: 2020, clubName: '皇家马德里', competitionName: '西甲', appearances: 7, goals: 5, assists: 1, marketValue: 25000000 },
+    { season: 2021, clubName: '皇家马德里', competitionName: '西甲', appearances: 46, goals: 44, assists: 15, marketValue: 30000000 },
+    { season: 2022, clubName: '皇家马德里', competitionName: '西甲', appearances: 43, goals: 31, assists: 6, marketValue: 25000000 },
+  ],
+  'karim konaté': [
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 4, goals: 0, assists: 1, marketValue: 12000000 },
+  ],
+  'karim sow': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 1, marketValue: 5000000 },
+  ],
   'karl darlow': [
     { season: 2019, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 5, goals: 0, assists: 0, marketValue: 2400000 },
     { season: 2020, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 25, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2021, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 8, goals: 0, assists: 0, marketValue: 2500000 },
     { season: 2025, clubName: '利兹联', competitionName: '英超', appearances: 24, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'karl toko ekambi': [
+    { season: 2019, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 19, goals: 6, assists: 3, marketValue: 14000000 },
+    { season: 2019, clubName: '里昂', competitionName: '法甲', appearances: 9, goals: 2, assists: 1, marketValue: 14000000 },
+    { season: 2020, clubName: '里昂', competitionName: '法甲', appearances: 38, goals: 14, assists: 7, marketValue: 15000000 },
+    { season: 2021, clubName: '里昂', competitionName: '法甲', appearances: 40, goals: 18, assists: 7, marketValue: 15000000 },
+    { season: 2022, clubName: '里昂', competitionName: '法甲', appearances: 19, goals: 4, assists: 2, marketValue: 8000000 },
+    { season: 2022, clubName: '雷恩', competitionName: '法甲', appearances: 19, goals: 5, assists: 2, marketValue: 8000000 },
+  ],
+  'karlo letica': [
+    { season: 2020, clubName: 'SPAL', competitionName: '意甲', appearances: 8, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'karol linetty': [
+    { season: 2019, clubName: 'UC Sampdoria', competitionName: '意甲', appearances: 22, goals: 2, assists: 3, marketValue: 11000000 },
+    { season: 2020, clubName: '都灵', competitionName: '意甲', appearances: 30, goals: 1, assists: 0, marketValue: 6000000 },
+    { season: 2020, clubName: 'UC Sampdoria', competitionName: '意甲', appearances: 8, goals: 2, assists: 0, marketValue: 6000000 },
+    { season: 2021, clubName: '都灵', competitionName: '意甲', appearances: 18, goals: 0, assists: 3, marketValue: 3500000 },
+    { season: 2022, clubName: '都灵', competitionName: '意甲', appearances: 35, goals: 1, assists: 0, marketValue: 3500000 },
+    { season: 2023, clubName: '都灵', competitionName: '意甲', appearances: 29, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: '都灵', competitionName: '意甲', appearances: 30, goals: 1, assists: 1, marketValue: 1800000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 25, goals: 0, assists: 3, marketValue: 1200000 },
   ],
   'kasper dolberg': [
     { season: 2019, clubName: '尼斯', competitionName: '法甲', appearances: 23, goals: 11, assists: 3, marketValue: 16000000 },
@@ -2601,9 +6528,56 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 28, goals: 5, assists: 3, marketValue: 7000000 },
     { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 9, goals: 5, assists: 0, marketValue: 7000000 },
   ],
+  'kasper jørgensen': [
+    { season: 2019, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 15, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2020, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 12, goals: 1, assists: 0, marketValue: 300000 },
+    { season: 2022, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 18, goals: 4, assists: 0, marketValue: 450000 },
+    { season: 2022, clubName: 'Aalborg BK', competitionName: '丹麦超', appearances: 6, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2024, clubName: 'Aalborg BK', competitionName: '丹麦超', appearances: 26, goals: 2, assists: 2, marketValue: 1500000 },
+  ],
   'kauã santos': [
     { season: 2024, clubName: '法兰克福', competitionName: '德甲', appearances: 14, goals: 0, assists: 0, marketValue: 2500000 },
     { season: 2025, clubName: '法兰克福', competitionName: '德甲', appearances: 16, goals: 0, assists: 0, marketValue: 7000000 },
+  ],
+  'kaye furo': [
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 7, goals: 1, assists: 0, marketValue: 8000000 },
+    { season: 2025, clubName: '布伦特福德', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 8000000 },
+  ],
+  'kazeem olaigbe': [
+    { season: 2022, clubName: 'Ross County FC', competitionName: '苏超', appearances: 20, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 20, goals: 3, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 24, goals: 5, assists: 0, marketValue: 5000000 },
+    { season: 2024, clubName: '雷恩', competitionName: '法甲', appearances: 10, goals: 0, assists: 2, marketValue: 5000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 18, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 13, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'kazımcan karataş': [
+    { season: 2021, clubName: 'Altay SK', competitionName: '土超', appearances: 23, goals: 0, assists: 2, marketValue: 950000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 2300000 },
+    { season: 2023, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 1900000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 1900000 },
+    { season: 2024, clubName: 'FC Orenburg', competitionName: '俄超', appearances: 22, goals: 1, assists: 2, marketValue: 1200000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 11, goals: 0, assists: 2, marketValue: 2000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 8, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'keano vanrafelghem': [
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 16, goals: 3, assists: 0, marketValue: 1500000 },
+  ],
+  'keanu baccus': [
+    { season: 2022, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 30, goals: 2, assists: 1, marketValue: 650000 },
+    { season: 2023, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 27, goals: 1, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 17, goals: 1, assists: 0, marketValue: 700000 },
+  ],
+  'keelan adams': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 23, goals: 0, assists: 1, marketValue: 250000 },
+  ],
+  'keigo tsunemoto': [
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 5, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'keisuke goto': [
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 8, goals: 2, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 38, goals: 11, assists: 7, marketValue: 10000000 },
   ],
   'keito nakamura': [
     { season: 2019, clubName: '特温特', competitionName: '荷甲', appearances: 18, goals: 6, assists: 1, marketValue: 800000 },
@@ -2611,10 +6585,41 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 25, goals: 4, assists: 1, marketValue: 9000000 },
     { season: 2024, clubName: 'Stade Reims', competitionName: '法甲', appearances: 32, goals: 11, assists: 2, marketValue: 8000000 },
   ],
+  'kelechi iheanacho': [
+    { season: 2019, clubName: '莱斯特城', competitionName: '英超', appearances: 16, goals: 4, assists: 4, marketValue: 12000000 },
+    { season: 2020, clubName: '莱斯特城', competitionName: '英超', appearances: 44, goals: 21, assists: 7, marketValue: 20000000 },
+    { season: 2021, clubName: '莱斯特城', competitionName: '英超', appearances: 32, goals: 6, assists: 8, marketValue: 20000000 },
+    { season: 2022, clubName: '莱斯特城', competitionName: '英超', appearances: 31, goals: 8, assists: 5, marketValue: 18000000 },
+    { season: 2024, clubName: '塞维利亚', competitionName: '西甲', appearances: 11, goals: 3, assists: 0, marketValue: 4500000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 16, goals: 6, assists: 0, marketValue: 3000000 },
+  ],
+  'kelle roos': [
+    { season: 2022, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 26, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 38, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 12, goals: 0, assists: 0, marketValue: 100000 },
+  ],
+  'kelvin boateng': [
+    { season: 2019, clubName: 'Desportivo Aves (- 2020)', competitionName: '葡超', appearances: 1, goals: 0, assists: 0 },
+  ],
+  'ken nkuba': [
+    { season: 2020, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 12, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2021, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2022, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 28, goals: 4, assists: 5, marketValue: 4000000 },
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 16, goals: 0, assists: 1, marketValue: 2700000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 20, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
   'kenan yıldız': [
     { season: 2023, clubName: '尤文图斯', competitionName: '意甲', appearances: 32, goals: 4, assists: 1, marketValue: 30000000 },
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 51, goals: 12, assists: 9, marketValue: 50000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 48, goals: 11, assists: 10, marketValue: 75000000 },
+  ],
+  'kenneth paal': [
+    { season: 2019, clubName: 'PEC Zwolle', competitionName: '荷甲', appearances: 21, goals: 3, assists: 2, marketValue: 725000 },
+    { season: 2020, clubName: 'PEC Zwolle', competitionName: '荷甲', appearances: 28, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2021, clubName: 'PEC Zwolle', competitionName: '荷甲', appearances: 25, goals: 0, assists: 1, marketValue: 700000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 34, goals: 0, assists: 0, marketValue: 2000000 },
   ],
   'kenneth taylor': [
     { season: 2020, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
@@ -2644,6 +6649,41 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 38, goals: 14, assists: 8, marketValue: 20000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 5, goals: 1, assists: 0, marketValue: 20000000 },
   ],
+  'kerem demirbay': [
+    { season: 2019, clubName: '勒沃库森', competitionName: '德甲', appearances: 38, goals: 2, assists: 10, marketValue: 24000000 },
+    { season: 2020, clubName: '勒沃库森', competitionName: '德甲', appearances: 37, goals: 5, assists: 8, marketValue: 18000000 },
+    { season: 2021, clubName: '勒沃库森', competitionName: '德甲', appearances: 36, goals: 3, assists: 7, marketValue: 15000000 },
+    { season: 2022, clubName: '勒沃库森', competitionName: '德甲', appearances: 36, goals: 5, assists: 3, marketValue: 6000000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 40, goals: 7, assists: 4, marketValue: 4800000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 30, goals: 0, assists: 3, marketValue: 2300000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 16, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 11, goals: 1, assists: 0, marketValue: 1000000 },
+  ],
+  'kerim alajbegovic': [
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 11, goals: 2, assists: 1, marketValue: 22000000 },
+  ],
+  'kerim mrabti': [
+    { season: 2020, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 29, goals: 6, assists: 3, marketValue: 2400000 },
+    { season: 2021, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 30, goals: 10, assists: 7, marketValue: 3500000 },
+    { season: 2022, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 12, goals: 1, assists: 2, marketValue: 2500000 },
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 31, goals: 7, assists: 4, marketValue: 2200000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 27, goals: 2, assists: 2, marketValue: 2000000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 33, goals: 5, assists: 3, marketValue: 1200000 },
+  ],
+  'kevin behrens': [
+    { season: 2021, clubName: '柏林联合', competitionName: '德甲', appearances: 29, goals: 4, assists: 3, marketValue: 900000 },
+    { season: 2022, clubName: '柏林联合', competitionName: '德甲', appearances: 46, goals: 10, assists: 3, marketValue: 2000000 },
+    { season: 2023, clubName: '柏林联合', competitionName: '德甲', appearances: 25, goals: 4, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 13, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2024, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 19, goals: 1, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 1, marketValue: 500000 },
+  ],
+  'kevin carlos': [
+    { season: 2025, clubName: '尼斯', competitionName: '法甲', appearances: 31, goals: 2, assists: 1, marketValue: 4000000 },
+  ],
+  'kevin csoboth': [
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 300000 },
+  ],
   'kevin de bruyne': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 36, goals: 12, assists: 18, marketValue: 120000000 },
     { season: 2020, clubName: '曼城', competitionName: '英超', appearances: 45, goals: 14, assists: 21, marketValue: 100000000 },
@@ -2653,6 +6693,27 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 40, goals: 6, assists: 8, marketValue: 20000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 21, goals: 5, assists: 4, marketValue: 8000000 },
   ],
+  'kevin mac allister': [
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 31, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 37, goals: 5, assists: 0, marketValue: 7500000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 43, goals: 2, assists: 2, marketValue: 12000000 },
+  ],
+  'kevin nisbet': [
+    { season: 2020, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 36, goals: 14, assists: 7, marketValue: 3000000 },
+    { season: 2021, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 32, goals: 8, assists: 1, marketValue: 2000000 },
+    { season: 2022, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 15, goals: 10, assists: 1, marketValue: 2500000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 32, goals: 11, assists: 5, marketValue: 2500000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 33, goals: 10, assists: 1, marketValue: 1200000 },
+  ],
+  'kevin rodríguez': [
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 20, goals: 3, assists: 2, marketValue: 3000000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 32, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 38, goals: 10, assists: 4, marketValue: 6000000 },
+  ],
+  'kevin rüegg': [
+    { season: 2020, clubName: '维罗纳', competitionName: '意甲', appearances: 8, goals: 0, assists: 1, marketValue: 3600000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+  ],
   'kevin schade': [
     { season: 2021, clubName: '弗赖堡', competitionName: '德甲', appearances: 24, goals: 5, assists: 2, marketValue: 7000000 },
     { season: 2022, clubName: '布伦特福德', competitionName: '英超', appearances: 19, goals: 0, assists: 1, marketValue: 25000000 },
@@ -2660,6 +6721,26 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '布伦特福德', competitionName: '英超', appearances: 12, goals: 2, assists: 1, marketValue: 22000000 },
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 40, goals: 11, assists: 3, marketValue: 30000000 },
     { season: 2025, clubName: '布伦特福德', competitionName: '英超', appearances: 39, goals: 8, assists: 4, marketValue: 35000000 },
+  ],
+  'kevin spadanuda': [
+    { season: 2022, clubName: 'AC Ajaccio', competitionName: '法甲', appearances: 22, goals: 0, assists: 1, marketValue: 700000 },
+  ],
+  'kewin': [
+    { season: 2021, clubName: 'Moreirense FC', competitionName: '葡超', appearances: 15, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'Moreirense FC', competitionName: '葡超', appearances: 31, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'Moreirense FC', competitionName: '葡超', appearances: 29, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'khaled narey': [
+    { season: 2022, clubName: 'Panthessalonikios Athlitikos Omilos Konstantinoupoliton', competitionName: '希腊超', appearances: 31, goals: 6, assists: 11, marketValue: 3000000 },
+    { season: 2023, clubName: 'Panthessalonikios Athlitikos Omilos Konstantinoupoliton', competitionName: '希腊超', appearances: 6, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'khalid al-ghannam': [
+    { season: 2025, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 1, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'khusniddin alikulov': [
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 21, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 33, goals: 3, assists: 1, marketValue: 1700000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 1200000 },
   ],
   'khvicha kvaratskhelia': [
     { season: 2019, clubName: 'FC Rubin Kazan', competitionName: '俄超', appearances: 22, goals: 3, assists: 2, marketValue: 2300000 },
@@ -2685,8 +6766,23 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 44, goals: 6, assists: 2, marketValue: 5000000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 22, goals: 1, assists: 0, marketValue: 3000000 },
   ],
+  'kieran dowell': [
+    { season: 2021, clubName: '诺维奇', competitionName: '英超', appearances: 22, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 13, goals: 2, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 14, goals: 0, assists: 0 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 6, goals: 1, assists: 0 },
+  ],
   'kieran morrison': [
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 2, goals: 0, assists: 0 },
+  ],
+  'kieran tierney': [
+    { season: 2019, clubName: '阿森纳', competitionName: '英超', appearances: 13, goals: 0, assists: 2, marketValue: 20000000 },
+    { season: 2020, clubName: '阿森纳', competitionName: '英超', appearances: 47, goals: 3, assists: 7, marketValue: 32000000 },
+    { season: 2021, clubName: '阿森纳', competitionName: '英超', appearances: 23, goals: 1, assists: 3, marketValue: 32000000 },
+    { season: 2022, clubName: '阿森纳', competitionName: '英超', appearances: 35, goals: 1, assists: 2, marketValue: 25000000 },
+    { season: 2023, clubName: '皇家社会', competitionName: '西甲', appearances: 26, goals: 0, assists: 2, marketValue: 12000000 },
+    { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 19, goals: 1, assists: 0, marketValue: 9000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 43, goals: 5, assists: 8, marketValue: 8000000 },
   ],
   'kiernan dewsbury-hall': [
     { season: 2021, clubName: '莱斯特城', competitionName: '英超', appearances: 34, goals: 2, assists: 2, marketValue: 8000000 },
@@ -2695,11 +6791,59 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '埃弗顿', competitionName: '英超', appearances: 32, goals: 8, assists: 6, marketValue: 35000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 35000000 },
   ],
+  'kieron bowie': [
+    { season: 2024, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 16, goals: 5, assists: 2, marketValue: 1000000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 29, goals: 9, assists: 3, marketValue: 7000000 },
+    { season: 2025, clubName: '维罗纳', competitionName: '意甲', appearances: 14, goals: 4, assists: 1, marketValue: 7000000 },
+  ],
+  'kiki kouyaté': [
+    { season: 2020, clubName: 'FC Metz', competitionName: '法甲', appearances: 25, goals: 1, assists: 0, marketValue: 6000000 },
+    { season: 2021, clubName: 'FC Metz', competitionName: '法甲', appearances: 30, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 15, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2023, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 23, goals: 0, assists: 2, marketValue: 5000000 },
+    { season: 2024, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 11, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 24, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'killian phillips': [
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 12, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 32, goals: 4, assists: 1, marketValue: 450000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 37, goals: 3, assists: 0, marketValue: 1000000 },
+  ],
+  'killian sardella': [
+    { season: 2019, clubName: '安德莱赫特', competitionName: '比甲', appearances: 18, goals: 0, assists: 0, marketValue: 2700000 },
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 14, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 1600000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 17, goals: 0, assists: 2, marketValue: 2000000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 25, goals: 0, assists: 4, marketValue: 5000000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 34, goals: 0, assists: 2, marketValue: 5000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 32, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
   'kim min-jae': [
     { season: 2022, clubName: '那不勒斯', competitionName: '意甲', appearances: 45, goals: 2, assists: 2 },
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 33, goals: 1, assists: 2 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 43, goals: 3, assists: 0 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 39, goals: 1, assists: 1 },
+  ],
+  'kingsley coman': [
+    { season: 2019, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 34, goals: 7, assists: 7, marketValue: 40000000 },
+    { season: 2020, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 43, goals: 9, assists: 15, marketValue: 65000000 },
+    { season: 2021, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 32, goals: 8, assists: 6, marketValue: 60000000 },
+    { season: 2022, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 35, goals: 9, assists: 7, marketValue: 65000000 },
+    { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 27, goals: 5, assists: 3, marketValue: 50000000 },
+    { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 44, goals: 9, assists: 6, marketValue: 30000000 },
+  ],
+  'kingstone mutandwa': [
+    { season: 2023, clubName: '卡利亚里', competitionName: '意甲', appearances: 5, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: '卡利亚里', competitionName: '意甲', appearances: 7, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'kion etete': [
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 750000 },
+  ],
+  'kjell scherpen': [
+    { season: 2020, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 4, goals: 0, assists: 0, marketValue: 2800000 },
+    { season: 2021, clubName: 'KV Oostende', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 2200000 },
+    { season: 2022, clubName: '维特斯', competitionName: '荷甲', appearances: 26, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 40, goals: 0, assists: 0, marketValue: 8000000 },
   ],
   'kjell wätjen': [
     { season: 2023, clubName: '多特蒙德', competitionName: '德甲', appearances: 2, goals: 0, assists: 1, marketValue: 2000000 },
@@ -2712,15 +6856,40 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 33, goals: 4, assists: 1, marketValue: 12000000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 25, goals: 1, assists: 0, marketValue: 8000000 },
   ],
+  'koba koindredi': [
+    { season: 2020, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 6, goals: 1, assists: 1, marketValue: 600000 },
+    { season: 2021, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 13, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'GD Estoril Praia', competitionName: '葡超', appearances: 15, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 7, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 9, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
   'kobbie mainoo': [
     { season: 2023, clubName: '曼联', competitionName: '英超', appearances: 32, goals: 5, assists: 1, marketValue: 50000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 36, goals: 2, assists: 1, marketValue: 50000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 30, goals: 1, assists: 3, marketValue: 70000000 },
   ],
+  'kobe cools': [
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 30, goals: 0, assists: 1, marketValue: 800000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 600000 },
+  ],
   'kodai sano': [
     { season: 2023, clubName: '奈梅亨', competitionName: '荷甲', appearances: 30, goals: 5, assists: 3, marketValue: 4000000 },
     { season: 2024, clubName: '奈梅亨', competitionName: '荷甲', appearances: 27, goals: 2, assists: 2, marketValue: 4000000 },
     { season: 2025, clubName: '奈梅亨', competitionName: '荷甲', appearances: 39, goals: 3, assists: 8, marketValue: 12000000 },
+  ],
+  'koen casteels': [
+    { season: 2019, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 31, goals: 0, assists: 0, marketValue: 10500000 },
+    { season: 2020, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 38, goals: 0, assists: 0, marketValue: 14000000 },
+    { season: 2021, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 34, goals: 0, assists: 0, marketValue: 11000000 },
+    { season: 2022, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 36, goals: 0, assists: 1, marketValue: 8000000 },
+    { season: 2023, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 27, goals: 0, assists: 0, marketValue: 6000000 },
+  ],
+  'koen van langendonck': [
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 150000 },
+  ],
+  'kofi balmer': [
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 21, goals: 0, assists: 1, marketValue: 200000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 300000 },
   ],
   'koke': [
     { season: 2019, clubName: '马德里竞技', competitionName: '西甲', appearances: 36, goals: 3, assists: 6, marketValue: 48000000 },
@@ -2737,6 +6906,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '热那亚', competitionName: '意甲', appearances: 26, goals: 3, assists: 0, marketValue: 22000000 },
     { season: 2025, clubName: 'AC米兰', competitionName: '意甲', appearances: 29, goals: 1, assists: 1, marketValue: 23000000 },
   ],
+  'konrad de la fuente': [
+    { season: 2020, clubName: '巴塞罗那', competitionName: '西甲', appearances: 3, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2021, clubName: '马赛', competitionName: '法甲', appearances: 20, goals: 0, assists: 2, marketValue: 6000000 },
+    { season: 2022, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 5, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
   'konrad laimer': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 40, goals: 4, assists: 7, marketValue: 24000000 },
     { season: 2020, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 26000000 },
@@ -2745,6 +6919,60 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 43, goals: 1, assists: 4, marketValue: 30000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 45, goals: 3, assists: 4, marketValue: 25000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 47, goals: 3, assists: 13, marketValue: 32000000 },
+  ],
+  'konstantinos fortounis': [
+    { season: 2019, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 10, goals: 1, assists: 1, marketValue: 8000000 },
+    { season: 2020, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 41, goals: 7, assists: 13, marketValue: 8000000 },
+    { season: 2022, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 18, goals: 3, assists: 7, marketValue: 2500000 },
+    { season: 2023, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 33, goals: 9, assists: 14, marketValue: 3000000 },
+  ],
+  'konstantinos karetsas': [
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 25, goals: 2, assists: 2, marketValue: 20000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 47, goals: 2, assists: 16, marketValue: 35000000 },
+  ],
+  'koray günter': [
+    { season: 2019, clubName: '维罗纳', competitionName: '意甲', appearances: 24, goals: 0, assists: 0, marketValue: 2400000 },
+    { season: 2020, clubName: '维罗纳', competitionName: '意甲', appearances: 36, goals: 0, assists: 3, marketValue: 5000000 },
+    { season: 2021, clubName: '维罗纳', competitionName: '意甲', appearances: 31, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: '维罗纳', competitionName: '意甲', appearances: 14, goals: 1, assists: 1, marketValue: 3500000 },
+    { season: 2022, clubName: 'UC Sampdoria', competitionName: '意甲', appearances: 10, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 850000 },
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 25, goals: 2, assists: 0, marketValue: 700000 },
+  ],
+  'kristers tobers': [
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 11, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'kristijan trapanovski': [
+    { season: 2024, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 25, goals: 2, assists: 2, marketValue: 500000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 22, goals: 1, assists: 2, marketValue: 600000 },
+  ],
+  'krisztián keresztes': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 37, goals: 3, assists: 1, marketValue: 350000 },
+  ],
+  'krystof danek': [
+    { season: 2024, clubName: 'AC Sparta Prague', competitionName: '欧冠', appearances: 5, goals: 0, assists: 1, marketValue: 1200000 },
+  ],
+  'kubilay kanatsızkuş': [
+    { season: 2020, clubName: 'Yeni Malatyaspor', competitionName: '土超', appearances: 29, goals: 5, assists: 1, marketValue: 1000000 },
+    { season: 2021, clubName: 'Yeni Malatyaspor', competitionName: '土超', appearances: 13, goals: 1, assists: 0, marketValue: 275000 },
+    { season: 2021, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 275000 },
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 18, goals: 4, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 21, goals: 1, assists: 1, marketValue: 400000 },
+  ],
+  'kyan vaesen': [
+    { season: 2022, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 31, goals: 6, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 15, goals: 0, assists: 1, marketValue: 700000 },
+    { season: 2024, clubName: 'Willem II Tilburg', competitionName: '荷甲', appearances: 28, goals: 6, assists: 2, marketValue: 700000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 19, goals: 1, assists: 1, marketValue: 700000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 13, goals: 1, assists: 0, marketValue: 700000 },
+  ],
+  'kyle magennis': [
+    { season: 2019, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 23, goals: 0, assists: 2, marketValue: 325000 },
+    { season: 2021, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 11, goals: 3, assists: 2, marketValue: 400000 },
+    { season: 2022, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 13, goals: 2, assists: 0, marketValue: 350000 },
+    { season: 2023, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 8, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2024, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 12, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 350000 },
   ],
   'kylian mbappé': [
     { season: 2019, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 28, goals: 24, assists: 12, marketValue: 180000000 },
@@ -2755,15 +6983,60 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 55, goals: 42, assists: 4, marketValue: 180000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 47, goals: 43, assists: 7, marketValue: 180000000 },
   ],
+  'kyrell wilson': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 27, goals: 2, assists: 1, marketValue: 250000 },
+  ],
+  'kyriani sabbe': [
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 17, goals: 0, assists: 2, marketValue: 4500000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 23, goals: 1, assists: 1, marketValue: 4500000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 39, goals: 3, assists: 4, marketValue: 8000000 },
+  ],
+  'kéres masangu': [
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'kévin mouanga': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'kévin rodrigues': [
+    { season: 2019, clubName: '莱加内斯', competitionName: '西甲', appearances: 24, goals: 1, assists: 2, marketValue: 2400000 },
+    { season: 2020, clubName: 'SD Eibar', competitionName: '西甲', appearances: 24, goals: 1, assists: 1, marketValue: 3500000 },
+    { season: 2020, clubName: '莱加内斯', competitionName: '西甲', appearances: 3, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2021, clubName: '巴列卡诺', competitionName: '西甲', appearances: 17, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 33, goals: 2, assists: 5, marketValue: 2300000 },
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 17, goals: 0, assists: 1, marketValue: 1800000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 28, goals: 1, assists: 1, marketValue: 1300000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 28, goals: 2, assists: 3, marketValue: 800000 },
+  ],
   'lamine camara': [
     { season: 2023, clubName: 'FC Metz', competitionName: '法甲', appearances: 31, goals: 1, assists: 4, marketValue: 10000000 },
     { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 39, goals: 2, assists: 7, marketValue: 22000000 },
     { season: 2025, clubName: '摩纳哥', competitionName: '法甲', appearances: 30, goals: 3, assists: 4, marketValue: 40000000 },
   ],
+  'lamine diack': [
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 26, goals: 2, assists: 0, marketValue: 1700000 },
+    { season: 2024, clubName: 'Hatayspor', competitionName: '土超', appearances: 21, goals: 0, assists: 1, marketValue: 900000 },
+  ],
+  'lamine fomba': [
+    { season: 2019, clubName: 'Nîmes Olympique', competitionName: '法甲', appearances: 20, goals: 0, assists: 0, marketValue: 3600000 },
+    { season: 2020, clubName: 'Nîmes Olympique', competitionName: '法甲', appearances: 32, goals: 1, assists: 1, marketValue: 3500000 },
+    { season: 2024, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 7, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 4, goals: 1, assists: 0, marketValue: 1000000 },
+  ],
   'lamine yamal': [
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 50, goals: 7, assists: 9, marketValue: 90000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 55, goals: 18, assists: 25, marketValue: 200000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 45, goals: 24, assists: 18, marketValue: 200000000 },
+  ],
+  'landry dimata': [
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 14, goals: 2, assists: 2, marketValue: 3000000 },
+    { season: 2021, clubName: '西班牙人', competitionName: '西甲', appearances: 19, goals: 0, assists: 0, marketValue: 2200000 },
+    { season: 2022, clubName: '奈梅亨', competitionName: '荷甲', appearances: 32, goals: 10, assists: 2, marketValue: 2500000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 19, goals: 2, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 30, goals: 7, assists: 4 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0 },
+  ],
+  'laurent lemoine': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 22, goals: 1, assists: 0, marketValue: 800000 },
   ],
   'lautaro martínez': [
     { season: 2019, clubName: '国际米兰', competitionName: '意甲', appearances: 35, goals: 17, assists: 6, marketValue: 64000000 },
@@ -2774,6 +7047,24 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 53, goals: 24, assists: 7, marketValue: 95000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 40, goals: 21, assists: 6, marketValue: 85000000 },
   ],
+  'lawrence agyekum': [
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 32, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 29, goals: 0, assists: 3, marketValue: 1500000 },
+  ],
+  'lawrence shankland': [
+    { season: 2020, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 32, goals: 8, assists: 5, marketValue: 650000 },
+    { season: 2021, clubName: 'Beerschot VA', competitionName: '比甲', appearances: 26, goals: 5, assists: 4, marketValue: 700000 },
+    { season: 2022, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 35, goals: 23, assists: 4, marketValue: 1300000 },
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 39, goals: 26, assists: 7, marketValue: 4000000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 32, goals: 5, assists: 8, marketValue: 2500000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 25, goals: 14, assists: 4, marketValue: 3000000 },
+  ],
+  'leighton clarkson': [
+    { season: 2022, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 30, goals: 4, assists: 7, marketValue: 800000 },
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 37, goals: 2, assists: 4, marketValue: 1000000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 34, goals: 4, assists: 1 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0 },
+  ],
   'lennart karl': [
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 38, goals: 9, assists: 8, marketValue: 60000000 },
   ],
@@ -2782,6 +7073,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '里尔', competitionName: '法甲', appearances: 34, goals: 3, assists: 0, marketValue: 50000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 32, goals: 1, assists: 1, marketValue: 55000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 33, goals: 0, assists: 2, marketValue: 50000000 },
+  ],
+  'leo kokubo': [
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 27, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 38, goals: 0, assists: 0, marketValue: 5000000 },
   ],
   'leon goretzka': [
     { season: 2019, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 33, goals: 8, assists: 10, marketValue: 40000000 },
@@ -2792,6 +7087,23 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 42, goals: 6, assists: 2, marketValue: 22000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 48, goals: 5, assists: 5, marketValue: 12000000 },
   ],
+  'leon grgic': [
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 6, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'leon king': [
+    { season: 2022, clubName: '流浪者', competitionName: '苏超', appearances: 18, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'leon klassen': [
+    { season: 2021, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 3, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2022, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 18, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2023, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 11, goals: 2, assists: 1, marketValue: 500000 },
+    { season: 2024, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 14, goals: 1, assists: 2, marketValue: 600000 },
+  ],
+  'leon mccann': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 27, goals: 0, assists: 3, marketValue: 200000 },
+  ],
   'leonardo balerdi': [
     { season: 2019, clubName: '多特蒙德', competitionName: '德甲', appearances: 8, goals: 0, assists: 0, marketValue: 7200000 },
     { season: 2020, clubName: '马赛', competitionName: '法甲', appearances: 24, goals: 2, assists: 0, marketValue: 8000000 },
@@ -2800,6 +7112,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '马赛', competitionName: '法甲', appearances: 40, goals: 2, assists: 1, marketValue: 20000000 },
     { season: 2024, clubName: '马赛', competitionName: '法甲', appearances: 27, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 33, goals: 0, assists: 1, marketValue: 18000000 },
+  ],
+  'leonardo bertone': [
+    { season: 2020, clubName: 'SK Beveren', competitionName: '比甲', appearances: 28, goals: 1, assists: 2, marketValue: 900000 },
+  ],
+  'leonardo lopes': [
+    { season: 2020, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 19, goals: 1, assists: 0, marketValue: 1200000 },
+    { season: 2021, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 31, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 25, goals: 0, assists: 4, marketValue: 2000000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 23, goals: 2, assists: 2, marketValue: 4500000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 36, goals: 1, assists: 1, marketValue: 2500000 },
   ],
   'leonardo spinazzola': [
     { season: 2019, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 23, goals: 1, assists: 2, marketValue: 14500000 },
@@ -2810,11 +7133,30 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 30, goals: 1, assists: 1, marketValue: 3500000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 42, goals: 3, assists: 5, marketValue: 3500000 },
   ],
+  'leroy sané': [
+    { season: 2020, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 44, goals: 10, assists: 12, marketValue: 60000000 },
+    { season: 2021, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 45, goals: 14, assists: 15, marketValue: 60000000 },
+    { season: 2022, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 44, goals: 14, assists: 10, marketValue: 65000000 },
+    { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 42, goals: 10, assists: 13, marketValue: 70000000 },
+    { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 48, goals: 13, assists: 6, marketValue: 32000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 38, goals: 7, assists: 7, marketValue: 20000000 },
+  ],
+  'levent mercan': [
+    { season: 2019, clubName: '沙尔克04', competitionName: '德甲', appearances: 6, goals: 1, assists: 0, marketValue: 900000 },
+    { season: 2021, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2022, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 29, goals: 2, assists: 2, marketValue: 2500000 },
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 36, goals: 1, assists: 5, marketValue: 3000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 25, goals: 0, assists: 4, marketValue: 5000000 },
+  ],
   'levi colwill': [
     { season: 2022, clubName: '布莱顿', competitionName: '英超', appearances: 19, goals: 0, assists: 2, marketValue: 30000000 },
     { season: 2023, clubName: '切尔西', competitionName: '英超', appearances: 32, goals: 1, assists: 1, marketValue: 50000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 38, goals: 2, assists: 1, marketValue: 55000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 5, goals: 0, assists: 1, marketValue: 50000000 },
+  ],
+  'lewin blum': [
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 32, goals: 0, assists: 1, marketValue: 2000000 },
   ],
   'lewis dunk': [
     { season: 2019, clubName: '布莱顿', competitionName: '英超', appearances: 30, goals: 3, assists: 3, marketValue: 16000000 },
@@ -2834,15 +7176,89 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'lewis koumas': [
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 1, goals: 1, assists: 0, marketValue: 1000000 },
   ],
+  'lewis mayo': [
+    { season: 2022, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 33, goals: 0, assists: 1, marketValue: 350000 },
+    { season: 2023, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 35, goals: 1, assists: 0, marketValue: 900000 },
+    { season: 2024, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 39, goals: 0, assists: 1, marketValue: 850000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 22, goals: 0, assists: 0, marketValue: 600000 },
+  ],
   'lewis miley': [
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 26, goals: 1, assists: 4, marketValue: 22000000 },
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 17, goals: 2, assists: 0, marketValue: 22000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 34, goals: 3, assists: 4, marketValue: 25000000 },
   ],
+  'lewis neilson': [
+    { season: 2020, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 9, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2021, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2022, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 375000 },
+    { season: 2023, clubName: 'Partick Thistle FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 1, marketValue: 450000 },
+    { season: 2024, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 17, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 15, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'lewis smith': [
+    { season: 2019, clubName: 'Hamilton Academical FC', competitionName: '苏超', appearances: 24, goals: 4, assists: 2, marketValue: 325000 },
+    { season: 2020, clubName: 'Hamilton Academical FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 31, goals: 7, assists: 1, marketValue: 500000 },
+  ],
   'liam delap': [
     { season: 2024, clubName: '伊普斯维奇', competitionName: '英超', appearances: 40, goals: 12, assists: 2, marketValue: 40000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 4, goals: 1, assists: 1, marketValue: 40000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 42, goals: 2, assists: 4, marketValue: 28000000 },
+  ],
+  'liam donnelly': [
+    { season: 2019, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 25, goals: 7, assists: 1, marketValue: 475000 },
+    { season: 2021, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 22, goals: 1, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 20, goals: 2, assists: 1, marketValue: 350000 },
+    { season: 2023, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 25, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2024, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 27, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 18, goals: 1, assists: 0, marketValue: 200000 },
+  ],
+  'liam gordon': [
+    { season: 2019, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 18, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2020, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 38, goals: 1, assists: 1, marketValue: 500000 },
+    { season: 2021, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 30, goals: 1, assists: 1, marketValue: 500000 },
+    { season: 2022, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 28, goals: 0, assists: 1, marketValue: 500000 },
+    { season: 2023, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 28, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 27, goals: 1, assists: 1, marketValue: 450000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 15, goals: 0, assists: 0, marketValue: 250000 },
+  ],
+  'liam henderson': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 34, goals: 1, assists: 0, marketValue: 150000 },
+  ],
+  'liam kelly': [
+    { season: 2020, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2021, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 36, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2022, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 37, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2023, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 35, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'liam morrison': [
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'liam scales': [
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 10, goals: 2, assists: 2, marketValue: 600000 },
+    { season: 2022, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 28, goals: 1, assists: 1, marketValue: 650000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 40, goals: 1, assists: 3, marketValue: 2500000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 32, goals: 3, assists: 3, marketValue: 4000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 46, goals: 1, assists: 3, marketValue: 5000000 },
+  ],
+  'lilian njoh': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 2, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'lion lauberbach': [
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 26, goals: 2, assists: 1, marketValue: 650000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 25, goals: 3, assists: 3, marketValue: 1000000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 22, goals: 6, assists: 1, marketValue: 1700000 },
+  ],
+  'lionel carole': [
+    { season: 2019, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 23, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2020, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 27, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 31, goals: 0, assists: 2, marketValue: 2000000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 23, goals: 0, assists: 1, marketValue: 1100000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 28, goals: 0, assists: 1, marketValue: 550000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 31, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 24, goals: 0, assists: 0, marketValue: 200000 },
   ],
   'lisandro martínez': [
     { season: 2019, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 41, goals: 2, assists: 1, marketValue: 20000000 },
@@ -2860,6 +7276,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 18, goals: 0, assists: 0, marketValue: 16000000 },
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 11, goals: 0, assists: 1, marketValue: 16000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 47, goals: 2, assists: 2, marketValue: 23000000 },
+  ],
+  'logi tómasson': [
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 31, goals: 2, assists: 4, marketValue: 3000000 },
+  ],
+  'loide augusto': [
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 26, goals: 3, assists: 2, marketValue: 900000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 18, goals: 2, assists: 4, marketValue: 1200000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 21, goals: 3, assists: 3, marketValue: 1200000 },
+  ],
+  'loreintz rosier': [
+    { season: 2021, clubName: 'GD Estoril Praia', competitionName: '葡超', appearances: 34, goals: 3, assists: 1, marketValue: 800000 },
+    { season: 2022, clubName: 'GD Estoril Praia', competitionName: '葡超', appearances: 16, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2023, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 33, goals: 1, assists: 0, marketValue: 900000 },
+    { season: 2024, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 33, goals: 3, assists: 1, marketValue: 900000 },
   ],
   'lorenzo bernasconi': [
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 37, goals: 0, assists: 3, marketValue: 20000000 },
@@ -2880,6 +7310,39 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 34, goals: 3, assists: 3, marketValue: 9000000 },
     { season: 2025, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 33, goals: 7, assists: 4, marketValue: 8000000 },
   ],
+  'loret sadiku': [
+    { season: 2019, clubName: 'Kasimpasa', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2020, clubName: 'Kasimpasa', competitionName: '土超', appearances: 32, goals: 0, assists: 0, marketValue: 850000 },
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 375000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 11, goals: 0, assists: 0 },
+  ],
+  'louie marsh': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 9, goals: 1, assists: 2, marketValue: 150000 },
+  ],
+  'louis bostyn': [
+    { season: 2020, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 28, goals: 0, assists: 0, marketValue: 1400000 },
+    { season: 2021, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 12, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'louis patris': [
+    { season: 2021, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 6, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2022, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 33, goals: 2, assists: 8, marketValue: 3000000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 15, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 23, goals: 0, assists: 5, marketValue: 2000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 33, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 6, goals: 0, assists: 2, marketValue: 2500000 },
+  ],
+  'louis schaub': [
+    { season: 2019, clubName: '科隆', competitionName: '德甲', appearances: 11, goals: 2, assists: 1, marketValue: 3200000 },
+    { season: 2021, clubName: '科隆', competitionName: '德甲', appearances: 30, goals: 1, assists: 2, marketValue: 1800000 },
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'loun srdanovic': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 5, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'lovro zvonarek': [
+    { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 5, goals: 1, assists: 0, marketValue: 3000000 },
+  ],
   'loïc badé': [
     { season: 2020, clubName: '朗斯', competitionName: '法甲', appearances: 31, goals: 0, assists: 0, marketValue: 12000000 },
     { season: 2021, clubName: '雷恩', competitionName: '法甲', appearances: 16, goals: 0, assists: 1, marketValue: 12000000 },
@@ -2888,15 +7351,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '塞维利亚', competitionName: '西甲', appearances: 33, goals: 1, assists: 1, marketValue: 25000000 },
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 34, goals: 0, assists: 0, marketValue: 20000000 },
   ],
+  'loïc mbe soh': [
+    { season: 2023, clubName: 'Almere City FC', competitionName: '荷甲', appearances: 22, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2024, clubName: 'Beerschot VA', competitionName: '比甲', appearances: 22, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 14, goals: 2, assists: 0, marketValue: 2000000 },
+  ],
   'loïs openda': [
     { season: 2022, clubName: '朗斯', competitionName: '法甲', appearances: 42, goals: 21, assists: 4 },
     { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 45, goals: 28, assists: 7 },
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 45, goals: 13, assists: 8 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 36, goals: 2, assists: 0 },
   ],
+  'lubomir satka': [
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 26, goals: 1, assists: 2, marketValue: 1000000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 31, goals: 0, assists: 1, marketValue: 1700000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 29, goals: 1, assists: 1, marketValue: 1500000 },
+  ],
+  'luc de fougerolles': [
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 27, goals: 0, assists: 1, marketValue: 1000000 },
+  ],
+  'luc marijnissen': [
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 35, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
   'luca marianucci': [
     { season: 2024, clubName: 'FC Empoli', competitionName: '意甲', appearances: 24, goals: 0, assists: 2, marketValue: 7500000 },
     { season: 2025, clubName: '都灵', competitionName: '意甲', appearances: 11, goals: 0, assists: 0, marketValue: 7000000 },
+  ],
+  'luca pazourek': [
+    { season: 2024, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 1, goals: 0, assists: 0, marketValue: 300000 },
   ],
   'luca ranieri': [
     { season: 2019, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 5, goals: 0, assists: 0, marketValue: 1800000 },
@@ -2905,6 +7387,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 32, goals: 2, assists: 1, marketValue: 8000000 },
     { season: 2024, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 39, goals: 1, assists: 3, marketValue: 12000000 },
     { season: 2025, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 37, goals: 2, assists: 0, marketValue: 6000000 },
+  ],
+  'luca stephenson': [
+    { season: 2024, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 32, goals: 3, assists: 2, marketValue: 850000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 32, goals: 5, assists: 5, marketValue: 1000000 },
+  ],
+  'luca weinhandl': [
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 2, goals: 0, assists: 0, marketValue: 5000000 },
   ],
   'luca williams-barnett': [
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 1, goals: 0, assists: 0 },
@@ -2943,6 +7432,44 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 24, goals: 0, assists: 0, marketValue: 25000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 36, goals: 0, assists: 3, marketValue: 18000000 },
   ],
+  'lucas hey': [
+    { season: 2022, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 15, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2023, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 22, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2024, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 19, goals: 1, assists: 2, marketValue: 5000000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 38, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'lucas mbamba': [
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 14, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'lucas pirard': [
+    { season: 2019, clubName: 'SK Beveren', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2020, clubName: 'SK Beveren', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2024, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 11, goals: 0, assists: 0, marketValue: 350000 },
+  ],
+  'lucas torreira': [
+    { season: 2019, clubName: '阿森纳', competitionName: '英超', appearances: 31, goals: 1, assists: 1, marketValue: 36000000 },
+    { season: 2020, clubName: '马德里竞技', competitionName: '西甲', appearances: 26, goals: 1, assists: 1, marketValue: 20000000 },
+    { season: 2020, clubName: '阿森纳', competitionName: '英超', appearances: 6, goals: 0, assists: 0, marketValue: 20000000 },
+    { season: 2021, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 35, goals: 5, assists: 2, marketValue: 20000000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 31, goals: 0, assists: 1, marketValue: 15000000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 45, goals: 1, assists: 3, marketValue: 15000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 43, goals: 5, assists: 7, marketValue: 13000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 42, goals: 3, assists: 4, marketValue: 10000000 },
+  ],
+  'lucca brughmans': [
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'luccas claro': [
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 34, goals: 1, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 17, goals: 1, assists: 1, marketValue: 150000 },
+  ],
+  'ludovit reis': [
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 11, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
   'luis díaz': [
     { season: 2019, clubName: '波尔图', competitionName: '葡超', appearances: 39, goals: 10, assists: 3, marketValue: 9000000 },
     { season: 2020, clubName: '波尔图', competitionName: '葡超', appearances: 46, goals: 12, assists: 8, marketValue: 18000000 },
@@ -2960,6 +7487,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '马赛', competitionName: '法甲', appearances: 33, goals: 7, assists: 8, marketValue: 25000000 },
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 3, goals: 0, assists: 0, marketValue: 25000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 42, goals: 1, assists: 3, marketValue: 22000000 },
+  ],
+  'luis pérez': [
+    { season: 2020, clubName: '巴拉多利德', competitionName: '西甲', appearances: 26, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2022, clubName: '巴拉多利德', competitionName: '西甲', appearances: 20, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2024, clubName: '巴拉多利德', competitionName: '西甲', appearances: 33, goals: 0, assists: 0, marketValue: 1400000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 24, goals: 0, assists: 1, marketValue: 800000 },
   ],
   'luis suárez': [
     { season: 2020, clubName: '格拉纳达', competitionName: '西甲', appearances: 35, goals: 6, assists: 1, marketValue: 10000000 },
@@ -2995,9 +7528,48 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 28, goals: 7, assists: 2, marketValue: 12000000 },
     { season: 2025, clubName: '汉堡', competitionName: '德甲', appearances: 30, goals: 6, assists: 1, marketValue: 60000000 },
   ],
+  'lukas daschner': [
+    { season: 2023, clubName: '波鸿', competitionName: '德甲', appearances: 21, goals: 1, assists: 1, marketValue: 1200000 },
+    { season: 2024, clubName: '波鸿', competitionName: '德甲', appearances: 15, goals: 1, assists: 1, marketValue: 900000 },
+  ],
+  'lukas fadinger': [
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 32, goals: 1, assists: 2, marketValue: 350000 },
+  ],
+  'lukas grgic': [
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 5, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'lukas gütlbauer': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 1, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'lukas mai': [
+    { season: 2024, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 3, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'lukas willen': [
+    { season: 2022, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 19, goals: 1, assists: 1, marketValue: 800000 },
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 20, goals: 0, assists: 1, marketValue: 600000 },
+  ],
+  'lukasz lakomy': [
+    { season: 2024, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 7, goals: 1, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 32, goals: 3, assists: 3, marketValue: 2000000 },
+  ],
   'luke chambers': [
     { season: 2022, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 11, goals: 0, assists: 1, marketValue: 300000 },
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'luke graham': [
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 125000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 34, goals: 2, assists: 1, marketValue: 2000000 },
+  ],
+  'luke mccowan': [
+    { season: 2021, clubName: 'Dundee FC', competitionName: '苏超', appearances: 27, goals: 4, assists: 1, marketValue: 350000 },
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 33, goals: 9, assists: 5, marketValue: 600000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 37, goals: 6, assists: 7, marketValue: 2500000 },
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 3, goals: 2, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 37, goals: 3, assists: 3, marketValue: 1500000 },
+  ],
+  'luke plange': [
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'luke shaw': [
     { season: 2019, clubName: '曼联', competitionName: '英超', appearances: 28, goals: 1, assists: 3, marketValue: 17500000 },
@@ -3018,6 +7590,41 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '费耶诺德', competitionName: '荷甲', appearances: 4, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '桑德兰', competitionName: '英超', appearances: 30, goals: 0, assists: 0, marketValue: 20000000 },
   ],
+  'luís maximiano': [
+    { season: 2019, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 24, goals: 0, assists: 0, marketValue: 2700000 },
+    { season: 2020, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 9, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2021, clubName: '格拉纳达', competitionName: '西甲', appearances: 35, goals: 0, assists: 0, marketValue: 12000000 },
+    { season: 2022, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 3, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2023, clubName: '阿尔梅里亚', competitionName: '西甲', appearances: 34, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
+  'lyall cameron': [
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 28, goals: 5, assists: 0, marketValue: 600000 },
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 30, goals: 7, assists: 5, marketValue: 1800000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 13, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 10, goals: 1, assists: 0, marketValue: 1200000 },
+  ],
+  'lászló bénes': [
+    { season: 2019, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 28, goals: 0, assists: 4, marketValue: 8000000 },
+    { season: 2020, clubName: '奥格斯堡', competitionName: '德甲', appearances: 12, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2020, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 10, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2021, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 14, goals: 0, assists: 1, marketValue: 3000000 },
+    { season: 2024, clubName: '柏林联合', competitionName: '德甲', appearances: 25, goals: 2, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 32, goals: 7, assists: 2, marketValue: 2500000 },
+  ],
+  'lázaro': [
+    { season: 2022, clubName: '阿尔梅里亚', competitionName: '西甲', appearances: 20, goals: 6, assists: 0, marketValue: 6000000 },
+    { season: 2023, clubName: '阿尔梅里亚', competitionName: '西甲', appearances: 16, goals: 0, assists: 0, marketValue: 3500000 },
+  ],
+  'léandre kuavita': [
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 30, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 13, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'léo leroy': [
+    { season: 2021, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 24, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 27, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2023, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 21, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 10, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
   'maarten vandevoordt': [
     { season: 2019, clubName: 'KRC Genk', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 1300000 },
     { season: 2020, clubName: 'KRC Genk', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 4000000 },
@@ -3027,12 +7634,88 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 12, goals: 0, assists: 0, marketValue: 8000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 16, goals: 0, assists: 0, marketValue: 15000000 },
   ],
+  'macaulay tait': [
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 12, goals: 0, assists: 1, marketValue: 200000 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 29, goals: 0, assists: 3, marketValue: 500000 },
+  ],
+  'mads bidstrup': [
+    { season: 2021, clubName: '布伦特福德', competitionName: '英超', appearances: 5, goals: 0, assists: 2, marketValue: 1000000 },
+    { season: 2021, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 5, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 25, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 9, goals: 0, assists: 0, marketValue: 13000000 },
+  ],
+  'mads kikkenborg': [
+    { season: 2022, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 17, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2023, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 20, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'maestro': [
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 13, goals: 0, assists: 1, marketValue: 1200000 },
+    { season: 2024, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 33, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 21, goals: 1, assists: 1, marketValue: 7000000 },
+  ],
   'maghnes akliouche': [
     { season: 2021, clubName: '摩纳哥', competitionName: '法甲', appearances: 7, goals: 0, assists: 0, marketValue: 1000000 },
     { season: 2022, clubName: '摩纳哥', competitionName: '法甲', appearances: 12, goals: 0, assists: 0, marketValue: 6000000 },
     { season: 2023, clubName: '摩纳哥', competitionName: '法甲', appearances: 28, goals: 7, assists: 4, marketValue: 25000000 },
     { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 43, goals: 7, assists: 12, marketValue: 45000000 },
     { season: 2025, clubName: '摩纳哥', competitionName: '法甲', appearances: 41, goals: 7, assists: 10, marketValue: 50000000 },
+  ],
+  'mahamadou doumbia': [
+    { season: 2023, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 9, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 21, goals: 3, assists: 0, marketValue: 9000000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 6, goals: 2, assists: 1, marketValue: 9000000 },
+  ],
+  'mahamadou susoho': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 19, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'majeed ashimeru': [
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 5, goals: 1, assists: 0, marketValue: 2500000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 33, goals: 3, assists: 2, marketValue: 3500000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 29, goals: 2, assists: 3, marketValue: 2500000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 17, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'majid hosseini': [
+    { season: 2019, clubName: 'Trabzonspor', competitionName: '土超', appearances: 22, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2020, clubName: 'Trabzonspor', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 1400000 },
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 28, goals: 0, assists: 1, marketValue: 3000000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 25, goals: 2, assists: 1, marketValue: 3000000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 2200000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'maksim kireev': [
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 13, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'maksim paskotsi': [
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 22, goals: 4, assists: 2, marketValue: 3500000 },
+  ],
+  'maksymilian stryjek': [
+    { season: 2020, clubName: 'Livingston FC', competitionName: '苏超', appearances: 19, goals: 0, assists: 0, marketValue: 375000 },
+    { season: 2021, clubName: 'Livingston FC', competitionName: '苏超', appearances: 35, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'malamine efekele': [
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 13, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'malcolm viltard': [
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 23, goals: 0, assists: 0, marketValue: 750000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 34, goals: 1, assists: 2, marketValue: 1500000 },
+  ],
+  'malcom': [
+    { season: 2019, clubName: 'AO FK Zenit Sankt-Peterburg', competitionName: '俄超', appearances: 8, goals: 3, assists: 1, marketValue: 30500000 },
+    { season: 2020, clubName: 'AO FK Zenit Sankt-Peterburg', competitionName: '俄超', appearances: 32, goals: 4, assists: 6, marketValue: 22000000 },
+    { season: 2021, clubName: 'AO FK Zenit Sankt-Peterburg', competitionName: '俄超', appearances: 35, goals: 9, assists: 8, marketValue: 22000000 },
+    { season: 2022, clubName: 'AO FK Zenit Sankt-Peterburg', competitionName: '俄超', appearances: 33, goals: 26, assists: 9, marketValue: 30000000 },
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 22000000 },
+  ],
+  'malcom bokele': [
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 31, goals: 1, assists: 0, marketValue: 2400000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 30, goals: 3, assists: 0, marketValue: 5000000 },
   ],
   'malick fofana': [
     { season: 2022, clubName: 'KAA Gent', competitionName: '比甲', appearances: 20, goals: 0, assists: 2, marketValue: 2800000 },
@@ -3063,6 +7746,50 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '切尔西', competitionName: '英超', appearances: 37, goals: 0, assists: 9, marketValue: 35000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 39, goals: 0, assists: 1, marketValue: 35000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 51, goals: 3, assists: 6, marketValue: 35000000 },
+  ],
+  'mamadou diakhon': [
+    { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 11, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2024, clubName: 'Stade Reims', competitionName: '法甲', appearances: 28, goals: 2, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 34, goals: 2, assists: 9, marketValue: 7000000 },
+  ],
+  'mamadou fall': [
+    { season: 2019, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 26, goals: 7, assists: 3, marketValue: 800000 },
+    { season: 2020, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 31, goals: 10, assists: 0, marketValue: 1200000 },
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 17, goals: 3, assists: 2, marketValue: 2000000 },
+    { season: 2021, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 11, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 34, goals: 8, assists: 6, marketValue: 1700000 },
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 34, goals: 8, assists: 5, marketValue: 1200000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 36, goals: 10, assists: 9 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 20, goals: 0, assists: 0 },
+  ],
+  'mamadou sylla': [
+    { season: 2019, clubName: 'FC Orenburg', competitionName: '俄超', appearances: 5, goals: 0, assists: 1, marketValue: 800000 },
+    { season: 2021, clubName: '阿拉维斯', competitionName: '西甲', appearances: 15, goals: 2, assists: 0, marketValue: 1200000 },
+    { season: 2021, clubName: '巴列卡诺', competitionName: '西甲', appearances: 14, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: '巴拉多利德', competitionName: '西甲', appearances: 29, goals: 5, assists: 1, marketValue: 1200000 },
+  ],
+  'mamadou thierno barry': [
+    { season: 2024, clubName: 'Tromsø Idrettslag', competitionName: '挪超', appearances: 2, goals: 0, assists: 0, marketValue: 1800000 },
+  ],
+  'mamady diambou': [
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'mame thiam': [
+    { season: 2019, clubName: 'Kasimpasa', competitionName: '土超', appearances: 20, goals: 9, assists: 2, marketValue: 1200000 },
+    { season: 2020, clubName: '费内巴切', competitionName: '土超', appearances: 30, goals: 6, assists: 4, marketValue: 2500000 },
+    { season: 2020, clubName: 'Kasimpasa', competitionName: '土超', appearances: 5, goals: 2, assists: 2, marketValue: 2500000 },
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 24, goals: 11, assists: 5, marketValue: 3000000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 27, goals: 8, assists: 3, marketValue: 2400000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 19, goals: 11, assists: 2, marketValue: 3000000 },
+    { season: 2023, clubName: 'Pendikspor', competitionName: '土超', appearances: 17, goals: 6, assists: 5, marketValue: 3000000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 32, goals: 15, assists: 3, marketValue: 1700000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 14, goals: 2, assists: 0, marketValue: 1200000 },
+  ],
+  'manfred fischer': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 4, goals: 1, assists: 1, marketValue: 700000 },
+  ],
+  'manprit sarkaria': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 3, goals: 1, assists: 0, marketValue: 600000 },
   ],
   'manu koné': [
     { season: 2019, clubName: '图卢兹', competitionName: '法甲', appearances: 13, goals: 0, assists: 0, marketValue: 5400000 },
@@ -3134,6 +7861,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '水晶宫', competitionName: '英超', appearances: 27, goals: 3, assists: 3, marketValue: 70000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 19, goals: 2, assists: 1, marketValue: 70000000 },
   ],
+  'marc leonard': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 10, goals: 1, assists: 3, marketValue: 2000000 },
+  ],
   'marc pubill': [
     { season: 2021, clubName: 'Levante UD', competitionName: '西甲', appearances: 11, goals: 0, assists: 1, marketValue: 800000 },
     { season: 2023, clubName: '阿尔梅里亚', competitionName: '西甲', appearances: 23, goals: 1, assists: 3, marketValue: 4000000 },
@@ -3149,6 +7879,26 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 41, goals: 1, assists: 0, marketValue: 8000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 36, goals: 1, assists: 4, marketValue: 6000000 },
   ],
+  'marcelo brozović': [
+    { season: 2019, clubName: '国际米兰', competitionName: '意甲', appearances: 33, goals: 3, assists: 5, marketValue: 48000000 },
+    { season: 2020, clubName: '国际米兰', competitionName: '意甲', appearances: 55, goals: 2, assists: 10, marketValue: 40000000 },
+    { season: 2021, clubName: '国际米兰', competitionName: '意甲', appearances: 48, goals: 3, assists: 4, marketValue: 40000000 },
+    { season: 2022, clubName: '国际米兰', competitionName: '意甲', appearances: 40, goals: 3, assists: 6, marketValue: 25000000 },
+  ],
+  'marcin bulka': [
+    { season: 2023, clubName: '尼斯', competitionName: '法甲', appearances: 34, goals: 0, assists: 0, marketValue: 20000000 },
+    { season: 2024, clubName: '尼斯', competitionName: '法甲', appearances: 40, goals: 0, assists: 0, marketValue: 20000000 },
+  ],
+  'marco asensio': [
+    { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 3, goals: 1, assists: 1, marketValue: 32000000 },
+    { season: 2020, clubName: '皇家马德里', competitionName: '西甲', appearances: 55, goals: 9, assists: 2, marketValue: 35000000 },
+    { season: 2021, clubName: '皇家马德里', competitionName: '西甲', appearances: 42, goals: 12, assists: 2, marketValue: 40000000 },
+    { season: 2022, clubName: '皇家马德里', competitionName: '西甲', appearances: 51, goals: 12, assists: 8, marketValue: 25000000 },
+    { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 26, goals: 4, assists: 5, marketValue: 20000000 },
+    { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 21, goals: 8, assists: 1, marketValue: 20000000 },
+    { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 16, goals: 2, assists: 4, marketValue: 20000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 34, goals: 11, assists: 13, marketValue: 15000000 },
+  ],
   'marco bizot': [
     { season: 2019, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 41, goals: 0, assists: 0, marketValue: 5500000 },
     { season: 2020, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 41, goals: 0, assists: 0, marketValue: 5000000 },
@@ -3158,15 +7908,49 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布雷斯特', competitionName: '法甲', appearances: 41, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 14, goals: 0, assists: 0, marketValue: 1500000 },
   ],
+  'marco bürki': [
+    { season: 2019, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 16, goals: 0, assists: 2, marketValue: 1200000 },
+  ],
   'marco carnesecchi': [
     { season: 2022, clubName: 'US Cremonese', competitionName: '意甲', appearances: 28, goals: 0, assists: 1, marketValue: 13000000 },
     { season: 2023, clubName: '亚特兰大', competitionName: '意甲', appearances: 32, goals: 0, assists: 0, marketValue: 16000000 },
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 44, goals: 0, assists: 0, marketValue: 25000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 50, goals: 0, assists: 0, marketValue: 30000000 },
   ],
+  'marco ilaimaharitra': [
+    { season: 2019, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 27, goals: 2, assists: 1, marketValue: 4000000 },
+    { season: 2020, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 29, goals: 1, assists: 2, marketValue: 2800000 },
+    { season: 2021, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 29, goals: 1, assists: 2, marketValue: 2500000 },
+    { season: 2022, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 32, goals: 3, assists: 2, marketValue: 2000000 },
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 25, goals: 4, assists: 1, marketValue: 1500000 },
+    { season: 2024, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 8, goals: 1, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 31, goals: 3, assists: 0, marketValue: 800000 },
+  ],
+  'marco kana': [
+    { season: 2019, clubName: '安德莱赫特', competitionName: '比甲', appearances: 15, goals: 1, assists: 0, marketValue: 3600000 },
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 8, goals: 0, assists: 1, marketValue: 2800000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 12, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2023, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 16, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 31, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
   'marco palestra': [
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 15, goals: 0, assists: 0, marketValue: 3500000 },
     { season: 2025, clubName: '卡利亚里', competitionName: '意甲', appearances: 37, goals: 1, assists: 4, marketValue: 35000000 },
+  ],
+  'marco sulzner': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 2, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'marco tilio': [
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 2, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'marcos felipe': [
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 19, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'marcos leonardo': [
+    { season: 2023, clubName: '本菲卡', competitionName: '葡超', appearances: 19, goals: 7, assists: 1, marketValue: 25000000 },
+    { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 3, goals: 1, assists: 0, marketValue: 18000000 },
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 1, assists: 1, marketValue: 18000000 },
   ],
   'marcos llorente': [
     { season: 2019, clubName: '马德里竞技', competitionName: '西甲', appearances: 30, goals: 4, assists: 4, marketValue: 16000000 },
@@ -3176,6 +7960,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '马德里竞技', competitionName: '西甲', appearances: 52, goals: 6, assists: 6, marketValue: 30000000 },
     { season: 2024, clubName: '马德里竞技', competitionName: '西甲', appearances: 49, goals: 5, assists: 8, marketValue: 25000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 49, goals: 4, assists: 6, marketValue: 20000000 },
+  ],
+  'marcos peano': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 34, goals: 0, assists: 0, marketValue: 2000000 },
   ],
   'marcos senesi': [
     { season: 2019, clubName: '费耶诺德', competitionName: '荷甲', appearances: 25, goals: 3, assists: 1, marketValue: 7000000 },
@@ -3188,6 +7975,15 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   ],
   'marcus bettinelli': [
     { season: 2021, clubName: '切尔西', competitionName: '英超', appearances: 1, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'marcus fraser': [
+    { season: 2019, clubName: 'Ross County FC', competitionName: '苏超', appearances: 26, goals: 1, assists: 2, marketValue: 350000 },
+    { season: 2020, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 37, goals: 2, assists: 0, marketValue: 450000 },
+    { season: 2021, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 34, goals: 2, assists: 1, marketValue: 400000 },
+    { season: 2022, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 31, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2023, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 35, goals: 1, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 39, goals: 0, assists: 4, marketValue: 400000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 30, goals: 1, assists: 0, marketValue: 250000 },
   ],
   'marcus rashford': [
     { season: 2019, clubName: '曼联', competitionName: '英超', appearances: 32, goals: 15, assists: 8, marketValue: 64000000 },
@@ -3208,6 +8004,15 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 50, goals: 18, assists: 9, marketValue: 75000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 43, goals: 18, assists: 8, marketValue: 50000000 },
   ],
+  'mardochée nzita': [
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 14, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 40, goals: 0, assists: 2, marketValue: 1500000 },
+  ],
+  'marek rodák': [
+    { season: 2020, clubName: '富勒姆', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: '富勒姆', competitionName: '英超', appearances: 6, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: '富勒姆', competitionName: '英超', appearances: 5, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
   'marin pongračić': [
     { season: 2019, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 11, goals: 2, assists: 0, marketValue: 7000000 },
     { season: 2020, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 12, goals: 0, assists: 0, marketValue: 8500000 },
@@ -3217,11 +8022,48 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 22, goals: 0, assists: 0, marketValue: 10000000 },
     { season: 2025, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 38, goals: 0, assists: 0, marketValue: 6500000 },
   ],
+  'marin soticek': [
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 8, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
   'mario gila': [
     { season: 2022, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 9, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2023, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 29, goals: 0, assists: 0, marketValue: 13000000 },
     { season: 2024, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 43, goals: 2, assists: 0, marketValue: 30000000 },
     { season: 2025, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 35, goals: 0, assists: 0, marketValue: 30000000 },
+  ],
+  'mario lemina': [
+    { season: 2019, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 24, goals: 0, assists: 0, marketValue: 10500000 },
+    { season: 2020, clubName: '富勒姆', competitionName: '英超', appearances: 29, goals: 1, assists: 1, marketValue: 10000000 },
+    { season: 2021, clubName: '尼斯', competitionName: '法甲', appearances: 32, goals: 2, assists: 0, marketValue: 9000000 },
+    { season: 2022, clubName: '狼队', competitionName: '英超', appearances: 19, goals: 0, assists: 1, marketValue: 10000000 },
+    { season: 2022, clubName: '尼斯', competitionName: '法甲', appearances: 16, goals: 0, assists: 0, marketValue: 10000000 },
+    { season: 2023, clubName: '狼队', competitionName: '英超', appearances: 39, goals: 5, assists: 1, marketValue: 10000000 },
+    { season: 2024, clubName: '狼队', competitionName: '英超', appearances: 18, goals: 1, assists: 3, marketValue: 7500000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 12, goals: 1, assists: 2, marketValue: 7500000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 36, goals: 3, assists: 2, marketValue: 4500000 },
+  ],
+  'mario mitaj': [
+    { season: 2020, clubName: 'Athlitiki Enosi Konstantinoupoleos', competitionName: '希腊超', appearances: 9, goals: 0, assists: 2, marketValue: 500000 },
+    { season: 2022, clubName: 'Футбольный клуб "Локомотив" Москва', competitionName: '俄超', appearances: 18, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'Футбольный клуб "Локомотив" Москва', competitionName: '俄超', appearances: 27, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Футбольный клуб "Локомотив" Москва', competitionName: '俄超', appearances: 4, goals: 0, assists: 2, marketValue: 5500000 },
+  ],
+  'mario stroeykens': [
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 30, goals: 4, assists: 1, marketValue: 3000000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 28, goals: 4, assists: 5, marketValue: 10000000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 32, goals: 4, assists: 6, marketValue: 12000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 28, goals: 1, assists: 0, marketValue: 4500000 },
+  ],
+  'marius mouandilmadji': [
+    { season: 2019, clubName: 'Desportivo Aves (- 2020)', competitionName: '葡超', appearances: 8, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2020, clubName: 'Desportivo Aves (- 2020)', competitionName: '葡超', appearances: 4, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 31, goals: 2, assists: 2, marketValue: 450000 },
+    { season: 2022, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 26, goals: 11, assists: 1, marketValue: 1200000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 30, goals: 9, assists: 2, marketValue: 1500000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 34, goals: 10, assists: 4, marketValue: 3500000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 36, goals: 10, assists: 4, marketValue: 7000000 },
   ],
   'mark flekken': [
     { season: 2019, clubName: '弗赖堡', competitionName: '德甲', appearances: 11, goals: 0, assists: 0, marketValue: 950000 },
@@ -3232,6 +8074,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 37, goals: 0, assists: 2, marketValue: 10000000 },
     { season: 2025, clubName: '勒沃库森', competitionName: '德甲', appearances: 34, goals: 0, assists: 0, marketValue: 6000000 },
   ],
+  'marko jevtovic': [
+    { season: 2019, clubName: 'Konyaspor', competitionName: '土超', appearances: 20, goals: 3, assists: 0, marketValue: 1100000 },
+    { season: 2020, clubName: 'Konyaspor', competitionName: '土超', appearances: 39, goals: 4, assists: 2, marketValue: 2100000 },
+    { season: 2022, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 21, goals: 3, assists: 0, marketValue: 850000 },
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 30, goals: 3, assists: 0, marketValue: 650000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 32, goals: 3, assists: 2, marketValue: 600000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 21, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'marko lazetić': [
+    { season: 2023, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 9, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 29, goals: 4, assists: 1, marketValue: 1000000 },
+  ],
+  'marley aké': [
+    { season: 2019, clubName: '马赛', competitionName: '法甲', appearances: 9, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2020, clubName: '马赛', competitionName: '法甲', appearances: 13, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2021, clubName: '尤文图斯', competitionName: '意甲', appearances: 6, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2023, clubName: '乌迪内斯', competitionName: '意甲', appearances: 3, goals: 0, assists: 0, marketValue: 1600000 },
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 30, goals: 8, assists: 1, marketValue: 2500000 },
+  ],
+  'marlon fossey': [
+    { season: 2022, clubName: 'Standard Liège', competitionName: '比甲', appearances: 22, goals: 4, assists: 1, marketValue: 2500000 },
+    { season: 2023, clubName: 'Standard Liège', competitionName: '比甲', appearances: 24, goals: 1, assists: 2, marketValue: 3000000 },
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 29, goals: 0, assists: 1, marketValue: 5000000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 20, goals: 1, assists: 2, marketValue: 3500000 },
+  ],
+  'marlon mustapha': [
+    { season: 2022, clubName: '美因茨', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
   'marquinhos': [
     { season: 2019, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 28, goals: 3, assists: 1, marketValue: 52000000 },
     { season: 2020, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 39, goals: 8, assists: 1, marketValue: 75000000 },
@@ -3240,6 +8110,16 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 32, goals: 0, assists: 2, marketValue: 50000000 },
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 42, goals: 2, assists: 0, marketValue: 35000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 33, goals: 2, assists: 0, marketValue: 28000000 },
+  ],
+  'marquinhos cipriano': [
+    { season: 2019, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 5, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2020, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 8, goals: 0, assists: 1, marketValue: 1300000 },
+  ],
+  'marsoni sambu': [
+    { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 26, goals: 1, assists: 1, marketValue: 400000 },
+    { season: 2022, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 32, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2023, clubName: 'RWD Molenbeek', competitionName: '比甲', appearances: 14, goals: 0, assists: 1, marketValue: 550000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 29, goals: 0, assists: 5, marketValue: 700000 },
   ],
   'marten de roon': [
     { season: 2019, clubName: '亚特兰大', competitionName: '意甲', appearances: 34, goals: 1, assists: 6, marketValue: 19000000 },
@@ -3254,6 +8134,16 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '波尔图', competitionName: '葡超', appearances: 4, goals: 0, assists: 1, marketValue: 4000000 },
     { season: 2024, clubName: '波尔图', competitionName: '葡超', appearances: 35, goals: 0, assists: 6, marketValue: 12000000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 30, goals: 1, assists: 2, marketValue: 12000000 },
+  ],
+  'martim marques': [
+    { season: 2024, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 1, goals: 0, assists: 0, marketValue: 7000000 },
+  ],
+  'martin delavallée': [
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 23, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'martin ndzie': [
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 1, goals: 0, assists: 0, marketValue: 1000000 },
   ],
   'martin ødegaard': [
     { season: 2019, clubName: '皇家社会', competitionName: '西甲', appearances: 32, goals: 7, assists: 8, marketValue: 45000000 },
@@ -3275,6 +8165,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家社会', competitionName: '西甲', appearances: 48, goals: 2, assists: 2, marketValue: 60000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 56, goals: 6, assists: 3, marketValue: 75000000 },
   ],
+  'marvin keller': [
+    { season: 2024, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 9000000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 10, goals: 0, assists: 0, marketValue: 6000000 },
+  ],
+  'marvin martins': [
+    { season: 2019, clubName: 'Karpaty Lviv (-2021)', competitionName: '乌超', appearances: 22, goals: 1, assists: 1, marketValue: 300000 },
+    { season: 2024, clubName: 'Almere City FC', competitionName: '荷甲', appearances: 12, goals: 1, assists: 0, marketValue: 400000 },
+  ],
+  'marwin hitz': [
+    { season: 2019, clubName: '多特蒙德', competitionName: '德甲', appearances: 8, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2020, clubName: '多特蒙德', competitionName: '德甲', appearances: 28, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2021, clubName: '多特蒙德', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 9, goals: 0, assists: 0, marketValue: 100000 },
+  ],
   'mason greenwood': [
     { season: 2019, clubName: '曼联', competitionName: '英超', appearances: 36, goals: 12, assists: 3, marketValue: 29000000 },
     { season: 2020, clubName: '曼联', competitionName: '英超', appearances: 58, goals: 15, assists: 5, marketValue: 50000000 },
@@ -3292,6 +8196,28 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 27, goals: 3, assists: 0, marketValue: 28000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 25, goals: 3, assists: 1, marketValue: 25000000 },
   ],
+  'massadio haïdara': [
+    { season: 2020, clubName: '朗斯', competitionName: '法甲', appearances: 25, goals: 2, assists: 1, marketValue: 2500000 },
+    { season: 2021, clubName: '朗斯', competitionName: '法甲', appearances: 20, goals: 1, assists: 2, marketValue: 2000000 },
+    { season: 2022, clubName: '朗斯', competitionName: '法甲', appearances: 36, goals: 0, assists: 2, marketValue: 3000000 },
+    { season: 2023, clubName: '朗斯', competitionName: '法甲', appearances: 24, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2024, clubName: '布雷斯特', competitionName: '法甲', appearances: 30, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 23, goals: 0, assists: 1, marketValue: 600000 },
+  ],
+  'massamba sow': [
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'massiré sylla': [
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'matej hanousek': [
+    { season: 2022, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 21, goals: 0, assists: 2, marketValue: 200000 },
+    { season: 2024, clubName: 'Athens Kallithea', competitionName: '希腊超', appearances: 14, goals: 0, assists: 0, marketValue: 175000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 22, goals: 0, assists: 0, marketValue: 100000 },
+  ],
   'mateo kovačić': [
     { season: 2019, clubName: '切尔西', competitionName: '英超', appearances: 39, goals: 2, assists: 3, marketValue: 36000000 },
     { season: 2020, clubName: '切尔西', competitionName: '英超', appearances: 47, goals: 0, assists: 2, marketValue: 45000000 },
@@ -3300,6 +8226,26 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 46, goals: 3, assists: 1, marketValue: 30000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 41, goals: 7, assists: 3, marketValue: 20000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 8, goals: 0, assists: 1, marketValue: 10000000 },
+  ],
+  'mateo retegui': [
+    { season: 2023, clubName: '热那亚', competitionName: '意甲', appearances: 31, goals: 9, assists: 3, marketValue: 16000000 },
+    { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 49, goals: 28, assists: 9, marketValue: 45000000 },
+  ],
+  'mateusz legowski': [
+    { season: 2023, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 31, goals: 0, assists: 1, marketValue: 3000000 },
+    { season: 2023, clubName: 'Pogon Szczecin', competitionName: '波兰超', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 26, goals: 2, assists: 1, marketValue: 2000000 },
+  ],
+  'mateusz lis': [
+    { season: 2022, clubName: 'ESTAC Troyes', competitionName: '法甲', appearances: 9, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 32, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 34, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'mateusz wieteska': [
+    { season: 2022, clubName: 'Clermont Foot 63', competitionName: '法甲', appearances: 35, goals: 0, assists: 2, marketValue: 3000000 },
+    { season: 2023, clubName: '卡利亚里', competitionName: '意甲', appearances: 21, goals: 0, assists: 2, marketValue: 3000000 },
+    { season: 2024, clubName: '卡利亚里', competitionName: '意甲', appearances: 7, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Panthessalonikios Athlitikos Omilos Konstantinoupoliton', competitionName: '希腊超', appearances: 7, goals: 0, assists: 0, marketValue: 2000000 },
   ],
   'matheus cunha': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 13, goals: 0, assists: 1, marketValue: 13500000 },
@@ -3321,6 +8267,33 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 40, goals: 2, assists: 11, marketValue: 35000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 49, goals: 1, assists: 9, marketValue: 50000000 },
   ],
+  'mathias delorge': [
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 30, goals: 1, assists: 3, marketValue: 5000000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 34, goals: 2, assists: 3, marketValue: 9000000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 19, goals: 0, assists: 3, marketValue: 7000000 },
+  ],
+  'mathias løvik': [
+    { season: 2024, clubName: 'Molde Fotballklubb', competitionName: '挪超', appearances: 6, goals: 0, assists: 1, marketValue: 5000000 },
+    { season: 2024, clubName: '帕尔马', competitionName: '意甲', appearances: 6, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 14, goals: 0, assists: 2, marketValue: 4000000 },
+    { season: 2025, clubName: '帕尔马', competitionName: '意甲', appearances: 12, goals: 0, assists: 1, marketValue: 4000000 },
+  ],
+  'mathias olesen': [
+    { season: 2021, clubName: '科隆', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2022, clubName: '科隆', competitionName: '德甲', appearances: 16, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2023, clubName: '科隆', competitionName: '德甲', appearances: 7, goals: 0, assists: 1, marketValue: 1500000 },
+  ],
+  'mathieu maertens': [
+    { season: 2020, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 19, goals: 3, assists: 0, marketValue: 1000000 },
+    { season: 2021, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 30, goals: 9, assists: 4, marketValue: 1500000 },
+    { season: 2022, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 24, goals: 5, assists: 4, marketValue: 2500000 },
+    { season: 2023, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 17, goals: 1, assists: 0, marketValue: 1800000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 12, goals: 1, assists: 1, marketValue: 1800000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 35, goals: 1, assists: 3, marketValue: 600000 },
+  ],
+  'mathis servais': [
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 32, goals: 2, assists: 4, marketValue: 4000000 },
+  ],
   'mathys tel': [
     { season: 2021, clubName: '雷恩', competitionName: '法甲', appearances: 7, goals: 0, assists: 0, marketValue: 2000000 },
     { season: 2022, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 28, goals: 6, assists: 0, marketValue: 20000000 },
@@ -3338,11 +8311,51 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 33, goals: 0, assists: 3, marketValue: 20000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 33, goals: 0, assists: 2, marketValue: 15000000 },
   ],
+  'mathías tomás': [
+    { season: 2023, clubName: 'Panserraikos Serres', competitionName: '希腊超', appearances: 26, goals: 1, assists: 3, marketValue: 500000 },
+    { season: 2024, clubName: 'Panserraikos Serres', competitionName: '希腊超', appearances: 21, goals: 0, assists: 4, marketValue: 700000 },
+  ],
+  'matija frigan': [
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 23, goals: 4, assists: 1, marketValue: 3000000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 29, goals: 9, assists: 3, marketValue: 7500000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 3, goals: 1, assists: 0, marketValue: 7000000 },
+  ],
+  'matisse samoise': [
+    { season: 2020, clubName: 'KAA Gent', competitionName: '比甲', appearances: 6, goals: 1, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: 'KAA Gent', competitionName: '比甲', appearances: 29, goals: 2, assists: 3, marketValue: 4000000 },
+    { season: 2022, clubName: 'KAA Gent', competitionName: '比甲', appearances: 30, goals: 2, assists: 3, marketValue: 3500000 },
+    { season: 2023, clubName: 'KAA Gent', competitionName: '比甲', appearances: 34, goals: 6, assists: 2, marketValue: 3500000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 27, goals: 0, assists: 4, marketValue: 2500000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 18, goals: 2, assists: 2, marketValue: 2500000 },
+  ],
+  'mats knoester': [
+    { season: 2019, clubName: 'Heracles Almelo', competitionName: '荷甲', appearances: 27, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2020, clubName: 'Heracles Almelo', competitionName: '荷甲', appearances: 28, goals: 2, assists: 0, marketValue: 1000000 },
+    { season: 2021, clubName: 'Heracles Almelo', competitionName: '荷甲', appearances: 32, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2023, clubName: 'Aarhus GF', competitionName: '丹麦超', appearances: 10, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 12, goals: 0, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 25, goals: 0, assists: 0, marketValue: 600000 },
+  ],
   'mats wieffer': [
     { season: 2022, clubName: '费耶诺德', competitionName: '荷甲', appearances: 37, goals: 3, assists: 7, marketValue: 15000000 },
     { season: 2023, clubName: '费耶诺德', competitionName: '荷甲', appearances: 42, goals: 6, assists: 4, marketValue: 30000000 },
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 26, goals: 1, assists: 5, marketValue: 25000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 28, goals: 2, assists: 3, marketValue: 25000000 },
+  ],
+  'matt lendfers': [
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 2, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'matte smets': [
+    { season: 2022, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 14, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 30, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 29, goals: 0, assists: 0, marketValue: 13000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 53, goals: 1, assists: 3, marketValue: 10000000 },
+  ],
+  'matteo bignetti': [
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 1, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'matteo dams': [
+    { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 24, goals: 0, assists: 0, marketValue: 4500000 },
   ],
   'matteo gabbia': [
     { season: 2019, clubName: 'AC米兰', competitionName: '意甲', appearances: 5, goals: 0, assists: 0, marketValue: 2700000 },
@@ -3375,6 +8388,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 38, goals: 0, assists: 3, marketValue: 16000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 47, goals: 0, assists: 7, marketValue: 28000000 },
   ],
+  'matthias seidl': [
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 2, assists: 0, marketValue: 2500000 },
+  ],
+  'matthieu epolo': [
+    { season: 2024, clubName: 'Standard Liège', competitionName: '比甲', appearances: 19, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 29, goals: 0, assists: 0, marketValue: 8000000 },
+  ],
   'matthijs de ligt': [
     { season: 2019, clubName: '尤文图斯', competitionName: '意甲', appearances: 32, goals: 3, assists: 1, marketValue: 67500000 },
     { season: 2020, clubName: '尤文图斯', competitionName: '意甲', appearances: 43, goals: 2, assists: 1, marketValue: 75000000 },
@@ -3383,6 +8403,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 30, goals: 2, assists: 1, marketValue: 65000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 40, goals: 2, assists: 0, marketValue: 38000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 14, goals: 1, assists: 0, marketValue: 30000000 },
+  ],
+  'matthis riou': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 1, goals: 0, assists: 0, marketValue: 300000 },
   ],
   'mattia liberali': [
     { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 1, goals: 0, assists: 0 },
@@ -3406,6 +8429,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 46, goals: 10, assists: 9, marketValue: 20000000 },
     { season: 2025, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 29, goals: 4, assists: 2, marketValue: 7500000 },
   ],
+  'mattia zanotti': [
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 3, goals: 0, assists: 0, marketValue: 8000000 },
+  ],
+  'matties volckaert': [
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 26, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
   'matty cash': [
     { season: 2020, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 28, goals: 0, assists: 2, marketValue: 22000000 },
     { season: 2021, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 39, goals: 4, assists: 3, marketValue: 25000000 },
@@ -3413,6 +8442,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 35, goals: 4, assists: 2, marketValue: 28000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 38, goals: 1, assists: 2, marketValue: 25000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 48, goals: 3, assists: 5, marketValue: 22000000 },
+  ],
+  'matty connelly': [
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 2, goals: 0, assists: 0, marketValue: 50000 },
   ],
   'matvey safonov': [
     { season: 2019, clubName: 'FK Krasnodar', competitionName: '俄超', appearances: 27, goals: 0, assists: 0, marketValue: 9000000 },
@@ -3439,10 +8471,36 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 39, goals: 5, assists: 5, marketValue: 30000000 },
     { season: 2025, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 42, goals: 7, assists: 8, marketValue: 35000000 },
   ],
+  'matías vargas': [
+    { season: 2019, clubName: '西班牙人', competitionName: '西甲', appearances: 30, goals: 5, assists: 7, marketValue: 9000000 },
+    { season: 2020, clubName: '西班牙人', competitionName: '西甲', appearances: 3, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2021, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 36, goals: 5, assists: 13, marketValue: 6000000 },
+  ],
   'matěj kovář': [
     { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 17, goals: 0, assists: 0, marketValue: 7000000 },
     { season: 2024, clubName: '勒沃库森', competitionName: '德甲', appearances: 15, goals: 0, assists: 0, marketValue: 5000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 44, goals: 0, assists: 0, marketValue: 8000000 },
+  ],
+  'maurice malone': [
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 8, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 4, goals: 3, assists: 1, marketValue: 1000000 },
+  ],
+  'mauricio benítez': [
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 27, goals: 3, assists: 0, marketValue: 2500000 },
+  ],
+  'maurits kjærgaard': [
+    { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 7, goals: 4, assists: 1, marketValue: 10000000 },
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 9, goals: 2, assists: 2, marketValue: 8000000 },
+  ],
+  'mauro icardi': [
+    { season: 2019, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 26, goals: 17, assists: 3, marketValue: 60000000 },
+    { season: 2020, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 25, goals: 8, assists: 6, marketValue: 40000000 },
+    { season: 2021, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 28, goals: 4, assists: 0, marketValue: 22000000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 24, goals: 22, assists: 7, marketValue: 19000000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 46, goals: 31, assists: 12, marketValue: 17000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 13, goals: 6, assists: 2, marketValue: 9000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 41, goals: 14, assists: 1, marketValue: 4000000 },
   ],
   'mauro júnior': [
     { season: 2019, clubName: 'Heracles Almelo', competitionName: '荷甲', appearances: 29, goals: 6, assists: 7, marketValue: 2300000 },
@@ -3453,8 +8511,27 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 38, goals: 0, assists: 6, marketValue: 12000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 37, goals: 1, assists: 11, marketValue: 18000000 },
   ],
+  'max aarons': [
+    { season: 2019, clubName: '诺维奇', competitionName: '英超', appearances: 32, goals: 0, assists: 2, marketValue: 20000000 },
+    { season: 2020, clubName: '诺维奇', competitionName: '英超', appearances: 7, goals: 0, assists: 0, marketValue: 22000000 },
+    { season: 2021, clubName: '诺维奇', competitionName: '英超', appearances: 35, goals: 0, assists: 2, marketValue: 22000000 },
+    { season: 2023, clubName: '伯恩茅斯', competitionName: '英超', appearances: 23, goals: 0, assists: 1, marketValue: 16000000 },
+    { season: 2024, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 5, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2024, clubName: '伯恩茅斯', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 30, goals: 1, assists: 0, marketValue: 2500000 },
+  ],
+  'max dean': [
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 22, goals: 9, assists: 1, marketValue: 3500000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 23, goals: 7, assists: 1, marketValue: 2500000 },
+  ],
   'max dowman': [
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 13, goals: 1, assists: 1, marketValue: 30000000 },
+  ],
+  'max johnston': [
+    { season: 2022, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 16, goals: 2, assists: 3, marketValue: 700000 },
+  ],
+  'max watters': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 27, goals: 5, assists: 2, marketValue: 400000 },
   ],
   'maxence lacroix': [
     { season: 2020, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 36, goals: 2, assists: 1, marketValue: 28000000 },
@@ -3463,6 +8540,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 31, goals: 4, assists: 1, marketValue: 20000000 },
     { season: 2024, clubName: '水晶宫', competitionName: '英超', appearances: 40, goals: 1, assists: 1, marketValue: 25000000 },
     { season: 2025, clubName: '水晶宫', competitionName: '英超', appearances: 41, goals: 1, assists: 2, marketValue: 50000000 },
+  ],
+  'maxence maisonneuve': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 31, goals: 0, assists: 1, marketValue: 600000 },
+  ],
+  'maxence prévot': [
+    { season: 2023, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 11, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'maxime delanghe': [
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 22, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 18, goals: 0, assists: 0, marketValue: 1500000 },
   ],
   'maximilian beier': [
     { season: 2019, clubName: '霍芬海姆', competitionName: '德甲', appearances: 6, goals: 0, assists: 0, marketValue: 300000 },
@@ -3480,12 +8568,140 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '斯图加特', competitionName: '德甲', appearances: 44, goals: 1, assists: 12, marketValue: 20000000 },
     { season: 2025, clubName: '斯图加特', competitionName: '德甲', appearances: 49, goals: 7, assists: 6, marketValue: 18000000 },
   ],
+  'maximilian ullmann': [
+    { season: 2021, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 11, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2021, clubName: '威尼斯', competitionName: '意甲', appearances: 5, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'mehdi boukamir': [
+    { season: 2022, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 16, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'melayro bogarde': [
+    { season: 2020, clubName: '霍芬海姆', competitionName: '德甲', appearances: 14, goals: 0, assists: 2, marketValue: 2500000 },
+    { season: 2021, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 8, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'melih bostan': [
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 10, goals: 1, assists: 0, marketValue: 550000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'melih i̇brahimoğlu': [
+    { season: 2020, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 3, goals: 1, assists: 0, marketValue: 450000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 29, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 29, goals: 1, assists: 1, marketValue: 2500000 },
+  ],
+  'melih kabasakal': [
+    { season: 2022, clubName: 'Istanbulspor', competitionName: '土超', appearances: 17, goals: 1, assists: 0, marketValue: 400000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 31, goals: 0, assists: 2, marketValue: 700000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 24, goals: 1, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'merih demiral': [
+    { season: 2019, clubName: '尤文图斯', competitionName: '意甲', appearances: 7, goals: 1, assists: 1, marketValue: 27000000 },
+    { season: 2020, clubName: '尤文图斯', competitionName: '意甲', appearances: 25, goals: 0, assists: 1, marketValue: 28000000 },
+    { season: 2021, clubName: '亚特兰大', competitionName: '意甲', appearances: 42, goals: 2, assists: 3, marketValue: 25000000 },
+    { season: 2022, clubName: '亚特兰大', competitionName: '意甲', appearances: 28, goals: 1, assists: 0, marketValue: 20000000 },
+  ],
+  'mert günok': [
+    { season: 2019, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 40, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2020, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 32, goals: 0, assists: 0, marketValue: 2400000 },
+    { season: 2021, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2022, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 36, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 41, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 13, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'mert hakan yandaş': [
+    { season: 2019, clubName: 'Sivasspor', competitionName: '土超', appearances: 27, goals: 6, assists: 3, marketValue: 1600000 },
+    { season: 2020, clubName: '费内巴切', competitionName: '土超', appearances: 34, goals: 4, assists: 1, marketValue: 2400000 },
+    { season: 2020, clubName: 'Sivasspor', competitionName: '土超', appearances: 5, goals: 0, assists: 1, marketValue: 2400000 },
+    { season: 2021, clubName: '费内巴切', competitionName: '土超', appearances: 29, goals: 1, assists: 11, marketValue: 3500000 },
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 19, goals: 1, assists: 2, marketValue: 2000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 20, goals: 2, assists: 4, marketValue: 1300000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 24, goals: 0, assists: 3, marketValue: 800000 },
+  ],
+  'mert müldür': [
+    { season: 2019, clubName: '萨索洛', competitionName: '意甲', appearances: 16, goals: 0, assists: 2, marketValue: 4500000 },
+    { season: 2020, clubName: '萨索洛', competitionName: '意甲', appearances: 38, goals: 2, assists: 2, marketValue: 9000000 },
+    { season: 2021, clubName: '萨索洛', competitionName: '意甲', appearances: 33, goals: 0, assists: 1, marketValue: 7000000 },
+    { season: 2022, clubName: '萨索洛', competitionName: '意甲', appearances: 3, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 28, goals: 1, assists: 4, marketValue: 4200000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 43, goals: 3, assists: 5, marketValue: 6000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 34, goals: 1, assists: 2, marketValue: 7000000 },
+  ],
+  'mert yılmaz': [
+    { season: 2020, clubName: 'Antalyaspor', competitionName: '土超', appearances: 11, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2022, clubName: 'Ümraniyespor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 175000 },
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 6, goals: 1, assists: 0, marketValue: 75000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 19, goals: 0, assists: 2, marketValue: 225000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 275000 },
+  ],
+  'meschack elia': [
+    { season: 2024, clubName: '南特', competitionName: '法甲', appearances: 8, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2024, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 22, goals: 3, assists: 0, marketValue: 1500000 },
+  ],
+  'mete demir': [
+    { season: 2020, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2023, clubName: 'PAS Giannina', competitionName: '希腊超', appearances: 6, goals: 0, assists: 0, marketValue: 450000 },
+  ],
+  'metehan altunbaş': [
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 18, goals: 7, assists: 1, marketValue: 2000000 },
+  ],
+  'metehan baltacı': [
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 14, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'metehan mimaroğlu': [
+    { season: 2021, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 525000 },
+    { season: 2022, clubName: 'Ümraniyespor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 375000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 32, goals: 6, assists: 4, marketValue: 400000 },
+  ],
+  'metinho': [
+    { season: 2023, clubName: '鹿特丹斯巴达', competitionName: '荷甲', appearances: 26, goals: 2, assists: 1, marketValue: 3500000 },
+    { season: 2024, clubName: '鹿特丹斯巴达', competitionName: '荷甲', appearances: 14, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 7, goals: 0, assists: 0, marketValue: 8000000 },
+  ],
+  'michael frey': [
+    { season: 2020, clubName: 'SK Beveren', competitionName: '比甲', appearances: 27, goals: 12, assists: 3, marketValue: 2200000 },
+    { season: 2021, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 39, goals: 22, assists: 4, marketValue: 5000000 },
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 20, goals: 8, assists: 0, marketValue: 2000000 },
+    { season: 2022, clubName: '沙尔克04', competitionName: '德甲', appearances: 15, goals: 0, assists: 3, marketValue: 2000000 },
+  ],
   'michael olise': [
     { season: 2021, clubName: '水晶宫', competitionName: '英超', appearances: 31, goals: 4, assists: 8, marketValue: 22000000 },
     { season: 2022, clubName: '水晶宫', competitionName: '英超', appearances: 38, goals: 2, assists: 11, marketValue: 38000000 },
     { season: 2023, clubName: '水晶宫', competitionName: '英超', appearances: 19, goals: 10, assists: 6, marketValue: 55000000 },
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 54, goals: 20, assists: 23, marketValue: 100000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 52, goals: 22, assists: 30, marketValue: 150000000 },
+  ],
+  'michael schjönning-larsen': [
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 14, goals: 2, assists: 0, marketValue: 350000 },
+  ],
+  'michael steinwender': [
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 12, goals: 1, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 27, goals: 0, assists: 1, marketValue: 1200000 },
+  ],
+  'michael verrips': [
+    { season: 2020, clubName: 'FC Emmen', competitionName: '荷甲', appearances: 14, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2022, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 25, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2023, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 14, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 27, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 450000 },
+  ],
+  'michal skoras': [
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 22, goals: 1, assists: 2, marketValue: 5000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 29, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 31, goals: 2, assists: 8, marketValue: 4000000 },
+  ],
+  'michel-ange balikwisha': [
+    { season: 2020, clubName: 'Standard Liège', competitionName: '比甲', appearances: 31, goals: 7, assists: 2, marketValue: 5000000 },
+    { season: 2021, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 31, goals: 5, assists: 5, marketValue: 4000000 },
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 31, goals: 7, assists: 1, marketValue: 6000000 },
+    { season: 2023, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 31, goals: 8, assists: 7, marketValue: 9000000 },
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 7000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 12, goals: 0, assists: 1, marketValue: 3000000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 4, goals: 1, assists: 0, marketValue: 3000000 },
   ],
   'michele di gregorio': [
     { season: 2022, clubName: '蒙扎', competitionName: '意甲', appearances: 37, goals: 0, assists: 1, marketValue: 8000000 },
@@ -3500,6 +8716,30 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 21, goals: 0, assists: 2, marketValue: 50000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 45, goals: 7, assists: 1, marketValue: 50000000 },
   ],
+  'miguel cardoso': [
+    { season: 2019, clubName: 'FK Dinamo Moskva', competitionName: '俄超', appearances: 6, goals: 1, assists: 0, marketValue: 950000 },
+    { season: 2020, clubName: 'B SAD', competitionName: '葡超', appearances: 30, goals: 6, assists: 2, marketValue: 1000000 },
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 28, goals: 4, assists: 2, marketValue: 1500000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 31, goals: 7, assists: 6, marketValue: 2700000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 30, goals: 1, assists: 7, marketValue: 2500000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 33, goals: 8, assists: 9, marketValue: 2000000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 32, goals: 2, assists: 6, marketValue: 1500000 },
+  ],
+  'miguel chaiwa': [
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 26, goals: 2, assists: 0, marketValue: 3000000 },
+  ],
+  'miguel crespo': [
+    { season: 2021, clubName: '费内巴切', competitionName: '土超', appearances: 23, goals: 1, assists: 2, marketValue: 8000000 },
+    { season: 2021, clubName: 'GD Estoril Praia', competitionName: '葡超', appearances: 5, goals: 2, assists: 1, marketValue: 8000000 },
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 34, goals: 3, assists: 3, marketValue: 8000000 },
+    { season: 2023, clubName: '巴列卡诺', competitionName: '西甲', appearances: 15, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 13, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 29, goals: 2, assists: 6, marketValue: 3200000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 25, goals: 1, assists: 6, marketValue: 2000000 },
+  ],
+  'miguel freckleton': [
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 36, goals: 4, assists: 1, marketValue: 200000 },
+  ],
   'miguel gutiérrez': [
     { season: 2020, clubName: '皇家马德里', competitionName: '西甲', appearances: 6, goals: 0, assists: 1, marketValue: 5000000 },
     { season: 2021, clubName: '皇家马德里', competitionName: '西甲', appearances: 4, goals: 0, assists: 1, marketValue: 6000000 },
@@ -3507,6 +8747,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '赫罗纳', competitionName: '西甲', appearances: 40, goals: 2, assists: 9, marketValue: 25000000 },
     { season: 2024, clubName: '赫罗纳', competitionName: '西甲', appearances: 36, goals: 2, assists: 6, marketValue: 20000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 36, goals: 1, assists: 1, marketValue: 22000000 },
+  ],
+  'mihajlo cvetkovic': [
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 29, goals: 9, assists: 2, marketValue: 10000000 },
   ],
   'mika godts': [
     { season: 2022, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 4, goals: 0, assists: 1, marketValue: 800000 },
@@ -3542,6 +8785,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家社会', competitionName: '西甲', appearances: 53, goals: 18, assists: 6 },
     { season: 2025, clubName: '皇家社会', competitionName: '西甲', appearances: 39, goals: 18, assists: 4 },
   ],
+  'mikel villanueva': [
+    { season: 2020, clubName: 'CD Santa Clara', competitionName: '葡超', appearances: 29, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2021, clubName: 'CD Santa Clara', competitionName: '葡超', appearances: 29, goals: 1, assists: 1, marketValue: 1000000 },
+    { season: 2022, clubName: '吉马良斯', competitionName: '葡超', appearances: 31, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: '吉马良斯', competitionName: '葡超', appearances: 8, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: '吉马良斯', competitionName: '葡超', appearances: 21, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'mikey moore': [
+    { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 17, goals: 1, assists: 2, marketValue: 18000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 39, goals: 6, assists: 2, marketValue: 18000000 },
+  ],
   'mikkel damsgaard': [
     { season: 2019, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 26, goals: 9, assists: 5, marketValue: 4500000 },
     { season: 2020, clubName: 'UC Sampdoria', competitionName: '意甲', appearances: 37, goals: 2, assists: 4, marketValue: 13000000 },
@@ -3550,6 +8804,16 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '布伦特福德', competitionName: '英超', appearances: 25, goals: 0, assists: 2, marketValue: 10000000 },
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 40, goals: 2, assists: 11, marketValue: 28000000 },
     { season: 2025, clubName: '布伦特福德', competitionName: '英超', appearances: 37, goals: 4, assists: 4, marketValue: 30000000 },
+  ],
+  'milan škriniar': [
+    { season: 2019, clubName: '国际米兰', competitionName: '意甲', appearances: 35, goals: 0, assists: 2, marketValue: 48000000 },
+    { season: 2020, clubName: '国际米兰', competitionName: '意甲', appearances: 46, goals: 3, assists: 0, marketValue: 60000000 },
+    { season: 2021, clubName: '国际米兰', competitionName: '意甲', appearances: 48, goals: 4, assists: 0, marketValue: 65000000 },
+    { season: 2022, clubName: '国际米兰', competitionName: '意甲', appearances: 31, goals: 0, assists: 1, marketValue: 50000000 },
+    { season: 2023, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 31, goals: 1, assists: 0, marketValue: 30000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 20, goals: 3, assists: 2, marketValue: 15000000 },
+    { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 5, goals: 0, assists: 0, marketValue: 15000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 36, goals: 2, assists: 1, marketValue: 10000000 },
   ],
   'mile svilar': [
     { season: 2022, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 4, goals: 0, assists: 0, marketValue: 1500000 },
@@ -3563,11 +8827,103 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '伯恩茅斯', competitionName: '英超', appearances: 41, goals: 2, assists: 6, marketValue: 45000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 48, goals: 2, assists: 2, marketValue: 35000000 },
   ],
+  'mirko salvi': [
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 100000 },
+  ],
+  'miroslav stevanovic': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 2, marketValue: 250000 },
+  ],
+  'mithat pala': [
+    { season: 2020, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 26, goals: 0, assists: 2, marketValue: 1000000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 33, goals: 0, assists: 1, marketValue: 1400000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 30, goals: 2, assists: 0, marketValue: 3000000 },
+  ],
+  'moatasem al-musrati': [
+    { season: 2019, clubName: '吉马良斯', competitionName: '葡超', appearances: 14, goals: 1, assists: 0, marketValue: 650000 },
+    { season: 2019, clubName: '里奥阿维', competitionName: '葡超', appearances: 9, goals: 0, assists: 1, marketValue: 650000 },
+    { season: 2020, clubName: '布拉加', competitionName: '葡超', appearances: 38, goals: 4, assists: 3, marketValue: 12000000 },
+    { season: 2020, clubName: '里奥阿维', competitionName: '葡超', appearances: 3, goals: 0, assists: 0, marketValue: 12000000 },
+    { season: 2021, clubName: '布拉加', competitionName: '葡超', appearances: 44, goals: 2, assists: 2, marketValue: 12000000 },
+    { season: 2022, clubName: '布拉加', competitionName: '葡超', appearances: 36, goals: 4, assists: 2, marketValue: 16000000 },
+    { season: 2023, clubName: '布拉加', competitionName: '葡超', appearances: 20, goals: 4, assists: 1, marketValue: 14000000 },
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 14000000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 24, goals: 2, assists: 0, marketValue: 8000000 },
+    { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 11, goals: 1, assists: 1, marketValue: 8000000 },
+    { season: 2025, clubName: '维罗纳', competitionName: '意甲', appearances: 19, goals: 0, assists: 1, marketValue: 4500000 },
+  ],
+  'modibo sagnan': [
+    { season: 2020, clubName: '皇家社会', competitionName: '西甲', appearances: 21, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2021, clubName: 'CD Tondela', competitionName: '葡超', appearances: 27, goals: 1, assists: 1, marketValue: 3000000 },
+    { season: 2022, clubName: '乌得勒支', competitionName: '荷甲', appearances: 26, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: '乌得勒支', competitionName: '荷甲', appearances: 14, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 13, goals: 2, assists: 0, marketValue: 3000000 },
+    { season: 2024, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 27, goals: 2, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 20, goals: 1, assists: 1, marketValue: 2000000 },
+  ],
+  'mohamed bayo': [
+    { season: 2021, clubName: 'Clermont Foot 63', competitionName: '法甲', appearances: 32, goals: 14, assists: 5, marketValue: 12000000 },
+    { season: 2022, clubName: '里尔', competitionName: '法甲', appearances: 27, goals: 4, assists: 1, marketValue: 6000000 },
+    { season: 2023, clubName: '勒阿弗尔', competitionName: '法甲', appearances: 22, goals: 5, assists: 1, marketValue: 5000000 },
+    { season: 2024, clubName: '里尔', competitionName: '法甲', appearances: 17, goals: 2, assists: 2, marketValue: 2800000 },
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 6, goals: 0, assists: 1, marketValue: 2800000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 29, goals: 15, assists: 3, marketValue: 4500000 },
+  ],
+  'mohamed belhadj mahmoud': [
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'mohamed berte': [
+    { season: 2022, clubName: 'KV Oostende', competitionName: '比甲', appearances: 13, goals: 0, assists: 1, marketValue: 250000 },
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 28, goals: 5, assists: 1, marketValue: 1200000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 28, goals: 2, assists: 0, marketValue: 650000 },
+  ],
+  'mohamed diomandé': [
+    { season: 2019, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 5, goals: 0, assists: 1, marketValue: 100000 },
+    { season: 2020, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 13, goals: 3, assists: 3, marketValue: 2000000 },
+    { season: 2021, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 16, goals: 2, assists: 0, marketValue: 1300000 },
+    { season: 2022, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 26, goals: 4, assists: 3, marketValue: 2500000 },
+    { season: 2023, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 17, goals: 0, assists: 4, marketValue: 4000000 },
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 14, goals: 2, assists: 1, marketValue: 4000000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 45, goals: 5, assists: 7, marketValue: 8000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 39, goals: 2, assists: 3, marketValue: 7000000 },
+  ],
+  'mohamed guindo': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 14, goals: 0, assists: 0 },
+  ],
+  'mohamed kanno': [
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 900000 },
+  ],
+  'mohamed koné': [
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 21, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
   'mohamed salah': [
     { season: 2022, clubName: '利物浦', competitionName: '英超', appearances: 51, goals: 30, assists: 16 },
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 44, goals: 25, assists: 14 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 52, goals: 35, assists: 26 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 42, goals: 22, assists: 16 },
+  ],
+  'mohamed simakan': [
+    { season: 2019, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 24, goals: 0, assists: 0, marketValue: 7200000 },
+    { season: 2020, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 19, goals: 1, assists: 1, marketValue: 18000000 },
+    { season: 2021, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 41, goals: 1, assists: 1, marketValue: 22000000 },
+    { season: 2022, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 37, goals: 3, assists: 8, marketValue: 25000000 },
+    { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 42, goals: 3, assists: 4, marketValue: 35000000 },
+  ],
+  'mohammed el hankouri': [
+    { season: 2019, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 23, goals: 0, assists: 2, marketValue: 475000 },
+    { season: 2020, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 33, goals: 3, assists: 3, marketValue: 750000 },
+    { season: 2021, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 33, goals: 2, assists: 6, marketValue: 800000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 15, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'mohammed el âdfaoui': [
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 4, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'mohammed fuseini': [
+    { season: 2023, clubName: 'Randers FC', competitionName: '丹麦超', appearances: 5, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 32, goals: 7, assists: 1, marketValue: 4500000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 23, goals: 1, assists: 0, marketValue: 2500000 },
   ],
   'mohammed kudus': [
     { season: 2019, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 23, goals: 9, assists: 1, marketValue: 2700000 },
@@ -3597,6 +8953,15 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 44, goals: 1, assists: 5, marketValue: 90000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 51, goals: 5, assists: 1, marketValue: 100000000 },
   ],
+  'momodou sonko': [
+    { season: 2023, clubName: 'BK Häcken', competitionName: '瑞超', appearances: 12, goals: 3, assists: 1, marketValue: 4000000 },
+    { season: 2023, clubName: 'KAA Gent', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 24, goals: 2, assists: 2, marketValue: 3000000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 27, goals: 0, assists: 2, marketValue: 1700000 },
+  ],
+  'moncef zekri': [
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 16, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
   'morgan gibbs-white': [
     { season: 2019, clubName: '狼队', competitionName: '英超', appearances: 14, goals: 1, assists: 0, marketValue: 7200000 },
     { season: 2020, clubName: '狼队', competitionName: '英超', appearances: 14, goals: 1, assists: 0, marketValue: 7000000 },
@@ -3605,11 +8970,32 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '诺丁汉森林', competitionName: '英超', appearances: 38, goals: 7, assists: 10, marketValue: 50000000 },
     { season: 2025, clubName: '诺丁汉森林', competitionName: '英超', appearances: 53, goals: 18, assists: 7, marketValue: 70000000 },
   ],
+  'morgan poaty': [
+    { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 31, goals: 0, assists: 1, marketValue: 650000 },
+    { season: 2022, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 31, goals: 3, assists: 1, marketValue: 500000 },
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 1, marketValue: 800000 },
+  ],
   'morgan rogers': [
     { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 11, goals: 3, assists: 1, marketValue: 15000000 },
     { season: 2023, clubName: '米德尔斯堡', competitionName: '英超', appearances: 7, goals: 5, assists: 3, marketValue: 15000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 54, goals: 14, assists: 16, marketValue: 55000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 54, goals: 13, assists: 11, marketValue: 90000000 },
+  ],
+  'morlaye sylla': [
+    { season: 2022, clubName: 'FC Arouca', competitionName: '葡超', appearances: 39, goals: 4, assists: 5, marketValue: 1500000 },
+    { season: 2023, clubName: 'FC Arouca', competitionName: '葡超', appearances: 37, goals: 4, assists: 6, marketValue: 3000000 },
+    { season: 2024, clubName: 'FC Arouca', competitionName: '葡超', appearances: 32, goals: 2, assists: 1, marketValue: 2500000 },
+  ],
+  'mortadha ben ouanes': [
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 23, goals: 3, assists: 6, marketValue: 1300000 },
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 29, goals: 4, assists: 5, marketValue: 1500000 },
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 36, goals: 6, assists: 5, marketValue: 1500000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 32, goals: 5, assists: 4, marketValue: 1500000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 28, goals: 2, assists: 6, marketValue: 1500000 },
+  ],
+  'morten bjørlo': [
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 9, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 28, goals: 0, assists: 3, marketValue: 900000 },
   ],
   'morten hjulmand': [
     { season: 2022, clubName: '莱切', competitionName: '意甲', appearances: 36, goals: 0, assists: 5, marketValue: 15000000 },
@@ -3617,12 +9003,35 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 41, goals: 3, assists: 2, marketValue: 50000000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 39, goals: 3, assists: 4, marketValue: 45000000 },
   ],
+  'moteb al-harbi': [
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 900000 },
+  ],
+  'mouhamed belkheir': [
+    { season: 2023, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 19, goals: 1, assists: 0, marketValue: 350000 },
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'moussa dembélé': [
+    { season: 2019, clubName: '里昂', competitionName: '法甲', appearances: 34, goals: 16, assists: 3, marketValue: 40000000 },
+    { season: 2020, clubName: '里昂', competitionName: '法甲', appearances: 19, goals: 3, assists: 0, marketValue: 20000000 },
+    { season: 2020, clubName: '马德里竞技', competitionName: '西甲', appearances: 7, goals: 0, assists: 0, marketValue: 20000000 },
+    { season: 2021, clubName: '里昂', competitionName: '法甲', appearances: 36, goals: 22, assists: 5, marketValue: 20000000 },
+    { season: 2022, clubName: '里昂', competitionName: '法甲', appearances: 23, goals: 3, assists: 0, marketValue: 12000000 },
+  ],
   'moussa diaby': [
     { season: 2019, clubName: '勒沃库森', competitionName: '德甲', appearances: 36, goals: 7, assists: 8, marketValue: 27000000 },
     { season: 2020, clubName: '勒沃库森', competitionName: '德甲', appearances: 44, goals: 10, assists: 14, marketValue: 38000000 },
     { season: 2021, clubName: '勒沃库森', competitionName: '德甲', appearances: 42, goals: 17, assists: 14, marketValue: 60000000 },
     { season: 2022, clubName: '勒沃库森', competitionName: '德甲', appearances: 48, goals: 14, assists: 11, marketValue: 50000000 },
     { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 43, goals: 7, assists: 8, marketValue: 55000000 },
+  ],
+  'moussa kyabou': [
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 2, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'moussa ndiaye': [
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 15, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 11, goals: 1, assists: 2, marketValue: 1800000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 31, goals: 0, assists: 2, marketValue: 3000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 4000000 },
   ],
   'moussa niakhaté': [
     { season: 2019, clubName: '美因茨', competitionName: '德甲', appearances: 34, goals: 1, assists: 2, marketValue: 11000000 },
@@ -3633,14 +9042,137 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '里昂', competitionName: '法甲', appearances: 40, goals: 0, assists: 0, marketValue: 15000000 },
     { season: 2025, clubName: '里昂', competitionName: '法甲', appearances: 41, goals: 1, assists: 2, marketValue: 15000000 },
   ],
+  'moussa yeo': [
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 8, goals: 1, assists: 1, marketValue: 5000000 },
+  ],
+  'moïse sahi dion': [
+    { season: 2020, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 6, goals: 1, assists: 0 },
+    { season: 2021, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 8, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 18, goals: 3, assists: 1, marketValue: 2000000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'muhamed buljubasic': [
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 1400000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'muhammed şengezer': [
+    { season: 2021, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2022, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 39, goals: 0, assists: 1, marketValue: 2200000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 38, goals: 0, assists: 1, marketValue: 3500000 },
+  ],
+  'muhammet özbaskıcı': [
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 250000 },
+  ],
+  'mujaid sadick': [
+    { season: 2021, clubName: 'KRC Genk', competitionName: '比甲', appearances: 29, goals: 2, assists: 0, marketValue: 3000000 },
+    { season: 2022, clubName: 'KRC Genk', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 27, goals: 1, assists: 0, marketValue: 8000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 48, goals: 2, assists: 0, marketValue: 5000000 },
+  ],
+  'munashe garananga': [
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2024, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 16, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 12, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
   'murillo': [
     { season: 2023, clubName: '诺丁汉森林', competitionName: '英超', appearances: 36, goals: 0, assists: 2, marketValue: 35000000 },
     { season: 2024, clubName: '诺丁汉森林', competitionName: '英超', appearances: 39, goals: 2, assists: 0, marketValue: 55000000 },
     { season: 2025, clubName: '诺丁汉森林', competitionName: '英超', appearances: 39, goals: 2, assists: 0, marketValue: 50000000 },
   ],
+  'musa barrow': [
+    { season: 2019, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 9, goals: 4, assists: 1, marketValue: 11000000 },
+    { season: 2019, clubName: '亚特兰大', competitionName: '意甲', appearances: 8, goals: 0, assists: 2, marketValue: 11000000 },
+    { season: 2020, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 49, goals: 14, assists: 12, marketValue: 20000000 },
+    { season: 2021, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 35, goals: 6, assists: 7, marketValue: 18000000 },
+    { season: 2022, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 35, goals: 3, assists: 8, marketValue: 11000000 },
+  ],
+  'musab al-juwayr': [
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'musah mohammed': [
+    { season: 2024, clubName: 'Bodrum FK', competitionName: '土超', appearances: 25, goals: 0, assists: 4, marketValue: 900000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 900000 },
+  ],
+  'mustafa eskihellaç': [
+    { season: 2020, clubName: 'Yeni Malatyaspor', competitionName: '土超', appearances: 25, goals: 2, assists: 4, marketValue: 1000000 },
+    { season: 2021, clubName: 'Yeni Malatyaspor', competitionName: '土超', appearances: 31, goals: 2, assists: 2, marketValue: 900000 },
+    { season: 2022, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 14, goals: 1, assists: 0, marketValue: 1400000 },
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 1400000 },
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 35, goals: 2, assists: 4, marketValue: 1400000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 16, goals: 0, assists: 1, marketValue: 2400000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 14, goals: 0, assists: 2, marketValue: 2400000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 29, goals: 0, assists: 5, marketValue: 4000000 },
+  ],
+  'mustafa hekimoğlu': [
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 27, goals: 2, assists: 2, marketValue: 5000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 18, goals: 1, assists: 0, marketValue: 5000000 },
+  ],
+  'myenty abena': [
+    { season: 2024, clubName: 'FK Spartak Moskva', competitionName: '俄超', appearances: 12, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 24, goals: 1, assists: 1, marketValue: 600000 },
+  ],
   'myles lewis-skelly': [
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 34, goals: 1, assists: 2, marketValue: 45000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 35, goals: 0, assists: 4, marketValue: 45000000 },
+  ],
+  'myron van brederode': [
+    { season: 2022, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 31, goals: 4, assists: 1, marketValue: 3000000 },
+    { season: 2023, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 32, goals: 3, assists: 4, marketValue: 3500000 },
+    { season: 2024, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 34, goals: 9, assists: 6, marketValue: 4500000 },
+  ],
+  'myziane maolida': [
+    { season: 2019, clubName: '尼斯', competitionName: '法甲', appearances: 18, goals: 1, assists: 2, marketValue: 7200000 },
+    { season: 2020, clubName: '尼斯', competitionName: '法甲', appearances: 21, goals: 3, assists: 1, marketValue: 7000000 },
+    { season: 2021, clubName: '柏林赫塔', competitionName: '德甲', appearances: 16, goals: 1, assists: 1, marketValue: 3000000 },
+    { season: 2022, clubName: 'Stade Reims', competitionName: '法甲', appearances: 9, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: '柏林赫塔', competitionName: '德甲', appearances: 4, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2023, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 15, goals: 8, assists: 1, marketValue: 900000 },
+  ],
+  'nabil alioui': [
+    { season: 2023, clubName: '勒阿弗尔', competitionName: '法甲', appearances: 18, goals: 4, assists: 1, marketValue: 3200000 },
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 3200000 },
+    { season: 2024, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 28, goals: 5, assists: 4, marketValue: 1600000 },
+  ],
+  'nacho fernández': [
+    { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 9, goals: 2, assists: 0, marketValue: 12000000 },
+    { season: 2020, clubName: '皇家马德里', competitionName: '西甲', appearances: 34, goals: 1, assists: 1, marketValue: 10000000 },
+    { season: 2021, clubName: '皇家马德里', competitionName: '西甲', appearances: 42, goals: 3, assists: 0, marketValue: 7000000 },
+    { season: 2022, clubName: '皇家马德里', competitionName: '西甲', appearances: 44, goals: 1, assists: 1, marketValue: 6000000 },
+    { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 45, goals: 0, assists: 1, marketValue: 3000000 },
+  ],
+  'nacho ferri': [
+    { season: 2023, clubName: '法兰克福', competitionName: '德甲', appearances: 9, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 27, goals: 6, assists: 1, marketValue: 2200000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 36, goals: 11, assists: 4, marketValue: 6000000 },
+  ],
+  'nacho miras': [
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 33, goals: 0, assists: 0, marketValue: 3500000 },
+  ],
+  'nahitan nández': [
+    { season: 2019, clubName: '卡利亚里', competitionName: '意甲', appearances: 29, goals: 2, assists: 4, marketValue: 21000000 },
+    { season: 2020, clubName: '卡利亚里', competitionName: '意甲', appearances: 43, goals: 2, assists: 3, marketValue: 22000000 },
+    { season: 2021, clubName: '卡利亚里', competitionName: '意甲', appearances: 22, goals: 0, assists: 2, marketValue: 13000000 },
+    { season: 2023, clubName: '卡利亚里', competitionName: '意甲', appearances: 34, goals: 2, assists: 3, marketValue: 5000000 },
+  ],
+  'nail moutha-sebtaoui': [
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 14, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'nasser al-dawsari': [
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 1, marketValue: 600000 },
+  ],
+  'nasser djiga': [
+    { season: 2024, clubName: 'Red Star Belgrade', competitionName: '塞超', appearances: 10, goals: 1, assists: 1, marketValue: 10000000 },
+    { season: 2024, clubName: '狼队', competitionName: '英超', appearances: 6, goals: 0, assists: 0, marketValue: 10000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 35, goals: 0, assists: 0, marketValue: 6000000 },
+  ],
+  'nathan butler-oyedeji': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 6, goals: 1, assists: 0, marketValue: 800000 },
   ],
   'nathan collins': [
     { season: 2021, clubName: '伯恩利', competitionName: '英超', appearances: 19, goals: 2, assists: 0, marketValue: 10000000 },
@@ -3648,6 +9180,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '布伦特福德', competitionName: '英超', appearances: 35, goals: 2, assists: 1, marketValue: 25000000 },
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 40, goals: 2, assists: 5, marketValue: 28000000 },
     { season: 2025, clubName: '布伦特福德', competitionName: '英超', appearances: 41, goals: 2, assists: 3, marketValue: 30000000 },
+  ],
+  'nathan de cat': [
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 41, goals: 2, assists: 4, marketValue: 27000000 },
+  ],
+  'nathan rôdes': [
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 30, goals: 3, assists: 1, marketValue: 1400000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 33, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'nathan zézé': [
+    { season: 2023, clubName: '南特', competitionName: '法甲', appearances: 13, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2024, clubName: '南特', competitionName: '法甲', appearances: 18, goals: 0, assists: 0, marketValue: 15000000 },
+  ],
+  'nathan-dylan saliba': [
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 39, goals: 4, assists: 1, marketValue: 7500000 },
   ],
   'nathaniel brown': [
     { season: 2024, clubName: '法兰克福', competitionName: '德甲', appearances: 33, goals: 3, assists: 7, marketValue: 22000000 },
@@ -3663,6 +9209,27 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 21, goals: 1, assists: 0, marketValue: 15000000 },
     { season: 2025, clubName: '西汉姆联', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 15000000 },
   ],
+  'nayel mehssatou': [
+    { season: 2021, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 5, goals: 0, assists: 2, marketValue: 600000 },
+    { season: 2022, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 27, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2023, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 26, goals: 0, assists: 1, marketValue: 1200000 },
+    { season: 2024, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 29, goals: 0, assists: 2, marketValue: 2200000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 29, goals: 0, assists: 2, marketValue: 1500000 },
+  ],
+  'nazinho': [
+    { season: 2022, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 6, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 20, goals: 1, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 28, goals: 1, assists: 4, marketValue: 3000000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 30, goals: 3, assists: 8, marketValue: 6000000 },
+  ],
+  'nedim bajrami': [
+    { season: 2021, clubName: 'FC Empoli', competitionName: '意甲', appearances: 38, goals: 9, assists: 7, marketValue: 10000000 },
+    { season: 2022, clubName: 'FC Empoli', competitionName: '意甲', appearances: 20, goals: 1, assists: 1, marketValue: 7500000 },
+    { season: 2022, clubName: '萨索洛', competitionName: '意甲', appearances: 18, goals: 1, assists: 1, marketValue: 7500000 },
+    { season: 2023, clubName: '萨索洛', competitionName: '意甲', appearances: 31, goals: 3, assists: 2, marketValue: 4500000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 38, goals: 3, assists: 3, marketValue: 3000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 17, goals: 1, assists: 1, marketValue: 2500000 },
+  ],
   'nehuén pérez': [
     { season: 2019, clubName: '法马利康', competitionName: '葡超', appearances: 21, goals: 1, assists: 0, marketValue: 6700000 },
     { season: 2020, clubName: '格拉纳达', competitionName: '西甲', appearances: 25, goals: 0, assists: 0, marketValue: 4000000 },
@@ -3674,9 +9241,19 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '乌迪内斯', competitionName: '意甲', appearances: 3, goals: 0, assists: 0, marketValue: 13000000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 6, goals: 1, assists: 0, marketValue: 12000000 },
   ],
+  'nenad cvetkovic': [
+    { season: 2024, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 5, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
   'niccolò pisilli': [
     { season: 2024, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 41, goals: 3, assists: 1, marketValue: 13000000 },
     { season: 2025, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 34, goals: 4, assists: 4, marketValue: 30000000 },
+  ],
+  'nicholas opoku': [
+    { season: 2019, clubName: '乌迪内斯', competitionName: '意甲', appearances: 10, goals: 0, assists: 1, marketValue: 800000 },
+    { season: 2019, clubName: 'Amiens SC', competitionName: '法甲', appearances: 7, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 27, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 30, goals: 0, assists: 0, marketValue: 1500000 },
   ],
   'nick olij': [
     { season: 2022, clubName: '鹿特丹斯巴达', competitionName: '荷甲', appearances: 33, goals: 0, assists: 1, marketValue: 3000000 },
@@ -3700,6 +9277,19 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 51, goals: 11, assists: 5, marketValue: 55000000 },
     { season: 2025, clubName: '斯图加特', competitionName: '德甲', appearances: 3, goals: 1, assists: 0, marketValue: 55000000 },
   ],
+  'nicky cadden': [
+    { season: 2024, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 26, goals: 5, assists: 5, marketValue: 800000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 26, goals: 0, assists: 6, marketValue: 600000 },
+  ],
+  'nicky hogarth': [
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 2, goals: 0, assists: 0, marketValue: 150000 },
+  ],
+  'nico mantl': [
+    { season: 2022, clubName: 'Aalborg BK', competitionName: '丹麦超', appearances: 5, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'Viborg FF', competitionName: '丹麦超', appearances: 5, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'FC Arouca', competitionName: '葡超', appearances: 29, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'FC Arouca', competitionName: '葡超', appearances: 8, goals: 0, assists: 0, marketValue: 800000 },
+  ],
   'nico paz': [
     { season: 2023, clubName: '皇家马德里', competitionName: '西甲', appearances: 8, goals: 1, assists: 0, marketValue: 10000000 },
     { season: 2024, clubName: '科莫', competitionName: '意甲', appearances: 35, goals: 6, assists: 9, marketValue: 35000000 },
@@ -3721,16 +9311,46 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 45, goals: 11, assists: 7, marketValue: 70000000 },
     { season: 2025, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 32, goals: 6, assists: 7, marketValue: 40000000 },
   ],
+  'nicolas bajlicz': [
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 1, goals: 0, assists: 0, marketValue: 800000 },
+  ],
   'nicolas jackson': [
     { season: 2022, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 30, goals: 12, assists: 5, marketValue: 30000000 },
     { season: 2023, clubName: '切尔西', competitionName: '英超', appearances: 44, goals: 17, assists: 6, marketValue: 35000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 33, goals: 10, assists: 6, marketValue: 50000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 34, goals: 11, assists: 4, marketValue: 40000000 },
   ],
+  'nicolas janvier': [
+    { season: 2020, clubName: '吉马良斯', competitionName: '葡超', appearances: 17, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: '吉马良斯', competitionName: '葡超', appearances: 38, goals: 4, assists: 1, marketValue: 1000000 },
+    { season: 2022, clubName: '吉马良斯', competitionName: '葡超', appearances: 23, goals: 1, assists: 0, marketValue: 700000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 34, goals: 4, assists: 2, marketValue: 500000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 34, goals: 1, assists: 5, marketValue: 750000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 26, goals: 1, assists: 1, marketValue: 700000 },
+  ],
+  'nicolas milanovic': [
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 18, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'nicolas raskin': [
+    { season: 2019, clubName: 'Standard Liège', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2020, clubName: 'Standard Liège', competitionName: '比甲', appearances: 34, goals: 2, assists: 5, marketValue: 6000000 },
+    { season: 2021, clubName: 'Standard Liège', competitionName: '比甲', appearances: 29, goals: 1, assists: 4, marketValue: 5000000 },
+    { season: 2022, clubName: 'Standard Liège', competitionName: '比甲', appearances: 17, goals: 1, assists: 4, marketValue: 7500000 },
+    { season: 2022, clubName: '流浪者', competitionName: '苏超', appearances: 10, goals: 0, assists: 1, marketValue: 7500000 },
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 27, goals: 1, assists: 1, marketValue: 6500000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 41, goals: 2, assists: 7, marketValue: 10000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 46, goals: 5, assists: 9, marketValue: 12000000 },
+  ],
   'nicolas seiwald': [
     { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 27, goals: 0, assists: 2, marketValue: 16000000 },
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 41, goals: 0, assists: 1, marketValue: 18000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 37, goals: 0, assists: 2, marketValue: 25000000 },
+  ],
+  'nicolas vouilloz': [
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 7, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'nicolas wimmer': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 700000 },
   ],
   'nicolás otamendi': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 32, goals: 2, assists: 0, marketValue: 14500000 },
@@ -3767,10 +9387,62 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 44, goals: 0, assists: 4, marketValue: 30000000 },
     { season: 2025, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 12, goals: 0, assists: 1, marketValue: 23000000 },
   ],
+  'nicolò tresoldi': [
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 55, goals: 23, assists: 9, marketValue: 25000000 },
+  ],
+  'nihad mujakic': [
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 32, goals: 0, assists: 0, marketValue: 1400000 },
+    { season: 2023, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 36, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2024, clubName: 'FK Partizan Belgrade', competitionName: '塞超', appearances: 6, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 16, goals: 0, assists: 1, marketValue: 1200000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'niklas hedl': [
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
   'nikola krstović': [
     { season: 2023, clubName: '莱切', competitionName: '意甲', appearances: 36, goals: 7, assists: 2, marketValue: 6000000 },
     { season: 2024, clubName: '莱切', competitionName: '意甲', appearances: 38, goals: 12, assists: 5, marketValue: 15000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 48, goals: 11, assists: 8, marketValue: 30000000 },
+  ],
+  'nikola mituljikic': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 2, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'nikola storm': [
+    { season: 2019, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 28, goals: 4, assists: 6, marketValue: 2000000 },
+    { season: 2020, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 29, goals: 7, assists: 4, marketValue: 2000000 },
+    { season: 2021, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 32, goals: 15, assists: 6, marketValue: 4500000 },
+    { season: 2022, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 31, goals: 4, assists: 3, marketValue: 2500000 },
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 17, goals: 1, assists: 3, marketValue: 2000000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 22, goals: 4, assists: 4, marketValue: 2000000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 28, goals: 4, assists: 1, marketValue: 1200000 },
+  ],
+  'nikolai baden frederiksen': [
+    { season: 2021, clubName: '维特斯', competitionName: '荷甲', appearances: 31, goals: 10, assists: 3, marketValue: 3500000 },
+    { season: 2022, clubName: '维特斯', competitionName: '荷甲', appearances: 14, goals: 2, assists: 0, marketValue: 1500000 },
+  ],
+  'nikolaj möller': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 20, goals: 1, assists: 2, marketValue: 700000 },
+  ],
+  'nikolas polster': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'nikolas sattlberger': [
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 21, goals: 1, assists: 1, marketValue: 3500000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 33, goals: 0, assists: 3, marketValue: 2200000 },
+  ],
+  'nikolaus wurmbrand': [
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 4, goals: 1, assists: 1, marketValue: 5000000 },
+  ],
+  'nilson angulo': [
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 8, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 27, goals: 2, assists: 3, marketValue: 2000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 27, goals: 7, assists: 7, marketValue: 17000000 },
+    { season: 2025, clubName: '桑德兰', competitionName: '英超', appearances: 9, goals: 0, assists: 0, marketValue: 17000000 },
+  ],
+  'nishan burkart': [
+    { season: 2020, clubName: '弗赖堡', competitionName: '德甲', appearances: 1, goals: 0, assists: 0, marketValue: 300000 },
   ],
   'noa lang': [
     { season: 2019, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 9, goals: 4, assists: 0, marketValue: 3500000 },
@@ -3783,11 +9455,29 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 27, goals: 1, assists: 2, marketValue: 22000000 },
     { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 17, goals: 2, assists: 3, marketValue: 22000000 },
   ],
+  'noah adedeji-sternberg': [
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 23, goals: 3, assists: 3, marketValue: 4500000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 34, goals: 1, assists: 1, marketValue: 4000000 },
+  ],
   'noah atubolu': [
     { season: 2022, clubName: '弗赖堡', competitionName: '德甲', appearances: 3, goals: 0, assists: 0, marketValue: 3500000 },
     { season: 2023, clubName: '弗赖堡', competitionName: '德甲', appearances: 45, goals: 0, assists: 0, marketValue: 10000000 },
     { season: 2024, clubName: '弗赖堡', competitionName: '德甲', appearances: 27, goals: 0, assists: 0, marketValue: 18000000 },
     { season: 2025, clubName: '弗赖堡', competitionName: '德甲', appearances: 49, goals: 0, assists: 0, marketValue: 25000000 },
+  ],
+  'noah botic': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 4, goals: 0, assists: 1, marketValue: 600000 },
+  ],
+  'noah mbamba': [
+    { season: 2021, clubName: '布鲁日', competitionName: '比甲', appearances: 18, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: '勒沃库森', competitionName: '德甲', appearances: 6, goals: 0, assists: 2, marketValue: 2500000 },
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 33, goals: 2, assists: 2, marketValue: 2000000 },
+  ],
+  'nolan gillot': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 21, goals: 2, assists: 4, marketValue: 500000 },
   ],
   'noni madueke': [
     { season: 2019, clubName: '埃因霍温', competitionName: '荷甲', appearances: 4, goals: 0, assists: 0, marketValue: 4500000 },
@@ -3799,6 +9489,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 38, goals: 8, assists: 4, marketValue: 40000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 42, goals: 8, assists: 4, marketValue: 50000000 },
   ],
+  'norbert gyömbér': [
+    { season: 2021, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 33, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 28, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 25, goals: 0, assists: 0, marketValue: 1300000 },
+  ],
+  'nordin jackers': [
+    { season: 2019, clubName: 'SK Beveren', competitionName: '比甲', appearances: 16, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2020, clubName: 'SK Beveren', competitionName: '比甲', appearances: 28, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 27, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
   'noussair mazraoui': [
     { season: 2019, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 20, goals: 0, assists: 0, marketValue: 9500000 },
     { season: 2020, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 26, goals: 1, assists: 1, marketValue: 17000000 },
@@ -3807,6 +9508,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 29, goals: 0, assists: 4, marketValue: 30000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 54, goals: 0, assists: 3, marketValue: 25000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 20, goals: 0, assists: 0, marketValue: 18000000 },
+  ],
+  'novatus miroshi': [
+    { season: 2022, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 31, goals: 0, assists: 2, marketValue: 700000 },
+    { season: 2023, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 6, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 22, goals: 4, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 32, goals: 2, assists: 2, marketValue: 5000000 },
+  ],
+  'noë dussenne': [
+    { season: 2020, clubName: 'Standard Liège', competitionName: '比甲', appearances: 26, goals: 2, assists: 1, marketValue: 600000 },
+    { season: 2021, clubName: 'Standard Liège', competitionName: '比甲', appearances: 20, goals: 1, assists: 0, marketValue: 800000 },
+    { season: 2022, clubName: 'Standard Liège', competitionName: '比甲', appearances: 29, goals: 5, assists: 2, marketValue: 800000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 23, goals: 1, assists: 1, marketValue: 300000 },
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 4, goals: 1, assists: 1, marketValue: 300000 },
+  ],
+  'nuno da costa': [
+    { season: 2019, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 19, goals: 1, assists: 1, marketValue: 1600000 },
+    { season: 2020, clubName: 'Royal Excel Mouscron (-2022)', competitionName: '比甲', appearances: 25, goals: 6, assists: 2, marketValue: 1000000 },
+    { season: 2022, clubName: '欧塞尔', competitionName: '法甲', appearances: 33, goals: 5, assists: 4, marketValue: 1000000 },
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 29, goals: 14, assists: 5, marketValue: 800000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 29, goals: 13, assists: 4, marketValue: 600000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 32, goals: 4, assists: 2, marketValue: 400000 },
+  ],
+  'nuno lima': [
+    { season: 2021, clubName: 'FC Paços de Ferreira', competitionName: '葡超', appearances: 15, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2022, clubName: 'FC Paços de Ferreira', competitionName: '葡超', appearances: 31, goals: 1, assists: 0, marketValue: 500000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 19, goals: 0, assists: 3, marketValue: 500000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 32, goals: 2, assists: 0, marketValue: 1300000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 32, goals: 1, assists: 1, marketValue: 2000000 },
   ],
   'nuno mendes': [
     { season: 2019, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 3, goals: 0, assists: 0 },
@@ -3827,9 +9556,28 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 30, goals: 0, assists: 9, marketValue: 25000000 },
     { season: 2025, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 27, goals: 0, assists: 1, marketValue: 12000000 },
   ],
+  'nélson semedo': [
+    { season: 2019, clubName: '巴塞罗那', competitionName: '西甲', appearances: 35, goals: 0, assists: 6, marketValue: 32000000 },
+    { season: 2020, clubName: '狼队', competitionName: '英超', appearances: 35, goals: 1, assists: 1, marketValue: 28000000 },
+    { season: 2020, clubName: '巴塞罗那', competitionName: '西甲', appearances: 7, goals: 1, assists: 0, marketValue: 28000000 },
+    { season: 2021, clubName: '狼队', competitionName: '英超', appearances: 27, goals: 1, assists: 1, marketValue: 22000000 },
+    { season: 2022, clubName: '狼队', competitionName: '英超', appearances: 38, goals: 0, assists: 1, marketValue: 15000000 },
+    { season: 2023, clubName: '狼队', competitionName: '英超', appearances: 41, goals: 1, assists: 1, marketValue: 12000000 },
+    { season: 2024, clubName: '狼队', competitionName: '英超', appearances: 36, goals: 0, assists: 5, marketValue: 9000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 39, goals: 1, assists: 3, marketValue: 6000000 },
+  ],
   'obed vargas': [
     { season: 2024, clubName: 'Seattle Sounders FC', competitionName: '美职联', appearances: 3, goals: 0, assists: 0, marketValue: 6000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 13, goals: 0, assists: 1, marketValue: 10000000 },
+  ],
+  'ogün bayrak': [
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 24, goals: 0, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 16, goals: 0, assists: 1, marketValue: 700000 },
+  ],
+  'ogün özçiçek': [
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 29, goals: 3, assists: 3, marketValue: 550000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 25, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 21, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'oihan sancet': [
     { season: 2019, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 14, goals: 1, assists: 1, marketValue: 2300000 },
@@ -3840,11 +9588,68 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 36, goals: 17, assists: 3, marketValue: 60000000 },
     { season: 2025, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 38, goals: 6, assists: 1, marketValue: 25000000 },
   ],
+  'oisin mcentee': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 28, goals: 2, assists: 3, marketValue: 500000 },
+  ],
+  'oisin smyth': [
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 24, goals: 4, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 325000 },
+  ],
+  'okan kocuk': [
+    { season: 2019, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 15, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2021, clubName: 'Giresunspor', competitionName: '土超', appearances: 32, goals: 0, assists: 0, marketValue: 1100000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 36, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 36, goals: 0, assists: 0, marketValue: 2200000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 33, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'okay yokuşlu': [
+    { season: 2019, clubName: '塞尔塔', competitionName: '西甲', appearances: 21, goals: 0, assists: 2, marketValue: 6000000 },
+    { season: 2020, clubName: '塞尔塔', competitionName: '西甲', appearances: 19, goals: 0, assists: 0, marketValue: 7500000 },
+    { season: 2020, clubName: '西布朗', competitionName: '英超', appearances: 16, goals: 0, assists: 1, marketValue: 7500000 },
+    { season: 2021, clubName: '赫塔菲', competitionName: '西甲', appearances: 11, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2021, clubName: '塞尔塔', competitionName: '西甲', appearances: 9, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 27, goals: 1, assists: 2, marketValue: 2600000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 22, goals: 1, assists: 0, marketValue: 1200000 },
+  ],
+  'oleksandr syrota': [
+    { season: 2020, clubName: 'Dynamo Kyiv', competitionName: '乌超', appearances: 17, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2021, clubName: 'Dynamo Kyiv', competitionName: '乌超', appearances: 18, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2022, clubName: 'Dynamo Kyiv', competitionName: '乌超', appearances: 28, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: 'Dynamo Kyiv', competitionName: '乌超', appearances: 20, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 6, goals: 0, assists: 0 },
+  ],
+  'oleksandr zubkov': [
+    { season: 2022, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 26, goals: 7, assists: 3, marketValue: 5000000 },
+    { season: 2023, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 37, goals: 6, assists: 12, marketValue: 7000000 },
+    { season: 2024, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 21, goals: 7, assists: 6, marketValue: 8000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 15, goals: 6, assists: 4, marketValue: 8000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 30, goals: 4, assists: 12, marketValue: 6000000 },
+  ],
   'oli mcburnie': [
     { season: 2019, clubName: '谢菲尔德联', competitionName: '英超', appearances: 31, goals: 4, assists: 0, marketValue: 8000000 },
     { season: 2020, clubName: '谢菲尔德联', competitionName: '英超', appearances: 31, goals: 3, assists: 1, marketValue: 10000000 },
     { season: 2023, clubName: '谢菲尔德联', competitionName: '英超', appearances: 23, goals: 6, assists: 3, marketValue: 4500000 },
     { season: 2024, clubName: '拉斯帕尔马斯', competitionName: '西甲', appearances: 35, goals: 5, assists: 6, marketValue: 2500000 },
+  ],
+  'oliver antman': [
+    { season: 2019, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 5, goals: 1, assists: 0, marketValue: 150000 },
+    { season: 2020, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 13, goals: 1, assists: 0, marketValue: 600000 },
+    { season: 2021, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 19, goals: 4, assists: 2, marketValue: 1000000 },
+    { season: 2022, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 19, goals: 3, assists: 1, marketValue: 700000 },
+    { season: 2022, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 11, goals: 2, assists: 1, marketValue: 700000 },
+    { season: 2023, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 18, goals: 1, assists: 1, marketValue: 1000000 },
+    { season: 2024, clubName: 'Go Ahead Eagles', competitionName: '荷甲', appearances: 36, goals: 6, assists: 16, marketValue: 6000000 },
+    { season: 2024, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 3, goals: 1, assists: 1, marketValue: 6000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 24, goals: 1, assists: 5, marketValue: 4000000 },
+  ],
+  'oliver christensen': [
+    { season: 2019, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 26, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2020, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 25, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2021, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: '柏林赫塔', competitionName: '德甲', appearances: 34, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 6, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 7, goals: 0, assists: 0, marketValue: 1400000 },
   ],
   'olivier boscagli': [
     { season: 2019, clubName: '埃因霍温', competitionName: '荷甲', appearances: 18, goals: 0, assists: 0, marketValue: 2400000 },
@@ -3855,6 +9660,25 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 43, goals: 1, assists: 6, marketValue: 20000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 17, goals: 1, assists: 1, marketValue: 15000000 },
   ],
+  'olivier custodio': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 2, marketValue: 400000 },
+  ],
+  'olivier kemen': [
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 22, goals: 1, assists: 0, marketValue: 1400000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 27, goals: 3, assists: 4, marketValue: 2000000 },
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 14, goals: 2, assists: 3, marketValue: 2500000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 13, goals: 2, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 37, goals: 4, assists: 10, marketValue: 2500000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 32, goals: 0, assists: 4, marketValue: 2500000 },
+  ],
+  'olivier ntcham': [
+    { season: 2019, clubName: '凯尔特人', competitionName: '苏超', appearances: 36, goals: 6, assists: 4, marketValue: 4000000 },
+    { season: 2020, clubName: '凯尔特人', competitionName: '苏超', appearances: 24, goals: 1, assists: 2, marketValue: 3000000 },
+    { season: 2020, clubName: '马赛', competitionName: '法甲', appearances: 4, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 27, goals: 6, assists: 0, marketValue: 2800000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 32, goals: 6, assists: 2, marketValue: 2800000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 26, goals: 2, assists: 1, marketValue: 2000000 },
+  ],
   'ollie watkins': [
     { season: 2020, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 37, goals: 14, assists: 5, marketValue: 32000000 },
     { season: 2021, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 36, goals: 11, assists: 2, marketValue: 35000000 },
@@ -3862,6 +9686,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 43, goals: 22, assists: 13, marketValue: 65000000 },
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 54, goals: 17, assists: 14, marketValue: 40000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 54, goals: 21, assists: 5, marketValue: 25000000 },
+  ],
+  'oluwaseun adewumi': [
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 28, goals: 5, assists: 4, marketValue: 350000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 32, goals: 5, assists: 0, marketValue: 800000 },
   ],
   'omar marmoush': [
     { season: 2019, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 5, goals: 0, assists: 0, marketValue: 125000 },
@@ -3877,6 +9705,53 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '伊普斯维奇', competitionName: '英超', appearances: 32, goals: 3, assists: 2, marketValue: 22000000 },
     { season: 2025, clubName: '诺丁汉森林', competitionName: '英超', appearances: 41, goals: 1, assists: 8, marketValue: 30000000 },
   ],
+  'ondrej duda': [
+    { season: 2019, clubName: '诺维奇', competitionName: '英超', appearances: 11, goals: 0, assists: 0, marketValue: 10500000 },
+    { season: 2019, clubName: '柏林赫塔', competitionName: '德甲', appearances: 9, goals: 1, assists: 2, marketValue: 10500000 },
+    { season: 2020, clubName: '科隆', competitionName: '德甲', appearances: 34, goals: 7, assists: 7, marketValue: 8000000 },
+    { season: 2021, clubName: '科隆', competitionName: '德甲', appearances: 34, goals: 2, assists: 1, marketValue: 4000000 },
+    { season: 2022, clubName: '维罗纳', competitionName: '意甲', appearances: 15, goals: 0, assists: 0, marketValue: 3400000 },
+    { season: 2022, clubName: '科隆', competitionName: '德甲', appearances: 13, goals: 0, assists: 0, marketValue: 3400000 },
+    { season: 2023, clubName: '维罗纳', competitionName: '意甲', appearances: 33, goals: 1, assists: 4, marketValue: 4000000 },
+    { season: 2024, clubName: '维罗纳', competitionName: '意甲', appearances: 29, goals: 1, assists: 4, marketValue: 3500000 },
+  ],
+  'onur bulut': [
+    { season: 2019, clubName: 'Alanyaspor', competitionName: '土超', appearances: 19, goals: 1, assists: 3, marketValue: 650000 },
+    { season: 2020, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2020, clubName: 'Alanyaspor', competitionName: '土超', appearances: 5, goals: 2, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 34, goals: 1, assists: 8, marketValue: 2800000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 21, goals: 3, assists: 3, marketValue: 3500000 },
+    { season: 2022, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 8, goals: 0, assists: 1, marketValue: 3500000 },
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 34, goals: 1, assists: 3, marketValue: 2000000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 22, goals: 0, assists: 1, marketValue: 850000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 23, goals: 0, assists: 1, marketValue: 600000 },
+  ],
+  'onuralp çevikkan': [
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 1, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'onurcan piri': [
+    { season: 2021, clubName: 'Giresunspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 100000 },
+    { season: 2022, clubName: 'Giresunspor', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 225000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'orkun kökçü': [
+    { season: 2019, clubName: '费耶诺德', competitionName: '荷甲', appearances: 35, goals: 3, assists: 6, marketValue: 12500000 },
+    { season: 2020, clubName: '费耶诺德', competitionName: '荷甲', appearances: 29, goals: 4, assists: 3, marketValue: 12000000 },
+    { season: 2021, clubName: '费耶诺德', competitionName: '荷甲', appearances: 39, goals: 7, assists: 9, marketValue: 22000000 },
+    { season: 2022, clubName: '费耶诺德', competitionName: '荷甲', appearances: 46, goals: 12, assists: 5, marketValue: 35000000 },
+    { season: 2023, clubName: '本菲卡', competitionName: '葡超', appearances: 39, goals: 7, assists: 10, marketValue: 27000000 },
+    { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 52, goals: 11, assists: 10, marketValue: 30000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 35, goals: 8, assists: 10, marketValue: 25000000 },
+  ],
+  'ortwin de wolf': [
+    { season: 2019, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 28, goals: 0, assists: 0, marketValue: 725000 },
+    { season: 2020, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 12, goals: 0, assists: 0, marketValue: 850000 },
+    { season: 2020, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 9, goals: 0, assists: 1, marketValue: 850000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 30, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 500000 },
+  ],
   'oscar gloukh': [
     { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 15, goals: 1, assists: 3, marketValue: 20000000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 38, goals: 9, assists: 6, marketValue: 13000000 },
@@ -3885,6 +9760,28 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 22, goals: 0, assists: 1, marketValue: 700000 },
     { season: 2024, clubName: '法兰克福', competitionName: '德甲', appearances: 22, goals: 1, assists: 0, marketValue: 7500000 },
     { season: 2025, clubName: '法兰克福', competitionName: '德甲', appearances: 28, goals: 1, assists: 2, marketValue: 15000000 },
+  ],
+  'oscar priestman': [
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 27, goals: 0, assists: 0, marketValue: 250000 },
+  ],
+  'otar kiteishvili': [
+    { season: 2024, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 7, goals: 1, assists: 0, marketValue: 6000000 },
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 9, goals: 3, assists: 0, marketValue: 5500000 },
+  ],
+  'otávio': [
+    { season: 2019, clubName: '波尔图', competitionName: '葡超', appearances: 38, goals: 1, assists: 8, marketValue: 13500000 },
+    { season: 2020, clubName: '波尔图', competitionName: '葡超', appearances: 42, goals: 5, assists: 12, marketValue: 24000000 },
+    { season: 2021, clubName: '波尔图', competitionName: '葡超', appearances: 42, goals: 3, assists: 13, marketValue: 30000000 },
+    { season: 2022, clubName: '波尔图', competitionName: '葡超', appearances: 38, goals: 5, assists: 11, marketValue: 35000000 },
+  ],
+  'oumar diakité': [
+    { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 28, goals: 5, assists: 1, marketValue: 6000000 },
+    { season: 2024, clubName: 'Stade Reims', competitionName: '法甲', appearances: 26, goals: 4, assists: 1, marketValue: 6000000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 25, goals: 7, assists: 2, marketValue: 5000000 },
+  ],
+  'oumar diouf': [
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 75000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 16, goals: 3, assists: 0, marketValue: 1000000 },
   ],
   'ousmane dembélé': [
     { season: 2019, clubName: '巴塞罗那', competitionName: '西甲', appearances: 9, goals: 1, assists: 0, marketValue: 56000000 },
@@ -3895,11 +9792,33 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 46, goals: 30, assists: 14, marketValue: 90000000 },
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 39, goals: 20, assists: 11, marketValue: 100000000 },
   ],
+  'ousmane diabate': [
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
   'ousmane diomande': [
     { season: 2022, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 17, goals: 1, assists: 0, marketValue: 10000000 },
     { season: 2023, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 35, goals: 3, assists: 1, marketValue: 40000000 },
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 43, goals: 2, assists: 1, marketValue: 45000000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 27, goals: 1, assists: 1, marketValue: 42000000 },
+  ],
+  'ousseynou ba': [
+    { season: 2019, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 19, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2020, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 30, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2021, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 25, goals: 0, assists: 0, marketValue: 4500000 },
+    { season: 2022, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 18, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 22, goals: 0, assists: 1, marketValue: 2600000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'ousseynou niang': [
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 28, goals: 2, assists: 2, marketValue: 4000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 35, goals: 2, assists: 5, marketValue: 6000000 },
+  ],
+  'owen elding': [
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 8, goals: 3, assists: 0, marketValue: 500000 },
+  ],
+  'owen maës': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 22, goals: 0, assists: 2, marketValue: 500000 },
   ],
   'owen wijndal': [
     { season: 2019, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 39, goals: 1, assists: 8, marketValue: 11000000 },
@@ -3911,11 +9830,50 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 13, goals: 0, assists: 0, marketValue: 3500000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 27, goals: 2, assists: 1, marketValue: 3000000 },
   ],
+  'ozan tufan': [
+    { season: 2019, clubName: '费内巴切', competitionName: '土超', appearances: 28, goals: 5, assists: 6, marketValue: 4500000 },
+    { season: 2020, clubName: '费内巴切', competitionName: '土超', appearances: 42, goals: 7, assists: 10, marketValue: 11000000 },
+    { season: 2021, clubName: '沃特福德', competitionName: '英超', appearances: 8, goals: 0, assists: 0, marketValue: 3800000 },
+    { season: 2021, clubName: '费内巴切', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 3800000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 36, goals: 4, assists: 2, marketValue: 2200000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 25, goals: 1, assists: 2, marketValue: 1500000 },
+  ],
+  'oğulcan çağlayan': [
+    { season: 2019, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 22, goals: 3, assists: 2, marketValue: 475000 },
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 18, goals: 4, assists: 1, marketValue: 800000 },
+    { season: 2022, clubName: 'Giresunspor', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 425000 },
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 16, goals: 0, assists: 1, marketValue: 500000 },
+    { season: 2023, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 4, goals: 0, assists: 0 },
+  ],
+  'oğulcan ülgün': [
+    { season: 2021, clubName: 'Konyaspor', competitionName: '土超', appearances: 22, goals: 1, assists: 1, marketValue: 1000000 },
+    { season: 2022, clubName: 'Konyaspor', competitionName: '土超', appearances: 18, goals: 2, assists: 0, marketValue: 700000 },
+    { season: 2023, clubName: 'Konyaspor', competitionName: '土超', appearances: 33, goals: 1, assists: 1, marketValue: 800000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 29, goals: 2, assists: 3, marketValue: 1400000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 25, goals: 4, assists: 4, marketValue: 1200000 },
+  ],
+  'oğuz aydın': [
+    { season: 2021, clubName: 'Alanyaspor', competitionName: '土超', appearances: 20, goals: 6, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: 'Alanyaspor', competitionName: '土超', appearances: 28, goals: 1, assists: 1, marketValue: 2200000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 35, goals: 13, assists: 7, marketValue: 4300000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 27, goals: 7, assists: 4, marketValue: 11000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 32, goals: 0, assists: 3, marketValue: 7000000 },
+  ],
   'pablo barrios': [
     { season: 2022, clubName: '马德里竞技', competitionName: '西甲', appearances: 26, goals: 2, assists: 1, marketValue: 5000000 },
     { season: 2023, clubName: '马德里竞技', competitionName: '西甲', appearances: 35, goals: 1, assists: 2, marketValue: 25000000 },
     { season: 2024, clubName: '马德里竞技', competitionName: '西甲', appearances: 44, goals: 3, assists: 4, marketValue: 55000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 35, goals: 1, assists: 3, marketValue: 55000000 },
+  ],
+  'pablo marí': [
+    { season: 2020, clubName: '阿森纳', competitionName: '英超', appearances: 16, goals: 1, assists: 0, marketValue: 7000000 },
+    { season: 2021, clubName: '乌迪内斯', competitionName: '意甲', appearances: 15, goals: 2, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: '蒙扎', competitionName: '意甲', appearances: 31, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2023, clubName: '蒙扎', competitionName: '意甲', appearances: 35, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: '蒙扎', competitionName: '意甲', appearances: 21, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2024, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 13, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2025, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 12, goals: 0, assists: 0, marketValue: 2000000 },
   ],
   'pablo rosario': [
     { season: 2019, clubName: '埃因霍温', competitionName: '荷甲', appearances: 41, goals: 3, assists: 3, marketValue: 7000000 },
@@ -3926,11 +9884,47 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '尼斯', competitionName: '法甲', appearances: 34, goals: 4, assists: 1, marketValue: 8000000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 35, goals: 2, assists: 2, marketValue: 8000000 },
   ],
+  'panutche camara': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 31, goals: 1, assists: 2, marketValue: 300000 },
+  ],
+  'paolo fernandes': [
+    { season: 2021, clubName: 'Volou Neos Podosferikos Syllogos', competitionName: '希腊超', appearances: 23, goals: 3, assists: 1, marketValue: 600000 },
+    { season: 2022, clubName: 'Volou Neos Podosferikos Syllogos', competitionName: '希腊超', appearances: 15, goals: 3, assists: 6, marketValue: 1200000 },
+    { season: 2022, clubName: 'Athlitiki Enosi Konstantinoupoleos', competitionName: '希腊超', appearances: 11, goals: 1, assists: 1, marketValue: 1200000 },
+    { season: 2023, clubName: 'Athlitiki Enosi Konstantinoupoleos', competitionName: '希腊超', appearances: 6, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'Athlitiki Enosi Konstantinoupoleos', competitionName: '希腊超', appearances: 23, goals: 1, assists: 1, marketValue: 800000 },
+  ],
+  'pape habib guèye': [
+    { season: 2019, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 4, goals: 1, assists: 0, marketValue: 450000 },
+    { season: 2020, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 31, goals: 5, assists: 4, marketValue: 900000 },
+    { season: 2021, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 16, goals: 5, assists: 1, marketValue: 1500000 },
+    { season: 2022, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 26, goals: 3, assists: 1, marketValue: 600000 },
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 20, goals: 7, assists: 1, marketValue: 1200000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 26, goals: 5, assists: 0, marketValue: 1200000 },
+  ],
+  'pape moussa fall': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 27, goals: 11, assists: 1, marketValue: 3500000 },
+  ],
+  'parfait guiagon': [
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 23, goals: 5, assists: 2, marketValue: 1800000 },
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 26, goals: 5, assists: 5, marketValue: 3000000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 35, goals: 9, assists: 5, marketValue: 5000000 },
+  ],
   'patrick dorgu': [
     { season: 2023, clubName: '莱切', competitionName: '意甲', appearances: 34, goals: 2, assists: 1, marketValue: 12000000 },
     { season: 2024, clubName: '莱切', competitionName: '意甲', appearances: 23, goals: 3, assists: 1, marketValue: 25000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 20, goals: 0, assists: 1, marketValue: 25000000 },
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 28, goals: 4, assists: 4, marketValue: 35000000 },
+  ],
+  'patrick pflücke': [
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 24, goals: 4, assists: 4, marketValue: 1200000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 23, goals: 4, assists: 4, marketValue: 1600000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 35, goals: 4, assists: 7, marketValue: 1800000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 6, goals: 0, assists: 1, marketValue: 1800000 },
+  ],
+  'patrik mijic': [
+    { season: 2025, clubName: 'Athlitiki Enosi Kifisias', competitionName: '希腊超', appearances: 6, goals: 0, assists: 0, marketValue: 450000 },
   ],
   'patrik schick': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 26, goals: 10, assists: 3, marketValue: 20000000 },
@@ -3955,11 +9949,41 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 34, goals: 0, assists: 2, marketValue: 32000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 35, goals: 0, assists: 1, marketValue: 20000000 },
   ],
+  'paul digby': [
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 14, goals: 0, assists: 1, marketValue: 100000 },
+  ],
+  'paul mcginn': [
+    { season: 2019, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 22, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2019, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 9, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2020, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 39, goals: 3, assists: 3, marketValue: 400000 },
+    { season: 2021, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 25, goals: 1, assists: 2, marketValue: 500000 },
+    { season: 2022, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 35, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2023, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 28, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 10, goals: 1, assists: 0, marketValue: 100000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 32, goals: 0, assists: 0, marketValue: 100000 },
+  ],
+  'paul onuachu': [
+    { season: 2019, clubName: 'KRC Genk', competitionName: '比甲', appearances: 27, goals: 9, assists: 2, marketValue: 5200000 },
+    { season: 2020, clubName: 'KRC Genk', competitionName: '比甲', appearances: 33, goals: 29, assists: 2, marketValue: 20000000 },
+    { season: 2021, clubName: 'KRC Genk', competitionName: '比甲', appearances: 37, goals: 21, assists: 3, marketValue: 17000000 },
+    { season: 2022, clubName: 'KRC Genk', competitionName: '比甲', appearances: 19, goals: 16, assists: 0, marketValue: 13000000 },
+    { season: 2022, clubName: '南安普顿', competitionName: '英超', appearances: 11, goals: 0, assists: 0, marketValue: 13000000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 21, goals: 15, assists: 4, marketValue: 13000000 },
+    { season: 2024, clubName: '南安普顿', competitionName: '英超', appearances: 26, goals: 4, assists: 1, marketValue: 6000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 30, goals: 22, assists: 2, marketValue: 6000000 },
+  ],
   'paul wanner': [
     { season: 2021, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
     { season: 2022, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 4, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2024, clubName: '1. Fußballclub Heidenheim 1846', competitionName: '德甲', appearances: 32, goals: 5, assists: 3, marketValue: 18000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 32, goals: 5, assists: 4, marketValue: 22000000 },
+  ],
+  'paulo bernardo': [
+    { season: 2021, clubName: '本菲卡', competitionName: '葡超', appearances: 24, goals: 0, assists: 1, marketValue: 5000000 },
+    { season: 2022, clubName: 'FC Paços de Ferreira', competitionName: '葡超', appearances: 13, goals: 2, assists: 2, marketValue: 3000000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 30, goals: 4, assists: 3, marketValue: 3500000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 35, goals: 2, assists: 4, marketValue: 5500000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 18, goals: 0, assists: 0, marketValue: 3500000 },
   ],
   'paulo dybala': [
     { season: 2019, clubName: '尤文图斯', competitionName: '意甲', appearances: 39, goals: 16, assists: 13, marketValue: 72000000 },
@@ -3969,6 +9993,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 39, goals: 16, assists: 10, marketValue: 20000000 },
     { season: 2024, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 36, goals: 8, assists: 4, marketValue: 8000000 },
     { season: 2025, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 27, goals: 3, assists: 8, marketValue: 5000000 },
+  ],
+  'paulo victor': [
+    { season: 2021, clubName: 'CS Marítimo', competitionName: '葡超', appearances: 30, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 50000 },
   ],
   'pavel šulc': [
     { season: 2024, clubName: 'FC Viktoria Plzen', competitionName: '欧联', appearances: 16, goals: 4, assists: 5, marketValue: 10000000 },
@@ -3981,6 +10009,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '巴塞罗那', competitionName: '西甲', appearances: 34, goals: 4, assists: 5, marketValue: 80000000 },
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 59, goals: 6, assists: 8, marketValue: 140000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 43, goals: 2, assists: 12, marketValue: 150000000 },
+  ],
+  'pedrinho': [
+    { season: 2020, clubName: '本菲卡', competitionName: '葡超', appearances: 27, goals: 0, assists: 1, marketValue: 15000000 },
+    { season: 2021, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 19, goals: 4, assists: 3, marketValue: 17000000 },
+    { season: 2024, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 33, goals: 1, assists: 5, marketValue: 5000000 },
+    { season: 2025, clubName: 'FC Shakhtar Donetsk', competitionName: '乌超', appearances: 30, goals: 7, assists: 9, marketValue: 10000000 },
   ],
   'pedro gonçalves': [
     { season: 2019, clubName: '法马利康', competitionName: '葡超', appearances: 29, goals: 5, assists: 6, marketValue: 1800000 },
@@ -4001,6 +10035,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 41, goals: 7, assists: 6, marketValue: 50000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 54, goals: 10, assists: 10, marketValue: 60000000 },
   ],
+  'pedro pereira': [
+    { season: 2020, clubName: 'FC Crotone', competitionName: '意甲', appearances: 36, goals: 0, assists: 4, marketValue: 2000000 },
+    { season: 2022, clubName: 'Alanyaspor', competitionName: '土超', appearances: 26, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: '蒙扎', competitionName: '意甲', appearances: 23, goals: 0, assists: 2, marketValue: 1500000 },
+    { season: 2024, clubName: '蒙扎', competitionName: '意甲', appearances: 37, goals: 1, assists: 3, marketValue: 1500000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 30, goals: 0, assists: 2, marketValue: 1200000 },
+  ],
   'pedro porro': [
     { season: 2019, clubName: '巴拉多利德', competitionName: '西甲', appearances: 15, goals: 0, assists: 0, marketValue: 9000000 },
     { season: 2020, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 35, goals: 4, assists: 2, marketValue: 20000000 },
@@ -4010,6 +10051,14 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 37, goals: 4, assists: 7, marketValue: 45000000 },
     { season: 2024, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 48, goals: 4, assists: 9, marketValue: 38000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 47, goals: 2, assists: 6, marketValue: 35000000 },
+  ],
+  'pedro rebocho': [
+    { season: 2019, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 15, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2020, clubName: 'FC Paços de Ferreira', competitionName: '葡超', appearances: 20, goals: 0, assists: 2, marketValue: 1500000 },
+  ],
+  'per kristian bråtveit': [
+    { season: 2020, clubName: 'Djurgårdens Idrottsförening', competitionName: '瑞超', appearances: 3, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'pervis estupiñán': [
     { season: 2019, clubName: '奥萨苏纳', competitionName: '西甲', appearances: 34, goals: 1, assists: 5, marketValue: 6700000 },
@@ -4026,6 +10075,15 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 4, goals: 0, assists: 1, marketValue: 14000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 49, goals: 4, assists: 4, marketValue: 40000000 },
   ],
+  'peter etebo': [
+    { season: 2019, clubName: '赫塔菲', competitionName: '西甲', appearances: 11, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 26, goals: 0, assists: 0, marketValue: 3200000 },
+    { season: 2022, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 20, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'petter nosa dahl': [
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 19, goals: 1, assists: 2, marketValue: 600000 },
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 2, assists: 0, marketValue: 2500000 },
+  ],
   'phil foden': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 24, goals: 6, assists: 6, marketValue: 27000000 },
     { season: 2020, clubName: '曼城', competitionName: '英超', appearances: 55, goals: 16, assists: 9, marketValue: 80000000 },
@@ -4034,6 +10092,14 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 53, goals: 27, assists: 12, marketValue: 150000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 46, goals: 12, assists: 7, marketValue: 100000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 51, goals: 11, assists: 7, marketValue: 70000000 },
+  ],
+  'philipp wiesinger': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 3, goals: 1, assists: 1, marketValue: 450000 },
+  ],
+  'philippe keny': [
+    { season: 2022, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 26, goals: 4, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 29, goals: 1, assists: 1, marketValue: 1600000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 32, goals: 4, assists: 6, marketValue: 1600000 },
   ],
   'piero hincapié': [
     { season: 2021, clubName: '勒沃库森', competitionName: '德甲', appearances: 33, goals: 2, assists: 1, marketValue: 17000000 },
@@ -4060,6 +10126,15 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '马赛', competitionName: '法甲', appearances: 30, goals: 2, assists: 4, marketValue: 20000000 },
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 41, goals: 4, assists: 5, marketValue: 15000000 },
   ],
+  'pieter gerkens': [
+    { season: 2019, clubName: '安德莱赫特', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 1600000 },
+    { season: 2020, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 38, goals: 5, assists: 5, marketValue: 2500000 },
+    { season: 2021, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 31, goals: 4, assists: 2, marketValue: 2000000 },
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 24, goals: 1, assists: 2, marketValue: 2200000 },
+    { season: 2023, clubName: 'KAA Gent', competitionName: '比甲', appearances: 27, goals: 4, assists: 2, marketValue: 1500000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 22, goals: 1, assists: 1, marketValue: 700000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 35, goals: 6, assists: 1, marketValue: 800000 },
+  ],
   'pietro terracciano': [
     { season: 2019, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 3, goals: 0, assists: 0, marketValue: 400000 },
     { season: 2020, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 14, goals: 0, assists: 0, marketValue: 800000 },
@@ -4080,6 +10155,25 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '国际米兰', competitionName: '意甲', appearances: 39, goals: 2, assists: 3, marketValue: 10000000 },
     { season: 2025, clubName: '国际米兰', competitionName: '意甲', appearances: 48, goals: 7, assists: 4, marketValue: 10000000 },
   ],
+  'poyraz yıldırım': [
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 1300000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'predrag rajković': [
+    { season: 2019, clubName: 'Stade Reims', competitionName: '法甲', appearances: 27, goals: 0, assists: 0, marketValue: 5500000 },
+    { season: 2020, clubName: 'Stade Reims', competitionName: '法甲', appearances: 39, goals: 0, assists: 0, marketValue: 9000000 },
+    { season: 2021, clubName: 'Stade Reims', competitionName: '法甲', appearances: 38, goals: 0, assists: 0, marketValue: 9000000 },
+    { season: 2022, clubName: '马略卡', competitionName: '西甲', appearances: 36, goals: 0, assists: 0, marketValue: 10000000 },
+    { season: 2023, clubName: '马略卡', competitionName: '西甲', appearances: 36, goals: 0, assists: 0, marketValue: 10000000 },
+  ],
+  'prince ampem': [
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 29, goals: 4, assists: 2, marketValue: 1500000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 20, goals: 2, assists: 0, marketValue: 1500000 },
+  ],
+  'promise david': [
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 28, goals: 12, assists: 4, marketValue: 11000000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 32, goals: 11, assists: 2, marketValue: 17000000 },
+  ],
   'péter gulácsi': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 40, goals: 0, assists: 2, marketValue: 9500000 },
     { season: 2020, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 49, goals: 0, assists: 0, marketValue: 13000000 },
@@ -4088,6 +10182,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 18, goals: 0, assists: 0, marketValue: 3000000 },
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 37, goals: 0, assists: 0, marketValue: 2000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 23, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'qazim laci': [
+    { season: 2022, clubName: 'AC Ajaccio', competitionName: '法甲', appearances: 9, goals: 0, assists: 0, marketValue: 1700000 },
+    { season: 2024, clubName: 'AC Sparta Prague', competitionName: '欧冠', appearances: 14, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 32, goals: 7, assists: 9, marketValue: 2800000 },
   ],
   'quentin ndjantou': [
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 13, goals: 1, assists: 2, marketValue: 8000000 },
@@ -4112,6 +10211,32 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'raffaele di gennaro': [
     { season: 2023, clubName: '国际米兰', competitionName: '意甲', appearances: 1, goals: 0, assists: 0, marketValue: 300000 },
   ],
+  'rafik belghali': [
+    { season: 2023, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 7, goals: 1, assists: 1, marketValue: 700000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 26, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: '维罗纳', competitionName: '意甲', appearances: 26, goals: 2, assists: 0, marketValue: 7000000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 7000000 },
+  ],
+  'rafiki saïd': [
+    { season: 2021, clubName: '布雷斯特', competitionName: '法甲', appearances: 14, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 37, goals: 8, assists: 5, marketValue: 5000000 },
+  ],
+  'ragnar oratmangoen': [
+    { season: 2021, clubName: 'Go Ahead Eagles', competitionName: '荷甲', appearances: 38, goals: 0, assists: 5, marketValue: 550000 },
+    { season: 2022, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 21, goals: 0, assists: 1, marketValue: 450000 },
+    { season: 2023, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 31, goals: 0, assists: 1, marketValue: 450000 },
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 20, goals: 1, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 16, goals: 1, assists: 0, marketValue: 500000 },
+  ],
+  'ramazan civelek': [
+    { season: 2020, clubName: 'Kayserispor', competitionName: '土超', appearances: 18, goals: 0, assists: 2, marketValue: 800000 },
+    { season: 2020, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 16, goals: 0, assists: 2, marketValue: 800000 },
+    { season: 2021, clubName: 'Kayserispor', competitionName: '土超', appearances: 24, goals: 0, assists: 2, marketValue: 1100000 },
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 29, goals: 2, assists: 3, marketValue: 850000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 35, goals: 0, assists: 2, marketValue: 1000000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 28, goals: 3, assists: 3, marketValue: 850000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 30, goals: 0, assists: 2, marketValue: 700000 },
+  ],
   'ramy bensebaini': [
     { season: 2019, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 26, goals: 5, assists: 5, marketValue: 9500000 },
     { season: 2020, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 33, goals: 7, assists: 0, marketValue: 22000000 },
@@ -4120,6 +10245,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '多特蒙德', competitionName: '德甲', appearances: 25, goals: 0, assists: 1, marketValue: 7000000 },
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 47, goals: 3, assists: 7, marketValue: 7000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 34, goals: 7, assists: 3, marketValue: 7000000 },
+  ],
+  'ramzi safuri': [
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 30, goals: 0, assists: 9, marketValue: 1600000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 28, goals: 4, assists: 1, marketValue: 1100000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 25, goals: 1, assists: 5, marketValue: 900000 },
   ],
   'randal kolo muani': [
     { season: 2020, clubName: '南特', competitionName: '法甲', appearances: 37, goals: 9, assists: 8, marketValue: 9000000 },
@@ -4138,6 +10268,17 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 43, goals: 1, assists: 10, marketValue: 24000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 36, goals: 0, assists: 2, marketValue: 15000000 },
   ],
+  'raphael onyedika': [
+    { season: 2021, clubName: 'FC Midtjylland', competitionName: '丹麦超', appearances: 37, goals: 4, assists: 1, marketValue: 5000000 },
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 33, goals: 0, assists: 0, marketValue: 9000000 },
+    { season: 2022, clubName: 'FC Midtjylland', competitionName: '丹麦超', appearances: 9, goals: 0, assists: 0, marketValue: 9000000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 27, goals: 0, assists: 2, marketValue: 10000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 37, goals: 2, assists: 2, marketValue: 20000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 41, goals: 3, assists: 2, marketValue: 23000000 },
+  ],
+  'raphael sallinger': [
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 30, goals: 0, assists: 0, marketValue: 450000 },
+  ],
   'raphinha': [
     { season: 2019, clubName: '雷恩', competitionName: '法甲', appearances: 26, goals: 5, assists: 3, marketValue: 16000000 },
     { season: 2019, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 5, goals: 2, assists: 0, marketValue: 16000000 },
@@ -4155,6 +10296,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼联', competitionName: '英超', appearances: 43, goals: 16, assists: 2, marketValue: 65000000 },
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 50, goals: 10, assists: 4, marketValue: 35000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 44, goals: 16, assists: 8, marketValue: 60000000 },
+  ],
+  'raul florucz': [
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 30, goals: 7, assists: 3, marketValue: 4000000 },
   ],
   'rayan aït-nouri': [
     { season: 2019, clubName: '昂热', competitionName: '法甲', appearances: 17, goals: 0, assists: 3, marketValue: 15500000 },
@@ -4179,6 +10323,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'rayane bounida': [
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 28, goals: 2, assists: 9, marketValue: 5000000 },
   ],
+  'rayyan baniya': [
+    { season: 2022, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 25, goals: 2, assists: 0, marketValue: 2700000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 22, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
   'raúl asencio': [
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 43, goals: 0, assists: 2, marketValue: 40000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 36, goals: 2, assists: 1, marketValue: 20000000 },
@@ -4189,6 +10339,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 21, goals: 1, assists: 2, marketValue: 3500000 },
     { season: 2025, clubName: '奥萨苏纳', competitionName: '西甲', appearances: 14, goals: 0, assists: 2, marketValue: 3500000 },
   ],
+  'reda laalaoui': [
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'redouane halhal': [
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 33, goals: 1, assists: 2, marketValue: 5000000 },
+  ],
   'reece james': [
     { season: 2019, clubName: '切尔西', competitionName: '英超', appearances: 26, goals: 1, assists: 2, marketValue: 22500000 },
     { season: 2020, clubName: '切尔西', competitionName: '英超', appearances: 56, goals: 1, assists: 5, marketValue: 40000000 },
@@ -4198,11 +10354,24 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 23, goals: 2, assists: 2, marketValue: 30000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 40, goals: 2, assists: 7, marketValue: 60000000 },
   ],
+  'regan charles-cook': [
+    { season: 2020, clubName: 'Ross County FC', competitionName: '苏超', appearances: 22, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2021, clubName: 'Ross County FC', competitionName: '苏超', appearances: 32, goals: 10, assists: 2, marketValue: 650000 },
+    { season: 2022, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 31, goals: 6, assists: 2, marketValue: 900000 },
+    { season: 2023, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 26, goals: 3, assists: 2, marketValue: 650000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 20, goals: 0, assists: 1, marketValue: 600000 },
+  ],
   'reggie walsh': [
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 2, goals: 0, assists: 0, marketValue: 500000 },
   ],
   'reigan heskey': [
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 1, goals: 0, assists: 0 },
+  ],
+  'rein van helden': [
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 29, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 27, goals: 1, assists: 1, marketValue: 2500000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 21, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 8, goals: 1, assists: 0, marketValue: 3000000 },
   ],
   'reiss nelson': [
     { season: 2019, clubName: '阿森纳', competitionName: '英超', appearances: 17, goals: 1, assists: 2, marketValue: 12500000 },
@@ -4216,6 +10385,34 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'renato marin': [
     { season: 2025, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 2, goals: 0, assists: 0, marketValue: 1000000 },
   ],
+  'renato nhaga': [
+    { season: 2024, clubName: 'Casa Pia AC', competitionName: '葡超', appearances: 3, goals: 0, assists: 0, marketValue: 100000 },
+    { season: 2025, clubName: 'Casa Pia AC', competitionName: '葡超', appearances: 18, goals: 2, assists: 0, marketValue: 6000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 3, goals: 1, assists: 0, marketValue: 6000000 },
+  ],
+  'renato steffen': [
+    { season: 2019, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 38, goals: 6, assists: 4, marketValue: 4000000 },
+    { season: 2020, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 28, goals: 5, assists: 7, marketValue: 4500000 },
+    { season: 2021, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 26, goals: 2, assists: 2, marketValue: 2000000 },
+    { season: 2024, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 3, goals: 2, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 3, goals: 1, assists: 1, marketValue: 500000 },
+  ],
+  'rene renner': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'rené mitongo': [
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'reo hatate': [
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 16, goals: 4, assists: 3, marketValue: 2500000 },
+    { season: 2022, clubName: '凯尔特人', competitionName: '苏超', appearances: 37, goals: 7, assists: 8, marketValue: 11000000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 16, goals: 3, assists: 3, marketValue: 10000000 },
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 47, goals: 10, assists: 9, marketValue: 13000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 42, goals: 5, assists: 3, marketValue: 10000000 },
+  ],
+  'rhodri smith': [
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 1, goals: 0, assists: 0, marketValue: 600000 },
+  ],
   'ricardo pepi': [
     { season: 2021, clubName: '奥格斯堡', competitionName: '德甲', appearances: 11, goals: 0, assists: 0, marketValue: 9000000 },
     { season: 2022, clubName: 'FC Groningen', competitionName: '荷甲', appearances: 31, goals: 13, assists: 3, marketValue: 9000000 },
@@ -4223,6 +10420,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '埃因霍温', competitionName: '荷甲', appearances: 40, goals: 9, assists: 3, marketValue: 12000000 },
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 28, goals: 17, assists: 3, marketValue: 16000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 34, goals: 19, assists: 2, marketValue: 30000000 },
+  ],
+  'ricardo velho': [
+    { season: 2023, clubName: 'SC Farense', competitionName: '葡超', appearances: 35, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2024, clubName: 'SC Farense', competitionName: '葡超', appearances: 28, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 3000000 },
   ],
   'riccardo calafiori': [
     { season: 2020, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 9, goals: 1, assists: 1, marketValue: 2500000 },
@@ -4232,9 +10434,18 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 27, goals: 3, assists: 2, marketValue: 35000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 36, goals: 1, assists: 3, marketValue: 55000000 },
   ],
+  'richard king': [
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 30, goals: 1, assists: 0, marketValue: 250000 },
+  ],
   'richard ríos': [
     { season: 2024, clubName: 'Sociedade Esportiva Palmeiras', competitionName: '巴甲', appearances: 4, goals: 0, assists: 1, marketValue: 16000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 42, goals: 6, assists: 6, marketValue: 25000000 },
+  ],
+  'rick van drongelen': [
+    { season: 2021, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 30, goals: 3, assists: 0, marketValue: 1400000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 33, goals: 3, assists: 0, marketValue: 2700000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 34, goals: 2, assists: 2, marketValue: 6000000 },
   ],
   'rico lewis': [
     { season: 2022, clubName: '曼城', competitionName: '英超', appearances: 21, goals: 1, assists: 0, marketValue: 20000000 },
@@ -4253,8 +10464,41 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 18, goals: 2, assists: 3, marketValue: 9000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 35, goals: 2, assists: 4, marketValue: 12000000 },
   ],
+  'riechedly bazoer': [
+    { season: 2019, clubName: '维特斯', competitionName: '荷甲', appearances: 25, goals: 3, assists: 2, marketValue: 1400000 },
+    { season: 2020, clubName: '维特斯', competitionName: '荷甲', appearances: 34, goals: 5, assists: 1, marketValue: 4500000 },
+    { season: 2021, clubName: '维特斯', competitionName: '荷甲', appearances: 33, goals: 1, assists: 4, marketValue: 5000000 },
+    { season: 2022, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 18, goals: 0, assists: 0, marketValue: 2800000 },
+    { season: 2023, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 37, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 25, goals: 2, assists: 2, marketValue: 3000000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 15, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'rigoberto rivas': [
+    { season: 2023, clubName: 'Hatayspor', competitionName: '土超', appearances: 29, goals: 5, assists: 4, marketValue: 1900000 },
+    { season: 2024, clubName: 'Hatayspor', competitionName: '土超', appearances: 17, goals: 1, assists: 2, marketValue: 1400000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 22, goals: 1, assists: 1, marketValue: 1200000 },
+  ],
+  'rihito yamamoto': [
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 28, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 18, goals: 0, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 38, goals: 5, assists: 8, marketValue: 7000000 },
+  ],
   'rio ngumoha': [
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 29, goals: 2, assists: 1, marketValue: 30000000 },
+  ],
+  'riyad mahrez': [
+    { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 36, goals: 10, assists: 15, marketValue: 48000000 },
+    { season: 2020, clubName: '曼城', competitionName: '英超', appearances: 52, goals: 15, assists: 10, marketValue: 42000000 },
+    { season: 2021, clubName: '曼城', competitionName: '英超', appearances: 45, goals: 22, assists: 8, marketValue: 35000000 },
+    { season: 2022, clubName: '曼城', competitionName: '英超', appearances: 45, goals: 13, assists: 13, marketValue: 20000000 },
+  ],
+  'robbie deas': [
+    { season: 2023, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 26, goals: 1, assists: 0, marketValue: 650000 },
+    { season: 2024, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 33, goals: 0, assists: 1, marketValue: 650000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 32, goals: 1, assists: 1, marketValue: 500000 },
+  ],
+  'robbie muirhead': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 29, goals: 4, assists: 2, marketValue: 150000 },
   ],
   'robert andrich': [
     { season: 2019, clubName: '柏林联合', competitionName: '德甲', appearances: 34, goals: 4, assists: 4, marketValue: 2400000 },
@@ -4278,6 +10522,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '切尔西', competitionName: '英超', appearances: 21, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 36, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 52, goals: 0, assists: 1, marketValue: 22000000 },
+  ],
+  'robert-jan vanwesemael': [
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 29, goals: 1, assists: 1, marketValue: 1000000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 37, goals: 1, assists: 1, marketValue: 3000000 },
   ],
   'roberto piccoli': [
     { season: 2020, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 23, goals: 6, assists: 2, marketValue: 3000000 },
@@ -4308,6 +10557,26 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '马德里竞技', competitionName: '西甲', appearances: 40, goals: 1, assists: 1, marketValue: 40000000 },
     { season: 2025, clubName: '马德里竞技', competitionName: '西甲', appearances: 46, goals: 3, assists: 1, marketValue: 20000000 },
   ],
+  'robin mirisola': [
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 37, goals: 4, assists: 3, marketValue: 4000000 },
+  ],
+  'robin yalçın': [
+    { season: 2019, clubName: 'Yeni Malatyaspor', competitionName: '土超', appearances: 29, goals: 3, assists: 0, marketValue: 1000000 },
+    { season: 2020, clubName: 'Sivasspor', competitionName: '土超', appearances: 40, goals: 1, assists: 2, marketValue: 2000000 },
+    { season: 2020, clubName: 'Yeni Malatyaspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2022, clubName: 'Sivasspor', competitionName: '土超', appearances: 23, goals: 1, assists: 1, marketValue: 800000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 31, goals: 1, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 19, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'rocky bushiri': [
+    { season: 2019, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2020, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2021, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 13, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 15, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 28, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2024, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 26, goals: 4, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 30, goals: 5, assists: 1, marketValue: 1000000 },
+  ],
   'rodri': [
     { season: 2019, clubName: '曼城', competitionName: '英超', appearances: 39, goals: 3, assists: 1, marketValue: 64000000 },
     { season: 2020, clubName: '曼城', competitionName: '英超', appearances: 57, goals: 2, assists: 6, marketValue: 70000000 },
@@ -4316,6 +10585,15 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 50, goals: 9, assists: 14, marketValue: 120000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 7, goals: 0, assists: 1, marketValue: 110000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 33, goals: 2, assists: 0, marketValue: 50000000 },
+  ],
+  'rodrigo becão': [
+    { season: 2019, clubName: '乌迪内斯', competitionName: '意甲', appearances: 23, goals: 1, assists: 0, marketValue: 4800000 },
+    { season: 2020, clubName: '乌迪内斯', competitionName: '意甲', appearances: 43, goals: 1, assists: 1, marketValue: 5000000 },
+    { season: 2021, clubName: '乌迪内斯', competitionName: '意甲', appearances: 36, goals: 2, assists: 1, marketValue: 6000000 },
+    { season: 2022, clubName: '乌迪内斯', competitionName: '意甲', appearances: 28, goals: 2, assists: 1, marketValue: 10000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 18, goals: 1, assists: 0, marketValue: 8000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 15, goals: 1, assists: 1, marketValue: 5500000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 13, goals: 0, assists: 1, marketValue: 2000000 },
   ],
   'rodrigo mendoza': [
     { season: 2025, clubName: 'Elche CF', competitionName: '西甲', appearances: 20, goals: 2, assists: 1, marketValue: 20000000 },
@@ -4334,6 +10612,32 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 52, goals: 13, assists: 11, marketValue: 90000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 28, goals: 3, assists: 6, marketValue: 45000000 },
   ],
+  'roger fernandes': [
+    { season: 2021, clubName: '布拉加', competitionName: '葡超', appearances: 9, goals: 2, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '布拉加', competitionName: '葡超', appearances: 21, goals: 3, assists: 7, marketValue: 10000000 },
+    { season: 2024, clubName: '布拉加', competitionName: '葡超', appearances: 44, goals: 5, assists: 7, marketValue: 22000000 },
+    { season: 2025, clubName: '布拉加', competitionName: '葡超', appearances: 7, goals: 1, assists: 2, marketValue: 20000000 },
+  ],
+  'roger ibañez': [
+    { season: 2020, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 49, goals: 2, assists: 2, marketValue: 25000000 },
+    { season: 2021, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 38, goals: 3, assists: 0, marketValue: 23000000 },
+    { season: 2022, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 48, goals: 3, assists: 0, marketValue: 30000000 },
+  ],
+  'rogers mato': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'roggerio nyakossi': [
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 27, goals: 4, assists: 0, marketValue: 5000000 },
+  ],
+  'roland sallai': [
+    { season: 2019, clubName: '弗赖堡', competitionName: '德甲', appearances: 23, goals: 2, assists: 1, marketValue: 3500000 },
+    { season: 2020, clubName: '弗赖堡', competitionName: '德甲', appearances: 29, goals: 8, assists: 6, marketValue: 13000000 },
+    { season: 2021, clubName: '弗赖堡', competitionName: '德甲', appearances: 36, goals: 5, assists: 6, marketValue: 12000000 },
+    { season: 2022, clubName: '弗赖堡', competitionName: '德甲', appearances: 26, goals: 2, assists: 6, marketValue: 10000000 },
+    { season: 2023, clubName: '弗赖堡', competitionName: '德甲', appearances: 37, goals: 8, assists: 4, marketValue: 15000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 29, goals: 4, assists: 1, marketValue: 10000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 42, goals: 1, assists: 5, marketValue: 14000000 },
+  ],
   'rolando mandragora': [
     { season: 2019, clubName: '乌迪内斯', competitionName: '意甲', appearances: 28, goals: 3, assists: 3, marketValue: 12000000 },
     { season: 2020, clubName: '都灵', competitionName: '意甲', appearances: 17, goals: 3, assists: 1, marketValue: 14000000 },
@@ -4344,10 +10648,26 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 31, goals: 4, assists: 4, marketValue: 12000000 },
     { season: 2025, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 35, goals: 7, assists: 4, marketValue: 9000000 },
   ],
+  'roman kvet': [
+    { season: 2023, clubName: 'Sivasspor', competitionName: '土超', appearances: 24, goals: 1, assists: 2, marketValue: 650000 },
+    { season: 2024, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 28, goals: 4, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'FCV Dender EH', competitionName: '比甲', appearances: 32, goals: 5, assists: 1, marketValue: 1200000 },
+  ],
   'romelu lukaku': [
     { season: 2022, clubName: '国际米兰', competitionName: '意甲', appearances: 25, goals: 10, assists: 6 },
     { season: 2023, clubName: '罗马', competitionName: '意甲', appearances: 47, goals: 21, assists: 4 },
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 45, goals: 17, assists: 11 },
+  ],
+  'romeo amane': [
+    { season: 2024, clubName: 'BK Häcken', competitionName: '瑞超', appearances: 5, goals: 2, assists: 1, marketValue: 3500000 },
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 0, assists: 1, marketValue: 5000000 },
+  ],
+  'romeo vermant': [
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 7, goals: 2, assists: 2, marketValue: 1800000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 3, goals: 0, assists: 1, marketValue: 1800000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 25, goals: 3, assists: 3, marketValue: 6000000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 47, goals: 12, assists: 2, marketValue: 9000000 },
   ],
   'roméo lavia': [
     { season: 2022, clubName: '南安普顿', competitionName: '英超', appearances: 31, goals: 1, assists: 0, marketValue: 32000000 },
@@ -4366,6 +10686,40 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2021, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 7, goals: 2, assists: 0, marketValue: 1500000 },
     { season: 2023, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 32, goals: 10, assists: 0, marketValue: 9000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 28, goals: 2, assists: 4, marketValue: 15000000 },
+  ],
+  'rosen bozhinov': [
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 16, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: 'Pisa Sporting Club', competitionName: '意甲', appearances: 9, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'ross doohan': [
+    { season: 2020, clubName: 'Ross County FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 17, goals: 0, assists: 0, marketValue: 250000 },
+  ],
+  'ross graham': [
+    { season: 2021, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 13, goals: 2, assists: 1, marketValue: 350000 },
+    { season: 2022, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 14, goals: 0, assists: 1, marketValue: 325000 },
+    { season: 2024, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 16, goals: 4, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 19, goals: 3, assists: 0, marketValue: 700000 },
+  ],
+  'ross maciver': [
+    { season: 2019, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 8, goals: 1, assists: 1 },
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 10, goals: 3, assists: 1, marketValue: 200000 },
+  ],
+  'ross sinclair': [
+    { season: 2024, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 100000 },
+  ],
+  'ross sykes': [
+    { season: 2022, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 23, goals: 2, assists: 1, marketValue: 800000 },
+    { season: 2023, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 17, goals: 4, assists: 0, marketValue: 2200000 },
+    { season: 2024, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 23, goals: 3, assists: 1, marketValue: 2200000 },
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 38, goals: 6, assists: 1, marketValue: 4500000 },
+  ],
+  'royer caicedo': [
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 2, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'ruan': [
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 28, goals: 1, assists: 3, marketValue: 3000000 },
   ],
   'ruben loftus-cheek': [
     { season: 2020, clubName: '富勒姆', competitionName: '英超', appearances: 32, goals: 1, assists: 0, marketValue: 18000000 },
@@ -4391,11 +10745,28 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'Real Betis Balompié', competitionName: '西甲', appearances: 17, goals: 0, assists: 0, marketValue: 7000000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 45, goals: 0, assists: 0, marketValue: 7000000 },
   ],
+  'ryan andrews': [
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 5, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'ryan astley': [
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 23, goals: 0, assists: 2, marketValue: 600000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 33, goals: 2, assists: 1, marketValue: 600000 },
+  ],
+  'ryan edwards': [
+    { season: 2020, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 25, goals: 3, assists: 0, marketValue: 400000 },
+    { season: 2021, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 34, goals: 3, assists: 2, marketValue: 500000 },
+    { season: 2022, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 32, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0 },
+  ],
   'ryan flamingo': [
     { season: 2022, clubName: '维特斯', competitionName: '荷甲', appearances: 34, goals: 3, assists: 1, marketValue: 2500000 },
     { season: 2023, clubName: '乌得勒支', competitionName: '荷甲', appearances: 34, goals: 2, assists: 1, marketValue: 7000000 },
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 49, goals: 3, assists: 3, marketValue: 20000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 42, goals: 3, assists: 1, marketValue: 14000000 },
+  ],
+  'ryan fosso': [
+    { season: 2024, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 32, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 19, goals: 0, assists: 1, marketValue: 2000000 },
   ],
   'ryan gravenberch': [
     { season: 2019, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 12, goals: 3, assists: 1, marketValue: 11000000 },
@@ -4409,6 +10780,27 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   'ryan mcaidoo': [
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 2, goals: 1, assists: 0 },
   ],
+  'ryan mendes': [
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 23, goals: 4, assists: 4, marketValue: 700000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 4, goals: 0, assists: 0 },
+  ],
+  'ryan merlen': [
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 33, goals: 3, assists: 2, marketValue: 1000000 },
+  ],
+  'ryan naderi': [
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 10, goals: 3, assists: 3, marketValue: 4500000 },
+  ],
+  'ryan strain': [
+    { season: 2022, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 33, goals: 3, assists: 5, marketValue: 650000 },
+    { season: 2023, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 13, goals: 1, assists: 1, marketValue: 850000 },
+    { season: 2024, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 25, goals: 0, assists: 3, marketValue: 600000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 19, goals: 0, assists: 1, marketValue: 450000 },
+  ],
+  'ryotaro ito': [
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 27, goals: 4, assists: 1, marketValue: 2500000 },
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 28, goals: 2, assists: 3, marketValue: 2500000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 35, goals: 10, assists: 6, marketValue: 6000000 },
+  ],
   'rúben dias': [
     { season: 2019, clubName: '本菲卡', competitionName: '葡超', appearances: 39, goals: 3, assists: 2, marketValue: 30500000 },
     { season: 2020, clubName: '曼城', competitionName: '英超', appearances: 47, goals: 1, assists: 0, marketValue: 75000000 },
@@ -4418,6 +10810,22 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '曼城', competitionName: '英超', appearances: 45, goals: 0, assists: 0, marketValue: 80000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 42, goals: 0, assists: 0, marketValue: 65000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 34, goals: 2, assists: 0, marketValue: 55000000 },
+  ],
+  'rúben neves': [
+    { season: 2019, clubName: '狼队', competitionName: '英超', appearances: 45, goals: 4, assists: 2, marketValue: 40000000 },
+    { season: 2020, clubName: '狼队', competitionName: '英超', appearances: 47, goals: 5, assists: 3, marketValue: 45000000 },
+    { season: 2021, clubName: '狼队', competitionName: '英超', appearances: 35, goals: 4, assists: 2, marketValue: 40000000 },
+    { season: 2022, clubName: '狼队', competitionName: '英超', appearances: 37, goals: 6, assists: 1, marketValue: 40000000 },
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 1, assists: 1, marketValue: 25000000 },
+  ],
+  'rıdvan yılmaz': [
+    { season: 2019, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 4, goals: 0, assists: 1 },
+    { season: 2020, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 21, goals: 1, assists: 2, marketValue: 2000000 },
+    { season: 2021, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 29, goals: 3, assists: 4, marketValue: 6500000 },
+    { season: 2022, clubName: '流浪者', competitionName: '苏超', appearances: 8, goals: 0, assists: 0, marketValue: 4500000 },
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 28, goals: 1, assists: 1, marketValue: 5000000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 28, goals: 0, assists: 2, marketValue: 3500000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 25, goals: 0, assists: 1, marketValue: 5000000 },
   ],
   'sacha boey': [
     { season: 2019, clubName: '雷恩', competitionName: '法甲', appearances: 8, goals: 0, assists: 2, marketValue: 1300000 },
@@ -4429,15 +10837,124 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 16, goals: 0, assists: 1, marketValue: 10000000 },
     { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 15, goals: 2, assists: 0, marketValue: 10000000 },
   ],
+  'sadio mané': [
+    { season: 2019, clubName: '利物浦', competitionName: '英超', appearances: 40, goals: 19, assists: 12, marketValue: 120000000 },
+    { season: 2020, clubName: '利物浦', competitionName: '英超', appearances: 55, goals: 19, assists: 9, marketValue: 85000000 },
+    { season: 2021, clubName: '利物浦', competitionName: '英超', appearances: 50, goals: 23, assists: 5, marketValue: 70000000 },
+    { season: 2022, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 38, goals: 12, assists: 6, marketValue: 25000000 },
+  ],
+  'saidy janko': [
+    { season: 2020, clubName: '巴拉多利德', competitionName: '西甲', appearances: 19, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2022, clubName: '波鸿', competitionName: '德甲', appearances: 23, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 9, goals: 1, assists: 0, marketValue: 800000 },
+  ],
+  'salem al-dawsari': [
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'salih malkoçoğlu': [
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'sam larsson': [
+    { season: 2019, clubName: '费耶诺德', competitionName: '荷甲', appearances: 34, goals: 6, assists: 6, marketValue: 4000000 },
+    { season: 2022, clubName: 'Antalyaspor', competitionName: '土超', appearances: 30, goals: 2, assists: 4, marketValue: 1800000 },
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 35, goals: 5, assists: 1, marketValue: 1500000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 29, goals: 6, assists: 5, marketValue: 1100000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 22, goals: 3, assists: 4, marketValue: 600000 },
+  ],
+  'sam nicholson': [
+    { season: 2023, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 11, goals: 1, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 9, goals: 0, assists: 0, marketValue: 100000 },
+  ],
+  'samed onur': [
+    { season: 2021, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 8, goals: 1, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 375000 },
+    { season: 2023, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 25, goals: 0, assists: 1, marketValue: 700000 },
+  ],
+  'samet akaydin': [
+    { season: 2021, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 33, goals: 2, assists: 0, marketValue: 2000000 },
+    { season: 2022, clubName: '费内巴切', competitionName: '土超', appearances: 19, goals: 0, assists: 0, marketValue: 4200000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 16, goals: 2, assists: 0, marketValue: 4200000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2023, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 9, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 14, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 7, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 29, goals: 3, assists: 1, marketValue: 1200000 },
+  ],
+  'samet karakoç': [
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 21, goals: 0, assists: 3, marketValue: 500000 },
+  ],
+  'samet yalçın': [
+    { season: 2024, clubName: 'Bodrum FK', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 275000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'sami lahssaini': [
+    { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 15, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 22, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 32, goals: 1, assists: 1, marketValue: 700000 },
+  ],
+  'samir caetano': [
+    { season: 2019, clubName: '乌迪内斯', competitionName: '意甲', appearances: 13, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2020, clubName: '乌迪内斯', competitionName: '意甲', appearances: 41, goals: 2, assists: 0, marketValue: 5000000 },
+    { season: 2021, clubName: '乌迪内斯', competitionName: '意甲', appearances: 19, goals: 0, assists: 1, marketValue: 5000000 },
+    { season: 2021, clubName: '沃特福德', competitionName: '英超', appearances: 19, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
+  'samson lawal': [
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 150000 },
+  ],
   'samu aghehowa': [
     { season: 2023, clubName: '阿拉维斯', competitionName: '西甲', appearances: 35, goals: 8, assists: 1, marketValue: 35000000 },
     { season: 2024, clubName: '波尔图', competitionName: '葡超', appearances: 44, goals: 27, assists: 3, marketValue: 50000000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 28, goals: 16, assists: 1, marketValue: 45000000 },
   ],
+  'samuel ballet': [
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 24, goals: 5, assists: 1, marketValue: 2000000 },
+  ],
   'samuel dahl': [
     { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 18, goals: 0, assists: 4, marketValue: 7000000 },
     { season: 2024, clubName: 'Associazione Sportiva Roma', competitionName: '意甲', appearances: 3, goals: 0, assists: 0, marketValue: 7000000 },
     { season: 2025, clubName: '本菲卡', competitionName: '葡超', appearances: 49, goals: 2, assists: 2, marketValue: 13000000 },
+  ],
+  'samuel essende': [
+    { season: 2023, clubName: 'FC Vizela', competitionName: '葡超', appearances: 32, goals: 15, assists: 2, marketValue: 3500000 },
+    { season: 2024, clubName: '奥格斯堡', competitionName: '德甲', appearances: 34, goals: 10, assists: 3, marketValue: 4500000 },
+    { season: 2025, clubName: '奥格斯堡', competitionName: '德甲', appearances: 16, goals: 2, assists: 0, marketValue: 2500000 },
+  ],
+  'samuel gueulette': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 29, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'samuel mráz': [
+    { season: 2019, clubName: 'Bröndby IF', competitionName: '丹麦超', appearances: 18, goals: 5, assists: 2, marketValue: 650000 },
+    { season: 2023, clubName: 'Volou Neos Podosferikos Syllogos', competitionName: '希腊超', appearances: 3, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 4, goals: 1, assists: 0, marketValue: 1000000 },
+  ],
+  'samuel portugal': [
+    { season: 2020, clubName: 'Portimonense SC', competitionName: '葡超', appearances: 30, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: 'Portimonense SC', competitionName: '葡超', appearances: 31, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: 'Portimonense SC', competitionName: '葡超', appearances: 4, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'samuel sahin-radlinger': [
+    { season: 2023, clubName: 'Almere City FC', competitionName: '荷甲', appearances: 8, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 450000 },
+  ],
+  'sander svendsen': [
+    { season: 2019, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 24, goals: 11, assists: 3, marketValue: 650000 },
+    { season: 2020, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 3, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 8, goals: 1, assists: 1, marketValue: 600000 },
+    { season: 2022, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 7, goals: 0, assists: 1, marketValue: 700000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Viking Fotballklubb', competitionName: '挪超', appearances: 4, goals: 6, assists: 0, marketValue: 600000 },
+  ],
+  'sander van de streek': [
+    { season: 2019, clubName: '乌得勒支', competitionName: '荷甲', appearances: 28, goals: 5, assists: 4, marketValue: 2400000 },
+    { season: 2020, clubName: '乌得勒支', competitionName: '荷甲', appearances: 34, goals: 13, assists: 5, marketValue: 2000000 },
+    { season: 2021, clubName: '乌得勒支', competitionName: '荷甲', appearances: 30, goals: 5, assists: 1, marketValue: 1400000 },
+    { season: 2022, clubName: '乌得勒支', competitionName: '荷甲', appearances: 32, goals: 12, assists: 3, marketValue: 1600000 },
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 32, goals: 2, assists: 2, marketValue: 1300000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 31, goals: 2, assists: 4, marketValue: 800000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 31, goals: 6, assists: 4, marketValue: 500000 },
   ],
   'sandro tonali': [
     { season: 2019, clubName: 'Brescia Calcio', competitionName: '意甲', appearances: 26, goals: 1, assists: 5, marketValue: 31500000 },
@@ -4449,11 +10966,41 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 40, goals: 4, assists: 2, marketValue: 60000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 53, goals: 3, assists: 7, marketValue: 80000000 },
   ],
+  'sanel saljic': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'sasa kalajdzic': [
+    { season: 2020, clubName: '斯图加特', competitionName: '德甲', appearances: 36, goals: 17, assists: 6, marketValue: 22000000 },
+    { season: 2021, clubName: '斯图加特', competitionName: '德甲', appearances: 15, goals: 6, assists: 2, marketValue: 25000000 },
+    { season: 2022, clubName: '斯图加特', competitionName: '德甲', appearances: 3, goals: 0, assists: 3, marketValue: 15000000 },
+    { season: 2023, clubName: '狼队', competitionName: '英超', appearances: 13, goals: 3, assists: 1, marketValue: 5000000 },
+    { season: 2023, clubName: '法兰克福', competitionName: '德甲', appearances: 5, goals: 0, assists: 1, marketValue: 5000000 },
+  ],
+  'sascha britschgi': [
+    { season: 2025, clubName: '帕尔马', competitionName: '意甲', appearances: 31, goals: 1, assists: 2, marketValue: 10000000 },
+  ],
   'savinho': [
     { season: 2022, clubName: '埃因霍温', competitionName: '荷甲', appearances: 8, goals: 0, assists: 2, marketValue: 5000000 },
     { season: 2023, clubName: '赫罗纳', competitionName: '西甲', appearances: 41, goals: 11, assists: 10, marketValue: 50000000 },
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 45, goals: 3, assists: 12, marketValue: 50000000 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 37, goals: 4, assists: 3, marketValue: 35000000 },
+  ],
+  'saïd benrahma': [
+    { season: 2020, clubName: '西汉姆联', competitionName: '英超', appearances: 33, goals: 1, assists: 7, marketValue: 22000000 },
+    { season: 2021, clubName: '西汉姆联', competitionName: '英超', appearances: 46, goals: 11, assists: 6, marketValue: 25000000 },
+    { season: 2022, clubName: '西汉姆联', competitionName: '英超', appearances: 40, goals: 9, assists: 4, marketValue: 25000000 },
+    { season: 2023, clubName: '西汉姆联', competitionName: '英超', appearances: 22, goals: 0, assists: 2, marketValue: 20000000 },
+    { season: 2023, clubName: '里昂', competitionName: '法甲', appearances: 12, goals: 3, assists: 3, marketValue: 20000000 },
+    { season: 2024, clubName: '里昂', competitionName: '法甲', appearances: 20, goals: 2, assists: 4, marketValue: 10000000 },
+  ],
+  'saïmon bouabré': [
+    { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'scott bain': [
+    { season: 2019, clubName: '凯尔特人', competitionName: '苏超', appearances: 8, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2020, clubName: '凯尔特人', competitionName: '苏超', appearances: 21, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Falkirk FC', competitionName: '苏超', appearances: 36, goals: 0, assists: 0, marketValue: 100000 },
   ],
   'scott mctominay': [
     { season: 2019, clubName: '曼联', competitionName: '英超', appearances: 30, goals: 5, assists: 1, marketValue: 22500000 },
@@ -4465,8 +11012,46 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼联', competitionName: '英超', appearances: 3, goals: 0, assists: 0, marketValue: 50000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 44, goals: 14, assists: 4, marketValue: 40000000 },
   ],
+  'scott tanser': [
+    { season: 2019, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 23, goals: 0, assists: 2, marketValue: 350000 },
+    { season: 2020, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 30, goals: 2, assists: 0, marketValue: 400000 },
+    { season: 2021, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 29, goals: 2, assists: 6, marketValue: 400000 },
+    { season: 2022, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 27, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 35, goals: 1, assists: 5, marketValue: 500000 },
+    { season: 2024, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 27, goals: 1, assists: 1, marketValue: 450000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 21, goals: 1, assists: 4, marketValue: 150000 },
+  ],
+  'scott tiffoney': [
+    { season: 2019, clubName: 'Livingston FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 1, marketValue: 175000 },
+    { season: 2020, clubName: 'Livingston FC', competitionName: '苏超', appearances: 12, goals: 1, assists: 1, marketValue: 250000 },
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 25, goals: 3, assists: 2, marketValue: 400000 },
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 32, goals: 5, assists: 3, marketValue: 300000 },
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 13, goals: 1, assists: 1, marketValue: 250000 },
+  ],
+  'scott wright': [
+    { season: 2019, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 7, goals: 1, assists: 0, marketValue: 300000 },
+    { season: 2020, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 21, goals: 2, assists: 5, marketValue: 600000 },
+    { season: 2020, clubName: '流浪者', competitionName: '苏超', appearances: 9, goals: 0, assists: 2, marketValue: 600000 },
+    { season: 2021, clubName: '流浪者', competitionName: '苏超', appearances: 30, goals: 4, assists: 3, marketValue: 2000000 },
+    { season: 2022, clubName: '流浪者', competitionName: '苏超', appearances: 29, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: '流浪者', competitionName: '苏超', appearances: 26, goals: 1, assists: 0, marketValue: 1200000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 3, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 7, goals: 1, assists: 0, marketValue: 400000 },
+  ],
   'sean steur': [
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 23, goals: 1, assists: 2, marketValue: 7000000 },
+  ],
+  'sebastian tounekti': [
+    { season: 2021, clubName: 'Fotballklubben Bodø/Glimt', competitionName: '挪超', appearances: 4, goals: 0, assists: 0, marketValue: 200000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 36, goals: 4, assists: 2, marketValue: 5000000 },
+    { season: 2025, clubName: 'Hammarby IF', competitionName: '瑞超', appearances: 4, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
+  'seedy jatta': [
+    { season: 2024, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 8, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 10, goals: 1, assists: 0, marketValue: 1000000 },
+  ],
+  'seiji kimura': [
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 21, goals: 1, assists: 0, marketValue: 1500000 },
   ],
   'seko fofana': [
     { season: 2019, clubName: '乌迪内斯', competitionName: '意甲', appearances: 26, goals: 1, assists: 6, marketValue: 9500000 },
@@ -4477,6 +11062,29 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '雷恩', competitionName: '法甲', appearances: 16, goals: 1, assists: 1, marketValue: 10000000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 16, goals: 3, assists: 1, marketValue: 8000000 },
     { season: 2025, clubName: '雷恩', competitionName: '法甲', appearances: 12, goals: 1, assists: 0, marketValue: 8000000 },
+  ],
+  'sekou sidibe': [
+    { season: 2020, clubName: 'FC Emmen', competitionName: '荷甲', appearances: 4, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 5, goals: 0, assists: 0 },
+  ],
+  'semih güler': [
+    { season: 2021, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 12, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 30, goals: 0, assists: 1, marketValue: 1300000 },
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 38, goals: 0, assists: 1, marketValue: 1000000 },
+    { season: 2024, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 21, goals: 2, assists: 0, marketValue: 1100000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 13, goals: 1, assists: 0, marketValue: 1100000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 17, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'semih kılıçsoy': [
+    { season: 2022, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 175000 },
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 27, goals: 12, assists: 3, marketValue: 12000000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 41, goals: 4, assists: 6, marketValue: 12000000 },
+    { season: 2025, clubName: '卡利亚里', competitionName: '意甲', appearances: 25, goals: 4, assists: 0, marketValue: 11000000 },
+  ],
+  'semm renders': [
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 13, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 12, goals: 0, assists: 0, marketValue: 1200000 },
   ],
   'senne lammens': [
     { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 30, goals: 0, assists: 0, marketValue: 9000000 },
@@ -4494,6 +11102,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 33, goals: 0, assists: 1, marketValue: 22000000 },
     { season: 2025, clubName: '布伦特福德', competitionName: '英超', appearances: 38, goals: 0, assists: 2, marketValue: 32000000 },
   ],
+  'serdar saatçı': [
+    { season: 2021, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 12, goals: 1, assists: 1, marketValue: 1600000 },
+    { season: 2022, clubName: '布拉加', competitionName: '葡超', appearances: 4, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2023, clubName: '布拉加', competitionName: '葡超', appearances: 26, goals: 0, assists: 2, marketValue: 5000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 11, goals: 0, assists: 0 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0 },
+  ],
   'serge gnabry': [
     { season: 2019, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 41, goals: 19, assists: 13, marketValue: 72000000 },
     { season: 2020, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 43, goals: 15, assists: 8, marketValue: 70000000 },
@@ -4503,10 +11118,42 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 46, goals: 7, assists: 9, marketValue: 22000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 38, goals: 10, assists: 11, marketValue: 18000000 },
   ],
+  'serge-philippe raux-yao': [
+    { season: 2024, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 6, goals: 1, assists: 0, marketValue: 5000000 },
+    { season: 2025, clubName: 'Rapid Vienna', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
+  'sergej milinković-savić': [
+    { season: 2019, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 34, goals: 6, assists: 7, marketValue: 64000000 },
+    { season: 2020, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 50, goals: 10, assists: 12, marketValue: 70000000 },
+    { season: 2021, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 47, goals: 11, assists: 12, marketValue: 70000000 },
+    { season: 2022, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 44, goals: 11, assists: 8, marketValue: 50000000 },
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 17000000 },
+  ],
   'sergi altimira': [
     { season: 2023, clubName: 'Real Betis Balompié', competitionName: '西甲', appearances: 17, goals: 1, assists: 0, marketValue: 2500000 },
     { season: 2024, clubName: 'Real Betis Balompié', competitionName: '西甲', appearances: 38, goals: 1, assists: 1, marketValue: 15000000 },
     { season: 2025, clubName: 'Real Betis Balompié', competitionName: '西甲', appearances: 40, goals: 2, assists: 3, marketValue: 20000000 },
+  ],
+  'sergio córdova': [
+    { season: 2019, clubName: '奥格斯堡', competitionName: '德甲', appearances: 16, goals: 2, assists: 1, marketValue: 1600000 },
+    { season: 2020, clubName: 'Arminia Bielefeld', competitionName: '德甲', appearances: 24, goals: 2, assists: 1, marketValue: 1200000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 18, goals: 3, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: 'FK Sochi', competitionName: '俄超', appearances: 11, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 35, goals: 9, assists: 4, marketValue: 1700000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 10, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'sergio gonzález': [
+    { season: 2024, clubName: '莱加内斯', competitionName: '西甲', appearances: 40, goals: 2, assists: 0, marketValue: 800000 },
+  ],
+  'sergiy sydorchuk': [
+    { season: 2019, clubName: 'Dynamo Kyiv', competitionName: '乌超', appearances: 27, goals: 1, assists: 3, marketValue: 3500000 },
+    { season: 2020, clubName: 'Dynamo Kyiv', competitionName: '乌超', appearances: 37, goals: 3, assists: 2, marketValue: 4000000 },
+    { season: 2021, clubName: 'Dynamo Kyiv', competitionName: '乌超', appearances: 23, goals: 2, assists: 2, marketValue: 5000000 },
+    { season: 2022, clubName: 'Dynamo Kyiv', competitionName: '乌超', appearances: 38, goals: 0, assists: 1, marketValue: 3000000 },
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 23, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'Dynamo Kyiv', competitionName: '乌超', appearances: 7, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 11, goals: 0, assists: 1, marketValue: 500000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 16, goals: 0, assists: 0, marketValue: 250000 },
   ],
   'sergiño dest': [
     { season: 2019, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 35, goals: 2, assists: 6, marketValue: 18000000 },
@@ -4518,6 +11165,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '埃因霍温', competitionName: '荷甲', appearances: 7, goals: 0, assists: 1, marketValue: 16000000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 38, goals: 2, assists: 8, marketValue: 18000000 },
   ],
+  'serhat öztaşdelen': [
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 600000 },
+  ],
   'serhou guirassy': [
     { season: 2019, clubName: 'Amiens SC', competitionName: '法甲', appearances: 23, goals: 9, assists: 1, marketValue: 8000000 },
     { season: 2020, clubName: '雷恩', competitionName: '法甲', appearances: 31, goals: 12, assists: 1, marketValue: 12000000 },
@@ -4527,14 +11177,178 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 48, goals: 35, assists: 9, marketValue: 45000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 48, goals: 25, assists: 6, marketValue: 32000000 },
   ],
+  'serxho ujka': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 15, goals: 1, assists: 2, marketValue: 400000 },
+  ],
+  'seydou traoré': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 1, goals: 1, assists: 0, marketValue: 600000 },
+  ],
+  'shamal george': [
+    { season: 2022, clubName: 'Livingston FC', competitionName: '苏超', appearances: 30, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2023, clubName: 'Livingston FC', competitionName: '苏超', appearances: 28, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'St. Mirren FC', competitionName: '苏超', appearances: 36, goals: 0, assists: 2, marketValue: 300000 },
+  ],
+  'shane blaney': [
+    { season: 2022, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 125000 },
+    { season: 2023, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 19, goals: 2, assists: 0, marketValue: 300000 },
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 12, goals: 0, assists: 0 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 5, goals: 0, assists: 0 },
+  ],
   'shaqueel van persie': [
     { season: 2025, clubName: '费耶诺德', competitionName: '荷甲', appearances: 7, goals: 2, assists: 2, marketValue: 1500000 },
+  ],
+  'shaquille pinas': [
+    { season: 2019, clubName: 'ADO Den Haag', competitionName: '荷甲', appearances: 26, goals: 3, assists: 0, marketValue: 1100000 },
+    { season: 2020, clubName: 'ADO Den Haag', competitionName: '荷甲', appearances: 29, goals: 3, assists: 0, marketValue: 950000 },
+    { season: 2025, clubName: 'Hammarby IF', competitionName: '瑞超', appearances: 4, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'shavy babicka': [
+    { season: 2023, clubName: '图卢兹', competitionName: '法甲', appearances: 14, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: '图卢兹', competitionName: '法甲', appearances: 30, goals: 4, assists: 2, marketValue: 2500000 },
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 15, goals: 1, assists: 2, marketValue: 1500000 },
+    { season: 2025, clubName: 'Red Star Belgrade', competitionName: '塞超', appearances: 4, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'shayden morris': [
+    { season: 2022, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 9, goals: 0, assists: 0, marketValue: 125000 },
+    { season: 2023, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 17, goals: 0, assists: 1, marketValue: 125000 },
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 38, goals: 4, assists: 10, marketValue: 1000000 },
   ],
   'shea lacey': [
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 4, goals: 0, assists: 0 },
   ],
+  'shion shinkawa': [
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'shogo taniguchi': [
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 13, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 38, goals: 1, assists: 1, marketValue: 750000 },
+  ],
+  'shon weissman': [
+    { season: 2020, clubName: '巴拉多利德', competitionName: '西甲', appearances: 34, goals: 7, assists: 3, marketValue: 6000000 },
+    { season: 2022, clubName: '巴拉多利德', competitionName: '西甲', appearances: 17, goals: 2, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 11, goals: 1, assists: 0, marketValue: 1700000 },
+    { season: 2023, clubName: '格拉纳达', competitionName: '西甲', appearances: 6, goals: 1, assists: 0, marketValue: 1700000 },
+  ],
+  'show': [
+    { season: 2019, clubName: 'B SAD', competitionName: '葡超', appearances: 19, goals: 0, assists: 1, marketValue: 1300000 },
+    { season: 2020, clubName: '博阿维斯塔', competitionName: '葡超', appearances: 31, goals: 0, assists: 1, marketValue: 1500000 },
+    { season: 2020, clubName: 'B SAD', competitionName: '葡超', appearances: 5, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 30, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'shunsuke saito': [
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 17, goals: 1, assists: 2, marketValue: 1300000 },
+  ],
+  'siebe schrijvers': [
+    { season: 2019, clubName: '布鲁日', competitionName: '比甲', appearances: 28, goals: 4, assists: 5, marketValue: 4000000 },
+    { season: 2020, clubName: '布鲁日', competitionName: '比甲', appearances: 13, goals: 0, assists: 3, marketValue: 2200000 },
+    { season: 2020, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 12, goals: 2, assists: 1, marketValue: 2200000 },
+    { season: 2021, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 32, goals: 4, assists: 2, marketValue: 2000000 },
+    { season: 2022, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 16, goals: 2, assists: 2, marketValue: 2000000 },
+    { season: 2023, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 29, goals: 3, assists: 2, marketValue: 2000000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 28, goals: 4, assists: 3, marketValue: 1500000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 30, goals: 3, assists: 5, marketValue: 1500000 },
+  ],
+  'siebe van der heyden': [
+    { season: 2021, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 25, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2022, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 37, goals: 1, assists: 1, marketValue: 4000000 },
+    { season: 2023, clubName: '马略卡', competitionName: '西甲', appearances: 11, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: '圣保利', competitionName: '德甲', appearances: 13, goals: 1, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 35, goals: 2, assists: 1, marketValue: 3000000 },
+  ],
   'silas andersen': [
     { season: 2025, clubName: 'BK Häcken', competitionName: '瑞超', appearances: 7, goals: 1, assists: 0, marketValue: 2000000 },
+  ],
+  'silvere ganvoula': [
+    { season: 2021, clubName: '波鸿', competitionName: '德甲', appearances: 10, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2021, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2022, clubName: '波鸿', competitionName: '德甲', appearances: 16, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2024, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 10, goals: 1, assists: 1, marketValue: 1400000 },
+    { season: 2024, clubName: '蒙扎', competitionName: '意甲', appearances: 7, goals: 0, assists: 0, marketValue: 1400000 },
+  ],
+  'simen juklerød': [
+    { season: 2019, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 18, goals: 0, assists: 1, marketValue: 1700000 },
+    { season: 2020, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 25, goals: 3, assists: 4, marketValue: 2500000 },
+    { season: 2021, clubName: 'KRC Genk', competitionName: '比甲', appearances: 11, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 22, goals: 1, assists: 5, marketValue: 300000 },
+  ],
+  'simon mignolet': [
+    { season: 2019, clubName: '布鲁日', competitionName: '比甲', appearances: 39, goals: 0, assists: 1, marketValue: 8000000 },
+    { season: 2020, clubName: '布鲁日', competitionName: '比甲', appearances: 40, goals: 0, assists: 0, marketValue: 8000000 },
+    { season: 2021, clubName: '布鲁日', competitionName: '比甲', appearances: 39, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2022, clubName: '布鲁日', competitionName: '比甲', appearances: 43, goals: 0, assists: 0, marketValue: 3200000 },
+    { season: 2023, clubName: '布鲁日', competitionName: '比甲', appearances: 34, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 43, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 21, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'simon murray': [
+    { season: 2022, clubName: 'Ross County FC', competitionName: '苏超', appearances: 9, goals: 2, assists: 0, marketValue: 250000 },
+    { season: 2023, clubName: 'Ross County FC', competitionName: '苏超', appearances: 33, goals: 11, assists: 4, marketValue: 200000 },
+    { season: 2024, clubName: 'Dundee FC', competitionName: '苏超', appearances: 36, goals: 16, assists: 4, marketValue: 200000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 30, goals: 7, assists: 0, marketValue: 100000 },
+  ],
+  'simon piesinger': [
+    { season: 2019, clubName: 'Randers FC', competitionName: '丹麦超', appearances: 24, goals: 2, assists: 0, marketValue: 400000 },
+    { season: 2020, clubName: 'Randers FC', competitionName: '丹麦超', appearances: 22, goals: 2, assists: 0, marketValue: 400000 },
+    { season: 2021, clubName: 'Randers FC', competitionName: '丹麦超', appearances: 26, goals: 1, assists: 2, marketValue: 400000 },
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'sofyan amrabat': [
+    { season: 2019, clubName: '维罗纳', competitionName: '意甲', appearances: 26, goals: 0, assists: 1, marketValue: 14500000 },
+    { season: 2020, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 33, goals: 0, assists: 0, marketValue: 15000000 },
+    { season: 2020, clubName: '维罗纳', competitionName: '意甲', appearances: 8, goals: 1, assists: 1, marketValue: 15000000 },
+    { season: 2021, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 25, goals: 1, assists: 0, marketValue: 10000000 },
+    { season: 2022, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 36, goals: 0, assists: 1, marketValue: 30000000 },
+    { season: 2023, clubName: '曼联', competitionName: '英超', appearances: 30, goals: 0, assists: 0, marketValue: 22000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 36, goals: 2, assists: 4, marketValue: 17000000 },
+    { season: 2024, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 4, goals: 0, assists: 0, marketValue: 17000000 },
+    { season: 2025, clubName: 'Real Betis Balompié', competitionName: '西甲', appearances: 23, goals: 1, assists: 0, marketValue: 10000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 6, goals: 1, assists: 0, marketValue: 10000000 },
+  ],
+  'sokratis dioudis': [
+    { season: 2019, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 31, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2020, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 26, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2021, clubName: 'Panathinaikos Athlitikos Omilos', competitionName: '希腊超', appearances: 13, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 225000 },
+    { season: 2025, clubName: 'Aris Thessalonikis', competitionName: '希腊超', appearances: 12, goals: 0, assists: 0, marketValue: 200000 },
+  ],
+  'soner aydoğdu': [
+    { season: 2019, clubName: 'Göztepe', competitionName: '土超', appearances: 25, goals: 3, assists: 8, marketValue: 1400000 },
+    { season: 2020, clubName: 'Göztepe', competitionName: '土超', appearances: 44, goals: 6, assists: 6, marketValue: 2600000 },
+    { season: 2021, clubName: 'Göztepe', competitionName: '土超', appearances: 32, goals: 2, assists: 4, marketValue: 1500000 },
+    { season: 2022, clubName: 'Antalyaspor', competitionName: '土超', appearances: 13, goals: 0, assists: 1, marketValue: 650000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 17, goals: 2, assists: 1, marketValue: 125000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 29, goals: 8, assists: 2, marketValue: 125000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 10, goals: 0, assists: 0, marketValue: 100000 },
+  ],
+  'soner dikmen': [
+    { season: 2019, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2020, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 38, goals: 1, assists: 0, marketValue: 550000 },
+    { season: 2021, clubName: 'Konyaspor', competitionName: '土超', appearances: 37, goals: 3, assists: 4, marketValue: 2800000 },
+    { season: 2022, clubName: 'Konyaspor', competitionName: '土超', appearances: 35, goals: 5, assists: 1, marketValue: 2600000 },
+    { season: 2023, clubName: 'Konyaspor', competitionName: '土超', appearances: 37, goals: 1, assists: 0, marketValue: 1700000 },
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 29, goals: 4, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 28, goals: 4, assists: 0, marketValue: 700000 },
+  ],
+  'soner gönül': [
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 24, goals: 0, assists: 1, marketValue: 700000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 25, goals: 0, assists: 0, marketValue: 750000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'sory kaba': [
+    { season: 2019, clubName: 'FC Midtjylland', competitionName: '丹麦超', appearances: 23, goals: 6, assists: 3, marketValue: 1600000 },
+    { season: 2020, clubName: 'FC Midtjylland', competitionName: '丹麦超', appearances: 33, goals: 11, assists: 5, marketValue: 3000000 },
+    { season: 2021, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 26, goals: 10, assists: 2, marketValue: 2500000 },
+    { season: 2022, clubName: 'FC Midtjylland', competitionName: '丹麦超', appearances: 27, goals: 4, assists: 5, marketValue: 2800000 },
+    { season: 2023, clubName: '拉斯帕尔马斯', competitionName: '西甲', appearances: 20, goals: 2, assists: 1, marketValue: 1500000 },
+    { season: 2023, clubName: 'FC Midtjylland', competitionName: '丹麦超', appearances: 8, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 30, goals: 6, assists: 2, marketValue: 1000000 },
+  ],
+  'sota kitano': [
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 9, goals: 0, assists: 2, marketValue: 6000000 },
+  ],
+  'soumaïla diabaté': [
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 10, goals: 0, assists: 1, marketValue: 8000000 },
   ],
   'stanislav lobotka': [
     { season: 2019, clubName: '塞尔塔', competitionName: '西甲', appearances: 17, goals: 0, assists: 0, marketValue: 16000000 },
@@ -4546,6 +11360,70 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '那不勒斯', competitionName: '意甲', appearances: 35, goals: 0, assists: 2, marketValue: 25000000 },
     { season: 2025, clubName: '那不勒斯', competitionName: '意甲', appearances: 41, goals: 1, assists: 1, marketValue: 10000000 },
   ],
+  'stavros gavriel': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 22, goals: 1, assists: 1, marketValue: 600000 },
+  ],
+  'stefan knezevic': [
+    { season: 2021, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 31, goals: 1, assists: 2, marketValue: 900000 },
+    { season: 2022, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 15, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 12, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'stefan savic': [
+    { season: 2019, clubName: '马德里竞技', competitionName: '西甲', appearances: 23, goals: 1, assists: 0, marketValue: 25500000 },
+    { season: 2020, clubName: '马德里竞技', competitionName: '西甲', appearances: 47, goals: 1, assists: 0, marketValue: 25000000 },
+    { season: 2021, clubName: '马德里竞技', competitionName: '西甲', appearances: 33, goals: 0, assists: 0, marketValue: 16000000 },
+    { season: 2022, clubName: '马德里竞技', competitionName: '西甲', appearances: 29, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2023, clubName: '马德里竞技', competitionName: '西甲', appearances: 33, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 16, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 22, goals: 1, assists: 1, marketValue: 400000 },
+  ],
+  'stefano denswil': [
+    { season: 2019, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 20, goals: 0, assists: 1, marketValue: 4800000 },
+    { season: 2020, clubName: 'Bologna Football Club 1909', competitionName: '意甲', appearances: 15, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2020, clubName: '布鲁日', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2021, clubName: 'Trabzonspor', competitionName: '土超', appearances: 28, goals: 0, assists: 2, marketValue: 4200000 },
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 25, goals: 1, assists: 1, marketValue: 3700000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 26, goals: 1, assists: 1, marketValue: 2800000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 15, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 31, goals: 1, assists: 0, marketValue: 700000 },
+  ],
+  'stefanos kapino': [
+    { season: 2023, clubName: 'Panetolikos Agrinio', competitionName: '希腊超', appearances: 20, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'stephane keller': [
+    { season: 2020, clubName: '阿拉维斯', competitionName: '西甲', appearances: 1, goals: 0, assists: 0, marketValue: 150000 },
+  ],
+  'stephen kingsley': [
+    { season: 2021, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 35, goals: 7, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 25, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 37, goals: 1, assists: 2, marketValue: 1000000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 10, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 16, goals: 1, assists: 0, marketValue: 500000 },
+  ],
+  'stephen welsh': [
+    { season: 2020, clubName: '凯尔特人', competitionName: '苏超', appearances: 16, goals: 1, assists: 0, marketValue: 1200000 },
+    { season: 2021, clubName: '凯尔特人', competitionName: '苏超', appearances: 20, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2022, clubName: '凯尔特人', competitionName: '苏超', appearances: 5, goals: 1, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: '凯尔特人', competitionName: '苏超', appearances: 13, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 23, goals: 1, assists: 1, marketValue: 2000000 },
+  ],
+  'steve mounié': [
+    { season: 2020, clubName: '布雷斯特', competitionName: '法甲', appearances: 35, goals: 9, assists: 4, marketValue: 7000000 },
+    { season: 2021, clubName: '布雷斯特', competitionName: '法甲', appearances: 35, goals: 9, assists: 2, marketValue: 7000000 },
+    { season: 2022, clubName: '布雷斯特', competitionName: '法甲', appearances: 23, goals: 6, assists: 0, marketValue: 5000000 },
+    { season: 2023, clubName: '布雷斯特', competitionName: '法甲', appearances: 32, goals: 6, assists: 2, marketValue: 6000000 },
+    { season: 2024, clubName: '奥格斯堡', competitionName: '德甲', appearances: 17, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 21, goals: 2, assists: 0, marketValue: 1500000 },
+  ],
+  'steve ngoura': [
+    { season: 2023, clubName: '勒阿弗尔', competitionName: '法甲', appearances: 12, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2024, clubName: '勒阿弗尔', competitionName: '法甲', appearances: 8, goals: 0, assists: 1, marketValue: 800000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 34, goals: 7, assists: 5, marketValue: 5000000 },
+  ],
+  'steve rouiller': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 1, marketValue: 150000 },
+  ],
   'steven berghuis': [
     { season: 2019, clubName: '费耶诺德', competitionName: '荷甲', appearances: 38, goals: 22, assists: 11, marketValue: 11000000 },
     { season: 2020, clubName: '费耶诺德', competitionName: '荷甲', appearances: 39, goals: 20, assists: 15, marketValue: 12000000 },
@@ -4555,10 +11433,35 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 42, goals: 3, assists: 6, marketValue: 3500000 },
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 20, goals: 4, assists: 2, marketValue: 2000000 },
   ],
+  'steven bergwijn': [
+    { season: 2019, clubName: '埃因霍温', competitionName: '荷甲', appearances: 29, goals: 6, assists: 13, marketValue: 28000000 },
+    { season: 2019, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 9, goals: 3, assists: 0, marketValue: 28000000 },
+    { season: 2020, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 40, goals: 1, assists: 8, marketValue: 22000000 },
+    { season: 2021, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 28, goals: 3, assists: 1, marketValue: 18000000 },
+    { season: 2022, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 45, goals: 16, assists: 6, marketValue: 22000000 },
+    { season: 2023, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 31, goals: 13, assists: 5, marketValue: 18000000 },
+    { season: 2024, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 4, goals: 0, assists: 1, marketValue: 14000000 },
+  ],
+  'steven zuber': [
+    { season: 2019, clubName: '霍芬海姆', competitionName: '德甲', appearances: 16, goals: 2, assists: 1, marketValue: 4500000 },
+    { season: 2020, clubName: '法兰克福', competitionName: '德甲', appearances: 22, goals: 0, assists: 3, marketValue: 2500000 },
+    { season: 2021, clubName: 'Athlitiki Enosi Konstantinoupoleos', competitionName: '希腊超', appearances: 28, goals: 7, assists: 3, marketValue: 2500000 },
+    { season: 2022, clubName: 'Athlitiki Enosi Konstantinoupoleos', competitionName: '希腊超', appearances: 24, goals: 3, assists: 3, marketValue: 2500000 },
+    { season: 2023, clubName: 'Athlitiki Enosi Konstantinoupoleos', competitionName: '希腊超', appearances: 35, goals: 7, assists: 4, marketValue: 2000000 },
+    { season: 2024, clubName: 'Athlitiki Enosi Konstantinoupoleos', competitionName: '希腊超', appearances: 5, goals: 1, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'APS Atromitos Athinon', competitionName: '希腊超', appearances: 10, goals: 1, assists: 0, marketValue: 500000 },
+  ],
   'strahinja pavlović': [
     { season: 2020, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 11, goals: 1, assists: 1, marketValue: 8000000 },
     { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 35, goals: 2, assists: 2, marketValue: 18000000 },
     { season: 2025, clubName: 'AC米兰', competitionName: '意甲', appearances: 38, goals: 5, assists: 1, marketValue: 40000000 },
+  ],
+  'stuart findlay': [
+    { season: 2019, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 22, goals: 4, assists: 1, marketValue: 650000 },
+    { season: 2020, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 22, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2023, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 35, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2024, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 18, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 30, goals: 5, assists: 2, marketValue: 700000 },
   ],
   'sven botman': [
     { season: 2019, clubName: '海伦芬', competitionName: '荷甲', appearances: 30, goals: 2, assists: 4, marketValue: 1300000 },
@@ -4568,6 +11471,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 22, goals: 2, assists: 2, marketValue: 45000000 },
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 8, goals: 0, assists: 0, marketValue: 42000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 38, goals: 2, assists: 1, marketValue: 35000000 },
+  ],
+  'sven köhler': [
+    { season: 2023, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 19, goals: 0, assists: 3, marketValue: 700000 },
   ],
   'sven mijnans': [
     { season: 2020, clubName: '鹿特丹斯巴达', competitionName: '荷甲', appearances: 32, goals: 2, assists: 4, marketValue: 700000 },
@@ -4583,6 +11489,39 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2022, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 8, goals: 0, assists: 0, marketValue: 700000 },
     { season: 2023, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 15, goals: 0, assists: 0, marketValue: 700000 },
   ],
+  'svit seslar': [
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 10, goals: 1, assists: 1, marketValue: 2500000 },
+  ],
+  'sékou fofana': [
+    { season: 2025, clubName: 'Football Club Lausanne-Sport', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'sékou koïta': [
+    { season: 2024, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 35, goals: 5, assists: 3, marketValue: 3500000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 27, goals: 6, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'PFK CSKA Moskva', competitionName: '俄超', appearances: 7, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'taha altıkardeş': [
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 850000 },
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 23, goals: 2, assists: 1, marketValue: 5500000 },
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 28, goals: 1, assists: 0, marketValue: 4000000 },
+  ],
+  'taha şahin': [
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 35, goals: 0, assists: 4, marketValue: 1200000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 35, goals: 0, assists: 9, marketValue: 1800000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 27, goals: 1, assists: 0, marketValue: 3000000 },
+  ],
+  'taiga hata': [
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 32, goals: 1, assists: 4, marketValue: 2500000 },
+  ],
+  'taishi brandon nozawa': [
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 30, goals: 0, assists: 0, marketValue: 3500000 },
+  ],
+  'takahiro akimoto': [
+    { season: 2023, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2023, clubName: 'Urawa Red Diamonds', competitionName: 'KLUB', appearances: 3, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 25, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 31, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
   'takefusa kubo': [
     { season: 2019, clubName: '马略卡', competitionName: '西甲', appearances: 31, goals: 3, assists: 5, marketValue: 13500000 },
     { season: 2020, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 19, goals: 1, assists: 3, marketValue: 15000000 },
@@ -4593,6 +11532,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '皇家社会', competitionName: '西甲', appearances: 41, goals: 7, assists: 5, marketValue: 50000000 },
     { season: 2024, clubName: '皇家社会', competitionName: '西甲', appearances: 52, goals: 7, assists: 4, marketValue: 30000000 },
     { season: 2025, clubName: '皇家社会', competitionName: '西甲', appearances: 27, goals: 2, assists: 4, marketValue: 20000000 },
+  ],
+  'takuma ominami': [
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 19, goals: 1, assists: 0, marketValue: 1300000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 22, goals: 0, assists: 1, marketValue: 1000000 },
   ],
   'takumi minamino': [
     { season: 2019, clubName: '利物浦', competitionName: '英超', appearances: 9, goals: 0, assists: 0, marketValue: 10000000 },
@@ -4605,6 +11548,20 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 41, goals: 9, assists: 4, marketValue: 15000000 },
     { season: 2025, clubName: '摩纳哥', competitionName: '法甲', appearances: 20, goals: 4, assists: 3, marketValue: 10000000 },
   ],
+  'talha sarıarslan': [
+    { season: 2022, clubName: 'Kayserispor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 50000 },
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 13, goals: 0, assists: 1, marketValue: 200000 },
+    { season: 2024, clubName: 'Kayserispor', competitionName: '土超', appearances: 16, goals: 2, assists: 1, marketValue: 300000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 14, goals: 2, assists: 2, marketValue: 500000 },
+  ],
+  'talha ülvan': [
+    { season: 2022, clubName: 'Giresunspor', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 125000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 20, goals: 2, assists: 0, marketValue: 400000 },
+  ],
+  'talisca': [
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 20, goals: 9, assists: 1, marketValue: 10000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 41, goals: 24, assists: 5, marketValue: 7000000 },
+  ],
   'tammy abraham': [
     { season: 2019, clubName: '切尔西', competitionName: '英超', appearances: 36, goals: 15, assists: 6, marketValue: 40000000 },
     { season: 2020, clubName: '切尔西', competitionName: '英超', appearances: 40, goals: 14, assists: 4, marketValue: 38000000 },
@@ -4615,9 +11572,76 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 24, goals: 12, assists: 2, marketValue: 18000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 16, goals: 3, assists: 1, marketValue: 18000000 },
   ],
+  'tanguy coulibaly': [
+    { season: 2020, clubName: '斯图加特', competitionName: '德甲', appearances: 34, goals: 2, assists: 1, marketValue: 5000000 },
+    { season: 2021, clubName: '斯图加特', competitionName: '德甲', appearances: 22, goals: 0, assists: 2, marketValue: 2500000 },
+    { season: 2022, clubName: '斯图加特', competitionName: '德甲', appearances: 16, goals: 4, assists: 0, marketValue: 2500000 },
+    { season: 2023, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 16, goals: 1, assists: 1, marketValue: 2000000 },
+    { season: 2024, clubName: '蒙彼利埃', competitionName: '法甲', appearances: 25, goals: 3, assists: 0, marketValue: 1500000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 13, goals: 2, assists: 0, marketValue: 1200000 },
+  ],
+  'tanguy zoukrou': [
+    { season: 2021, clubName: 'ESTAC Troyes', competitionName: '法甲', appearances: 4, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: 'ESTAC Troyes', competitionName: '法甲', appearances: 8, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 5, goals: 0, assists: 0, marketValue: 1800000 },
+    { season: 2025, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 8, goals: 0, assists: 0, marketValue: 1200000 },
+  ],
+  'tarkan serbest': [
+    { season: 2019, clubName: 'Kasimpasa', competitionName: '土超', appearances: 10, goals: 0, assists: 1, marketValue: 800000 },
+    { season: 2020, clubName: 'Kasimpasa', competitionName: '土超', appearances: 23, goals: 0, assists: 1, marketValue: 800000 },
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 30, goals: 1, assists: 1, marketValue: 800000 },
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Kocaelispor', competitionName: '土超', appearances: 6, goals: 0, assists: 0 },
+  ],
+  'tarık buğra kalpaklı': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'tarık çetin': [
+    { season: 2019, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 50000 },
+    { season: 2020, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2021, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2023, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2024, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 325000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'tawanda maswanhise': [
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 28, goals: 5, assists: 3, marketValue: 450000 },
+    { season: 2025, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 32, goals: 18, assists: 2, marketValue: 5000000 },
+  ],
+  'taylan antalyalı': [
+    { season: 2019, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 10, goals: 1, assists: 1, marketValue: 950000 },
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 42, goals: 1, assists: 6, marketValue: 6000000 },
+    { season: 2021, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 41, goals: 0, assists: 0, marketValue: 3500000 },
+    { season: 2022, clubName: 'MKE Ankaragücü', competitionName: '土超', appearances: 30, goals: 3, assists: 4, marketValue: 2300000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 26, goals: 2, assists: 1, marketValue: 1600000 },
+    { season: 2024, clubName: 'Bodrum FK', competitionName: '土超', appearances: 24, goals: 1, assists: 1, marketValue: 900000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 28, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'taylan bulut': [
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
   'taylor harwood-bellis': [
     { season: 2023, clubName: '南安普顿', competitionName: '英超', appearances: 3, goals: 0, assists: 1, marketValue: 22000000 },
     { season: 2024, clubName: '南安普顿', competitionName: '英超', appearances: 35, goals: 1, assists: 0, marketValue: 22000000 },
+  ],
+  'tayyip talha sanuç': [
+    { season: 2021, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 26, goals: 1, assists: 1, marketValue: 2800000 },
+    { season: 2022, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 20, goals: 2, assists: 0, marketValue: 4800000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 3, goals: 1, assists: 0, marketValue: 4800000 },
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2024, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 17, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 18, goals: 0, assists: 0, marketValue: 1500000 },
+  ],
+  'teddy teuma': [
+    { season: 2021, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 32, goals: 6, assists: 9, marketValue: 2500000 },
+    { season: 2022, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 43, goals: 13, assists: 13, marketValue: 5000000 },
+    { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 28, goals: 6, assists: 3, marketValue: 7000000 },
+    { season: 2024, clubName: 'Stade Reims', competitionName: '法甲', appearances: 17, goals: 1, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 9, goals: 0, assists: 1, marketValue: 1800000 },
+  ],
+  'tete yengi': [
+    { season: 2023, clubName: 'Livingston FC', competitionName: '苏超', appearances: 14, goals: 5, assists: 2, marketValue: 400000 },
+    { season: 2025, clubName: 'Livingston FC', competitionName: '苏超', appearances: 20, goals: 2, assists: 0, marketValue: 450000 },
   ],
   'teun koopmeiners': [
     { season: 2019, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 42, goals: 16, assists: 3, marketValue: 14500000 },
@@ -4629,14 +11653,40 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 43, goals: 5, assists: 3, marketValue: 35000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 46, goals: 2, assists: 1, marketValue: 14000000 },
   ],
+  'thalisson': [
+    { season: 2024, clubName: 'Antalyaspor', competitionName: '土超', appearances: 33, goals: 2, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 29, goals: 2, assists: 0, marketValue: 700000 },
+  ],
+  'thelo aasgaard': [
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 40, goals: 6, assists: 5, marketValue: 2800000 },
+  ],
   'theo hernández': [
-    { season: 2022, clubName: 'AC米兰', competitionName: '意甲', appearances: 43, goals: 4, assists: 5 },
-    { season: 2023, clubName: 'AC米兰', competitionName: '意甲', appearances: 46, goals: 5, assists: 11 },
-    { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 49, goals: 5, assists: 6 },
-    { season: 2025, clubName: '利雅得新月', competitionName: '沙特联', appearances: 31, goals: 5, assists: 4 },
+    { season: 2019, clubName: 'AC米兰', competitionName: '意甲', appearances: 27, goals: 6, assists: 4, marketValue: 32000000 },
+    { season: 2020, clubName: 'AC米兰', competitionName: '意甲', appearances: 54, goals: 9, assists: 9, marketValue: 50000000 },
+    { season: 2021, clubName: 'AC米兰', competitionName: '意甲', appearances: 41, goals: 5, assists: 10, marketValue: 55000000 },
+    { season: 2022, clubName: 'AC米兰', competitionName: '意甲', appearances: 45, goals: 4, assists: 5, marketValue: 60000000 },
+    { season: 2023, clubName: 'AC米兰', competitionName: '意甲', appearances: 46, goals: 5, assists: 11, marketValue: 60000000 },
+    { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 49, goals: 5, assists: 6, marketValue: 35000000 },
   ],
   'thiago pitarch': [
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 16, goals: 0, assists: 2, marketValue: 20000000 },
+  ],
+  'thibaud verlinden': [
+    { season: 2024, clubName: 'Beerschot VA', competitionName: '比甲', appearances: 21, goals: 2, assists: 5, marketValue: 1700000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 5, goals: 0, assists: 1, marketValue: 1700000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 26, goals: 2, assists: 4, marketValue: 1200000 },
+  ],
+  'thibault klidjé': [
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 25, goals: 3, assists: 1, marketValue: 2000000 },
+  ],
+  'thibault vlietinck': [
+    { season: 2019, clubName: '布鲁日', competitionName: '比甲', appearances: 6, goals: 0, assists: 1, marketValue: 550000 },
+    { season: 2020, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 19, goals: 1, assists: 1, marketValue: 700000 },
+    { season: 2021, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 14, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2022, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 17, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2023, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 8, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 23, goals: 1, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 450000 },
   ],
   'thibaut courtois': [
     { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 37, goals: 0, assists: 0, marketValue: 48000000 },
@@ -4647,9 +11697,29 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 49, goals: 0, assists: 0, marketValue: 20000000 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 48, goals: 0, assists: 2, marketValue: 15000000 },
   ],
+  'thibo somers': [
+    { season: 2019, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 13, goals: 1, assists: 0, marketValue: 325000 },
+    { season: 2020, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 21, goals: 1, assists: 0, marketValue: 400000 },
+    { season: 2021, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 24, goals: 5, assists: 1, marketValue: 1000000 },
+    { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 31, goals: 5, assists: 6, marketValue: 2100000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 26, goals: 5, assists: 4, marketValue: 3000000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 35, goals: 5, assists: 3, marketValue: 2500000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 32, goals: 4, assists: 3, marketValue: 3000000 },
+  ],
+  'thierno ballo': [
+    { season: 2025, clubName: 'Wolfsberger AC', competitionName: '奥超', appearances: 4, goals: 0, assists: 1, marketValue: 6000000 },
+  ],
   'thierno barry': [
     { season: 2024, clubName: '比利亚雷亚尔', competitionName: '西甲', appearances: 37, goals: 11, assists: 4, marketValue: 20000000 },
     { season: 2025, clubName: '埃弗顿', competitionName: '英超', appearances: 41, goals: 8, assists: 0, marketValue: 30000000 },
+  ],
+  'thierry lutonda': [
+    { season: 2020, clubName: 'RKC Waalwijk', competitionName: '荷甲', appearances: 22, goals: 0, assists: 1, marketValue: 300000 },
+    { season: 2021, clubName: 'RKC Waalwijk', competitionName: '荷甲', appearances: 13, goals: 1, assists: 0, marketValue: 250000 },
+    { season: 2022, clubName: 'RKC Waalwijk', competitionName: '荷甲', appearances: 33, goals: 1, assists: 2, marketValue: 600000 },
+    { season: 2023, clubName: 'RKC Waalwijk', competitionName: '荷甲', appearances: 13, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2024, clubName: 'PEC Zwolle', competitionName: '荷甲', appearances: 12, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 26, goals: 1, assists: 1, marketValue: 600000 },
   ],
   'thilo kehrer': [
     { season: 2019, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 10, goals: 1, assists: 0, marketValue: 28000000 },
@@ -4661,11 +11731,84 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 38, goals: 5, assists: 1, marketValue: 20000000 },
     { season: 2025, clubName: '摩纳哥', competitionName: '法甲', appearances: 37, goals: 0, assists: 0, marketValue: 12000000 },
   ],
+  'thomas claes': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 34, goals: 2, assists: 1, marketValue: 1500000 },
+  ],
+  'thomas van den keybus': [
+    { season: 2020, clubName: '布鲁日', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 23, goals: 2, assists: 2, marketValue: 1500000 },
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 25, goals: 1, assists: 2, marketValue: 850000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 18, goals: 0, assists: 1, marketValue: 800000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 32, goals: 1, assists: 0, marketValue: 700000 },
+  ],
+  'thorgan hazard': [
+    { season: 2019, clubName: '多特蒙德', competitionName: '德甲', appearances: 43, goals: 7, assists: 14, marketValue: 32000000 },
+    { season: 2020, clubName: '多特蒙德', competitionName: '德甲', appearances: 28, goals: 4, assists: 6, marketValue: 27000000 },
+    { season: 2021, clubName: '多特蒙德', competitionName: '德甲', appearances: 30, goals: 6, assists: 1, marketValue: 15000000 },
+    { season: 2022, clubName: '多特蒙德', competitionName: '德甲', appearances: 21, goals: 1, assists: 0, marketValue: 7000000 },
+    { season: 2022, clubName: '埃因霍温', competitionName: '荷甲', appearances: 13, goals: 2, assists: 1, marketValue: 7000000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 19, goals: 4, assists: 6, marketValue: 5000000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 15, goals: 2, assists: 2, marketValue: 2500000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 41, goals: 13, assists: 9, marketValue: 2000000 },
+  ],
+  'théo defourny': [
+    { season: 2020, clubName: 'KAS Eupen', competitionName: '比甲', appearances: 21, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2023, clubName: 'RWD Molenbeek', competitionName: '比甲', appearances: 30, goals: 0, assists: 0, marketValue: 550000 },
+  ],
+  'théo leoni': [
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 28, goals: 3, assists: 7, marketValue: 5000000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 32, goals: 3, assists: 1, marketValue: 3000000 },
+  ],
+  'thérence koudou': [
+    { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 9, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 37, goals: 5, assists: 2, marketValue: 4000000 },
+  ],
+  'tiago araújo': [
+    { season: 2021, clubName: 'FC Arouca', competitionName: '葡超', appearances: 15, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2022, clubName: 'GD Estoril Praia', competitionName: '葡超', appearances: 28, goals: 1, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'GD Estoril Praia', competitionName: '葡超', appearances: 35, goals: 3, assists: 2, marketValue: 800000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 16, goals: 0, assists: 1, marketValue: 1300000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 34, goals: 1, assists: 5, marketValue: 2500000 },
+  ],
+  'tiago djaló': [
+    { season: 2019, clubName: '里尔', competitionName: '法甲', appearances: 11, goals: 0, assists: 0, marketValue: 4500000 },
+    { season: 2020, clubName: '里尔', competitionName: '法甲', appearances: 21, goals: 0, assists: 0, marketValue: 5000000 },
+    { season: 2021, clubName: '里尔', competitionName: '法甲', appearances: 36, goals: 1, assists: 1, marketValue: 12000000 },
+    { season: 2022, clubName: '里尔', competitionName: '法甲', appearances: 25, goals: 2, assists: 1, marketValue: 16000000 },
+    { season: 2024, clubName: '波尔图', competitionName: '葡超', appearances: 15, goals: 1, assists: 0, marketValue: 8000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 18, goals: 2, assists: 0, marketValue: 7000000 },
+  ],
+  'tiago çukur': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 28, goals: 2, assists: 3, marketValue: 600000 },
+  ],
+  'tibe de vlieger': [
+    { season: 2023, clubName: 'KAA Gent', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 24, goals: 0, assists: 1, marketValue: 3000000 },
+  ],
+  'tiemoko ouattara': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 600000 },
+  ],
   'tijjani reijnders': [
     { season: 2022, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 54, goals: 8, assists: 12 },
     { season: 2023, clubName: 'AC米兰', competitionName: '意甲', appearances: 50, goals: 4, assists: 3 },
     { season: 2024, clubName: 'AC米兰', competitionName: '意甲', appearances: 54, goals: 15, assists: 5 },
     { season: 2025, clubName: '曼城', competitionName: '英超', appearances: 34, goals: 5, assists: 2 },
+  ],
+  'tim drexler': [
+    { season: 2023, clubName: '霍芬海姆', competitionName: '德甲', appearances: 8, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: '霍芬海姆', competitionName: '德甲', appearances: 13, goals: 0, assists: 0, marketValue: 3000000 },
+  ],
+  'tim jabol-folcarelli': [
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 27, goals: 0, assists: 3, marketValue: 7000000 },
+  ],
+  'tim oermann': [
+    { season: 2022, clubName: '波鸿', competitionName: '德甲', appearances: 4, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: '波鸿', competitionName: '德甲', appearances: 16, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2024, clubName: '波鸿', competitionName: '德甲', appearances: 30, goals: 0, assists: 2, marketValue: 5000000 },
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 7, goals: 1, assists: 0, marketValue: 4000000 },
   ],
   'timon wellenreuther': [
     { season: 2019, clubName: 'Willem II Tilburg', competitionName: '荷甲', appearances: 28, goals: 0, assists: 0, marketValue: 1000000 },
@@ -4685,11 +11828,60 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 43, goals: 6, assists: 5, marketValue: 17000000 },
     { season: 2025, clubName: '马赛', competitionName: '法甲', appearances: 37, goals: 3, assists: 3, marketValue: 20000000 },
   ],
+  'timothé cognat': [
+    { season: 2025, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 6, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
+  'timothé nkada': [
+    { season: 2019, clubName: 'Stade Reims', competitionName: '法甲', appearances: 8, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2020, clubName: 'Aalborg BK', competitionName: '丹麦超', appearances: 13, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 30, goals: 4, assists: 1, marketValue: 2000000 },
+  ],
+  'tin plavotic': [
+    { season: 2025, clubName: 'Austria Vienna', competitionName: '奥超', appearances: 4, goals: 1, assists: 0, marketValue: 900000 },
+  ],
   'tino livramento': [
     { season: 2021, clubName: '南安普顿', competitionName: '英超', appearances: 31, goals: 1, assists: 2, marketValue: 25000000 },
     { season: 2023, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 35, goals: 1, assists: 1, marketValue: 35000000 },
     { season: 2024, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 40, goals: 0, assists: 1, marketValue: 40000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 26, goals: 0, assists: 1, marketValue: 45000000 },
+  ],
+  'tio cipot': [
+    { season: 2022, clubName: '斯佩齐亚', competitionName: '意甲', appearances: 8, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'tobe leysen': [
+    { season: 2023, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 16, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 29, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 32, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
+  'tobias hedl': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 11, goals: 1, assists: 0, marketValue: 400000 },
+  ],
+  'tobias lawal': [
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 26, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'tobias mohr': [
+    { season: 2022, clubName: '沙尔克04', competitionName: '德甲', appearances: 20, goals: 0, assists: 6, marketValue: 1200000 },
+    { season: 2025, clubName: 'Standard Liège', competitionName: '比甲', appearances: 38, goals: 2, assists: 2, marketValue: 800000 },
+  ],
+  'tochi chukwuani': [
+    { season: 2019, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 5, goals: 0, assists: 0 },
+    { season: 2020, clubName: 'FC Nordsjaelland', competitionName: '丹麦超', appearances: 19, goals: 1, assists: 0, marketValue: 600000 },
+    { season: 2022, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 14, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'Lyngby Boldklub', competitionName: '丹麦超', appearances: 25, goals: 3, assists: 2, marketValue: 1500000 },
+    { season: 2024, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 7, goals: 0, assists: 1, marketValue: 4000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 13, goals: 3, assists: 0, marketValue: 5000000 },
+    { season: 2025, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 7, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
+  'tokmac chol nguen': [
+    { season: 2024, clubName: 'Djurgårdens Idrottsförening', competitionName: '瑞超', appearances: 3, goals: 1, assists: 0, marketValue: 1000000 },
+  ],
+  'tolu arokodare': [
+    { season: 2020, clubName: '科隆', competitionName: '德甲', appearances: 11, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2022, clubName: 'KRC Genk', competitionName: '比甲', appearances: 5, goals: 1, assists: 1, marketValue: 3000000 },
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 35, goals: 11, assists: 3, marketValue: 5500000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 30, goals: 17, assists: 6, marketValue: 18000000 },
+    { season: 2025, clubName: '狼队', competitionName: '英超', appearances: 38, goals: 6, assists: 2, marketValue: 20000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 5, goals: 1, assists: 0, marketValue: 20000000 },
   ],
   'tom bischof': [
     { season: 2022, clubName: '霍芬海姆', competitionName: '德甲', appearances: 14, goals: 0, assists: 1, marketValue: 3500000 },
@@ -4697,11 +11889,35 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '霍芬海姆', competitionName: '德甲', appearances: 41, goals: 6, assists: 3, marketValue: 30000000 },
     { season: 2025, clubName: '拜仁慕尼黑', competitionName: '德甲', appearances: 37, goals: 3, assists: 3, marketValue: 40000000 },
   ],
+  'tom dele-bashiru': [
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 28, goals: 0, assists: 1, marketValue: 1800000 },
+  ],
+  'tom lowery': [
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 175000 },
+  ],
+  'tom vandenberghe': [
+    { season: 2022, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 17, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2023, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 21, goals: 1, assists: 0, marketValue: 600000 },
+    { season: 2024, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'tomas cvancara': [
+    { season: 2023, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 24, goals: 6, assists: 3, marketValue: 8000000 },
+    { season: 2024, clubName: '门兴格拉德巴赫', competitionName: '德甲', appearances: 30, goals: 2, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 13, goals: 2, assists: 2, marketValue: 2000000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 11, goals: 1, assists: 0, marketValue: 2000000 },
+  ],
   'tommy marqués': [
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 2, goals: 0, assists: 0 },
   ],
   'tommy setford': [
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 1, goals: 0, assists: 0, marketValue: 500000 },
+  ],
+  'tommy st. jago': [
+    { season: 2020, clubName: '乌得勒支', competitionName: '荷甲', appearances: 26, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2021, clubName: '乌得勒支', competitionName: '荷甲', appearances: 3, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'Willem II Tilburg', competitionName: '荷甲', appearances: 35, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 28, goals: 0, assists: 1, marketValue: 2000000 },
   ],
   'tomás araújo': [
     { season: 2022, clubName: 'Gil Vicente FC', competitionName: '葡超', appearances: 26, goals: 1, assists: 2, marketValue: 5000000 },
@@ -4711,6 +11927,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
   ],
   'toni fernández': [
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 1, goals: 0, assists: 0 },
+  ],
+  'tony yogane': [
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 33, goals: 1, assists: 5, marketValue: 200000 },
+  ],
+  'topi keskinen': [
+    { season: 2024, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 35, goals: 5, assists: 3, marketValue: 2000000 },
+    { season: 2025, clubName: 'Aberdeen FC', competitionName: '苏超', appearances: 35, goals: 3, assists: 3, marketValue: 1400000 },
   ],
   'trent alexander-arnold': [
     { season: 2019, clubName: '利物浦', competitionName: '英超', appearances: 42, goals: 3, assists: 14, marketValue: 99000000 },
@@ -4726,6 +11949,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 3, goals: 0, assists: 1, marketValue: 4500000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 14, goals: 0, assists: 0, marketValue: 8000000 },
   ],
+  'tristan degreef': [
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 18, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 39, goals: 4, assists: 3, marketValue: 3000000 },
+  ],
   'tsuyoshi watanabe': [
     { season: 2021, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 650000 },
     { season: 2022, clubName: 'KV Kortrijk', competitionName: '比甲', appearances: 34, goals: 1, assists: 0, marketValue: 2800000 },
@@ -4733,12 +11960,90 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'KAA Gent', competitionName: '比甲', appearances: 32, goals: 2, assists: 2, marketValue: 9000000 },
     { season: 2025, clubName: '费耶诺德', competitionName: '荷甲', appearances: 39, goals: 5, assists: 0, marketValue: 10000000 },
   ],
+  'tunahan taşçı': [
+    { season: 2022, clubName: 'Fortuna Sittardia Combinatie', competitionName: '荷甲', appearances: 11, goals: 0, assists: 1, marketValue: 150000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 13, goals: 1, assists: 1, marketValue: 800000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 13, goals: 1, assists: 1, marketValue: 600000 },
+  ],
+  'tuur rommens': [
+    { season: 2023, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 16, goals: 1, assists: 2, marketValue: 1200000 },
+    { season: 2024, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 28, goals: 0, assists: 3, marketValue: 4000000 },
+    { season: 2025, clubName: 'KVC Westerlo', competitionName: '比甲', appearances: 15, goals: 0, assists: 0, marketValue: 7000000 },
+    { season: 2025, clubName: '流浪者', competitionName: '苏超', appearances: 8, goals: 1, assists: 1, marketValue: 7000000 },
+  ],
+  'tuğbey akgün': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 1, goals: 0, assists: 0, marketValue: 50000 },
+  ],
   'tyler dibling': [
     { season: 2024, clubName: '南安普顿', competitionName: '英超', appearances: 36, goals: 4, assists: 3, marketValue: 25000000 },
     { season: 2025, clubName: '埃弗顿', competitionName: '英超', appearances: 17, goals: 0, assists: 0, marketValue: 17000000 },
   ],
   'tyler fletcher': [
     { season: 2025, clubName: '曼联', competitionName: '英超', appearances: 2, goals: 0, assists: 0 },
+  ],
+  'tyreece john-jules': [
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 19, goals: 8, assists: 2, marketValue: 1000000 },
+  ],
+  'tómas bent magnússon': [
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 28, goals: 3, assists: 0, marketValue: 600000 },
+  ],
+  'uchenna ogundu': [
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 17, goals: 2, assists: 2, marketValue: 4000000 },
+    { season: 2025, clubName: '奥格斯堡', competitionName: '德甲', appearances: 5, goals: 0, assists: 1, marketValue: 4000000 },
+  ],
+  'ufuk akyol': [
+    { season: 2019, clubName: 'Antalyaspor', competitionName: '土超', appearances: 23, goals: 2, assists: 0, marketValue: 725000 },
+    { season: 2020, clubName: 'Antalyaspor', competitionName: '土超', appearances: 20, goals: 1, assists: 0, marketValue: 1300000 },
+    { season: 2021, clubName: 'Antalyaspor', competitionName: '土超', appearances: 7, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2022, clubName: 'Antalyaspor', competitionName: '土超', appearances: 26, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2023, clubName: 'Antalyaspor', competitionName: '土超', appearances: 22, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 650000 },
+  ],
+  'ui-jo hwang': [
+    { season: 2019, clubName: 'FC Girondins Bordeaux', competitionName: '法甲', appearances: 24, goals: 6, assists: 2, marketValue: 2400000 },
+    { season: 2020, clubName: 'FC Girondins Bordeaux', competitionName: '法甲', appearances: 36, goals: 12, assists: 3, marketValue: 5000000 },
+    { season: 2021, clubName: 'FC Girondins Bordeaux', competitionName: '法甲', appearances: 32, goals: 11, assists: 2, marketValue: 7000000 },
+    { season: 2022, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 12, goals: 0, assists: 1, marketValue: 4800000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 8, goals: 1, assists: 1, marketValue: 1800000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 30, goals: 7, assists: 2, marketValue: 700000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 33, goals: 4, assists: 6, marketValue: 500000 },
+  ],
+  'umut bozok': [
+    { season: 2020, clubName: '洛里昂', competitionName: '法甲', appearances: 5, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2021, clubName: 'Kasimpasa', competitionName: '土超', appearances: 38, goals: 20, assists: 7, marketValue: 5000000 },
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 32, goals: 9, assists: 3, marketValue: 4200000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 13, goals: 1, assists: 2, marketValue: 1800000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 15, goals: 2, assists: 1, marketValue: 1400000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 4, goals: 1, assists: 0, marketValue: 1400000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 32, goals: 6, assists: 6, marketValue: 1500000 },
+  ],
+  'umut güneş': [
+    { season: 2020, clubName: 'Alanyaspor', competitionName: '土超', appearances: 17, goals: 0, assists: 2, marketValue: 775000 },
+    { season: 2021, clubName: 'Alanyaspor', competitionName: '土超', appearances: 33, goals: 2, assists: 0, marketValue: 2800000 },
+    { season: 2022, clubName: 'Alanyaspor', competitionName: '土超', appearances: 27, goals: 2, assists: 1, marketValue: 2600000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 19, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 13, goals: 0, assists: 0, marketValue: 2300000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 12, goals: 0, assists: 1, marketValue: 2300000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 33, goals: 1, assists: 1, marketValue: 3000000 },
+  ],
+  'umut meraş': [
+    { season: 2021, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 25, goals: 0, assists: 2, marketValue: 2100000 },
+    { season: 2022, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 15, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 11, goals: 0, assists: 0, marketValue: 375000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 31, goals: 1, assists: 1, marketValue: 450000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 23, goals: 0, assists: 2, marketValue: 400000 },
+  ],
+  'umut nayir': [
+    { season: 2019, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 23, goals: 5, assists: 1, marketValue: 950000 },
+    { season: 2020, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 850000 },
+    { season: 2021, clubName: 'Giresunspor', competitionName: '土超', appearances: 32, goals: 7, assists: 1, marketValue: 700000 },
+    { season: 2022, clubName: 'Ümraniyespor', competitionName: '土超', appearances: 31, goals: 17, assists: 3, marketValue: 1500000 },
+    { season: 2023, clubName: 'Pendikspor', competitionName: '土超', appearances: 17, goals: 4, assists: 1, marketValue: 900000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 33, goals: 6, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 19, goals: 8, assists: 2, marketValue: 600000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 13, goals: 1, assists: 2, marketValue: 600000 },
   ],
   'unai simón': [
     { season: 2019, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 32, goals: 0, assists: 0, marketValue: 16000000 },
@@ -4749,11 +12054,63 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 23, goals: 0, assists: 0, marketValue: 28000000 },
     { season: 2025, clubName: '毕尔巴鄂竞技', competitionName: '西甲', appearances: 46, goals: 0, assists: 0, marketValue: 22000000 },
   ],
+  'uran bislimi': [
+    { season: 2024, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 6, goals: 2, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 1, marketValue: 2500000 },
+  ],
+  'uğur kaan yıldız': [
+    { season: 2025, clubName: 'Göztepe', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'uğurcan yazğılı': [
+    { season: 2021, clubName: 'Konyaspor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2022, clubName: 'Konyaspor', competitionName: '土超', appearances: 16, goals: 1, assists: 0, marketValue: 900000 },
+    { season: 2023, clubName: 'Konyaspor', competitionName: '土超', appearances: 35, goals: 2, assists: 2, marketValue: 1000000 },
+    { season: 2024, clubName: 'Konyaspor', competitionName: '土超', appearances: 28, goals: 1, assists: 1, marketValue: 1200000 },
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 26, goals: 0, assists: 1, marketValue: 2000000 },
+  ],
+  'uğurcan çakır': [
+    { season: 2019, clubName: 'Trabzonspor', competitionName: '土超', appearances: 35, goals: 0, assists: 1, marketValue: 9500000 },
+    { season: 2020, clubName: 'Trabzonspor', competitionName: '土超', appearances: 43, goals: 0, assists: 1, marketValue: 19000000 },
+    { season: 2021, clubName: 'Trabzonspor', competitionName: '土超', appearances: 40, goals: 0, assists: 0, marketValue: 18000000 },
+    { season: 2022, clubName: 'Trabzonspor', competitionName: '土超', appearances: 38, goals: 0, assists: 0, marketValue: 12000000 },
+    { season: 2023, clubName: 'Trabzonspor', competitionName: '土超', appearances: 35, goals: 0, assists: 0, marketValue: 8000000 },
+    { season: 2024, clubName: 'Trabzonspor', competitionName: '土超', appearances: 38, goals: 0, assists: 0, marketValue: 9500000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 37, goals: 0, assists: 0, marketValue: 15000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 15000000 },
+  ],
+  'vaclav cerny': [
+    { season: 2019, clubName: '乌得勒支', competitionName: '荷甲', appearances: 16, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2020, clubName: '特温特', competitionName: '荷甲', appearances: 17, goals: 6, assists: 7, marketValue: 1000000 },
+    { season: 2021, clubName: '特温特', competitionName: '荷甲', appearances: 20, goals: 1, assists: 1, marketValue: 1000000 },
+    { season: 2022, clubName: '特温特', competitionName: '荷甲', appearances: 37, goals: 14, assists: 11, marketValue: 8000000 },
+    { season: 2023, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 25, goals: 5, assists: 1, marketValue: 7000000 },
+    { season: 2024, clubName: '流浪者', competitionName: '苏超', appearances: 43, goals: 17, assists: 5, marketValue: 8000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 30, goals: 5, assists: 8, marketValue: 7000000 },
+    { season: 2025, clubName: '沃尔夫斯堡', competitionName: '德甲', appearances: 3, goals: 1, assists: 0, marketValue: 7000000 },
+  ],
+  'valentin atangana': [
+    { season: 2022, clubName: 'Stade Reims', competitionName: '法甲', appearances: 7, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2023, clubName: 'Stade Reims', competitionName: '法甲', appearances: 15, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2024, clubName: 'Stade Reims', competitionName: '法甲', appearances: 34, goals: 1, assists: 0, marketValue: 10000000 },
+  ],
+  'valentin mihăilă': [
+    { season: 2020, clubName: '帕尔马', competitionName: '意甲', appearances: 17, goals: 4, assists: 2, marketValue: 8500000 },
+    { season: 2021, clubName: '亚特兰大', competitionName: '意甲', appearances: 7, goals: 0, assists: 0, marketValue: 5500000 },
+    { season: 2024, clubName: '帕尔马', competitionName: '意甲', appearances: 22, goals: 0, assists: 3, marketValue: 3000000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 22, goals: 5, assists: 3, marketValue: 3500000 },
+  ],
   'valentín barco': [
     { season: 2023, clubName: '布莱顿', competitionName: '英超', appearances: 7, goals: 0, assists: 0, marketValue: 13000000 },
     { season: 2024, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 14, goals: 0, assists: 2, marketValue: 12000000 },
     { season: 2024, clubName: '塞维利亚', competitionName: '西甲', appearances: 9, goals: 0, assists: 1, marketValue: 12000000 },
     { season: 2025, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 29, goals: 2, assists: 4, marketValue: 40000000 },
+  ],
+  'valentín vada': [
+    { season: 2023, clubName: 'FC Rubin Kazan', competitionName: '俄超', appearances: 22, goals: 4, assists: 4, marketValue: 2000000 },
+    { season: 2024, clubName: 'FC Rubin Kazan', competitionName: '俄超', appearances: 30, goals: 2, assists: 3, marketValue: 1800000 },
+  ],
+  'valy konaté': [
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 13, goals: 0, assists: 0, marketValue: 1300000 },
   ],
   'vanderson': [
     { season: 2021, clubName: '摩纳哥', competitionName: '法甲', appearances: 19, goals: 2, assists: 1, marketValue: 18000000 },
@@ -4784,6 +12141,22 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 9, goals: 0, assists: 0, marketValue: 4000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 17, goals: 1, assists: 0, marketValue: 8000000 },
   ],
+  'vaso vasic': [
+    { season: 2019, clubName: 'Royal Excel Mouscron (-2022)', competitionName: '比甲', appearances: 13, goals: 0, assists: 0, marketValue: 450000 },
+  ],
+  'vic chambaere': [
+    { season: 2025, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 10, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'vicko sevelj': [
+    { season: 2024, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 31, goals: 2, assists: 3, marketValue: 700000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 34, goals: 0, assists: 2, marketValue: 650000 },
+  ],
+  'victor braga': [
+    { season: 2021, clubName: 'FC Arouca', competitionName: '葡超', appearances: 26, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'victor hugo': [
+    { season: 2024, clubName: 'Göztepe', competitionName: '土超', appearances: 29, goals: 2, assists: 0, marketValue: 4200000 },
+  ],
   'victor muñoz': [
     { season: 2024, clubName: '皇家马德里', competitionName: '西甲', appearances: 4, goals: 0, assists: 0, marketValue: 1000000 },
     { season: 2025, clubName: '奥萨苏纳', competitionName: '西甲', appearances: 36, goals: 7, assists: 5, marketValue: 30000000 },
@@ -4805,6 +12178,22 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 45, goals: 49, assists: 10, marketValue: 75000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 54, goals: 21, assists: 3, marketValue: 65000000 },
   ],
+  'viljami sinisalo': [
+    { season: 2024, clubName: '凯尔特人', competitionName: '苏超', appearances: 5, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: '凯尔特人', competitionName: '苏超', appearances: 12, goals: 0, assists: 0, marketValue: 1000000 },
+  ],
+  'vincent janssen': [
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 35, goals: 16, assists: 6, marketValue: 9000000 },
+    { season: 2023, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 36, goals: 12, assists: 5, marketValue: 8000000 },
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 28, goals: 10, assists: 6, marketValue: 7000000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 35, goals: 10, assists: 7, marketValue: 4000000 },
+  ],
+  'vincent sierro': [
+    { season: 2022, clubName: '图卢兹', competitionName: '法甲', appearances: 15, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2022, clubName: 'BSC Young Boys', competitionName: '瑞士超', appearances: 4, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2023, clubName: '图卢兹', competitionName: '法甲', appearances: 39, goals: 6, assists: 3, marketValue: 4000000 },
+    { season: 2024, clubName: '图卢兹', competitionName: '法甲', appearances: 29, goals: 5, assists: 1, marketValue: 4000000 },
+  ],
   'vinícius júnior': [
     { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 33, goals: 5, assists: 4, marketValue: 45000000 },
     { season: 2020, clubName: '皇家马德里', competitionName: '西甲', appearances: 5, goals: 0, assists: 0, marketValue: 40000000 },
@@ -4822,6 +12211,10 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '利物浦', competitionName: '英超', appearances: 48, goals: 4, assists: 2, marketValue: 30000000 },
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 46, goals: 4, assists: 1, marketValue: 23000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 55, goals: 8, assists: 3, marketValue: 15000000 },
+  ],
+  'visar musliu': [
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 30, goals: 0, assists: 0, marketValue: 1000000 },
   ],
   'vitaly janelt': [
     { season: 2021, clubName: '布伦特福德', competitionName: '英超', appearances: 33, goals: 4, assists: 1, marketValue: 14000000 },
@@ -4844,8 +12237,23 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '曼城', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 30000000 },
     { season: 2025, clubName: '赫罗纳', competitionName: '西甲', appearances: 38, goals: 1, assists: 1, marketValue: 30000000 },
   ],
+  'volkan babacan': [
+    { season: 2020, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 31, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2022, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 27, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2023, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 100000 },
+  ],
   'vítězslav jaroš': [
     { season: 2025, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 26, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
+  'wagane faye': [
+    { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 18, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 27, goals: 3, assists: 1, marketValue: 400000 },
+  ],
+  'wagner pina': [
+    { season: 2023, clubName: 'GD Estoril Praia', competitionName: '葡超', appearances: 26, goals: 0, assists: 1, marketValue: 2000000 },
+    { season: 2024, clubName: 'GD Estoril Praia', competitionName: '葡超', appearances: 30, goals: 2, assists: 4, marketValue: 5000000 },
+    { season: 2025, clubName: 'Trabzonspor', competitionName: '土超', appearances: 31, goals: 0, assists: 7, marketValue: 11000000 },
   ],
   'waldemar anton': [
     { season: 2020, clubName: '斯图加特', competitionName: '德甲', appearances: 34, goals: 0, assists: 1, marketValue: 9000000 },
@@ -4854,6 +12262,14 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '斯图加特', competitionName: '德甲', appearances: 37, goals: 1, assists: 4, marketValue: 20000000 },
     { season: 2024, clubName: '多特蒙德', competitionName: '德甲', appearances: 40, goals: 3, assists: 3, marketValue: 18000000 },
     { season: 2025, clubName: '多特蒙德', competitionName: '德甲', appearances: 46, goals: 3, assists: 0, marketValue: 18000000 },
+  ],
+  'warleson': [
+    { season: 2020, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 3, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2021, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2022, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2023, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 30, goals: 0, assists: 2, marketValue: 4500000 },
+    { season: 2024, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 15, goals: 0, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: 'Cercle Brugge', competitionName: '比甲', appearances: 19, goals: 0, assists: 0, marketValue: 2000000 },
   ],
   'warren zaïre-emery': [
     { season: 2022, clubName: '巴黎圣日耳曼', competitionName: '法甲', appearances: 29, goals: 2, assists: 0, marketValue: 20000000 },
@@ -4870,6 +12286,9 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '利物浦', competitionName: '英超', appearances: 28, goals: 0, assists: 0, marketValue: 8000000 },
     { season: 2025, clubName: '利物浦', competitionName: '英超', appearances: 12, goals: 0, assists: 1, marketValue: 4000000 },
   ],
+  'wesley': [
+    { season: 2025, clubName: '皇家社会', competitionName: '西甲', appearances: 5, goals: 0, assists: 0, marketValue: 4000000 },
+  ],
   'wesley fofana': [
     { season: 2019, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 16, goals: 1, assists: 0, marketValue: 5400000 },
     { season: 2020, clubName: '莱斯特城', competitionName: '英超', appearances: 38, goals: 0, assists: 1, marketValue: 40000000 },
@@ -4878,6 +12297,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2022, clubName: '切尔西', competitionName: '英超', appearances: 20, goals: 2, assists: 0, marketValue: 55000000 },
     { season: 2024, clubName: '切尔西', competitionName: '英超', appearances: 14, goals: 0, assists: 0, marketValue: 25000000 },
     { season: 2025, clubName: '切尔西', competitionName: '英超', appearances: 37, goals: 0, assists: 2, marketValue: 28000000 },
+  ],
+  'wesley hoedt': [
+    { season: 2019, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 21, goals: 0, assists: 0, marketValue: 6500000 },
+    { season: 2020, clubName: 'Società Sportiva Lazio S.p.A.', competitionName: '意甲', appearances: 26, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 36, goals: 2, assists: 0, marketValue: 5000000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 19, goals: 0, assists: 1, marketValue: 2000000 },
   ],
   'weston mckennie': [
     { season: 2019, clubName: '沙尔克04', competitionName: '德甲', appearances: 32, goals: 3, assists: 1, marketValue: 20000000 },
@@ -4889,10 +12314,41 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '尤文图斯', competitionName: '意甲', appearances: 47, goals: 5, assists: 4, marketValue: 22000000 },
     { season: 2025, clubName: '尤文图斯', competitionName: '意甲', appearances: 49, goals: 9, assists: 8, marketValue: 30000000 },
   ],
+  'wilfred ndidi': [
+    { season: 2019, clubName: '莱斯特城', competitionName: '英超', appearances: 28, goals: 2, assists: 1, marketValue: 36000000 },
+    { season: 2020, clubName: '莱斯特城', competitionName: '英超', appearances: 43, goals: 1, assists: 4, marketValue: 60000000 },
+    { season: 2021, clubName: '莱斯特城', competitionName: '英超', appearances: 25, goals: 1, assists: 0, marketValue: 60000000 },
+    { season: 2022, clubName: '莱斯特城', competitionName: '英超', appearances: 28, goals: 0, assists: 0, marketValue: 25000000 },
+    { season: 2024, clubName: '莱斯特城', competitionName: '英超', appearances: 30, goals: 1, assists: 5, marketValue: 15000000 },
+    { season: 2025, clubName: 'Beşiktaş Jimnastik Kulübü', competitionName: '土超', appearances: 27, goals: 2, assists: 1, marketValue: 8000000 },
+  ],
   'wilfried gnonto': [
     { season: 2022, clubName: '利兹联', competitionName: '英超', appearances: 27, goals: 4, assists: 4, marketValue: 18000000 },
     { season: 2022, clubName: 'FC Zürich', competitionName: '瑞士超', appearances: 5, goals: 1, assists: 1, marketValue: 18000000 },
     { season: 2025, clubName: '利兹联', competitionName: '英超', appearances: 29, goals: 1, assists: 4, marketValue: 16000000 },
+  ],
+  'wilfried kanga': [
+    { season: 2019, clubName: '昂热', competitionName: '法甲', appearances: 4, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2020, clubName: 'Kayserispor', competitionName: '土超', appearances: 14, goals: 2, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: '柏林赫塔', competitionName: '德甲', appearances: 23, goals: 2, assists: 0, marketValue: 3000000 },
+    { season: 2023, clubName: 'Standard Liège', competitionName: '比甲', appearances: 27, goals: 9, assists: 3, marketValue: 4000000 },
+    { season: 2025, clubName: 'KAA Gent', competitionName: '比甲', appearances: 35, goals: 12, assists: 4, marketValue: 3000000 },
+  ],
+  'wilfried singo': [
+    { season: 2019, clubName: '都灵', competitionName: '意甲', appearances: 4, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2020, clubName: '都灵', competitionName: '意甲', appearances: 33, goals: 2, assists: 3, marketValue: 7000000 },
+    { season: 2021, clubName: '都灵', competitionName: '意甲', appearances: 36, goals: 3, assists: 4, marketValue: 15000000 },
+    { season: 2022, clubName: '都灵', competitionName: '意甲', appearances: 35, goals: 2, assists: 3, marketValue: 12000000 },
+    { season: 2023, clubName: '摩纳哥', competitionName: '法甲', appearances: 25, goals: 1, assists: 1, marketValue: 25000000 },
+    { season: 2024, clubName: '摩纳哥', competitionName: '法甲', appearances: 33, goals: 3, assists: 3, marketValue: 25000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 26, goals: 2, assists: 3, marketValue: 23000000 },
+  ],
+  'wilguens paugain': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 24, goals: 1, assists: 0, marketValue: 800000 },
+  ],
+  'will ferry': [
+    { season: 2024, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 31, goals: 0, assists: 4, marketValue: 800000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 36, goals: 2, assists: 8, marketValue: 1200000 },
   ],
   'willi orbán': [
     { season: 2019, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 17, goals: 1, assists: 1, marketValue: 16000000 },
@@ -4903,6 +12359,11 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 38, goals: 5, assists: 1, marketValue: 8000000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 37, goals: 3, assists: 2, marketValue: 5000000 },
   ],
+  'william bøving': [
+    { season: 2021, clubName: 'FC Copenhagen', competitionName: '丹麦超', appearances: 22, goals: 4, assists: 2, marketValue: 2500000 },
+    { season: 2024, clubName: 'Sportklub Puntigamer Sturm Graz', competitionName: '奥超', appearances: 8, goals: 0, assists: 2, marketValue: 8000000 },
+    { season: 2025, clubName: '美因茨', competitionName: '德甲', appearances: 10, goals: 0, assists: 1, marketValue: 3500000 },
+  ],
   'william saliba': [
     { season: 2019, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 14, goals: 0, assists: 0, marketValue: 22500000 },
     { season: 2020, clubName: '尼斯', competitionName: '法甲', appearances: 20, goals: 1, assists: 0, marketValue: 18000000 },
@@ -4911,6 +12372,13 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '阿森纳', competitionName: '英超', appearances: 50, goals: 2, assists: 1, marketValue: 80000000 },
     { season: 2024, clubName: '阿森纳', competitionName: '英超', appearances: 47, goals: 2, assists: 0, marketValue: 80000000 },
     { season: 2025, clubName: '阿森纳', competitionName: '英超', appearances: 49, goals: 1, assists: 1, marketValue: 100000000 },
+  ],
+  'william troost-ekong': [
+    { season: 2019, clubName: '乌迪内斯', competitionName: '意甲', appearances: 25, goals: 0, assists: 0, marketValue: 3200000 },
+    { season: 2020, clubName: '乌迪内斯', competitionName: '意甲', appearances: 6, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2021, clubName: '沃特福德', competitionName: '英超', appearances: 17, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2022, clubName: '萨勒尼塔纳', competitionName: '意甲', appearances: 9, goals: 1, assists: 0, marketValue: 2500000 },
+    { season: 2023, clubName: 'Panthessalonikios Athlitikos Omilos Konstantinoupoliton', competitionName: '希腊超', appearances: 16, goals: 0, assists: 0, marketValue: 2000000 },
   ],
   'willian pacho': [
     { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 38, goals: 0, assists: 1, marketValue: 11000000 },
@@ -4930,6 +12398,22 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '巴塞罗那', competitionName: '西甲', appearances: 30, goals: 0, assists: 0, marketValue: 1000000 },
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 12, goals: 0, assists: 0, marketValue: 800000 },
   ],
+  'wolke janssens': [
+    { season: 2019, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 18, goals: 0, assists: 1, marketValue: 450000 },
+    { season: 2020, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 9, goals: 0, assists: 0, marketValue: 350000 },
+    { season: 2021, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 11, goals: 0, assists: 1, marketValue: 400000 },
+    { season: 2022, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 31, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 15, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 14, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'wouter george': [
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 8, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 24, goals: 1, assists: 1, marketValue: 700000 },
+  ],
+  'xander dierckx': [
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 19, goals: 1, assists: 0, marketValue: 3000000 },
+  ],
   'xavi espart': [
     { season: 2025, clubName: '巴塞罗那', competitionName: '西甲', appearances: 6, goals: 0, assists: 0, marketValue: 5000000 },
   ],
@@ -4940,9 +12424,65 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 33, goals: 11, assists: 8, marketValue: 70000000 },
     { season: 2025, clubName: '托特纳姆热刺', competitionName: '英超', appearances: 41, goals: 5, assists: 6, marketValue: 40000000 },
   ],
+  'xavier mbuyamba': [
+    { season: 2022, clubName: 'FC Volendam', competitionName: '荷甲', appearances: 30, goals: 5, assists: 1, marketValue: 2000000 },
+    { season: 2023, clubName: 'FC Volendam', competitionName: '荷甲', appearances: 9, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2025, clubName: 'FC Volendam', competitionName: '荷甲', appearances: 18, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'xherdan shaqiri': [
+    { season: 2019, clubName: '利物浦', competitionName: '英超', appearances: 10, goals: 1, assists: 0, marketValue: 16000000 },
+    { season: 2020, clubName: '利物浦', competitionName: '英超', appearances: 22, goals: 0, assists: 4, marketValue: 12000000 },
+    { season: 2025, clubName: 'FC Basel 1893', competitionName: '瑞士超', appearances: 10, goals: 4, assists: 2, marketValue: 1500000 },
+  ],
+  'yacine adli': [
+    { season: 2019, clubName: 'FC Girondins Bordeaux', competitionName: '法甲', appearances: 21, goals: 3, assists: 3, marketValue: 6300000 },
+    { season: 2020, clubName: 'FC Girondins Bordeaux', competitionName: '法甲', appearances: 35, goals: 2, assists: 5, marketValue: 9000000 },
+    { season: 2021, clubName: 'FC Girondins Bordeaux', competitionName: '法甲', appearances: 36, goals: 1, assists: 8, marketValue: 9000000 },
+    { season: 2022, clubName: 'AC米兰', competitionName: '意甲', appearances: 6, goals: 0, assists: 0, marketValue: 8000000 },
+    { season: 2023, clubName: 'AC米兰', competitionName: '意甲', appearances: 33, goals: 1, assists: 2, marketValue: 15000000 },
+    { season: 2024, clubName: '佛罗伦萨', competitionName: '意甲', appearances: 26, goals: 4, assists: 6, marketValue: 11000000 },
+  ],
+  'yahia fofana': [
+    { season: 2022, clubName: '昂热', competitionName: '法甲', appearances: 11, goals: 0, assists: 0, marketValue: 2000000 },
+    { season: 2024, clubName: '昂热', competitionName: '法甲', appearances: 33, goals: 0, assists: 0, marketValue: 7000000 },
+    { season: 2025, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 27, goals: 0, assists: 1, marketValue: 5000000 },
+  ],
+  'yaimar medina': [
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 39, goals: 1, assists: 3, marketValue: 4000000 },
+  ],
+  'yakub i̇lçin': [
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 4, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'yalçın kayan': [
+    { season: 2019, clubName: 'Göztepe', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 150000 },
+    { season: 2020, clubName: 'Göztepe', competitionName: '土超', appearances: 22, goals: 2, assists: 0, marketValue: 900000 },
+    { season: 2021, clubName: 'Göztepe', competitionName: '土超', appearances: 29, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2024, clubName: 'Eyüpspor', competitionName: '土超', appearances: 17, goals: 0, assists: 1, marketValue: 600000 },
+    { season: 2025, clubName: 'Eyüpspor', competitionName: '土超', appearances: 16, goals: 0, assists: 2, marketValue: 1000000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 14, goals: 0, assists: 3, marketValue: 1000000 },
+  ],
+  'yan dhanda': [
+    { season: 2022, clubName: 'Ross County FC', competitionName: '苏超', appearances: 26, goals: 3, assists: 4, marketValue: 750000 },
+    { season: 2023, clubName: 'Ross County FC', competitionName: '苏超', appearances: 31, goals: 3, assists: 5, marketValue: 1000000 },
+    { season: 2024, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 22, goals: 1, assists: 1, marketValue: 700000 },
+    { season: 2025, clubName: 'Dundee FC', competitionName: '苏超', appearances: 27, goals: 2, assists: 0, marketValue: 400000 },
+  ],
   'yan diomande': [
     { season: 2024, clubName: '莱加内斯', competitionName: '西甲', appearances: 10, goals: 2, assists: 1, marketValue: 1500000 },
     { season: 2025, clubName: 'RB莱比锡', competitionName: '德甲', appearances: 36, goals: 13, assists: 10, marketValue: 90000000 },
+  ],
+  'yan valery': [
+    { season: 2019, clubName: '南安普顿', competitionName: '英超', appearances: 11, goals: 0, assists: 0, marketValue: 6300000 },
+    { season: 2020, clubName: '南安普顿', competitionName: '英超', appearances: 4, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2021, clubName: '南安普顿', competitionName: '英超', appearances: 8, goals: 0, assists: 1, marketValue: 2500000 },
+    { season: 2022, clubName: '昂热', competitionName: '法甲', appearances: 30, goals: 0, assists: 0, marketValue: 2000000 },
+  ],
+  'yanick brecher': [
+    { season: 2024, clubName: 'FC Zürich', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 0, marketValue: 300000 },
+  ],
+  'yanis cimignani': [
+    { season: 2022, clubName: 'AC Ajaccio', competitionName: '法甲', appearances: 8, goals: 0, assists: 0, marketValue: 1200000 },
+    { season: 2025, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 3, goals: 0, assists: 0, marketValue: 2000000 },
   ],
   'yankuba minteh': [
     { season: 2022, clubName: 'Odense Boldklub', competitionName: '丹麦超', appearances: 9, goals: 2, assists: 3, marketValue: 2000000 },
@@ -4950,10 +12490,86 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '布莱顿', competitionName: '英超', appearances: 36, goals: 7, assists: 5, marketValue: 30000000 },
     { season: 2025, clubName: '布莱顿', competitionName: '英超', appearances: 36, goals: 3, assists: 4, marketValue: 45000000 },
   ],
+  'yannick cappelle': [
+    { season: 2025, clubName: 'Zulte Waregem', competitionName: '比甲', appearances: 30, goals: 1, assists: 1, marketValue: 650000 },
+  ],
+  'yannick carrasco': [
+    { season: 2019, clubName: '马德里竞技', competitionName: '西甲', appearances: 11, goals: 1, assists: 2, marketValue: 22500000 },
+    { season: 2020, clubName: '马德里竞技', competitionName: '西甲', appearances: 40, goals: 7, assists: 13, marketValue: 40000000 },
+    { season: 2021, clubName: '马德里竞技', competitionName: '西甲', appearances: 44, goals: 6, assists: 7, marketValue: 40000000 },
+    { season: 2022, clubName: '马德里竞技', competitionName: '西甲', appearances: 44, goals: 10, assists: 5, marketValue: 25000000 },
+    { season: 2023, clubName: '马德里竞技', competitionName: '西甲', appearances: 3, goals: 0, assists: 1, marketValue: 14000000 },
+  ],
+  'yannick thoelen': [
+    { season: 2019, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 22, goals: 0, assists: 0, marketValue: 525000 },
+    { season: 2020, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 18, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2021, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2022, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 7, goals: 0, assists: 0, marketValue: 200000 },
+  ],
   'yarek gasiorowski': [
     { season: 2023, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 16, goals: 0, assists: 0, marketValue: 15000000 },
     { season: 2024, clubName: '瓦伦西亚', competitionName: '西甲', appearances: 19, goals: 0, assists: 0, marketValue: 7500000 },
     { season: 2025, clubName: '埃因霍温', competitionName: '荷甲', appearances: 38, goals: 3, assists: 2, marketValue: 18000000 },
+  ],
+  'yari verschaeren': [
+    { season: 2019, clubName: '安德莱赫特', competitionName: '比甲', appearances: 21, goals: 2, assists: 1, marketValue: 13500000 },
+    { season: 2020, clubName: '安德莱赫特', competitionName: '比甲', appearances: 16, goals: 5, assists: 3, marketValue: 11000000 },
+    { season: 2021, clubName: '安德莱赫特', competitionName: '比甲', appearances: 36, goals: 9, assists: 6, marketValue: 13000000 },
+    { season: 2022, clubName: '安德莱赫特', competitionName: '比甲', appearances: 31, goals: 2, assists: 2, marketValue: 7500000 },
+    { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 15, goals: 0, assists: 5, marketValue: 8500000 },
+    { season: 2024, clubName: '安德莱赫特', competitionName: '比甲', appearances: 35, goals: 5, assists: 4, marketValue: 5000000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 32, goals: 2, assists: 4, marketValue: 3000000 },
+  ],
+  'yasin özcan': [
+    { season: 2022, clubName: 'Kasimpasa', competitionName: '土超', appearances: 19, goals: 2, assists: 1, marketValue: 2100000 },
+    { season: 2023, clubName: 'Kasimpasa', competitionName: '土超', appearances: 37, goals: 2, assists: 1, marketValue: 4500000 },
+    { season: 2024, clubName: 'Kasimpasa', competitionName: '土超', appearances: 34, goals: 1, assists: 2, marketValue: 7500000 },
+    { season: 2025, clubName: '安德莱赫特', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 5000000 },
+  ],
+  'yassine benzia': [
+    { season: 2019, clubName: 'Olympiakos Syndesmos Filathlon Peiraios', competitionName: '希腊超', appearances: 9, goals: 0, assists: 0, marketValue: 1600000 },
+    { season: 2019, clubName: 'Dijon FCO', competitionName: '法甲', appearances: 3, goals: 0, assists: 0, marketValue: 1600000 },
+    { season: 2020, clubName: 'Dijon FCO', competitionName: '法甲', appearances: 7, goals: 2, assists: 0, marketValue: 1600000 },
+    { season: 2021, clubName: 'Hatayspor', competitionName: '土超', appearances: 12, goals: 2, assists: 1, marketValue: 1900000 },
+  ],
+  'yassine bounou': [
+    { season: 2019, clubName: '塞维利亚', competitionName: '西甲', appearances: 10, goals: 0, assists: 0, marketValue: 4000000 },
+    { season: 2020, clubName: '塞维利亚', competitionName: '西甲', appearances: 53, goals: 1, assists: 1, marketValue: 18000000 },
+    { season: 2021, clubName: '塞维利亚', competitionName: '西甲', appearances: 41, goals: 0, assists: 2, marketValue: 18000000 },
+    { season: 2022, clubName: '塞维利亚', competitionName: '西甲', appearances: 36, goals: 0, assists: 0, marketValue: 12000000 },
+    { season: 2024, clubName: 'Al-Hilal Saudi Football Club', competitionName: '沙特联', appearances: 3, goals: 0, assists: 0, marketValue: 5500000 },
+  ],
+  'yassine khalifi': [
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 20, goals: 0, assists: 1, marketValue: 1300000 },
+  ],
+  'yassine titraoui': [
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 22, goals: 1, assists: 1, marketValue: 5000000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 37, goals: 5, assists: 1, marketValue: 7000000 },
+  ],
+  'yevgeniy kucherenko': [
+    { season: 2023, clubName: 'LNZ Cherkasy', competitionName: '乌超', appearances: 6, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2024, clubName: 'LNZ Cherkasy', competitionName: '乌超', appearances: 29, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 16, goals: 0, assists: 0, marketValue: 400000 },
+    { season: 2025, clubName: 'Panetolikos Agrinio', competitionName: '希腊超', appearances: 11, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'yhoan andzouana': [
+    { season: 2025, clubName: 'Konyaspor', competitionName: '土超', appearances: 31, goals: 2, assists: 5, marketValue: 800000 },
+  ],
+  'yira sor': [
+    { season: 2022, clubName: 'KRC Genk', competitionName: '比甲', appearances: 14, goals: 2, assists: 0, marketValue: 3500000 },
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 25, goals: 6, assists: 1, marketValue: 4000000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 14, goals: 1, assists: 4, marketValue: 5000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 40, goals: 6, assists: 2, marketValue: 2500000 },
+  ],
+  'yiğit efe demir': [
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 6000000 },
+  ],
+  'yllan okou': [
+    { season: 2025, clubName: 'RAAL La Louvière', competitionName: '比甲', appearances: 33, goals: 1, assists: 0, marketValue: 2000000 },
+  ],
+  'yoan severin': [
+    { season: 2024, clubName: 'Servette FC', competitionName: '瑞士超', appearances: 4, goals: 0, assists: 0, marketValue: 1200000 },
   ],
   'yoane wissa': [
     { season: 2020, clubName: '洛里昂', competitionName: '法甲', appearances: 38, goals: 10, assists: 5, marketValue: 10000000 },
@@ -4962,6 +12578,25 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '布伦特福德', competitionName: '英超', appearances: 36, goals: 12, assists: 3, marketValue: 28000000 },
     { season: 2024, clubName: '布伦特福德', competitionName: '英超', appearances: 37, goals: 19, assists: 5, marketValue: 32000000 },
     { season: 2025, clubName: '纽卡斯尔联', competitionName: '英超', appearances: 28, goals: 3, assists: 2, marketValue: 25000000 },
+  ],
+  'yohan boli': [
+    { season: 2019, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 17, goals: 10, assists: 0, marketValue: 3200000 },
+    { season: 2025, clubName: 'Antalyaspor', competitionName: '土超', appearances: 21, goals: 2, assists: 1, marketValue: 800000 },
+  ],
+  'yorbe vertessen': [
+    { season: 2020, clubName: '埃因霍温', competitionName: '荷甲', appearances: 18, goals: 2, assists: 3, marketValue: 950000 },
+    { season: 2021, clubName: '埃因霍温', competitionName: '荷甲', appearances: 40, goals: 8, assists: 5, marketValue: 4500000 },
+    { season: 2022, clubName: '埃因霍温', competitionName: '荷甲', appearances: 12, goals: 2, assists: 0, marketValue: 3800000 },
+    { season: 2022, clubName: 'Union Saint-Gilloise', competitionName: '比甲', appearances: 12, goals: 4, assists: 3, marketValue: 3800000 },
+    { season: 2023, clubName: '埃因霍温', competitionName: '荷甲', appearances: 29, goals: 5, assists: 3, marketValue: 5000000 },
+    { season: 2023, clubName: '柏林联合', competitionName: '德甲', appearances: 13, goals: 3, assists: 2, marketValue: 5000000 },
+    { season: 2024, clubName: '柏林联合', competitionName: '德甲', appearances: 19, goals: 2, assists: 0, marketValue: 6000000 },
+    { season: 2024, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 3, goals: 0, assists: 0, marketValue: 6000000 },
+    { season: 2025, clubName: 'Fußballclub Red Bull Salzburg', competitionName: '奥超', appearances: 11, goals: 4, assists: 0, marketValue: 5000000 },
+  ],
+  'youba diarra': [
+    { season: 2022, clubName: 'Cádiz CF', competitionName: '西甲', appearances: 5, goals: 0, assists: 0, marketValue: 900000 },
+    { season: 2023, clubName: 'A.G.S Asteras Tripolis', competitionName: '希腊超', appearances: 10, goals: 0, assists: 0, marketValue: 300000 },
   ],
   'youri baas': [
     { season: 2022, clubName: '阿贾克斯', competitionName: '荷甲', appearances: 10, goals: 0, assists: 0, marketValue: 900000 },
@@ -4978,6 +12613,102 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 53, goals: 5, assists: 10, marketValue: 38000000 },
     { season: 2025, clubName: '阿斯顿维拉', competitionName: '英超', appearances: 34, goals: 1, assists: 7, marketValue: 30000000 },
   ],
+  'youssef aït bennasser': [
+    { season: 2019, clubName: 'FC Girondins Bordeaux', competitionName: '法甲', appearances: 12, goals: 0, assists: 1, marketValue: 4800000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 28, goals: 1, assists: 0, marketValue: 700000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 30, goals: 1, assists: 2, marketValue: 1300000 },
+    { season: 2025, clubName: 'Kayserispor', competitionName: '土超', appearances: 21, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'youssef en-nesyri': [
+    { season: 2019, clubName: '莱加内斯', competitionName: '西甲', appearances: 19, goals: 4, assists: 2, marketValue: 12000000 },
+    { season: 2019, clubName: '塞维利亚', competitionName: '西甲', appearances: 17, goals: 4, assists: 0, marketValue: 12000000 },
+    { season: 2020, clubName: '塞维利亚', competitionName: '西甲', appearances: 61, goals: 26, assists: 0, marketValue: 40000000 },
+    { season: 2021, clubName: '塞维利亚', competitionName: '西甲', appearances: 29, goals: 5, assists: 3, marketValue: 25000000 },
+    { season: 2022, clubName: '塞维利亚', competitionName: '西甲', appearances: 48, goals: 18, assists: 2, marketValue: 20000000 },
+    { season: 2023, clubName: '塞维利亚', competitionName: '西甲', appearances: 41, goals: 20, assists: 3, marketValue: 20000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 48, goals: 26, assists: 6, marketValue: 24000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 27, goals: 8, assists: 1, marketValue: 17000000 },
+  ],
+  'youssef hamdaoui': [
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 21, goals: 1, assists: 1, marketValue: 1500000 },
+  ],
+  'youssef maziz': [
+    { season: 2020, clubName: 'FC Metz', competitionName: '法甲', appearances: 11, goals: 0, assists: 0, marketValue: 800000 },
+    { season: 2021, clubName: 'RFC Seraing', competitionName: '比甲', appearances: 33, goals: 8, assists: 9, marketValue: 1800000 },
+    { season: 2023, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 24, goals: 4, assists: 6, marketValue: 1500000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 30, goals: 3, assists: 1, marketValue: 1300000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 36, goals: 3, assists: 4, marketValue: 1000000 },
+  ],
+  'yunus akgün': [
+    { season: 2020, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 4, goals: 1, assists: 0, marketValue: 2000000 },
+    { season: 2021, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 34, goals: 8, assists: 11, marketValue: 7500000 },
+    { season: 2022, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 25, goals: 1, assists: 4, marketValue: 7000000 },
+    { season: 2023, clubName: '莱斯特城', competitionName: '英超', appearances: 6, goals: 1, assists: 1, marketValue: 5000000 },
+    { season: 2023, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 5, goals: 0, assists: 1, marketValue: 5000000 },
+    { season: 2024, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 38, goals: 12, assists: 11, marketValue: 14000000 },
+    { season: 2025, clubName: '加拉塔萨雷', competitionName: '土超', appearances: 37, goals: 9, assists: 11, marketValue: 18000000 },
+  ],
+  'yunus emre çift': [
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 9, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 14, goals: 0, assists: 0, marketValue: 450000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 23, goals: 0, assists: 0, marketValue: 600000 },
+  ],
+  'yusuf akçiçek': [
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 16, goals: 1, assists: 1, marketValue: 12000000 },
+  ],
+  'yusuf barası': [
+    { season: 2021, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 4, goals: 1, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: '阿尔克马尔', competitionName: '荷甲', appearances: 16, goals: 0, assists: 1, marketValue: 600000 },
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 28, goals: 4, assists: 2, marketValue: 950000 },
+    { season: 2024, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 30, goals: 8, assists: 2, marketValue: 1400000 },
+    { season: 2025, clubName: 'Kasimpasa', competitionName: '土超', appearances: 8, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'yusuf kabadayi': [
+    { season: 2024, clubName: '奥格斯堡', competitionName: '德甲', appearances: 6, goals: 1, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 17, goals: 1, assists: 0, marketValue: 1200000 },
+  ],
+  'yusuf sarı': [
+    { season: 2019, clubName: 'Trabzonspor', competitionName: '土超', appearances: 18, goals: 3, assists: 2, marketValue: 1300000 },
+    { season: 2020, clubName: 'Trabzonspor', competitionName: '土超', appearances: 27, goals: 1, assists: 1, marketValue: 1800000 },
+    { season: 2021, clubName: 'Trabzonspor', competitionName: '土超', appearances: 18, goals: 1, assists: 0, marketValue: 1500000 },
+    { season: 2021, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 13, goals: 3, assists: 2, marketValue: 1500000 },
+    { season: 2022, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 31, goals: 5, assists: 6, marketValue: 3800000 },
+    { season: 2023, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 30, goals: 5, assists: 10, marketValue: 5500000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 17, goals: 4, assists: 4, marketValue: 3800000 },
+    { season: 2024, clubName: 'Adana Demirspor', competitionName: '土超', appearances: 13, goals: 0, assists: 1, marketValue: 3800000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 26, goals: 1, assists: 8, marketValue: 4000000 },
+  ],
+  'yusuf özdemir': [
+    { season: 2022, clubName: 'Alanyaspor', competitionName: '土超', appearances: 25, goals: 2, assists: 2, marketValue: 1600000 },
+    { season: 2023, clubName: 'Alanyaspor', competitionName: '土超', appearances: 34, goals: 2, assists: 4, marketValue: 2000000 },
+    { season: 2024, clubName: 'Alanyaspor', competitionName: '土超', appearances: 33, goals: 5, assists: 2, marketValue: 2600000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 11, goals: 1, assists: 1, marketValue: 2800000 },
+  ],
+  'yuto tsunashima': [
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 34, goals: 1, assists: 0, marketValue: 1500000 },
+  ],
+  'zac williams': [
+    { season: 2025, clubName: 'Kilmarnock FC', competitionName: '苏超', appearances: 7, goals: 0, assists: 0, marketValue: 450000 },
+  ],
+  'zach robinson': [
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 22, goals: 3, assists: 0, marketValue: 350000 },
+    { season: 2024, clubName: 'Motherwell FC', competitionName: '苏超', appearances: 12, goals: 1, assists: 0, marketValue: 350000 },
+  ],
+  'zachary brault-guillard': [
+    { season: 2024, clubName: 'FC Lugano', competitionName: '瑞士超', appearances: 2, goals: 0, assists: 0, marketValue: 700000 },
+  ],
+  'zachary sapsford': [
+    { season: 2025, clubName: 'Dundee United FC', competitionName: '苏超', appearances: 40, goals: 10, assists: 4, marketValue: 800000 },
+  ],
+  'zafer görgen': [
+    { season: 2019, clubName: 'Caykur Rizespor', competitionName: '土超', appearances: 3, goals: 0, assists: 0, marketValue: 250000 },
+    { season: 2025, clubName: 'Gaziantep FK', competitionName: '土超', appearances: 20, goals: 0, assists: 0, marketValue: 800000 },
+  ],
+  'zaid romero': [
+    { season: 2024, clubName: '布鲁日', competitionName: '比甲', appearances: 12, goals: 0, assists: 0, marketValue: 3000000 },
+    { season: 2025, clubName: '赫塔菲', competitionName: '西甲', appearances: 15, goals: 1, assists: 0, marketValue: 2500000 },
+    { season: 2025, clubName: '布鲁日', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 2500000 },
+  ],
   'zaidu sanusi': [
     { season: 2019, clubName: 'CD Santa Clara', competitionName: '葡超', appearances: 21, goals: 1, assists: 1, marketValue: 400000 },
     { season: 2020, clubName: '波尔图', competitionName: '葡超', appearances: 37, goals: 2, assists: 1, marketValue: 8000000 },
@@ -4987,6 +12718,43 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '波尔图', competitionName: '葡超', appearances: 10, goals: 1, assists: 0, marketValue: 3000000 },
     { season: 2024, clubName: '波尔图', competitionName: '葡超', appearances: 6, goals: 0, assists: 0, marketValue: 2000000 },
     { season: 2025, clubName: '波尔图', competitionName: '葡超', appearances: 26, goals: 1, assists: 2, marketValue: 3000000 },
+  ],
+  'zak rudden': [
+    { season: 2022, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 8, goals: 1, assists: 0, marketValue: 275000 },
+    { season: 2023, clubName: 'Dundee FC', competitionName: '苏超', appearances: 14, goals: 2, assists: 1, marketValue: 350000 },
+  ],
+  'zakaria el ouahdi': [
+    { season: 2023, clubName: 'KRC Genk', competitionName: '比甲', appearances: 13, goals: 0, assists: 2, marketValue: 4500000 },
+    { season: 2023, clubName: 'RWD Molenbeek', competitionName: '比甲', appearances: 5, goals: 0, assists: 0, marketValue: 4500000 },
+    { season: 2024, clubName: 'KRC Genk', competitionName: '比甲', appearances: 27, goals: 3, assists: 1, marketValue: 12000000 },
+    { season: 2025, clubName: 'KRC Genk', competitionName: '比甲', appearances: 44, goals: 12, assists: 6, marketValue: 17000000 },
+  ],
+  'zan zuzek': [
+    { season: 2025, clubName: 'Gençlerbirliği Spor Kulübü', competitionName: '土超', appearances: 33, goals: 2, assists: 1, marketValue: 700000 },
+  ],
+  'zander clark': [
+    { season: 2019, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 32, goals: 0, assists: 0, marketValue: 300000 },
+    { season: 2021, clubName: 'St. Johnstone FC', competitionName: '苏超', appearances: 33, goals: 0, assists: 0, marketValue: 500000 },
+    { season: 2022, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 19, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2023, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 36, goals: 0, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Heart of Midlothian FC', competitionName: '苏超', appearances: 4, goals: 0, assists: 0, marketValue: 150000 },
+  ],
+  'zaydou youssouf': [
+    { season: 2019, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 22, goals: 0, assists: 0, marketValue: 7200000 },
+    { season: 2020, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 29, goals: 1, assists: 1, marketValue: 5000000 },
+    { season: 2021, clubName: '圣埃蒂安', competitionName: '法甲', appearances: 30, goals: 1, assists: 0, marketValue: 4000000 },
+    { season: 2022, clubName: '法马利康', competitionName: '葡超', appearances: 36, goals: 2, assists: 0, marketValue: 4000000 },
+    { season: 2023, clubName: '法马利康', competitionName: '葡超', appearances: 32, goals: 2, assists: 1, marketValue: 5000000 },
+    { season: 2024, clubName: '法马利康', competitionName: '葡超', appearances: 17, goals: 2, assists: 0, marketValue: 6000000 },
+  ],
+  'zeki yavru': [
+    { season: 2019, clubName: 'Denizlispor', competitionName: '土超', appearances: 24, goals: 0, assists: 3, marketValue: 325000 },
+    { season: 2020, clubName: 'Yeni Malatyaspor', competitionName: '土超', appearances: 32, goals: 2, assists: 1, marketValue: 775000 },
+    { season: 2020, clubName: 'Denizlispor', competitionName: '土超', appearances: 5, goals: 0, assists: 1, marketValue: 775000 },
+    { season: 2021, clubName: 'Giresunspor', competitionName: '土超', appearances: 31, goals: 0, assists: 2, marketValue: 650000 },
+    { season: 2023, clubName: 'Samsunspor', competitionName: '土超', appearances: 28, goals: 1, assists: 4, marketValue: 300000 },
+    { season: 2024, clubName: 'Samsunspor', competitionName: '土超', appearances: 35, goals: 2, assists: 8, marketValue: 300000 },
+    { season: 2025, clubName: 'Samsunspor', competitionName: '土超', appearances: 30, goals: 0, assists: 2, marketValue: 200000 },
   ],
   'zeki çelik': [
     { season: 2019, clubName: '里尔', competitionName: '法甲', appearances: 29, goals: 0, assists: 3, marketValue: 16000000 },
@@ -5003,6 +12771,12 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '安德莱赫特', competitionName: '比甲', appearances: 28, goals: 0, assists: 0, marketValue: 18000000 },
     { season: 2024, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 42, goals: 1, assists: 4, marketValue: 30000000 },
     { season: 2025, clubName: '葡萄牙体育', competitionName: '葡超', appearances: 22, goals: 0, assists: 2, marketValue: 28000000 },
+  ],
+  'zeno van den bosch': [
+    { season: 2022, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 29, goals: 0, assists: 1, marketValue: 6000000 },
+    { season: 2024, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 30, goals: 1, assists: 0, marketValue: 10000000 },
+    { season: 2025, clubName: 'Royal Antwerp FC', competitionName: '比甲', appearances: 35, goals: 0, assists: 1, marketValue: 6000000 },
   ],
   'zion suzuki': [
     { season: 2023, clubName: 'Sint-Truidense VV', competitionName: '比甲', appearances: 22, goals: 0, assists: 0, marketValue: 2500000 },
@@ -5042,6 +12816,22 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2024, clubName: '本菲卡', competitionName: '葡超', appearances: 50, goals: 4, assists: 5 },
     { season: 2025, clubName: '皇家马德里', competitionName: '西甲', appearances: 39, goals: 2, assists: 3 },
   ],
+  'ângelo': [
+    { season: 2023, clubName: '斯特拉斯堡', competitionName: '法甲', appearances: 21, goals: 0, assists: 4, marketValue: 15000000 },
+  ],
+  'çağlar söyüncü': [
+    { season: 2019, clubName: '莱斯特城', competitionName: '英超', appearances: 34, goals: 1, assists: 1, marketValue: 32000000 },
+    { season: 2020, clubName: '莱斯特城', competitionName: '英超', appearances: 36, goals: 1, assists: 0, marketValue: 45000000 },
+    { season: 2021, clubName: '莱斯特城', competitionName: '英超', appearances: 36, goals: 1, assists: 0, marketValue: 40000000 },
+    { season: 2022, clubName: '莱斯特城', competitionName: '英超', appearances: 8, goals: 1, assists: 0, marketValue: 15000000 },
+    { season: 2023, clubName: '费内巴切', competitionName: '土超', appearances: 12, goals: 2, assists: 0, marketValue: 10000000 },
+    { season: 2023, clubName: '马德里竞技', competitionName: '西甲', appearances: 9, goals: 0, assists: 0, marketValue: 10000000 },
+    { season: 2024, clubName: '费内巴切', competitionName: '土超', appearances: 36, goals: 2, assists: 1, marketValue: 7000000 },
+    { season: 2025, clubName: '费内巴切', competitionName: '土超', appearances: 15, goals: 0, assists: 1, marketValue: 3500000 },
+  ],
+  'çağtay kurukalıp': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 25, goals: 0, assists: 2, marketValue: 600000 },
+  ],
   'éder militão': [
     { season: 2019, clubName: '皇家马德里', competitionName: '西甲', appearances: 15, goals: 0, assists: 0, marketValue: 36000000 },
     { season: 2020, clubName: '皇家马德里', competitionName: '西甲', appearances: 26, goals: 2, assists: 1, marketValue: 40000000 },
@@ -5057,6 +12847,42 @@ export const REAL_CAREER_HISTORY: Record<string, RealCareerSeasonSeed[]> = {
     { season: 2023, clubName: '亚特兰大', competitionName: '意甲', appearances: 53, goals: 7, assists: 1, marketValue: 40000000 },
     { season: 2024, clubName: '亚特兰大', competitionName: '意甲', appearances: 49, goals: 5, assists: 2, marketValue: 50000000 },
     { season: 2025, clubName: '亚特兰大', competitionName: '意甲', appearances: 41, goals: 3, assists: 2, marketValue: 45000000 },
+  ],
+  'élie youan': [
+    { season: 2019, clubName: '南特', competitionName: '法甲', appearances: 5, goals: 0, assists: 0, marketValue: 725000 },
+    { season: 2021, clubName: 'KV Mechelen', competitionName: '比甲', appearances: 4, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2022, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 32, goals: 6, assists: 7, marketValue: 1000000 },
+    { season: 2023, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 40, goals: 8, assists: 9, marketValue: 2000000 },
+    { season: 2024, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 14, goals: 2, assists: 1, marketValue: 1500000 },
+    { season: 2025, clubName: 'Hibernian FC', competitionName: '苏超', appearances: 22, goals: 4, assists: 2, marketValue: 1200000 },
+  ],
+  'étienne camara': [
+    { season: 2023, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 6, goals: 0, assists: 0, marketValue: 1500000 },
+    { season: 2024, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 20, goals: 0, assists: 1, marketValue: 1800000 },
+    { season: 2025, clubName: 'Royal Charleroi Sporting Club', competitionName: '比甲', appearances: 40, goals: 2, assists: 3, marketValue: 4000000 },
+  ],
+  'óscar gil': [
+    { season: 2021, clubName: '西班牙人', competitionName: '西甲', appearances: 24, goals: 0, assists: 2, marketValue: 3000000 },
+    { season: 2022, clubName: '西班牙人', competitionName: '西甲', appearances: 36, goals: 0, assists: 2, marketValue: 3000000 },
+    { season: 2024, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 17, goals: 1, assists: 0, marketValue: 700000 },
+    { season: 2025, clubName: 'Oud-Heverlee Leuven', competitionName: '比甲', appearances: 33, goals: 2, assists: 1, marketValue: 800000 },
+  ],
+  'ömer beyaz': [
+    { season: 2020, clubName: '费内巴切', competitionName: '土超', appearances: 5, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2021, clubName: '斯图加特', competitionName: '德甲', appearances: 5, goals: 0, assists: 0, marketValue: 1000000 },
+    { season: 2023, clubName: 'Hatayspor', competitionName: '土超', appearances: 27, goals: 0, assists: 0, marketValue: 650000 },
+    { season: 2024, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 15, goals: 1, assists: 0, marketValue: 450000 },
+    { season: 2025, clubName: 'Basaksehir FK', competitionName: '土超', appearances: 6, goals: 0, assists: 0, marketValue: 400000 },
+  ],
+  'ömer gümüş': [
+    { season: 2025, clubName: 'Fatih Karagümrük', competitionName: '土超', appearances: 2, goals: 0, assists: 0 },
+  ],
+  'ümit akdağ': [
+    { season: 2024, clubName: '图卢兹', competitionName: '法甲', appearances: 9, goals: 0, assists: 0, marketValue: 600000 },
+    { season: 2025, clubName: 'Alanyaspor', competitionName: '土超', appearances: 30, goals: 1, assists: 2, marketValue: 6000000 },
+  ],
+  'şamil öztürk': [
+    { season: 2023, clubName: 'Kayserispor', competitionName: '土超', appearances: 1, goals: 0, assists: 0, marketValue: 100000 },
   ],
 };
 

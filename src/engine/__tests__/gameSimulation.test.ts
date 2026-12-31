@@ -152,7 +152,7 @@ import {
 describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calendar, Negotiations & N-Seasons', () => {
   it('initializes all 7 European countries (14 leagues), real stadiums, and 36-club UCL/UEL/UECL', () => {
     const state = createNewGameWorld('arsenal', '林教练');
-    expect(Object.keys(state.leagues)).toHaveLength(14);
+    expect(Object.keys(state.leagues)).toHaveLength(20);
     expect(state.leagues['premier_league'].clubIds).toHaveLength(20);
     expect(state.leagues['championship'].clubIds).toHaveLength(24);
     expect(state.leagues['la_liga'].clubIds).toHaveLength(20);
@@ -167,10 +167,24 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(state.leagues['eerste_divisie'].clubIds).toHaveLength(20);
     expect(state.leagues['primeira_liga'].clubIds).toHaveLength(18);
     expect(state.leagues['liga_portugal_2'].clubIds).toHaveLength(18);
+    expect(state.leagues['super_lig'].clubIds).toHaveLength(18);
+    expect(state.leagues['pro_league'].clubIds).toHaveLength(16);
+    expect(state.leagues['scottish_prem'].clubIds).toHaveLength(12);
+    expect(state.leagues['austrian_bl'].clubIds).toHaveLength(12);
+    expect(state.leagues['swiss_super'].clubIds).toHaveLength(12);
+    expect(state.leagues['saudi_pro_league'].clubIds).toHaveLength(18);
 
     expect(state.european.ucl.clubIds).toHaveLength(36);
     expect(state.european.uel.clubIds).toHaveLength(36);
     expect(state.european.uecl.clubIds).toHaveLength(36);
+    const allEuroIds = new Set([
+      ...state.european.ucl.clubIds,
+      ...state.european.uel.clubIds,
+      ...state.european.uecl.clubIds
+    ]);
+    for (const saId of state.leagues['saudi_pro_league'].clubIds) {
+      expect(allEuroIds.has(saId)).toBe(false);
+    }
 
     expect(state.clubs['arsenal'].stadiumName).toContain('Emirates');
     expect(state.clubs['real_madrid'].stadiumName).toContain('Bernabéu');
@@ -640,7 +654,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(dups).toHaveLength(0);
     expect(state.youthLeague?.country).toBe('西班牙');
     expect(state.youthLeague?.name).toContain('西班牙');
-    expect(Object.keys(state.youthLeagues ?? {})).toHaveLength(7);
+    expect(Object.keys(state.youthLeagues ?? {})).toHaveLength(13);
 
     // 2. 9-player matchday bench & 25-man registration rules
     const rm = state.clubs['real_madrid'];
@@ -1027,7 +1041,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
       },
       { budgetMultiplier: 2, marketDifficulty: 'easy', disablePAFog: true }
     );
-    expect(Object.keys(state.youthLeagues ?? {})).toHaveLength(7);
+    expect(Object.keys(state.youthLeagues ?? {})).toHaveLength(13);
     expect(Object.keys(state.youthLeaguesTier2 ?? {})).toHaveLength(7);
     expect(state.clubs['arsenal'].balance).toBeGreaterThan(250_000_000);
     expect(state.sandbox?.disablePAFog).toBe(true);
@@ -1565,7 +1579,7 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     state.seasonEnded = true;
     startNextSeason(state);
     expect(state.history.length).toBeGreaterThanOrEqual(1);
-    expect(Object.keys(state.history[0].leagueTables ?? {}).length).toBe(14);
+    expect(Object.keys(state.history[0].leagueTables ?? {}).length).toBe(20);
     expect((state.history[0].topScorers ?? []).length).toBeGreaterThan(0);
     expect((state.history[0].cupWinners ?? []).length).toBeGreaterThan(0);
   }, 180_000);

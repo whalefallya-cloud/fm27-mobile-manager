@@ -89,6 +89,12 @@ const LEAGUE_FICTIONAL: Record<string, { zh: string; en: string }> = {
   eerste_divisie: { zh: '低地乙级联赛', en: 'Lowlands Second Division' },
   primeira_liga: { zh: '卢西塔尼亚甲级联赛', en: 'Lusitanian First Division' },
   liga_portugal_2: { zh: '卢西塔尼亚乙级联赛', en: 'Lusitanian Second Division' },
+  super_lig: { zh: '安纳托利亚超级联赛', en: 'Anatolian Premier League' },
+  pro_league: { zh: '佛兰德斯甲级联赛', en: 'Flanders First Division' },
+  scottish_prem: { zh: '高地超级联赛', en: 'Highland Premiership' },
+  austrian_bl: { zh: '阿尔卑斯超级联赛', en: 'Alpine Bundesliga' },
+  swiss_super: { zh: '海尔维第超级联赛', en: 'Helvetic Super League' },
+  saudi_pro_league: { zh: '海湾职业联赛', en: 'Gulf Pro League' },
   ucl: { zh: '欧陆冠军杯', en: 'Continental Champions Cup' },
   uel: { zh: '欧陆联盟杯', en: 'Continental Union Cup' },
   uecl: { zh: '欧陆协作杯', en: 'Continental Conference Trophy' },
@@ -100,7 +106,13 @@ const LEAGUE_FICTIONAL: Record<string, { zh: string; en: string }> = {
   cup_fra: { zh: '高卢杯', en: 'Gaul Cup' },
   cup_ned: { zh: '低地杯', en: 'Lowlands Cup' },
   cup_por: { zh: '卢西塔尼亚杯', en: 'Lusitanian Cup' },
-  cup_por_lg: { zh: '卢西塔尼亚联赛杯', en: 'Lusitanian League Cup' }
+  cup_por_lg: { zh: '卢西塔尼亚联赛杯', en: 'Lusitanian League Cup' },
+  cup_tur: { zh: '安纳托利亚杯', en: 'Anatolian Cup' },
+  cup_bel: { zh: '佛兰德斯杯', en: 'Flanders Cup' },
+  cup_sco: { zh: '高地足总杯', en: 'Highland Cup' },
+  cup_aut: { zh: '阿尔卑斯杯', en: 'Alpine Cup' },
+  cup_sui: { zh: '海尔维第杯', en: 'Helvetic Cup' },
+  cup_sau: { zh: '海湾国王杯', en: 'Gulf Cup' }
 };
 
 export function fictionalLeagueName(leagueKey: string): { zh: string; en: string } {

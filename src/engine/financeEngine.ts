@@ -221,6 +221,14 @@ export function getFairTicketPrice(leagueId: string): number {
     case 'eredivisie':
     case 'primeira_liga':
       return 34;
+    case 'saudi_pro_league':
+      return 30;
+    case 'super_lig':
+    case 'pro_league':
+    case 'scottish_prem':
+    case 'austrian_bl':
+    case 'swiss_super':
+      return 28;
     default:
       return 24;
   }
@@ -476,6 +484,15 @@ export function getLeagueCommercialMultiplier(leagueId: string): number {
     case 'eredivisie':
     case 'primeira_liga':
       return 0.38;
+    case 'saudi_pro_league':
+      return 0.55;
+    case 'super_lig':
+    case 'pro_league':
+      return 0.32;
+    case 'scottish_prem':
+    case 'austrian_bl':
+    case 'swiss_super':
+      return 0.26;
     default:
       return 0.24;
   }

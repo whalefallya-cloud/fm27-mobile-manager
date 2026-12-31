@@ -28,7 +28,7 @@ LEAGUES_DIR = ROOT / "src" / "data" / "leagues"
 OUTPUT_TS = ROOT / "src" / "data" / "realCareerHistory.ts"
 CONTRACTS_TS = ROOT / "src" / "data" / "realContracts.ts"
 REPORT_JSON = ROOT / "scripts" / "transfermarkt_sync_report.json"
-CACHE_DIR = Path("/tmp/tm_datasets_cache")
+CACHE_DIR = Path(os.environ.get("TM_CACHE_DIR", "/tmp/tm_datasets_cache"))
 
 MIN_SEASON = 2019  # 2019/20 through 2025/26
 MAX_SEASON = 2025
@@ -49,6 +49,12 @@ COMP_MAP = {
     "NL2": "荷乙",
     "PO1": "葡超",
     "PO2": "葡甲",
+    "TR1": "土超",
+    "BE1": "比甲",
+    "SC1": "苏超",
+    "A1": "奥甲",
+    "C1": "瑞超",
+    "SA1": "沙特联",
     "TR1": "土超",
     "BE1": "比甲",
     "SC1": "苏超",
@@ -299,6 +305,12 @@ def read_league_players():
         "EREDIVISIE_CLUBS",
         "PRIMEIRA_LIGA_CLUBS",
         "OTHER_EURO_CLUBS",
+        "SUPER_LIG_CLUBS",
+        "PRO_LEAGUE_CLUBS",
+        "SCOTTISH_PREM_CLUBS",
+        "AUSTRIAN_BL_CLUBS",
+        "SWISS_SUPER_CLUBS",
+        "SAUDI_PRO_CLUBS",
     }
     players = {}
     for p in sorted(LEAGUES_DIR.glob("*.ts")):
@@ -685,18 +697,37 @@ def main() -> int:
         "      avgRating,",
         "      marketValue: derivedValue",
         "    });",
-        "    valueHistory.push({",
-        "      label: `${String(r.season).slice(-2)}/${String(r.season + 1).slice(-2)}`,",
-        "      value: derivedValue",
-        "    });",
+        "    const label = `${String(r.season).slice(-2)}/${String(r.season + 1).slice(-2)}`;",
+        "    const existingIdx = valueHistory.findIndex((p) => p.label === label);",
+        "    if (existingIdx !== -1) {",
+        "      valueHistory[existingIdx] = { label, value: Math.max(valueHistory[existingIdx].value, derivedValue) };",
+        "    } else {",
+        "      valueHistory.push({ label, value: derivedValue });",
+        "    }",
         "  }",
+        "",
+        "  const lastRealValue = valueHistory.length > 0 ? valueHistory[valueHistory.length - 1].value : currentValue;",
+        "  const anchoredCurrentValue =",
+        "    sorted.some((r) => typeof r.marketValue === 'number' && r.marketValue > 0)",
+        "      ? lastRealValue",
+        "      : currentValue;",
         "",
         "  valueHistory.push({",
         "    label: `${String(currentSeason).slice(-2)}/${String(currentSeason + 1).slice(-2)}`,",
-        "    value: currentValue",
+        "    value: anchoredCurrentValue",
         "  });",
         "",
         "  return { careerHistory, valueHistory };",
+        "}",
+        "",
+        "export function getLatestRealMarketValue(englishName: string | undefined): number | null {",
+        "  if (!englishName) return null;",
+        "  const rows = REAL_CAREER_HISTORY[englishName.trim().toLowerCase()];",
+        "  if (!rows || rows.length === 0) return null;",
+        "  const withVal = rows",
+        "    .filter((r) => typeof r.marketValue === 'number' && r.marketValue > 0)",
+        "    .sort((a, b) => b.season - a.season || b.appearances - a.appearances);",
+        "  return withVal.length > 0 ? (withVal[0].marketValue ?? null) : null;",
         "}",
         "",
     ])
