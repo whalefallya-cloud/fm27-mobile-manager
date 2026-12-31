@@ -7,6 +7,19 @@ All notable changes to **Football Manager Mobile (绿茵传奇足球经理 2027)
 
 ---
 
+## [v3.2.0] - 2026-12-31
+
+> 双端安装包：[GitHub Releases · v3.2.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.0)（`FM27_V3.2.0.apk` + `FM27_V3.2.0_unsigned.ipa`）
+> Packages: [GitHub Releases · v3.2.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.0) (`FM27_V3.2.0.apk` + `FM27_V3.2.0_unsigned.ipa`)
+
+### Added / 新增
+- **应用内在线更新（保留存档与面补） / In-app OTA updates (saves & facepacks preserved)**：
+  - 集成 `@capgo/capacitor-updater`（Capacitor 7 自托管模式），保持原有存储域名不变，覆盖升级与后续更新均保留全部存档和已导入面补。
+  - 在「设置 → 应用版本与更新」中支持 **检查更新**、下载进度条、**立即更新并重启 / 下次启动生效**、自定义更新源与异常恢复内置版本；内置启动健康确认，失败自动回滚防白屏。
+  - GitHub Pages 构建流水线同步产出相对路径前端更新包与 `ota-manifest.json`（含 SHA-256 校验，不含任何真人图片）。
+
+---
+
 ## [v3.1.1] - 2026-12-31
 
 > 双端安装包：[GitHub Releases · v3.1.1](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.1.1)（`FM27_V3.1.1.apk` + `FM27_V3.1.1_unsigned.ipa`）

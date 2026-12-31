@@ -58,7 +58,7 @@ export const OtaUpdateSettingsCard: React.FC<OtaUpdateSettingsCardProps> = ({ la
               `发现 v${res.manifest.version}（需安装新 APK/IPA 底包）`,
               `v${res.manifest.version} found (requires a newer APK/IPA base build)`
             )
-          : tL(lang, `发现热更新版本 v${res.manifest.version}`, `Update available: v${res.manifest.version}`)
+          : tL(lang, `发现新版本 v${res.manifest.version}`, `Update available: v${res.manifest.version}`)
       });
     } else {
       setMsg({
@@ -118,7 +118,7 @@ export const OtaUpdateSettingsCard: React.FC<OtaUpdateSettingsCardProps> = ({ la
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
           <DownloadCloud className="w-3.5 h-3.5 text-sky-400" />
-          <span>{tL(lang, '在线热更新（保留存档与面补）', 'Over-the-Air Updates')}</span>
+          <span>{tL(lang, '应用版本与更新', 'App Version & Updates')}</span>
         </div>
         <span className="text-[10px] font-bold text-slate-400 tabular-nums">
           v{status?.bundleVersion ?? '...'}
@@ -135,7 +135,7 @@ export const OtaUpdateSettingsCard: React.FC<OtaUpdateSettingsCardProps> = ({ la
             className="flex-1 py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold flex items-center justify-center gap-1.5"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} />
-            <span>{checking ? tL(lang, '检查中…', 'Checking…') : tL(lang, '检查热更新', 'Check for Updates')}</span>
+            <span>{checking ? tL(lang, '检查中…', 'Checking…') : tL(lang, '检查更新', 'Check for Updates')}</span>
           </button>
           <button
             type="button"
