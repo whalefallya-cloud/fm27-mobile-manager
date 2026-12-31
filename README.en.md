@@ -70,31 +70,24 @@
 
 ---
 
-## 🆕 What Changed in v3.0.0
+## What Changed in v3.0.0
 
-This release is not about piling on features. It is about making the world feel real:
+- **Rebuilt match simulation**: 20Hz continuous sim where players and the ball have velocity, acceleration and turning limits. Passing, shooting, keeper distribution, pressing and counters run on shared physics and decision logic, with a two-color momentum chart, per-shot xG step chart and ball-carrier name tag.
+- **Event ledger and news memory**: matches, transfers, injuries, board actions and press conferences are recorded so later reports and fan/media/board reactions reference actual streaks and history.
+- **Better news and squad status**: match reports explain goal sequence, tactical causes and table context; transfer stories note squad fit and budget risk. Cup draws run in the proper months, and 7 squad-status tiers keep rotation players from complaining as if they were guaranteed starters.
+- **Season documentary**: generates chapters (low point, turning point, climax, coda) from real scores and dates, exportable as a shareable image.
+- **Reputation and board factions**: chair, sporting director and finance have separate priorities. Your track record turns into reputation labels that carry over if you move clubs or get sacked.
+- **Anchored squads and five-tier ticketing**: Premier League squads start anchored to real players. Five ticket tiers settle match by match, and price changes trigger fan and board reactions within a week.
+- **Layout and UI cleanup**: landscape uses a left sidebar with higher-density squad and league tables; portrait phone tables pin the first column, name and actions while the middle columns scroll horizontally with a subtle swipe hint. Scout reports now render as collapsible full-width cards, and the perks and milestones lists start collapsed.
+- **Options**: toggle real or fictional player/club names and crests, toggle PA visibility (hidden by default), and control volume for synthesized whistle, kick, post and UI sounds.
 
-- **No more teleporting matches**: a 20Hz continuous simulation where players and the ball have velocity, acceleration and turning limits. Short/long/through/chipped passes, varied shots, goalkeeper distribution, high press and low-block counters all follow football logic. Momentum is a two-color bar chart, xG is a per-shot staircase, and the ball carrier is labelled.
-- **The world remembers**: an event ledger records matches, transfers, injuries, board and press events. Post-match reports and fan/media/board reactions cite streaks and past events instead of living in isolation.
-- **News with depth**: match reports explain goal sequence, tactical causes and table stakes; transfer stories cover squad fit and budget risk. No material, no filler. Cup draws happen in the right month, and players have 7 squad-status levels so substitutes do not revolt over bench time.
-- **Season documentary**: your season is cut into chapters — low point, turning point, climax, coda — citing real scores and dates, exportable as a shareable long image.
-- **Manager reputation & board politics**: chair, sporting director and finance factions pull in different directions; your style becomes reputation labels you carry to your next club after a sacking.
-- **Anchored squads, real ticketing**: Premier League squads are anchored to real players and no longer re-rolled per save. Five ticket tiers settle per match, and price hikes draw fan and board reactions within a week.
-- **Density everywhere**: landscape gets a left function rail with second-level menus inline and a full squad plus full league table per screen; tablets get the same density in portrait; every player list is column-aligned with header sorting.
-- **Your switches**: real/fictional names toggle (fictional mode swaps crests too), PA hidden by default with a settings toggle, and synthesized whistle/kick/post/UI sounds with volume control.
-
-To be clear: animation is procedural, not motion-capture grade, and real names/data are for personal, non-commercial play without licensing — use fictional mode if that matters to you.
+> Note: 3D animations are still a work in progress and well behind big-studio football games. Real club/player names and public stats are for personal, non-commercial use without official licensing. Switch on fictional mode if you prefer.
 
 ## Why I Built This
 
-Every dedicated football-management fan knows the feeling:
+I like football manager games and wanted a free one I could play on my phone without ads or energy timers. I built it in my spare time up to `v3.0.0`. It runs in a browser and has Android APK and unsigned iOS IPA builds on GitHub.
 
-- **Deadline Day at 2:00 AM**, ticking forward hour by hour as you negotiate installments and sell-on clauses — while flatly blocking direct offers from your fiercest rivals.
-- **Watching your tactics come alive**: tweak pressing height and player roles, then watch your playmaker thread a ball on the turf for your striker to rifle into the corner under the floodlights.
-- **Taking a Tier-2 club to the Champions League**: uncover 16-year-old wonderkids through scouting fog-of-war, develop them in U18/U21 leagues, reinvest European prize money into stadium expansions, set ticket and shirt prices, and land global main sponsors.
-- **Real managerial pressure**: miss board expectations and you face ultimatums or the sack — unemployed and unpaid until you fight your way back through job interviews.
-
-> **Project status**: This game is currently **developed and maintained solo** in my spare time. Reaching `v3.0.0` with full native **English & Chinese** support across both the UI and all 18 simulation engines, I’ve open-sourced it under MIT so fellow fans, data researchers, artists, and engineers can play, critique, and shape it together.
+Because I maintain it solo, there are still rough edges and bugs I haven't caught. It's open source under MIT, so feel free to play it, report issues, suggest balance tweaks, or help out with data, audio, or code.
 
 ---
 
