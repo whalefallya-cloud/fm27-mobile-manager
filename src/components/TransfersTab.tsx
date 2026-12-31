@@ -42,6 +42,7 @@ import {
   SCOUT_PROFILE_LABELS,
   SCOUT_REGION_LABELS
 } from '../engine/scoutingEngine';
+import { getBuyerWealthProfile } from '../engine/transferEngine';
 import {
   loadUserPreferences,
   updateUserPreferences,
@@ -149,7 +150,7 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
   const [discPosition, setDiscPosition] = useState<'ALL' | Position>('ALL');
   const [discProfile, setDiscProfile] = useState<ScoutDiscoveryProfile>('wonderkid');
   const [discBudget, setDiscBudget] = useState<number>(30_000_000);
-  const [reportGradeFilter, setReportGradeFilter] = useState<'ALL' | 'TOP'>('ALL');
+  const [reportGradeFilter, setReportGradeFilter] = useState<'REC' | 'ALL' | 'TOP'>('REC');
 
   const userClub = state.clubs[state.userClubId];
   const pendingOffers = state.transferOffers.filter(
@@ -262,7 +263,9 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
     const filtered =
       reportGradeFilter === 'TOP'
         ? reports.filter((r) => r.grade === 'S' || r.grade === 'A')
-        : reports;
+        : reportGradeFilter === 'REC'
+          ? reports.filter((r) => r.grade !== 'D')
+          : reports;
     const dir = scoutSortDir === 'desc' ? 1 : -1;
     return filtered.sort((a, b) => {
       const pa = state.players[a.playerId]; const pb = state.players[b.playerId];
@@ -1064,12 +1067,17 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                 const p = state.players[offer.playerId];
                 const buyer = state.clubs[offer.fromClubId];
                 if (!p || !buyer) return null;
+                const wealth = offer.kind === 'transfer' ? getBuyerWealthProfile(buyer, p) : null;
                 return (
                   <React.Fragment key={offer.id}>
                     <tr onClick={() => onSelectPlayer(p)} className="fm-pt-row">
                       <td className="fm-col-role fm-pt-badge"><span className={`px-1 rounded text-[10px] font-bold ${offer.kind === 'loan' ? 'bg-sky-500/20 text-sky-300' : 'bg-emerald-500/20 text-emerald-300'}`}>{offer.kind === 'loan' ? tL(lang, '租借', 'Loan') : tL(lang, '转会', 'Deal')}</span></td>
                       <td className="fm-col-name fm-pt-name" title={displayPlayerName(p, lang)}>{displayPlayerName(p, lang)}</td>
-                      <td className="fm-col-club"><button onClick={(e) => { e.stopPropagation(); onSelectClub(buyer.id); }} className="text-sky-300 hover:underline font-bold truncate max-w-full">{displayClubName(buyer, true, lang)}</button></td>
+                      <td className="fm-col-club">
+                        <button onClick={(e) => { e.stopPropagation(); onSelectClub(buyer.id); }} className="text-sky-300 hover:underline font-bold truncate max-w-full">
+                          {displayClubName(buyer, true, lang)}
+                        </button>
+                      </td>
                       <td className="fm-col-value fm-num font-black text-emerald-400">{offer.kind === 'loan' ? `${offer.wagePct ?? 80}%` : formatMoney(offer.fee)}</td>
                       <td className="fm-col-ca fm-num">{hideCA ? formatCALabel(p.ca, { compact: true }) : p.ca}</td>
                       <td className="fm-col-contract fm-num text-slate-400">{offer.date}</td>
@@ -1088,6 +1096,11 @@ export const TransfersTab: React.FC<TransfersTabProps> = ({
                     <tr>
                       <td className="fm-pt-detail" colSpan={7}>
                         <div className="fm-pt-detail-inner">
+                          {wealth && wealth.tier !== 'standard' && (
+                            <span className="inline-block mr-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded border bg-amber-500/15 border-amber-500/40 text-amber-300">
+                              {lang === 'en' ? wealth.labelEn : wealth.labelZh}
+                            </span>
+                          )}
                           <span className="text-[11px] text-slate-400">{tL(lang, `身价 ${formatMoney(p.marketValue)} · 第 ${offer.round ?? 1} 轮${offer.kind === 'loan' ? ` · 承担 ${offer.wagePct ?? 80}% 周薪` : ''}`, `Value ${formatMoney(p.marketValue)} · Round ${offer.round ?? 1}${offer.kind === 'loan' ? ` · ${offer.wagePct ?? 80}% wage share` : ''}`)}</span>
                           {offer.lastMessage && <span className="text-[11px] text-amber-200/90"> · {offer.lastMessage}</span>}
                           {offer.status !== 'pending' && offer.status !== 'countered' && offer.status !== 'accepted' && <span className="text-[11px] text-slate-400"> · {tL(lang, '短期内不再接触', '14d cooldown')}</span>}

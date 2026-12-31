@@ -1,5 +1,6 @@
 import { adjustFanSatisfaction, echoDueDate, recordWorldEvent } from './worldMemory';
 import type {
+  Club,
   GameState,
   PendingTransferDeal,
   Player,
@@ -128,6 +129,118 @@ export function getTransferCooldownRemaining(
   if (!failedAt) return 0;
   const elapsed = daysBetween(failedAt, state.currentDate);
   return Math.max(0, 14 - elapsed);
+}
+
+const SAUDI_TOP_4_IDS = new Set(['al_hilal', 'al_nassr', 'al_ittihad', 'al_ahli_sa']);
+const TURKEY_BIG_3_IDS = new Set(['galatasaray', 'fenerbahce', 'besiktas']);
+
+export interface BuyerWealthProfile {
+  tier: 'saudi_top' | 'saudi' | 'turkey_big3' | 'premier_league' | 'standard';
+  feeMult: number;
+  ceilingMult: number;
+  wageMult: number;
+  labelZh: string;
+  labelEn: string;
+}
+
+/**
+ * Real-world buying power & premium multiplier for wealthy leagues/clubs.
+ * Saudi & Turkish clubs pay premiums primarily for established prime/veteran players,
+ * not blind overpays on unproven <=21yo prospects.
+ */
+export function getBuyerWealthProfile(buyer: Club, player: Player): BuyerWealthProfile {
+  const age = player.age;
+  if (buyer.leagueId === 'saudi_pro_league' || SAUDI_TOP_4_IDS.has(buyer.id)) {
+    const isTop4 = SAUDI_TOP_4_IDS.has(buyer.id);
+    if (age >= 26 && age <= 33) {
+      return isTop4
+        ? {
+            tier: 'saudi_top',
+            feeMult: 1.48,
+            ceilingMult: 1.65,
+            wageMult: 2.0,
+            labelZh: '沙特豪门溢价',
+            labelEn: 'Saudi Top Premium'
+          }
+        : {
+            tier: 'saudi',
+            feeMult: 1.32,
+            ceilingMult: 1.48,
+            wageMult: 1.65,
+            labelZh: '沙特联赛溢价',
+            labelEn: 'Saudi Premium'
+          };
+    }
+    if (age >= 34) {
+      return {
+        tier: isTop4 ? 'saudi_top' : 'saudi',
+        feeMult: isTop4 ? 1.32 : 1.2,
+        ceilingMult: isTop4 ? 1.45 : 1.34,
+        wageMult: isTop4 ? 1.85 : 1.55,
+        labelZh: isTop4 ? '沙特豪门溢价' : '沙特联赛溢价',
+        labelEn: isTop4 ? 'Saudi Top Premium' : 'Saudi Premium'
+      };
+    }
+    if (age <= 21) {
+      return {
+        tier: isTop4 ? 'saudi_top' : 'saudi',
+        feeMult: isTop4 ? 1.08 : 1.04,
+        ceilingMult: isTop4 ? 1.2 : 1.14,
+        wageMult: isTop4 ? 1.55 : 1.4,
+        labelZh: isTop4 ? '沙特高薪' : '沙特联赛',
+        labelEn: isTop4 ? 'Saudi Wage Pull' : 'Saudi Pro'
+      };
+    }
+    return {
+      tier: isTop4 ? 'saudi_top' : 'saudi',
+      feeMult: isTop4 ? 1.26 : 1.16,
+      ceilingMult: isTop4 ? 1.42 : 1.3,
+      wageMult: isTop4 ? 1.75 : 1.5,
+      labelZh: isTop4 ? '沙特豪门溢价' : '沙特联赛溢价',
+      labelEn: isTop4 ? 'Saudi Top Premium' : 'Saudi Premium'
+    };
+  }
+
+  if (TURKEY_BIG_3_IDS.has(buyer.id) && buyer.leagueId === 'super_lig') {
+    if (age >= 25 && age <= 31) {
+      return {
+        tier: 'turkey_big3',
+        feeMult: player.transferListed ? 1.2 : 1.15,
+        ceilingMult: 1.25,
+        wageMult: 1.22,
+        labelZh: '土超溢价',
+        labelEn: 'Süper Lig Premium'
+      };
+    }
+    return {
+      tier: 'turkey_big3',
+      feeMult: 1.06,
+      ceilingMult: 1.16,
+      wageMult: 1.12,
+      labelZh: '土超豪门',
+      labelEn: 'Süper Lig Big 3'
+    };
+  }
+
+  if (buyer.leagueId === 'premier_league') {
+    return {
+      tier: 'premier_league',
+      feeMult: 1.14,
+      ceilingMult: 1.22,
+      wageMult: 1.15,
+      labelZh: '英超溢价',
+      labelEn: 'EPL Premium'
+    };
+  }
+
+  return {
+    tier: 'standard',
+    feeMult: 1.0,
+    ceilingMult: 1.0,
+    wageMult: 1.0,
+    labelZh: '',
+    labelEn: ''
+  };
 }
 
 export function getClubExpectedValuation(
@@ -915,11 +1028,15 @@ export function counterIncomingOffer(
     return { ok: true, message: offer.lastMessage };
   }
 
+  const wealth = getBuyerWealthProfile(buyer, player);
   const hardCeiling =
     offer.maxAcceptableFee ??
     Math.min(
-      buyer.transferBudget,
-      Math.round((player.marketValue * (player.age <= 22 ? 1.48 : 1.24) * negBoost) / 50_000) * 50_000
+      Math.max(buyer.transferBudget, buyer.balance > 0 ? Math.round(buyer.balance * 0.45) : 0),
+      Math.round(
+        (player.marketValue * (player.age <= 22 ? 1.48 : 1.24) * wealth.ceilingMult * negBoost) /
+          50_000
+      ) * 50_000
     );
   offer.maxAcceptableFee = hardCeiling;
 

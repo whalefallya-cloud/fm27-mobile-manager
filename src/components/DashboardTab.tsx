@@ -751,7 +751,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
 
       {pendingIncomingOffers.length > 0 && (
         <button
-          onClick={() => onGoToTab('transfers')}
+          onClick={() => onGoToTab('transfers', 'offers')}
           className="w-full bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-3 flex items-center justify-between text-left"
         >
           <div className="text-xs text-emerald-200 font-semibold">

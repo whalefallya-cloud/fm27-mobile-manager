@@ -61,7 +61,7 @@ import {
   SQUAD_STATUS_RANK,
   summarizePlayingTime
 } from '../engine/squadStatusEngine';
-import { PitchPositionMatrix } from './PitchPositionMatrix';
+import { PitchPositionMatrix, ROLE_KEY_ATTRIBUTES } from './PitchPositionMatrix';
 import { PlayerAvatar } from './PlayerAvatar';
 import { DualBidControl } from './DualBidControl';
 import { TransferNegotiationModal } from './TransferNegotiationModal';
@@ -199,6 +199,21 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
 }) => {
   const lang = useLang();
   const [modalTab, setModalTab] = useState<'attrs' | 'history' | 'actions'>('attrs');
+  const [highlightedRole, setHighlightedRole] = useState<DetailedRole | null>(
+    player.primaryRole ?? null
+  );
+  React.useEffect(() => {
+    setHighlightedRole(player.primaryRole ?? null);
+  }, [player.id, player.primaryRole]);
+  const highlightedSpec = highlightedRole ? ROLE_KEY_ATTRIBUTES[highlightedRole] : null;
+  const keyAttrSet = React.useMemo(
+    () => new Set<keyof PlayerAttributes>(highlightedSpec?.key ?? []),
+    [highlightedSpec]
+  );
+  const importantAttrSet = React.useMemo(
+    () => new Set<keyof PlayerAttributes>(highlightedSpec?.important ?? []),
+    [highlightedSpec]
+  );
   const isShortlisted = (state.shortlistedPlayerIds ?? []).includes(player.id);
   const hideCA = shouldHideCA();
   const hidePA = shouldHidePA();
@@ -750,24 +765,92 @@ export const PlayerModal: React.FC<PlayerModalProps> = ({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {visibleAttrGroups(player.position).map((group) => (
-                  <div
-                    key={group.title}
-                    className="bg-slate-800/40 rounded-xl p-2.5 border border-slate-800 space-y-1.5"
-                  >
-                    <div className="text-[11px] font-bold text-slate-400 mb-1">{tL(lang, group.title, group.titleEn)}</div>
-                    {group.items.map((item) => (
-                      <div key={item.key} className="flex items-center justify-between text-xs">
-                        <span className="text-slate-300">{tL(lang, item.label, item.labelEn)}</span>
-                        {renderAttrValue(player.attributes[item.key], item.key)}
-                      </div>
-                    ))}
+              <div className="space-y-2">
+                {highlightedRole && (
+                  <div className="flex items-center justify-between gap-2 flex-wrap bg-slate-900/75 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px]">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-slate-200">
+                        {tL(
+                          lang,
+                          `当前高亮：${highlightedRole} ${getDetailedRoleLabel(highlightedRole)}`,
+                          `Highlighted: ${highlightedRole} ${ROLE_EN[highlightedRole]}`
+                        )}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-emerald-300 font-semibold">
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
+                        {tL(lang, '关键', 'Key')}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-sky-300 font-semibold">
+                        <span className="w-2 h-2 rounded-full bg-sky-400 inline-block" />
+                        {tL(lang, '重要', 'Important')}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setHighlightedRole(null)}
+                      className="text-slate-400 hover:text-white font-semibold"
+                    >
+                      {tL(lang, '清除', 'Clear')}
+                    </button>
                   </div>
-                ))}
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {visibleAttrGroups(player.position).map((group) => (
+                    <div
+                      key={group.title}
+                      className="bg-slate-800/40 rounded-xl p-2.5 border border-slate-800 space-y-1.5"
+                    >
+                      <div className="text-[11px] font-bold text-slate-400 mb-1">{tL(lang, group.title, group.titleEn)}</div>
+                      {group.items.map((item) => {
+                        const isKey = keyAttrSet.has(item.key);
+                        const isImportant = !isKey && importantAttrSet.has(item.key);
+                        return (
+                          <div
+                            key={item.key}
+                            className={`flex items-center justify-between text-xs rounded-md transition-colors ${
+                              isKey
+                                ? 'bg-emerald-500/15 border border-emerald-500/40 px-1.5 py-0.5 -mx-1.5'
+                                : isImportant
+                                  ? 'bg-sky-500/10 border border-sky-500/30 px-1.5 py-0.5 -mx-1.5'
+                                  : 'px-0.5'
+                            }`}
+                          >
+                            <span
+                              className={`flex items-center gap-1.5 ${
+                                isKey
+                                  ? 'text-emerald-300 font-bold'
+                                  : isImportant
+                                    ? 'text-sky-300 font-semibold'
+                                    : 'text-slate-300'
+                              }`}
+                            >
+                              {(isKey || isImportant) && (
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                    isKey ? 'bg-emerald-400' : 'bg-sky-400'
+                                  }`}
+                                />
+                              )}
+                              {tL(lang, item.label, item.labelEn)}
+                            </span>
+                            {renderAttrValue(player.attributes[item.key], item.key)}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <PitchPositionMatrix players={[player]} compactSinglePlayer={player} />
+              <PitchPositionMatrix
+                players={[player]}
+                compactSinglePlayer={player}
+                selectedRole={highlightedRole}
+                onSelectRole={(role) =>
+                  setHighlightedRole((prev) => (prev === role ? null : role))
+                }
+              />
 
               {/* Position Retraining / Conversion System */}
               {isUserPlayer && player.position !== 'GK' && (

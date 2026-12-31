@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { DetailedRole, Player } from '../types/game';
+import type { DetailedRole, Player, PlayerAttributes } from '../types/game';
 import {
   caColorClass,
   formatCALabel,
@@ -13,6 +13,72 @@ import { ROLE_EN } from '../i18n/gameLabels';
 import { PlayerAvatar } from './PlayerAvatar';
 import { PlayerTable } from './PlayerTable';
 
+export const ROLE_KEY_ATTRIBUTES: Record<
+  DetailedRole,
+  { key: (keyof PlayerAttributes)[]; important: (keyof PlayerAttributes)[] }
+> = {
+  GK: {
+    key: ['reflexes', 'handling', 'positioning'],
+    important: ['decisions', 'composure', 'passing', 'jumping', 'agility']
+  },
+  CB: {
+    key: ['tackling', 'marking', 'heading', 'positioning', 'strength', 'jumping'],
+    important: ['composure', 'decisions', 'pace', 'passing', 'leadership', 'determination']
+  },
+  LB: {
+    key: ['tackling', 'marking', 'crossing', 'pace', 'stamina', 'positioning'],
+    important: ['acceleration', 'workRate', 'dribbling', 'passing', 'agility']
+  },
+  RB: {
+    key: ['tackling', 'marking', 'crossing', 'pace', 'stamina', 'positioning'],
+    important: ['acceleration', 'workRate', 'dribbling', 'passing', 'agility']
+  },
+  LWB: {
+    key: ['crossing', 'pace', 'stamina', 'workRate', 'tackling', 'acceleration'],
+    important: ['dribbling', 'passing', 'positioning', 'agility', 'offTheBall']
+  },
+  RWB: {
+    key: ['crossing', 'pace', 'stamina', 'workRate', 'tackling', 'acceleration'],
+    important: ['dribbling', 'passing', 'positioning', 'agility', 'offTheBall']
+  },
+  DM: {
+    key: ['tackling', 'marking', 'positioning', 'passing', 'decisions', 'workRate'],
+    important: ['stamina', 'strength', 'composure', 'vision', 'firstTouch']
+  },
+  CM: {
+    key: ['passing', 'vision', 'decisions', 'firstTouch', 'stamina', 'workRate'],
+    important: ['composure', 'tackling', 'dribbling', 'offTheBall', 'longShots']
+  },
+  LM: {
+    key: ['crossing', 'dribbling', 'pace', 'stamina', 'workRate', 'passing'],
+    important: ['acceleration', 'offTheBall', 'firstTouch', 'agility', 'vision']
+  },
+  RM: {
+    key: ['crossing', 'dribbling', 'pace', 'stamina', 'workRate', 'passing'],
+    important: ['acceleration', 'offTheBall', 'firstTouch', 'agility', 'vision']
+  },
+  CAM: {
+    key: ['passing', 'vision', 'firstTouch', 'dribbling', 'decisions', 'composure'],
+    important: ['offTheBall', 'finishing', 'longShots', 'agility', 'acceleration']
+  },
+  LW: {
+    key: ['dribbling', 'pace', 'acceleration', 'crossing', 'firstTouch', 'agility'],
+    important: ['offTheBall', 'finishing', 'composure', 'passing', 'longShots']
+  },
+  RW: {
+    key: ['dribbling', 'pace', 'acceleration', 'crossing', 'firstTouch', 'agility'],
+    important: ['offTheBall', 'finishing', 'composure', 'passing', 'longShots']
+  },
+  CF: {
+    key: ['finishing', 'firstTouch', 'passing', 'vision', 'composure', 'offTheBall'],
+    important: ['dribbling', 'decisions', 'acceleration', 'longShots', 'agility']
+  },
+  ST: {
+    key: ['finishing', 'offTheBall', 'composure', 'firstTouch', 'pace', 'heading'],
+    important: ['acceleration', 'strength', 'jumping', 'decisions', 'dribbling']
+  }
+};
+
 interface PitchPositionMatrixProps {
   players: Player[];
   primaryColor?: string;
@@ -20,6 +86,8 @@ interface PitchPositionMatrixProps {
   onSelectPlayer?: (player: Player) => void;
   title?: string;
   compactSinglePlayer?: Player;
+  selectedRole?: DetailedRole | null;
+  onSelectRole?: (role: DetailedRole) => void;
 }
 
 const FM27_ZONE_NODES: {
@@ -69,7 +137,9 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
   secondaryColor = '#ffffff',
   onSelectPlayer,
   title,
-  compactSinglePlayer
+  compactSinglePlayer,
+  selectedRole,
+  onSelectRole
 }) => {
   const lang = useLang();
   const resolvedTitle = title ?? tL(lang, '全队 15 区战术专精分布', '15-Zone Tactical Familiarity');
@@ -81,11 +151,14 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
 
   if (compactSinglePlayer) {
     const roleMap = getPlayerRoleMap(compactSinglePlayer);
+    const activeHighlightRole = selectedRole ?? null;
     return (
       <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5 overflow-hidden">
         <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
           <span className="font-bold text-slate-200 leading-snug">
-            {tL(lang, '十五区位置熟练度图谱（卓越 / 熟练 / 生疏）', '15-Zone Position Familiarity (Natural / Competent / Unfamiliar)')}
+            {onSelectRole
+              ? tL(lang, '十五区位置熟练度图谱（点击位置高亮关键属性）', '15-Zone Familiarity (tap a role to highlight attributes)')
+              : tL(lang, '十五区位置熟练度图谱（卓越 / 熟练 / 生疏）', '15-Zone Position Familiarity (Natural / Competent / Unfamiliar)')}
           </span>
           <span className="text-emerald-400 font-bold shrink-0">
             {tL(lang, '最佳：', 'Best: ')}{roleLabel(compactSinglePlayer.primaryRole ?? 'CM')}
@@ -101,6 +174,29 @@ export const PitchPositionMatrix: React.FC<PitchPositionMatrixProps> = ({
           </svg>
           {FM27_ZONE_NODES.map((z) => {
             const val = roleMap[z.role] ?? 15;
+            const isSelected = activeHighlightRole === z.role;
+            if (onSelectRole) {
+              return (
+                <button
+                  key={z.role}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onSelectRole(z.role)}
+                  style={{ left: `${z.xPct}%`, top: `${z.yPct}%` }}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-transform cursor-pointer ${
+                    isSelected ? 'scale-110 z-20' : 'hover:scale-105 z-10'
+                  }`}
+                >
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[9px] font-black border shadow whitespace-nowrap ${heatBadgeColor(
+                      val
+                    )} ${isSelected ? 'ring-2 ring-white ring-offset-1 ring-offset-emerald-950' : ''}`}
+                  >
+                    {z.role} {val}%
+                  </span>
+                </button>
+              );
+            }
             return (
               <div
                 key={z.role}

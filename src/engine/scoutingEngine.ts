@@ -497,9 +497,102 @@ export function createScoutDiscoveryTask(
   };
 }
 
+export type SquadNeedStatus = 'urgent' | 'watch' | 'solid';
+export type SquadNeedReasonCode = 'thin' | 'expiring' | 'aging' | 'weak' | 'solid';
+
+export interface SquadNeedDiagnosis {
+  position: Position;
+  count: number;
+  idealDepth: number;
+  starterCount: number;
+  starterAvgCA: number;
+  benchmarkCA: number;
+  expiringCount: number;
+  agingCount: number;
+  needScore: number; // 0..100
+  status: SquadNeedStatus;
+  reasons: SquadNeedReasonCode[];
+}
+
+/**
+ * Diagnoses first-team squad needs per position based on starter strength vs club stature,
+ * depth coverage, expiring contracts (<= 1y), and aging players (>= 30y).
+ */
+export function diagnoseSquadNeeds(state: GameState, clubId?: string): SquadNeedDiagnosis[] {
+  const club = state.clubs[clubId ?? state.userClubId];
+  if (!club) return [];
+
+  const squad = Object.values(state.players).filter((p) => p.clubId === club.id && !p.isYouth);
+  const spec: { pos: Position; starters: number; idealDepth: number }[] = [
+    { pos: 'GK', starters: 1, idealDepth: 2 },
+    { pos: 'DEF', starters: 4, idealDepth: 7 },
+    { pos: 'MID', starters: 3, idealDepth: 6 },
+    { pos: 'FWD', starters: 3, idealDepth: 5 }
+  ];
+  const benchmarkCA = Math.max(108, Math.round(club.reputation + 56));
+
+  return spec.map(({ pos, starters, idealDepth }) => {
+    const group = squad.filter((p) => p.position === pos).sort((a, b) => b.ca - a.ca);
+    const core = group.slice(0, idealDepth);
+    const xi = group.slice(0, starters);
+    const starterAvgCA =
+      xi.length > 0 ? Math.round(xi.reduce((acc, p) => acc + p.ca, 0) / xi.length) : 0;
+    const expiringCount = core.filter((p) => p.contractEndSeason - state.season <= 1).length;
+    const agingCount = core.filter((p) => p.age >= 30).length;
+
+    let score = 15;
+    const reasons: SquadNeedReasonCode[] = [];
+
+    if (group.length < idealDepth) {
+      const gap = idealDepth - group.length;
+      score += Math.min(34, gap * 14);
+      reasons.push('thin');
+    }
+    if (starterAvgCA < benchmarkCA - 3 || xi.length < starters) {
+      const deficit = Math.max(4, benchmarkCA - starterAvgCA);
+      score += Math.min(30, Math.round(deficit * 1.9));
+      reasons.push('weak');
+    }
+    if (expiringCount > 0) {
+      score += Math.min(24, expiringCount * 11);
+      reasons.push('expiring');
+    }
+    if (agingCount >= (pos === 'GK' ? 1 : 2) || (pos !== 'GK' && agingCount >= 1 && agingCount / Math.max(1, core.length) >= 0.35)) {
+      score += Math.min(18, agingCount * 8);
+      reasons.push('aging');
+    }
+
+    const needScore = clamp(Math.round(score), 10, 99);
+    const status: SquadNeedStatus =
+      needScore >= 64 ? 'urgent' : needScore >= 40 ? 'watch' : 'solid';
+    if (reasons.length === 0) reasons.push('solid');
+
+    return {
+      position: pos,
+      count: group.length,
+      idealDepth,
+      starterCount: xi.length,
+      starterAvgCA,
+      benchmarkCA,
+      expiringCount,
+      agingCount,
+      needScore,
+      status,
+      reasons
+    };
+  });
+}
+
 function executeDiscoveryResults(state: GameState, task: ScoutDiscoveryAssignment): Player[] {
   const userClub = state.clubs[state.userClubId];
-  const budgetCap = task.maxBudget > 0 ? task.maxBudget : Number.MAX_SAFE_INTEGER;
+  const needs = diagnoseSquadNeeds(state, userClub.id);
+  const needByPos = Object.fromEntries(needs.map((n) => [n.position, n])) as Record<
+    Position,
+    SquadNeedDiagnosis
+  >;
+
+  const realisticClubBudget = Math.max(12_000_000, userClub.transferBudget * 1.15);
+  const budgetCap = task.maxBudget > 0 ? task.maxBudget : realisticClubBudget;
 
   const pool = Object.values(state.players).filter((p) => {
     if (p.clubId === userClub.id) return false;
@@ -507,14 +600,27 @@ function executeDiscoveryResults(state: GameState, task: ScoutDiscoveryAssignmen
     if (task.position !== 'ALL' && p.position !== task.position) return false;
     if (p.clubId && !clubMatchesRegion(state, p.clubId, task.region)) return false;
     if (!p.clubId && task.region !== 'ALL' && task.profile !== 'bargain') return false;
-    if (p.marketValue > budgetCap * 1.15) return false;
+
+    // Never waste scouting slots on players who outright refuse to join our club/tier
+    const will = checkPlayerWillingness(state, p);
+    if (!will.willing) return false;
+
+    const yearsLeft = Math.max(0, p.contractEndSeason - state.season);
+    const isFlexibleDeal =
+      p.clubId === null || p.transferListed || yearsLeft <= 1 || task.profile === 'loan';
+    const effectiveCap =
+      task.maxBudget > 0
+        ? budgetCap * 1.15
+        : isFlexibleDeal
+          ? budgetCap * 1.35
+          : budgetCap;
+    if (p.clubId !== null && p.marketValue > effectiveCap) return false;
 
     if (task.profile === 'prime') {
       if (p.isYouth || p.age < 22 || p.age > 29) return false;
     } else if (task.profile === 'wonderkid') {
       if (p.age > 22) return false;
     } else if (task.profile === 'bargain') {
-      const yearsLeft = p.contractEndSeason - state.season;
       if (p.clubId !== null && !p.transferListed && yearsLeft > 1) return false;
     } else if (task.profile === 'loan') {
       if (!p.clubId || p.age > 25 || (!p.loanListed && p.ca >= 162)) return false;
@@ -522,7 +628,7 @@ function executeDiscoveryResults(state: GameState, task: ScoutDiscoveryAssignmen
     return p.ca >= Math.max(105, userClub.reputation + 28);
   });
 
-  // Sample across the whole pool (shuffle) so later leagues (Bundesliga/Ligue 1/NL/PT/Tier-2) are represented fairly
+  // Shuffle so smaller/newer leagues are represented fairly alongside top-5 clubs
   const shuffledPool = [...pool];
   for (let i = shuffledPool.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -530,14 +636,45 @@ function executeDiscoveryResults(state: GameState, task: ScoutDiscoveryAssignmen
     shuffledPool[i] = shuffledPool[j];
     shuffledPool[j] = tmp;
   }
-  const scored = shuffledPool
-    .slice(0, 180)
+
+  const ranked = shuffledPool
+    .slice(0, 220)
     .map((p) => {
       const rep = evaluatePlayerScoutReport(state, p, task.id);
-      return { p, rep };
+      const needScore = needByPos[p.position]?.needScore ?? 25;
+      const pCountry = p.clubId ? state.clubs[p.clubId]?.country : p.nationality;
+      const rBonus = getClubScoutRegionBonus(state, userClub.id, regionForCountry(pCountry));
+      const rankScore =
+        rep.priorityScore + needScore * 0.22 + (rBonus.isPrimary ? 8 : rBonus.matched ? 4 : 0);
+      return { p, rep, rankScore };
     })
-    .sort((a, b) => b.rep.priorityScore - a.rep.priorityScore)
-    .slice(0, 5);
+    .sort((a, b) => b.rankScore - a.rankScore);
+
+  // Enforce diversity (max 1 per seller club, max 2 per position when searching ALL) and prefer >= C grade
+  const pickPass = (allowD: boolean) => {
+    const picks: typeof ranked = [];
+    const clubCounts = new Map<string, number>();
+    const posCounts = new Map<Position, number>();
+    for (const item of ranked) {
+      if (picks.length >= 5) break;
+      if (!allowD && item.rep.grade === 'D') continue;
+      if (item.p.clubId) {
+        const cc = clubCounts.get(item.p.clubId) ?? 0;
+        if (cc >= 1) continue;
+      }
+      if (task.position === 'ALL') {
+        const pc = posCounts.get(item.p.position) ?? 0;
+        if (pc >= 2) continue;
+      }
+      picks.push(item);
+      if (item.p.clubId) clubCounts.set(item.p.clubId, (clubCounts.get(item.p.clubId) ?? 0) + 1);
+      posCounts.set(item.p.position, (posCounts.get(item.p.position) ?? 0) + 1);
+    }
+    return picks;
+  };
+
+  let scored = pickPass(false);
+  if (scored.length < 3) scored = pickPass(true);
 
   state.scoutReports ??= [];
   for (const { p, rep } of scored) {
@@ -705,39 +842,40 @@ export function seedInitialScoutBriefings(state: GameState): void {
   const userClub = state.clubs[state.userClubId];
   if (!userClub) return;
 
-  const userSquad = Object.values(state.players).filter((p) => p.clubId === userClub.id && !p.isYouth);
-  const posBestCA = (pos: Position) =>
-    Math.max(0, ...userSquad.filter((p) => p.position === pos).map((p) => p.ca));
-  const weakestPos: Position = (['GK', 'DEF', 'MID', 'FWD'] as Position[]).sort(
-    (a, b) => posBestCA(a) - posBestCA(b)
-  )[0];
+  const needs = diagnoseSquadNeeds(state, userClub.id).sort((a, b) => b.needScore - a.needScore);
+  const topNeedPositions = new Set<Position>(needs.slice(0, 2).map((n) => n.position));
+  const affordableCap = Math.max(15_000_000, userClub.transferBudget * 1.15);
 
-  const pool = Object.values(state.players).filter(
-    (p) =>
-      p.clubId &&
-      p.clubId !== userClub.id &&
-      !p.isYouth &&
-      !areArchRivals(state.clubs, userClub.id, p.clubId) &&
-      p.marketValue <= Math.max(25_000_000, userClub.transferBudget * 1.15) &&
-      p.ca >= Math.max(122, userClub.reputation + 42)
-  );
+  const pool = Object.values(state.players).filter((p) => {
+    if (!p.clubId || p.clubId === userClub.id || p.isYouth) return false;
+    if (areArchRivals(state.clubs, userClub.id, p.clubId)) return false;
+    if (p.marketValue > affordableCap) return false;
+    if (p.ca < Math.max(118, userClub.reputation + 40)) return false;
+    return checkPlayerWillingness(state, p).willing;
+  });
+
   const prioritized = [
-    ...pool.filter((p) => p.position === weakestPos),
+    ...pool.filter((p) => topNeedPositions.has(p.position)),
     ...pool.filter((p) => p.age <= 22 && p.pa - p.ca >= 18)
   ];
 
-  const picks: Player[] = [];
-  const seen = new Set<string>();
+  const picks: { p: Player; rep: ScoutReport }[] = [];
+  const seenPlayers = new Set<string>();
+  const seenClubs = new Set<string>();
   for (const cand of prioritized) {
-    if (seen.has(cand.id)) continue;
-    seen.add(cand.id);
-    picks.push(cand);
+    if (seenPlayers.has(cand.id)) continue;
+    if (cand.clubId && seenClubs.has(cand.clubId)) continue;
+    const rep = evaluatePlayerScoutReport(state, cand);
+    if (rep.grade === 'D') continue;
+    seenPlayers.add(cand.id);
+    if (cand.clubId) seenClubs.add(cand.clubId);
+    picks.push({ p: cand, rep });
     if (picks.length >= 3) break;
   }
 
   state.scoutReports ??= [];
-  for (const pick of picks) {
-    pick.scoutProgress = 100;
-    state.scoutReports.push(evaluatePlayerScoutReport(state, pick));
+  for (const { p, rep } of picks) {
+    p.scoutProgress = 100;
+    state.scoutReports.push(rep);
   }
 }

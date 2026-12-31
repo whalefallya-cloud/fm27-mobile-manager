@@ -108,6 +108,7 @@ import type { SquadStatus } from '../types/game';
 import {
   checkPlayerWillingness,
   finalizeIncomingSale,
+  getBuyerWealthProfile,
   getSeasonTransferCount,
   getTransferWindowLabel,
   hasPlayerMovedThisWindow,
@@ -2215,7 +2216,16 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
       );
       if (buyers.length > 0) {
         const buyer = buyers[randInt(0, buyers.length - 1)];
-        const fee = Math.round((target.marketValue * (0.95 + rng() * 0.3)) / 50_000) * 50_000;
+        const wealth = getBuyerWealthProfile(buyer, target);
+        const rawFee = target.marketValue * (0.95 + rng() * 0.28) * wealth.feeMult;
+        const maxBudgetCap =
+          wealth.tier === 'standard'
+            ? Math.max(buyer.transferBudget, target.marketValue * 1.15)
+            : Math.max(buyer.transferBudget, buyer.balance > 0 ? Math.round(buyer.balance * 0.45) : 0, target.marketValue * wealth.feeMult);
+        const fee = Math.round(Math.min(rawFee, maxBudgetCap) / 50_000) * 50_000;
+        const ceiling = Math.round(Math.min(target.marketValue * (target.age <= 22 ? 1.48 : 1.24) * wealth.ceilingMult, maxBudgetCap * 1.12) / 50_000) * 50_000;
+        const wealthNoteZh = wealth.tier !== 'standard' ? `（${wealth.labelZh}）` : '';
+        const wealthNoteEn = wealth.tier !== 'standard' ? ` (${wealth.labelEn})` : '';
         state.transferOffers.unshift({
           id: uid('offer'),
           kind: 'transfer',
@@ -2223,6 +2233,7 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
           fromClubId: buyer.id,
           toClubId: state.userClubId,
           fee,
+          maxAcceptableFee: Math.max(fee, ceiling),
           date: state.currentDate,
           status: 'pending',
           isIncomingToUser: true
@@ -2230,8 +2241,8 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
         addNews(
           state,
           t(
-            `收到转会报价：${buyer.name} 求购 ${target.name}`,
-            `Transfer Bid Received: ${displayClubName(buyer)} Bids for ${displayPlayerName(target)}`
+            `收到转会报价：${buyer.name} 求购 ${target.name}${wealthNoteZh}`,
+            `Transfer Bid Received: ${displayClubName(buyer)} Bids for ${displayPlayerName(target)}${wealthNoteEn}`
           ),
           t(
             `${buyer.name} 正式报价 ${formatMoney(fee)} 希望引进 ${target.name}（估值 ${formatMoney(target.marketValue)}）。`,
@@ -2242,6 +2253,14 @@ function processWeeklyEvents(state: GameState, playersByClub: Record<string, Pla
             senderName: t(`${buyer.shortName} 体育总监`, `${displayClubName(buyer, true)} Sporting Director`),
             senderRole: t('正式转会函', 'Formal Offer'),
             paragraphs: [
+              ...(wealth.tier !== 'standard'
+                ? [
+                    t(
+                      `市场背景：${buyer.shortName} 具备${wealth.labelZh}特征，在转会费与薪资上的出手空间明显高于欧洲常规报价，可以尝试继续抬价磋商。`,
+                      `Market context: ${displayClubName(buyer, true)} carries a ${wealth.labelEn} spending profile, giving them extra headroom on both fee and wages if you choose to counter.`
+                    )
+                  ]
+                : []),
               t(
                 fee >= target.marketValue * 1.15
                   ? `报价高于估值约 ${Math.round((fee / Math.max(1, target.marketValue) - 1) * 100)}%，${buyer.shortName} 是带着诚意来的；拒绝的代价是留住一个${target.transferListed ? '已被挂牌' : '被豪门盯上'}的球员，并承担他心态变化的风险。`
@@ -3136,8 +3155,9 @@ export function advanceDeadlineHour(state: GameState): {
     if (userAssets.length > 0 && buyers.length > 0) {
       const target = userAssets[randInt(0, userAssets.length - 1)];
       const buyer = buyers[randInt(0, buyers.length - 1)];
-      const panicFee = Math.round((target.marketValue * (1.08 + rng() * 0.2)) / 50_000) * 50_000;
-      if (buyer.transferBudget >= panicFee) {
+      const wealth = getBuyerWealthProfile(buyer, target);
+      const panicFee = Math.round((target.marketValue * (1.08 + rng() * 0.2) * wealth.feeMult) / 50_000) * 50_000;
+      if (buyer.transferBudget >= panicFee * 0.85) {
         state.transferOffers.unshift({
           id: uid('offer'),
           kind: 'transfer',
@@ -3148,7 +3168,7 @@ export function advanceDeadlineHour(state: GameState): {
           addOnFee: 0,
           sellOnPct: 0,
           round: 1,
-          maxAcceptableFee: Math.round((panicFee * 1.25) / 50_000) * 50_000,
+          maxAcceptableFee: Math.round((panicFee * 1.25 * Math.min(1.18, wealth.ceilingMult)) / 50_000) * 50_000,
           date: state.currentDate,
           status: 'pending',
           isIncomingToUser: true,
