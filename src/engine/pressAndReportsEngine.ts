@@ -1335,6 +1335,10 @@ export function answerPressConferenceQuestion(
     state.pendingPressConferences = (state.pendingPressConferences ?? []).filter(
       (s) => s.id !== sessionId
     );
+    // Drop the superseded invitation notice so the inbox doesn't show both invitation + transcript.
+    state.news = state.news.filter(
+      (n) => !(n.category === 'press' && n.title === session.title)
+    );
     pushTemplatedNews(state, {
       id: uid('news'),
       date: state.currentDate,
@@ -1427,6 +1431,10 @@ export function delegatePressConferenceToAssistant(
   session.completed = true;
   state.pendingPressConferences = (state.pendingPressConferences ?? []).filter(
     (s) => s.id !== sessionId
+  );
+  // Drop the superseded invitation notice so the inbox doesn't show both invitation + assistant summary.
+  state.news = state.news.filter(
+    (n) => !(n.category === 'press' && n.title === session.title)
   );
 
   const moraleMood = t(

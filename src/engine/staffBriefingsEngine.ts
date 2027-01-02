@@ -11,7 +11,7 @@ import type {
 } from '../types/game';
 import { displayClubName, displayPlayerName, isEnglish, t } from '../i18n';
 import { POSITION_EN } from '../i18n/gameLabels';
-import { addDays, clamp, daysBetween, formatMoney, formatWage, positionLabel, randInt, uid } from './utils';
+import { addDays, clamp, formatMoney, formatWage, positionLabel, randInt, uid } from './utils';
 import { areArchRivals, recruitmentContextLines } from './rivalryAndAgentEngine';
 import { evaluatePlayerScoutReport } from './scoutingEngine';
 import { getClubStaffBonuses } from './staffEngine';
@@ -107,7 +107,7 @@ function buildDofDispatch(state: GameState, club: Club): NewsItem | null {
   const halfPhase = Number(state.currentDate.split('-')[1]) >= 7 ? 'H1' : 'H2';
   const notifiedMap = (state.notifiedExpiringContractKeys ??= {});
 
-  const expiring = Object.values(state.players)
+  const expiringList = Object.values(state.players)
     .filter(
       (p) =>
         p.clubId === club.id &&
@@ -115,77 +115,88 @@ function buildDofDispatch(state: GameState, club: Club): NewsItem | null {
         p.contractEndSeason <= state.season + 1 &&
         !notifiedMap[`${p.id}_${state.season}_${halfPhase}`]
     )
-    .sort((a, b) => b.ca - a.ca)[0];
+    .sort((a, b) => b.ca - a.ca);
 
-  if (expiring) {
-    notifiedMap[`${expiring.id}_${state.season}_${halfPhase}`] = true;
-    const expEn = displayPlayerName(expiring, 'en');
+  if (expiringList.length > 0) {
+    // Consolidate ALL newly discovered expiring players into ONE single DoF summary briefing
+    for (const p of expiringList) {
+      notifiedMap[`${p.id}_${state.season}_${halfPhase}`] = true;
+    }
+    const lead = expiringList[0];
+    const leadEn = displayPlayerName(lead, 'en');
+    const isMulti = expiringList.length > 1;
+    const listLines = expiringList.slice(0, 8).map((p) => {
+      const pEn = displayPlayerName(p, 'en');
+      const urgencyZh = p.contractEndSeason <= state.season ? '【本季到期·优先】' : '';
+      const urgencyEn = p.contractEndSeason <= state.season ? ' [EXPIRES THIS SEASON]' : '';
+      return t(
+        `• ${p.name}（${p.age}岁 · ${positionLabel(p.position)} · 周薪 ${formatWage(p.wage)} · ${p.contractEndSeason} 年到期 · 定位「${p.squadStatus}」· 已出场 ${p.seasonStats.appearances} 次）${urgencyZh}`,
+        `• ${pEn} (${p.age} · ${posWordEn(p.position)} · ${formatWage(p.wage)}/wk · expires ${p.contractEndSeason} · ${p.squadStatus} · ${p.seasonStats.appearances} apps)${urgencyEn}`
+      );
+    });
+    if (expiringList.length > 8) {
+      listLines.push(
+        t(
+          `…其余 ${expiringList.length - 8} 名球员请在「球队 → 阵容」或合同管理中查看。`,
+          `…and ${expiringList.length - 8} more player(s) available in Squad / Contract Management.`
+        )
+      );
+    }
     return {
       id: uid('news'),
       date: state.currentDate,
       season: state.season,
-      title: t(
-        `体育总监简报：${expiring.name} 合同 ${expiring.contractEndSeason} 年到期`,
-        `DoF Briefing: ${expEn} Out of Contract in ${expiring.contractEndSeason}`
-      ),
+      title: isMulti
+        ? t(
+            `体育总监简报：${expiringList.length} 名球员合同即将到期（续约汇总）`,
+            `DoF Briefing: ${expiringList.length} Players Nearing Contract Expiry`
+          )
+        : t(
+            `体育总监简报：${lead.name} 合同 ${lead.contractEndSeason} 年到期`,
+            `DoF Briefing: ${leadEn} Out of Contract in ${lead.contractEndSeason}`
+          ),
       subtitle: t(
-        `${dofName} 请求确认：先行委派总监磋商续约，或由主教练亲自定夺`,
-        `${dofName} seeks approval: delegate opening talks or handle personally`
+        isMulti
+          ? `${dofName} 汇总近期临期合约名单，建议统筹评估续约优先级`
+          : `${dofName} 请求确认：先行委派总监磋商续约，或由主教练亲自定夺`,
+        isMulti
+          ? `${dofName} consolidated expiring contracts for renewal planning`
+          : `${dofName} seeks approval: delegate opening talks or handle personally`
       ),
       senderName: dofName,
       senderRole: t('体育/足球总监', 'Director of Football'),
-      body: t(
-        `${expiring.name}（${expiring.age}岁，当前周薪 ${formatWage(expiring.wage)}）合约将于 ${expiring.contractEndSeason} 年到期。为避免球员进入合同年身价贬损或遭豪门免签挖角，建议尽早展开续约谈判。`,
-        `${expEn} (${expiring.age}, currently on ${formatWage(expiring.wage)}) is out of contract in ${expiring.contractEndSeason}. Opening talks early helps protect his valuation and fend off pre-contract approaches.`
-      ),
-      paragraphs: (() => {
-        const peers = Object.values(state.players).filter(
-          (x) => x.clubId === club.id && x.id !== expiring.id && !x.isYouth && x.position === expiring.position
-        );
-        const lines: string[] = [];
-        if (expiring.seasonStats.appearances >= 8) {
-          lines.push(
-            t(
-              `他不是可以随手放走的边缘人：本赛季已出场 ${expiring.seasonStats.appearances} 次，定位「${expiring.squadStatus}」。真让他免费走人，同位置引援的市场价大概率高于续约涨薪的成本。`,
-              `He is no fringe player to wave goodbye: ${expiring.seasonStats.appearances} appearances this season as a ${expiring.squadStatus}. Replacing him on the market would very likely cost more than a pay rise to keep him.`
-            )
-          );
-        } else if (peers.length >= 3) {
-          lines.push(
-            t(
-              `不过该位置我们已有 ${peers.length} 名一线队球员，他本季只出场 ${expiring.seasonStats.appearances} 次；如果续约要价离谱，放人并把薪资空间让给更急需的位置也是合理选项。`,
-              `That said, we already carry ${peers.length} senior players in his position and he has played only ${expiring.seasonStats.appearances} time(s) this season; if his demands are excessive, letting him go and spending the wages elsewhere is a defensible call.`
-            )
-          );
-        }
-        if (expiring.contractEndSeason <= state.season) {
-          lines.push(
-            t(
-              `时间已经不站在我们这边：合同本季到期，冬窗起他就能与海外俱乐部谈预合同，拖延只会削弱我们的筹码。`,
-              `Time is not on our side: the deal expires this season and from January he can talk pre-contracts abroad, so delay only weakens our hand.`
-            )
-          );
-        }
-        return lines;
-      })(),
+      body: isMulti
+        ? t(
+            `目前一线队共有 ${expiringList.length} 名球员合约将于 ${state.season + 1} 年及之前到期（领衔核心：${expiringList.slice(0, 3).map((p) => p.name).join('、')}）。为避免球员身价贬损或冬窗被免签挖角，已为您汇总成一份清单以便集中处理。`,
+            `${expiringList.length} senior player(s) are out of contract in ${state.season + 1} or sooner (including ${expiringList.slice(0, 3).map((p) => displayPlayerName(p, 'en')).join(', ')}). Grouped into one briefing so you can prioritise renewals together.`
+          )
+        : t(
+            `${lead.name}（${lead.age}岁，当前周薪 ${formatWage(lead.wage)}）合约将于 ${lead.contractEndSeason} 年到期。为避免球员进入合同年身价贬损或遭豪门免签挖角，建议尽早展开续约谈判。`,
+            `${leadEn} (${lead.age}, currently on ${formatWage(lead.wage)}) is out of contract in ${lead.contractEndSeason}. Opening talks early helps protect his valuation and fend off pre-contract approaches.`
+          ),
+      paragraphs: listLines,
       relatedClubIds: [club.id],
-      relatedPlayerIds: [expiring.id],
+      relatedPlayerIds: expiringList.slice(0, 6).map((p) => p.id),
       category: 'staff',
-      dedupKey: `dof-contract:${expiring.id}`,
+      dedupKey: `dof-contract:${lead.id}`,
       read: false,
       actionTab: 'tactics',
       actionSubTab: 'staff',
       actionLabel: t('查看职员与委派台', 'Open Staff & Delegation'),
       staffAction: {
         taskType: 'dof_contract_renewal',
-        targetPlayerId: expiring.id,
+        targetPlayerId: lead.id,
         assignedStaffId: dof?.id,
         options: [
           {
             id: 'delegate_dof',
             label: t(
-              `委派体育总监 ${dofName} 先期推进续约`,
-              `Delegate ${dofName} to open renewal talks`
+              isMulti
+                ? `委派 ${dofName} 先期试探续约 ${lead.name}（核心优先）`
+                : `委派体育总监 ${dofName} 先期推进续约`,
+              isMulti
+                ? `Delegate ${dofName} to open talks with ${leadEn} first`
+                : `Delegate ${dofName} to open renewal talks`
             ),
             kind: 'delegate',
             staffRole: 'director_of_football',
@@ -197,13 +208,13 @@ function buildDofDispatch(state: GameState, club: Club): NewsItem | null {
           {
             id: 'manager_direct',
             label: t(
-              '无需总监试探 · 主教练亲自打开谈判桌',
-              'Skip delegation · Negotiate personally'
+              '前往阵容/球员档案亲自拟定续约方案',
+              'Handle renewals personally in Squad'
             ),
             kind: 'manager_direct',
             summaryHint: t(
-              '直接跳转至球员档案亲自拟定周薪与合同年限',
-              'Jump straight to the player profile to set wages and contract length'
+              '查看完整合约列表并亲自决定续约或出售',
+              'Review full expiry list and decide who to renew or sell'
             )
           }
         ]
@@ -427,9 +438,6 @@ function buildHeadPhysioDispatch(state: GameState, club: Club): NewsItem | null 
   const physioName = headPhysio?.name ?? t(`${club.shortName} 首席队医`, `${clubShortEn} Head Physio`);
 
   const squad = Object.values(state.players).filter((p) => p.clubId === club.id && !p.isYouth);
-  // Subject rotation: a player whose physio update is still pending, or
-  // who was reported inside the same-subject window, yields to the next
-  // player instead of blocking a different player's update.
   const physioDays = NEWS_COOLDOWN_RULES.physio.sameSubjectDays;
   const alreadyReported = new Set(
     state.news
@@ -441,118 +449,105 @@ function buildHeadPhysioDispatch(state: GameState, club: Club): NewsItem | null 
       )
       .map((n) => n.dedupKey!.slice('physio:'.length))
   );
+
+  // Only flag non-injury fatigue/load during REAL congested schedules (>= 2 official matches in last 7 days)
+  // and genuine fatigue (fitness < 72). Never spam load alerts in preseason or light weeks!
+  const sevenDaysAgo = addDays(state.currentDate, -7);
+  const recentOfficialCount = state.fixtures.filter(
+    (f) =>
+      f.played &&
+      f.competitionType !== 'friendly' &&
+      f.date >= sevenDaysAgo &&
+      f.date <= state.currentDate &&
+      (f.homeClubId === club.id || f.awayClubId === club.id)
+  ).length;
+  const recentLoadReportExists = state.news.some(
+    (n) => n.dedupKey === 'physio-load-digest' && n.date >= addDays(state.currentDate, -7)
+  );
+
   const injured = squad
     .filter((p) => p.injuryDays > 0 && !alreadyReported.has(p.id))
     .sort((a, b) => b.injuryDays - a.injuryDays);
-  const highRisk = squad
-    .filter(
-      (p) =>
-        p.injuryDays === 0 &&
-        !alreadyReported.has(p.id) &&
-        (p.fitness < 84 || ((p.injuryProneness ?? 5) >= 13 && p.fitness < 90))
-    )
-    .sort((a, b) => a.fitness - b.fitness);
+  const fatigued =
+    recentOfficialCount >= 2 && !recentLoadReportExists
+      ? squad
+          .filter((p) => p.injuryDays === 0 && !alreadyReported.has(p.id) && p.fitness < 72)
+          .sort((a, b) => a.fitness - b.fitness)
+      : [];
 
-  // No injured or high-risk player, no dispatch: a load alert about a
-  // healthy player is filler, not medical news.
-  const focus = injured[0] ?? highRisk[0];
-  if (!focus) return null;
+  if (injured.length === 0 && fatigued.length === 0) return null;
 
-  const isInjured = focus.injuryDays > 0;
+  const focusList = injured.length > 0 ? injured : fatigued;
+  const focus = focusList[0];
+  const isInjured = injured.length > 0;
+  const isMulti = focusList.length > 1;
   const focusEn = displayPlayerName(focus, 'en');
+
+  const bulletLines = focusList.slice(0, 6).map((p) => {
+    const pEn = displayPlayerName(p, 'en');
+    return isInjured
+      ? t(
+          `• ${p.name}（${p.injuryType ?? '伤病'} · 预计还需休养 ${p.injuryDays} 天）`,
+          `• ${pEn} (${injuryEn(p.injuryType)} · ~${p.injuryDays} day(s) left)`
+        )
+      : t(
+          `• ${p.name}（当前体能 ${Math.round(p.fitness)}% · ${fitnessLabel(p.fitness)}）`,
+          `• ${pEn} (${Math.round(p.fitness)}% fitness · ${fitnessLabel(p.fitness)})`
+        );
+  });
+
   return {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
     title: isInjured
-      ? t(
-          `队医简报：${focus.name} 预计还需休养 ${focus.injuryDays} 天`,
-          `Medical Briefing: ${focusEn} Out for ~${focus.injuryDays} More Day(s)`
-        )
-      : focus.fitness < 84
+      ? isMulti
         ? t(
-            `队医预警：${focus.name} ${fitnessLabel(focus.fitness)}`,
-            `Load Alert: ${focusEn} ${fitnessLabel(focus.fitness)}`
+            `队医伤病简报：${focusList.length} 名球员康复进度汇总`,
+            `Medical Briefing: Recovery Update for ${focusList.length} Player(s)`
           )
         : t(
-            `队医提醒：${focus.name} 需注意肌肉负荷`,
-            `Medical Note: ${focusEn}'s Muscle Load Needs Watching`
-          ),
+            `队医简报：${focus.name} 预计还需休养 ${focus.injuryDays} 天`,
+            `Medical Briefing: ${focusEn} Out for ~${focus.injuryDays} More Day(s)`
+          )
+      : t(
+          isMulti
+            ? `队医负荷简报：一周双赛下 ${focusList.length} 名球员体能告急`
+            : `队医负荷预警：${focus.name} 连续作战体能告急`,
+          isMulti
+            ? `Load Report: ${focusList.length} Players Fatigued During Fixture Congestion`
+            : `Load Alert: ${focusEn} Fatigued From Congested Fixtures`
+        ),
     subtitle: t(
-      `${physioName} 提请确认医疗干预与训练减负方案`,
-      `${physioName} requests sign-off on treatment & light load`
+      isInjured
+        ? `${physioName} 汇总当前伤病名单与康复方案`
+        : `${physioName}：近 7 天已踢 ${recentOfficialCount} 场正式比赛，建议针对性轮换恢复`,
+      isInjured
+        ? `${physioName} compiled the active injury recovery update`
+        : `${physioName}: ${recentOfficialCount} official matches in 7 days — rotation advised`
     ),
     senderName: physioName,
     senderRole: t('运动医学中心首席队医', 'Head of Sports Medicine'),
     body: isInjured
-      ? t(
-          `${focus.name} 目前因「${focus.injuryType ?? '肌肉拉伤'}」处于恢复期，预计仍需休养 ${focus.injuryDays} 天。目前医疗组已拟定加强物理理疗与低温恢复方案。`,
-          `${focusEn} is currently recovering from a ${injuryEn(focus.injuryType)} and is expected to miss another ${focus.injuryDays} day(s). Our medical staff have prepared an intensive physio and cryotherapy schedule.`
-        )
+      ? isMulti
+        ? t(
+            `医疗团队汇总了目前正在恢复期的 ${focusList.length} 名球员伤情进展（含 ${focusList.slice(0, 3).map((p) => p.name).join('、')}），均已安排物理理疗与监测。`,
+            `Medical staff have consolidated recovery updates for ${focusList.length} injured player(s), including ${focusList.slice(0, 3).map((p) => displayPlayerName(p, 'en')).join(', ')}.`
+          )
+        : t(
+            `${focus.name} 目前因「${focus.injuryType ?? '肌肉拉伤'}」处于恢复期，预计仍需休养 ${focus.injuryDays} 天。目前医疗组已拟定加强物理理疗与低温恢复方案。`,
+            `${focusEn} is currently recovering from a ${injuryEn(focus.injuryType)} and is expected to miss another ${focus.injuryDays} day(s). Our medical staff have prepared an intensive physio and cryotherapy schedule.`
+          )
       : t(
-          focus.fitness < 84
-            ? `本轮身体监测显示，${focus.name} ${fitnessLabel(focus.fitness)}${(focus.injuryProneness ?? 5) >= 13 ? '，且肌肉反复劳损风险偏高' : ''}。建议尽早启动运动康复中心减负理疗，防止连场高强度对抗诱发拉伤。`
-            : `${focus.name} 目前${fitnessLabel(focus.fitness)}，但他的肌肉反复劳损风险偏高，连场高强度对抗时需要控制负荷。建议提前安排减负理疗，把风险压在伤病发生之前。`,
-          focus.fitness < 84
-            ? `Latest monitoring shows ${focusEn} is ${fitnessLabel(focus.fitness)}${(focus.injuryProneness ?? 5) >= 13 ? ' with elevated recurring strain risk' : ''}. We recommend early recovery physio and a lighter workload to prevent soft-tissue injury.`
-            : `${focusEn} is currently ${fitnessLabel(focus.fitness)}, but his recurring strain risk is elevated and his load needs managing through congested weeks. We recommend preventive physio before it becomes an injury.`
+          `球队近 7 天已进行 ${recentOfficialCount} 场正式比赛，赛程密集导致部分主力体能下滑明显。建议在接下来的训练与首发中适度轮换减负，降低拉伤风险。`,
+          `After ${recentOfficialCount} official matches in the past 7 days, fixture congestion has drained fitness across key players. Consider rotating and lightening training load.`
         ),
-    paragraphs: (() => {
-      const lines: string[] = [];
-      const cover = Object.values(state.players).filter(
-        (x) => x.clubId === club.id && x.id !== focus.id && !x.isYouth && x.position === focus.position && x.injuryDays === 0
-      );
-      const nextFx = getUserNextOfficialFixture(state);
-      if (isInjured && nextFx) {
-        const daysToFx = daysBetween(state.currentDate, nextFx.date);
-        const oppId = nextFx.homeClubId === club.id ? nextFx.awayClubId : nextFx.homeClubId;
-        const opp = state.clubs[oppId];
-        if (opp && focus.injuryDays > daysToFx) {
-          lines.push(
-            t(
-              `按目前进度，他赶不上 ${nextFx.date} 对 ${opp.shortName} 的${nextFx.competitionName}，教练组需要提前按没有他的阵容备战。`,
-              `On the current timeline he will miss the ${nextFx.competitionName} against ${displayClubName(opp, true)} on ${nextFx.date}; plan the side without him.`
-            )
-          );
-        } else if (opp && focus.injuryDays > 0) {
-          lines.push(
-            t(
-              `若恢复顺利，他有机会赶上 ${nextFx.date} 对 ${opp.shortName} 的比赛，但医疗组不建议为这一场压缩康复周期。`,
-              `If recovery stays on track he could make the ${displayClubName(opp, true)} match on ${nextFx.date}, but we advise against compressing rehab for one game.`
-            )
-          );
-        }
-      }
-      if (isInjured && cover.length === 0) {
-        lines.push(
-          t(
-            `更棘手的是深度：该位置暂时没有其他健康的一线队球员顶上，排兵布阵只能靠改位置或提拔梯队。`,
-            `Depth makes it worse: no other fit senior player covers his position, so selection means reshuffling roles or promoting from the academy.`
-          )
-        );
-      } else if (isInjured && cover.length === 1) {
-        lines.push(
-          t(
-            `该位置只剩 ${cover[0].name} 一名健康的一线队球员顶替，他的负荷也需要一并监控。`,
-            `Only ${displayPlayerName(cover[0])} remains as fit senior cover there, so his load needs monitoring too.`
-          )
-        );
-      }
-      if (!isInjured && focus.seasonStats.appearances >= 10) {
-        lines.push(
-          t(
-            `他本赛季已出场 ${focus.seasonStats.appearances} 次，是轮换里很难替代的一环；现在减负，是为了避免在更关键的比赛前真正倒下。`,
-            `He has already played ${focus.seasonStats.appearances} times this season and is hard to replace in the rotation; easing his load now is about not losing him before a bigger match.`
-          )
-        );
-      }
-      return lines;
-    })(),
+    paragraphs: bulletLines,
     relatedClubIds: [club.id],
-    relatedPlayerIds: [focus.id],
+    relatedPlayerIds: focusList.slice(0, 6).map((p) => p.id),
     category: 'injury',
     tier: isInjured ? 'notable' : 'background',
-    dedupKey: `physio:${focus.id}`,
+    dedupKey: isInjured ? `physio:${focus.id}` : 'physio-load-digest',
     read: false,
     actionTab: 'tactics',
     actionSubTab: 'medical',

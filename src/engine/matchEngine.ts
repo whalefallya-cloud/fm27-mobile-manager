@@ -162,6 +162,33 @@ function createMatchPlayers(
     const p = players[pid];
     const baseX = isHome ? sc.x : 100 - sc.x;
     const baseY = isHome ? sc.y : 68 - sc.y;
+    // Regulation kickoff placement: EVERY player starts strictly inside their own half!
+    // Map outfield formation x (typically 18..84) smoothly into own half [15..47.5] (home)
+    // or [52.5..85] (away); GK stands near the goal line.
+    let kickX: number;
+    let kickY = clamp(baseY, 7, 61);
+    if (sc.role === 'GK') {
+      kickX = isHome ? 5.2 : 94.8;
+      kickY = 34;
+    } else {
+      const ownNorm = clamp((sc.x - 16) / 68, 0, 1); // 0=deepest defender .. 1=striker
+      kickX = isHome ? 16 + ownNorm * 31.5 : 84 - ownNorm * 31.5;
+      // Push non-kicking-off side (away) strictly outside the 9.15m center circle
+      if (!isHome) {
+        const dCenter = Math.hypot(kickX - 50, kickY - 34);
+        if (dCenter < 10.6) {
+          const push = Math.sqrt(Math.max(0, 10.6 * 10.6 - (kickY - 34) * (kickY - 34)));
+          kickX = Math.max(kickX, 50 + push);
+        }
+      } else {
+        const dCenter = Math.hypot(kickX - 50, kickY - 34);
+        if (dCenter < 10.6) {
+          // Only central forward stands near the center spot for opening kickoff
+          kickX = sc.role === 'FWD' && Math.abs(kickY - 34) < 10 ? 49.4 : Math.min(kickX, 47.8);
+          if (sc.role === 'FWD' && Math.abs(kickY - 34) < 10) kickY = 34;
+        }
+      }
+    }
     return {
       playerId: pid || `ghost_${club.id}_${idx}`,
       name: p?.name ?? t(`替补${idx + 1}`, `Sub ${idx + 1}`),
@@ -170,8 +197,8 @@ function createMatchPlayers(
       detailedRole: sc.detailedRole,
       slotIndex: idx,
       isHome,
-      x: clamp(baseX * 0.88 + (isHome ? 2 : 10), 4, 96),
-      y: clamp(baseY, 5, 63),
+      x: clamp(kickX, 3.5, 96.5),
+      y: clamp(kickY, 5, 63),
       z: 0,
       targetX: baseX,
       targetY: baseY,

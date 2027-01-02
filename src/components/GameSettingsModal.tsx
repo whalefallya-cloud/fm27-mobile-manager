@@ -514,7 +514,7 @@ export const GameSettingsModal: React.FC<GameSettingsModalProps> = ({
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tL(lang, '3D 比赛默认倍速', 'Default Match Speed')}</div>
+              <div className="text-[11px] font-bold text-slate-400 mb-1.5">{tL(lang, '比赛默认倍速', 'Default Match Speed')}</div>
               <div className="grid grid-cols-2 gap-1">
                 {([1, 2] as const).map((spd) => (
                   <button

@@ -804,7 +804,7 @@ export function App() {
     ? { label: tL(lang, '开启新赛季', 'Start New Season'), icon: Play, onClick: handleStartNextSeason }
     : todayUserFixture
       ? {
-          label: tL(lang, '进入 3D 比赛日', 'Play 3D Match'),
+          label: tL(lang, '进入比赛日', 'Play Match'),
           icon: Play,
           onClick: () => handlePlayMatch(todayUserFixture)
         }

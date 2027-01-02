@@ -1319,9 +1319,10 @@ describe('Football Manager v3: 14 Leagues, 1-200 CA/PA Fog-of-War, Daily Calenda
     expect(clubStaff.some((s) => s.role === 'chief_scout')).toBe(true);
     expect(clubStaff.some((s) => s.role === 'analyst')).toBe(true);
 
-    // 3. Initial proactive staff briefings with actionable delegation options exist
+    // 3. Initial proactive staff briefings (3 healthy briefings: DoF + Scout + Analyst;
+    //    no bogus preseason physio fatigue spam before official congested matches!)
     const staffDispatches = state.news.filter((n) => Boolean(n.staffAction));
-    expect(staffDispatches.length).toBeGreaterThanOrEqual(4);
+    expect(staffDispatches.length).toBeGreaterThanOrEqual(3);
     const chiefScoutNews = staffDispatches.find(
       (n) => n.staffAction?.taskType === 'scout_gem_discovery'
     )!;

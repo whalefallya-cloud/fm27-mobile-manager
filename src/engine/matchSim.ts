@@ -950,22 +950,19 @@ function carrierDecision(ctx: Ctx, sp: SimPlayer) {
   const inBox = prog >= 83.5 && Math.abs(sp.y - 34) <= 20.1;
   const tightWideAngle = prog > 84 && Math.abs(sp.y - 34) > 20;
 
-  // Cross from wide final third (slightly tighter zone so wingers cut inside/combine into box too!)
   if (
-    prog > 73 &&
+    prog > 76 &&
     Math.abs(sp.y - 34) > 16 &&
-    rng(sim) < 0.28 + sp.attrs.crossing * 0.008 - Math.max(0, qEdge(sim, sp.side)) * 0.05
+    rng(sim) < 0.24 + sp.attrs.crossing * 0.008 - Math.max(0, qEdge(sim, sp.side)) * 0.05
   ) {
     return doCross(ctx, sp);
   }
 
   // Shoot decision — STRICT real-football zones:
   // - Own half (prog < 50): NEVER shoot
-  // - Beyond 26m (28m for long_shot specialists): NEVER shoot
+  // - Beyond 29m (31m for long_shot specialists): NEVER shoot
   // - Extreme tight wide angle near goal line: cross/cutback instead
-  // - Inside penalty box: primary shooting zone (~75-85% of all shots)
-  // - Edge of box / D-area (16.5-26m central): selective long shots (~15-25%)
-  const maxShotDist = sp.tendency === 'long_shot' ? 28 : 26;
+  const maxShotDist = sp.tendency === 'long_shot' ? 31 : 29;
   const canShootZone =
     prog >= 50 &&
     distGoal <= maxShotDist &&
@@ -990,9 +987,8 @@ function carrierDecision(ctx: Ctx, sp: SimPlayer) {
       (isLongRange ? (sp.attrs.longShots - 11) * 0.06 : (sp.attrs.finishing - 11) * 0.04) -
       Math.max(0, qDiff) * (isLongRange ? 0.08 : 0.02) +
       sim.buff[sp.side].attack * 0.9;
-    // Shoot decisively inside the box; selective realistic D-area shots (16.5-26m)
-    const threshold = inBox ? rand(sim, -1.6, -0.7) : rand(sim, -0.35, 0.35);
-    if ((!isLongRange || pressure < 0.78) && shootUtility > threshold) {
+  const threshold = inBox ? rand(sim, -2.0, -1.0) : rand(sim, -0.85, -0.05);
+    if ((!isLongRange || pressure < 0.85) && shootUtility > threshold) {
       const gk = teamOf(sim, sp.side === 'home' ? 'away' : 'home').find((p) => p.role === 'GK');
       const gkOut = gk ? Math.abs(gk.x - goalXOf(sp.side)) : 3;
       let type = 'placed';
@@ -2217,24 +2213,161 @@ function playerTarget(ctx: Ctx, sp: SimPlayer): { x: number; y: number; urgency:
     if (sp.id === r.takerId) {
       return { x: r.spotX, y: r.spotY, urgency: 1.15 };
     }
-    if ((r.kind === 'corner' || r.kind === 'freekick') && atkCoord(r.side, r.spotX) > 60) {
-      // load / defend the box
-      const gx = goalXOf(r.side);
-      if (sp.side === r.side && (sp.role === 'FWD' || sp.slot >= 7)) {
-        return {
-          x: gx - dirOf(r.side) * (6 + (sp.slot % 4) * 2.4),
-          y: 34 + ((sp.slot % 5) - 2) * 4.2,
-          urgency: 0.8
-        };
+
+    // 1. KICKOFF: EVERY player strictly inside their own half; defenders outside 9.15m circle!
+    if (r.kind === 'kickoff') {
+      const isHome = sp.side === 'home';
+      const isKickingTeam = sp.side === r.side;
+      if (sp.role === 'GK') {
+        return { x: isHome ? 5.2 : 94.8, y: 34, urgency: 1.05 };
       }
-      if (sp.side !== r.side && sp.role !== 'GK') {
-        return {
-          x: gx - dirOf(r.side) * (5 + (sp.slot % 4) * 2.2),
-          y: 34 + ((sp.slot % 5) - 2) * 4.6,
-          urgency: 0.8
-        };
+      const ownNorm = clamp((atkCoord(sp.side, sp.anchorX) - 16) / 68, 0, 1);
+      let kx = isHome ? 16 + ownNorm * 31.5 : 84 - ownNorm * 31.5;
+      let ky = clamp(sp.anchorY, 7, 61);
+      const dC = Math.hypot(kx - 50, ky - 34);
+      if (dC < 10.6) {
+        if (!isKickingTeam) {
+          const push = Math.sqrt(Math.max(0, 10.6 * 10.6 - (ky - 34) * (ky - 34)));
+          kx = isHome ? Math.min(kx, 50 - push) : Math.max(kx, 50 + push);
+        } else {
+          kx = isHome ? Math.min(kx, 47.6) : Math.max(kx, 52.4);
+        }
+      }
+      return { x: clamp(kx, 4, 96), y: clamp(ky, 5, 63), urgency: 1.05 };
+    }
+
+    // 2. PENALTY: Taker on spot, opposing GK on goal line, ALL other 20 players strictly outside box & D-arc!
+    if (r.kind === 'penalty') {
+      const atkHome = r.side === 'home';
+      if (sp.side !== r.side && sp.role === 'GK') {
+        return { x: atkHome ? 99.0 : 1.0, y: 34, urgency: 1.0 };
+      }
+      if (sp.side === r.side && sp.role === 'GK') {
+        return { x: atkHome ? 6.0 : 94.0, y: 34, urgency: 0.7 };
+      }
+      const edgeX = atkHome ? 80.2 : 19.8;
+      const spreadIdx = (sp.slot % 10) - 4.5;
+      const isAtk = sp.side === r.side;
+      // Keep every outfielder outside the penalty box & D-arc (radius 9.15m from spot!)
+      const py = clamp(34 + spreadIdx * 4.4, 10, 58);
+      const dyArc = Math.abs(py - 34);
+      const minArc = dyArc < 9.5 ? Math.sqrt(Math.max(0, 10.2 * 10.2 - dyArc * dyArc)) : 0;
+      const px = atkHome
+        ? Math.min(edgeX - (isAtk ? 0 : 2.1), 89 - minArc)
+        : Math.max(edgeX + (isAtk ? 0 : 2.1), 11 + minArc);
+      return { x: clamp(px, 6, 94), y: py, urgency: 0.82 };
+    }
+
+    // 3. CORNER: Staggered box targets (near post, 6yd, far post, D-edge) + counter cover!
+    if (r.kind === 'corner') {
+      const gx = goalXOf(r.side);
+      const dir = dirOf(r.side);
+      const cornerTop = r.spotY < 34;
+      if (sp.side === r.side) {
+        if (sp.role === 'GK') return { x: ownGoalXOf(r.side) + dir * 7, y: 34, urgency: 0.6 };
+        // Hold 2 defenders near halfway for counter protection
+        if (sp.role === 'DEF' && sp.slot <= 2) {
+          return { x: clamp(50 - dir * (4 + sp.slot * 2), 20, 80), y: sp.slot === 1 ? 26 : 42, urgency: 0.75 };
+        }
+        // Edge of box for cleared rebound
+        if (sp.role === 'MID' && sp.slot <= 5) {
+          return { x: gx - dir * 18.5, y: 34 + (sp.slot % 2 === 0 ? -7 : 7), urgency: 0.78 };
+        }
+        // Staggered attacking box runs (near post, central, far post)
+        const lanes = [
+          { dx: 6.2, y: cornerTop ? 27 : 41 },
+          { dx: 7.4, y: 34 },
+          { dx: 8.8, y: cornerTop ? 40 : 28 },
+          { dx: 11.2, y: cornerTop ? 31 : 37 },
+          { dx: 12.2, y: cornerTop ? 42 : 26 }
+        ];
+        const lane = lanes[sp.slot % lanes.length];
+        return { x: clamp(gx - dir * lane.dx, 3, 97), y: lane.y, urgency: 0.86 };
+      } else {
+        if (sp.role === 'GK') return { x: gx - dir * 1.8, y: 34, urgency: 0.9 };
+        // 1 defender guarding near post
+        if (sp.slot === 1) {
+          return { x: clamp(gx - dir * 1.4, 2, 98), y: cornerTop ? 29.8 : 38.2, urgency: 0.88 };
+        }
+        // Leave 1 outlet forward up the pitch
+        if (sp.role === 'FWD' && sp.slot >= 10) {
+          return { x: clamp(50 - dir * 10, 22, 78), y: 34, urgency: 0.72 };
+        }
+        const defSlots = [
+          { dx: 4.5, y: 29 },
+          { dx: 5.0, y: 34 },
+          { dx: 4.8, y: 39 },
+          { dx: 7.6, y: 27 },
+          { dx: 7.9, y: 34 },
+          { dx: 7.6, y: 41 },
+          { dx: 10.8, y: 30 },
+          { dx: 11.2, y: 38 }
+        ];
+        const ds = defSlots[sp.slot % defSlots.length];
+        return { x: clamp(gx - dir * ds.dx, 3, 97), y: ds.y, urgency: 0.85 };
       }
     }
+
+    // 4. FREE KICK: 2-3 player wall at 9.15m for dangerous FKs; other opponents >= 9.15m away!
+    if (r.kind === 'freekick') {
+      const gx = goalXOf(r.side);
+      const dir = dirOf(r.side);
+      const fkDist = dist(r.spotX, r.spotY, gx, 34);
+      if (sp.side !== r.side && sp.role !== 'GK') {
+        const oppList = teamOf(sim, sp.side)
+          .filter((p) => p.role !== 'GK' && active(ctx, p))
+          .sort((a, c) => dist(a.x, a.y, r.spotX, r.spotY) - dist(c.x, c.y, r.spotX, r.spotY));
+        const rank = oppList.findIndex((p) => p.id === sp.id);
+        const wallCount = fkDist <= 30 && Math.abs(r.spotY - 34) <= 18 ? 3 : fkDist <= 38 ? 2 : 1;
+        if (rank >= 0 && rank < wallCount) {
+          const ux = (gx - r.spotX) / Math.max(1, fkDist);
+          const uy = (34 - r.spotY) / Math.max(1, fkDist);
+          const px = -uy;
+          const py = ux;
+          const spread = (rank - (wallCount - 1) / 2) * 1.15;
+          return {
+            x: clamp(r.spotX + ux * 9.3 + px * spread, 2, 98),
+            y: clamp(r.spotY + uy * 9.3 + py * spread, 2, 66),
+            urgency: 0.92
+          };
+        }
+        // Keep all other defending outfielders >= 9.15m away from the ball
+        if (atkCoord(r.side, r.spotX) > 60) {
+          const bx = clamp(gx - dir * (6 + (sp.slot % 4) * 2.4), 3, 97);
+          const by = clamp(34 + ((sp.slot % 5) - 2) * 4.5, 6, 62);
+          if (dist(bx, by, r.spotX, r.spotY) >= 9.5) return { x: bx, y: by, urgency: 0.8 };
+        }
+      } else if (sp.side === r.side && sp.role !== 'GK' && atkCoord(r.side, r.spotX) > 60) {
+        if (sp.role === 'FWD' || sp.slot >= 7) {
+          return {
+            x: clamp(gx - dir * (7 + (sp.slot % 4) * 2.5), 3, 97),
+            y: clamp(34 + ((sp.slot % 5) - 2) * 4.2, 6, 62),
+            urgency: 0.8
+          };
+        }
+      }
+      return { ...shape, urgency: 0.65 };
+    }
+
+    // 5. GOAL KICK: Defending CBs/FBs split wide; opposing players strictly outside penalty box!
+    if (r.kind === 'goalkick') {
+      const ownX = ownGoalXOf(r.side);
+      const dir = dirOf(r.side);
+      if (sp.side === r.side && sp.role === 'DEF') {
+        const wideY = sp.slot % 2 === 0 ? 18 : 50;
+        const dx = sp.slot <= 2 ? 12.5 : 17.5;
+        return { x: clamp(ownX + dir * dx, 4, 96), y: clamp(wideY + (sp.slot - 2) * 2.2, 7, 61), urgency: 0.78 };
+      }
+      if (sp.side !== r.side && sp.role !== 'GK') {
+        const minOut = 18.8;
+        const curAtk = atkCoord(r.side, sp.x);
+        if (curAtk < minOut) {
+          return { x: clamp(ownX + dir * minOut, 4, 96), y: clamp(sp.anchorY, 8, 60), urgency: 0.82 };
+        }
+      }
+      return { ...shape, urgency: 0.65 };
+    }
+
     return { ...shape, urgency: 0.62 };
   }
 

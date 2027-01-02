@@ -296,7 +296,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       return next;
     });
     setActiveTab('commentary');
-    setSpeed(1);
+    setSpeed(getUserPreferences().defaultMatchSpeed || 2);
   };
 
   const handleResumeSecondHalf = () => {

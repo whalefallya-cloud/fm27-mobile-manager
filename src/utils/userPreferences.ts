@@ -54,7 +54,7 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   nameMode: 'real', // real names by default; fictional mode is a display-layer rename
   soundEnabled: true,
   soundVolume: 0.5,
-  defaultMatchSpeed: 1,
+  defaultMatchSpeed: 2,
   autoDelegatePrePress: false,
   stopOnMinorNews: false,
   fullscreen: false,
