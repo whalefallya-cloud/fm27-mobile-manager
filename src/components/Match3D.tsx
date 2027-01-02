@@ -1599,6 +1599,7 @@ export const Match3D: React.FC<Match3DProps> = ({
         const cue = curState.matchCue;
         const cueAge = cue ? (Date.now() - cue.startedAt) / 1000 : 99;
 
+        const isFlipped = curState.phase === 'second_half';
         rigs.forEach((rig, idx) => {
           const mp = list[idx];
           if (!mp) {
@@ -1607,8 +1608,8 @@ export const Match3D: React.FC<Match3DProps> = ({
           }
           rig.group.visible = true;
           const interp = sampleInterpolatedPlayer(prevSnap, mp, alpha);
-          const targetWx = interp.x - 50;
-          const targetWz = interp.y - 34;
+          const targetWx = isFlipped ? 50 - interp.x : interp.x - 50;
+          const targetWz = isFlipped ? 34 - interp.y : interp.y - 34;
           // REQ-E1: render-layer body with velocity/accel/turn limits chasing
           // the engine's interpolated target. Results/stats are unaffected.
           const idleFacing = Math.atan2(bx - rig.body.x, bz - rig.body.z);
@@ -2004,8 +2005,9 @@ export const Match3D: React.FC<Match3DProps> = ({
               isHomeLabel ? homeClub.primaryColor : awayClub.primaryColor
             );
           }
-          const lx = carrierInfo && !cur.ballFlight ? carrierInfo.wx : labelPlayer.x - 50;
-          const lz = carrierInfo && !cur.ballFlight ? carrierInfo.wz : labelPlayer.y - 34;
+          const isFlipped = cur.phase === 'second_half';
+          const lx = carrierInfo && !cur.ballFlight ? carrierInfo.wx : (isFlipped ? 50 - labelPlayer.x : labelPlayer.x - 50);
+          const lz = carrierInfo && !cur.ballFlight ? carrierInfo.wz : (isFlipped ? 34 - labelPlayer.y : labelPlayer.y - 34);
           carrierLabel.visible = true;
           carrierLabel.position.set(lx, 4.6, lz);
           labelPop = Math.max(0, labelPop - dt * 3.2);
@@ -2018,6 +2020,7 @@ export const Match3D: React.FC<Match3DProps> = ({
         }
 
         // Analytic 60fps ball trajectory (continuous X, Y, Z altitude — zero stair-stepping!)
+        const isFlipped = cur.phase === 'second_half';
         const interpBall = sampleInterpolatedBall(
           prevSnap,
           cur,
@@ -2025,8 +2028,8 @@ export const Match3D: React.FC<Match3DProps> = ({
           elapsed,
           carrierInfo ? { x: carrierInfo.x, y: carrierInfo.y } : null
         );
-        const bx = interpBall.x - 50;
-        const bz = interpBall.y - 34;
+        const bx = isFlipped ? 50 - interpBall.x : interpBall.x - 50;
+        const bz = isFlipped ? 34 - interpBall.y : interpBall.y - 34;
 
         const oldBallX = ball.position.x;
         const oldBallZ = ball.position.z;
@@ -2064,13 +2067,16 @@ export const Match3D: React.FC<Match3DProps> = ({
         {
           const cue = cur.matchCue;
           const cueAge = cue ? (Date.now() - cue.startedAt) / 1000 : 99;
+          const isFlipped = cur.phase === 'second_half';
+          const cueWx = cue ? (isFlipped ? 50 - cue.x : cue.x - 50) : 0;
+          const cueWz = cue ? (isFlipped ? 34 - cue.y : cue.y - 34) : 0;
           // Referee shadows play from a diagonal, closing in on disputes.
           const dispute = cue?.kind === 'dispute' && cueAge < 3.2;
           const refTx = dispute && cue
-            ? cue.x - 50 + 2.6
+            ? cueWx + (isFlipped ? -2.2 : 2.2)
             : Math.max(-42, Math.min(42, ball.position.x * 0.82 + 9));
           const refTz = dispute && cue
-            ? cue.y - 34 + 2.2
+            ? cueWz + (isFlipped ? -1.8 : 1.8)
             : Math.max(-27, Math.min(27, ball.position.z * 0.7 - 13));
           moveFigureToward(refereeFig, refTx, refTz, dispute ? 6.5 : 4.6, dt);
           if (dispute) {
@@ -2084,8 +2090,8 @@ export const Match3D: React.FC<Match3DProps> = ({
             fig.group.visible = Boolean(injury);
             if (!injury || !cue) return;
             if (cueAge < 0.05) fig.group.position.set(i * 1.6 - 0.8, 0, -36.5);
-            const tx = cue.x - 50 + (i === 0 ? 1.4 : -1.4);
-            const tz = cue.y - 34 + 1.1;
+            const tx = cueWx + (i === 0 ? 1.4 : -1.4);
+            const tz = cueWz + 1.1;
             const d = moveFigureToward(fig, tx, tz, 7.5, dt);
             if (d < 0.4) {
               fig.group.scale.y = 0.78; // kneeling treatment

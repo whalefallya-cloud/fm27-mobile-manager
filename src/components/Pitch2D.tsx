@@ -195,11 +195,14 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
         gkColor: string
       ) => {
         const primary = kit.body;
+        const isFlipped = cur.phase === 'second_half';
         for (const mp of list) {
           if (mp.redCard || mp.subbedOut) continue;
           const pos = sampleInterpolatedPlayer(prev, mp, alpha);
-          const px = 4 + pos.x;
-          const py = 4 + pos.y;
+          const fx = isFlipped ? 100 - pos.x : pos.x;
+          const fy = isFlipped ? 68 - pos.y : pos.y;
+          const px = 4 + fx;
+          const py = 4 + fy;
           const hasBall = cur.ballCarrierId === mp.playerId && !cur.ballFlight;
           if (hasBall) carrierPos = { x: pos.x, y: pos.y };
 
@@ -309,11 +312,14 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
       {
         const cue = cur.matchCue;
         const cueAge = cue ? (Date.now() - cue.startedAt) / 1000 : 99;
-        const ballPx = 4 + cur.ballX;
-        const ballPy = 4 + cur.ballY;
+        const isFlipped = cur.phase === 'second_half';
+        const dispX = (x: number) => (isFlipped ? 100 - x : x);
+        const dispY = (y: number) => (isFlipped ? 68 - y : y);
+        const ballPx = 4 + dispX(cur.ballX);
+        const ballPy = 4 + dispY(cur.ballY);
         const dispute = cue?.kind === 'dispute' && cueAge < 3.2;
-        const refX = dispute && cue ? 4 + cue.x + 2.6 : Math.max(8, Math.min(100, ballPx * 0.9 + 9));
-        const refY = dispute && cue ? 4 + cue.y + 2.2 : Math.max(8, Math.min(68, ballPy * 0.8 - 8));
+        const refX = dispute && cue ? 4 + dispX(cue.x) + (isFlipped ? -2.2 : 2.2) : Math.max(8, Math.min(100, ballPx * 0.9 + 9));
+        const refY = dispute && cue ? 4 + dispY(cue.y) + (isFlipped ? -1.8 : 1.8) : Math.max(8, Math.min(68, ballPy * 0.8 - 8));
         ctx.fillStyle = '#facc15';
         ctx.strokeStyle = '#111827';
         ctx.lineWidth = 0.4;
@@ -333,8 +339,8 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
           for (let i = 0; i < 2; i++) {
             const sx = 54 + (i === 0 ? -1.6 : 1.6);
             const sy = 74.5;
-            const tx = 4 + cue.x + (i === 0 ? 2.2 : -2.2);
-            const ty = 4 + cue.y + 1.4;
+            const tx = 4 + dispX(cue.x) + (i === 0 ? 2.2 : -2.2);
+            const ty = 4 + dispY(cue.y) + 1.4;
             const px2 = sx + (tx - sx) * k;
             const py2 = sy + (ty - sy) * k;
             ctx.fillStyle = '#f8fafc';
@@ -390,9 +396,10 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
       }
 
       // Analytic 60fps ball trajectory with dynamic altitude shadow & size scale
+      const isFlippedBall = cur.phase === 'second_half';
       const ball = sampleInterpolatedBall(prev, cur, alpha, elapsed, carrierPos);
-      const bx = 4 + ball.x;
-      const by = 4 + ball.y;
+      const bx = 4 + (isFlippedBall ? 100 - ball.x : ball.x);
+      const by = 4 + (isFlippedBall ? 68 - ball.y : ball.y);
       const alt = Math.max(0, ball.z);
       const ballScale = 1 + alt * 0.14;
 
@@ -447,7 +454,9 @@ export const Pitch2D: React.FC<Pitch2DProps> = ({
         <span className="text-emerald-300 font-medium truncate px-2">
           {carrier
             ? `${tL(lang, '控球', 'Ball')}: ${displayPlayerName({ id: carrier.playerId, name: carrier.name }, lang)}`
-            : tL(lang, '进攻方向：主队 → | ← 客队', 'Attacking: Home → | ← Away')}
+            : match.phase === 'second_half'
+              ? tL(lang, '下半场已换边：主队 ← | → 客队', '2H ends swapped: Home ← | → Away')
+              : tL(lang, '进攻方向：主队 → | ← 客队', 'Attacking: Home → | ← Away')}
         </span>
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="font-semibold text-slate-200 truncate">

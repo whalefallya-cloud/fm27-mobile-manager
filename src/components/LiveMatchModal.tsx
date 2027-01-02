@@ -545,7 +545,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       {/* Single-viewport broadcast cockpit (portrait) + two-column rail (landscape) */}
       <style>{`
         .fm-lm-strip { display: none; }
-        .fm-lm .fm-lm-stage > * {
+        .fm-lm .fm-lm-canvas-wrap > * {
           display: flex !important;
           flex-direction: column !important;
           height: 100% !important;
@@ -553,8 +553,8 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
           border: 0 !important;
           border-radius: 0 !important;
         }
-        .fm-lm .fm-lm-stage > * > div:first-child,
-        .fm-lm .fm-lm-stage > * > canvas:first-child {
+        .fm-lm .fm-lm-canvas-wrap > * > div:first-child,
+        .fm-lm .fm-lm-canvas-wrap > * > canvas:first-child {
           flex: 1 1 0% !important;
           height: auto !important;
           min-height: 0 !important;
@@ -679,26 +679,28 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
         {/* Middle Live Pitch Stage */}
         <div className="fm-lm-pitch relative shrink-0 px-3 pt-2 max-w-2xl w-full mx-auto">
           <div className="fm-lm-stage relative w-full h-[228px] sm:h-[296px] rounded-2xl overflow-hidden border border-slate-800/90 shadow-2xl bg-slate-950">
-            {viewMode === '3d' ? (
-              <Match3D
-                match={match}
-                homeClub={homeClub}
-                awayClub={awayClub}
-                speed={speed}
-                frameRef={frameRef}
-              />
-            ) : (
-              <Pitch2D
-                match={match}
-                homeClub={homeClub}
-                awayClub={awayClub}
-                speed={speed}
-                frameRef={frameRef}
-              />
-            )}
+            <div className="fm-lm-canvas-wrap w-full h-full">
+              {viewMode === '3d' ? (
+                <Match3D
+                  match={match}
+                  homeClub={homeClub}
+                  awayClub={awayClub}
+                  speed={speed}
+                  frameRef={frameRef}
+                />
+              ) : (
+                <Pitch2D
+                  match={match}
+                  homeClub={homeClub}
+                  awayClub={awayClub}
+                  speed={speed}
+                  frameRef={frameRef}
+                />
+              )}
+            </div>
             {cueBanner && (
-              <div className="absolute bottom-9 inset-x-0 flex justify-center pointer-events-none px-4">
-                <span className="px-3 py-1 rounded-full bg-slate-950/85 border border-amber-400/50 text-amber-200 text-[10px] font-bold shadow-xl text-center">
+              <div className="absolute bottom-9 inset-x-0 flex justify-center pointer-events-none px-4 z-10">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-slate-950/85 border border-amber-400/50 text-amber-200 text-[10.5px] font-bold shadow-xl backdrop-blur-sm max-w-[88%] truncate">
                   {cueBanner}
                 </span>
               </div>

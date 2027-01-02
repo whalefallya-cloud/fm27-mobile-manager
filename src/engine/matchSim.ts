@@ -181,6 +181,7 @@ export interface MatchSim {
   ball: SimBall;
   restart: SimRestart | null;
   celebrateT: number;
+  disputeT?: number;
   pendingKickoffSide: Side | null;
   roleT: number;
   presserId: string | null;
@@ -298,6 +299,7 @@ export function createMatchSim(
     },
     restart: null,
     celebrateT: 0,
+    disputeT: 0,
     pendingKickoffSide: null,
     roleT: 0,
     presserId: null,
@@ -428,6 +430,10 @@ function setCue(
   sp: SimPlayer | undefined,
   style?: string
 ) {
+  // Only fire the dispute hold counter on real sim-time (never wall-clock Date.now()!).
+  if (kind === 'dispute') {
+    ctx.sim.disputeT = 2.0;
+  }
   ctx.state.matchCue = {
     kind,
     clubId: sp ? clubOf(ctx, sp.side).id : undefined,
@@ -923,13 +929,17 @@ function carrierDecision(ctx: Ctx, sp: SimPlayer) {
 
   if (sp.role === 'GK') return gkDistribution(ctx, sp);
 
-  // clearance under pressure in own box
-  if (prog < 34 && pressure > 0.4 && rng(sim) < 0.66 - sp.attrs.decisions * 0.02 + Math.max(0, -qEdge(sim, sp.side)) * 0.12) {
-    const tx = sp.x + dir * rand(sim, 34, 52);
-    const ty = clamp(sp.y + gauss(sim) * 22, 3, 65);
+  // Clearance ONLY under genuine danger inside own box / defensive third (not mild midfield pressure!)
+  if (
+    prog < 24 &&
+    pressure > 0.6 &&
+    rng(sim) < 0.58 - sp.attrs.decisions * 0.018 + Math.max(0, -qEdge(sim, sp.side)) * 0.08
+  ) {
+    const tx = clamp(sp.x + dir * rand(sim, 22, 36), 4, 96);
+    const ty = clamp(sp.y + (sp.y < 34 ? -1 : 1) * rand(sim, 8, 22), 3, 65);
     const d = dist(sim.ball.x, sim.ball.y, tx, ty);
-    const flightT = clamp(d / 22, 0.8, 2.2);
-    kickBall(ctx, sp, clamp(tx, 2, 98), ty, d / flightT, 4.9 * flightT, 'clearance', {
+    const flightT = clamp(d / 20, 0.75, 1.85);
+    kickBall(ctx, sp, tx, ty, d / flightT, 4.9 * flightT * 0.92, 'clearance', {
       passType: 'clearance'
     });
     return;
@@ -937,152 +947,217 @@ function carrierDecision(ctx: Ctx, sp: SimPlayer) {
 
   const distGoal = dist(sp.x, sp.y, goalXOf(sp.side), 34);
   const xg = xgFor(sp, sp.side);
-  // cross from wide final third
-  if (prog > 64 && Math.abs(sp.y - 34) > 14 && rng(sim) < 0.3 + sp.attrs.crossing * 0.01 - Math.max(0, qEdge(sim, sp.side)) * 0.08) {
+  const inBox = prog >= 83.5 && Math.abs(sp.y - 34) <= 20.1;
+  const tightWideAngle = prog > 84 && Math.abs(sp.y - 34) > 20;
+
+  // Cross from wide final third (slightly tighter zone so wingers cut inside/combine into box too!)
+  if (
+    prog > 73 &&
+    Math.abs(sp.y - 34) > 16 &&
+    rng(sim) < 0.28 + sp.attrs.crossing * 0.008 - Math.max(0, qEdge(sim, sp.side)) * 0.05
+  ) {
     return doCross(ctx, sp);
   }
-  // shoot?
-  const qDiff = qEdge(sim, sp.side);
-  // REQ-G4: signature tendencies bias the decision — the inverted
-  // winger wants the cut-inside shot, the long-shot merchant lets fly.
-  const signatureShoot =
-    sp.tendency === 'cut_inside' && prog > 60 && Math.abs(sp.y - 34) > 5 && Math.abs(sp.y - 34) < 22
-      ? 0.16
-      : sp.tendency === 'long_shot' && distGoal > 19 && distGoal < 33
-        ? 0.14
-        : sp.tendency === 'poacher' && prog > 78
-          ? 0.18
-          : 0;
-  const shootUtility =
-    xg * 2.6 +
-    signatureShoot +
-    (prog > 78 ? 0.4 : prog > 68 ? 0.22 : 0) -
-    (prog < 72 ? Math.max(0, qDiff) * 0.32 : 0) -
-    (distGoal > 24 ? (distGoal - 24) * 0.02 : 0) -
-    pressure * 0.35 +
-    (sp.attrs.finishing - 11) * 0.02 +
-    (possessionShare(ctx, sp.side) - 0.5) * 0.9 +
-    sim.buff[sp.side].attack * 1.4;
-  if (
-    distGoal < 50 &&
-    sim.shotCd[sp.side] <= 0 &&
-    shootUtility > rand(sim, -2.95, -2.15)
-  ) {
-    const gk = teamOf(sim, sp.side === 'home' ? 'away' : 'home').find((p) => p.role === 'GK');
-    const gkOut = gk ? Math.abs(gk.x - goalXOf(sp.side)) : 3;
-    let type = 'placed';
-    if (sp.tendency === 'cut_inside' && Math.abs(sp.y - 34) > 5) type = 'far_corner';
-    else if (distGoal > 23) type = 'long';
-    else if (gkOut > 7 && distGoal < 20 && rng(sim) < 0.4) type = 'chip';
-    else if (Math.abs(sp.y - 34) > 13) type = rng(sim) < 0.6 ? 'far_corner' : 'near_post';
-    else if (rng(sim) < 0.3) type = 'power';
-    else if (rng(sim) < 0.5) type = 'far_corner';
-    return doShoot(ctx, sp, type);
+
+  // Shoot decision — STRICT real-football zones:
+  // - Own half (prog < 50): NEVER shoot
+  // - Beyond 26m (28m for long_shot specialists): NEVER shoot
+  // - Extreme tight wide angle near goal line: cross/cutback instead
+  // - Inside penalty box: primary shooting zone (~75-85% of all shots)
+  // - Edge of box / D-area (16.5-26m central): selective long shots (~15-25%)
+  const maxShotDist = sp.tendency === 'long_shot' ? 28 : 26;
+  const canShootZone =
+    prog >= 50 &&
+    distGoal <= maxShotDist &&
+    !tightWideAngle &&
+    (inBox || Math.abs(sp.y - 34) <= 18);
+  if (canShootZone && sim.shotCd[sp.side] <= 0) {
+    const qDiff = qEdge(sim, sp.side);
+    const signatureShoot =
+      sp.tendency === 'cut_inside' && prog > 70 && Math.abs(sp.y - 34) > 5 && Math.abs(sp.y - 34) < 19
+        ? 0.35
+        : sp.tendency === 'long_shot' && distGoal > 16.5 && distGoal <= 28
+          ? 0.45
+          : sp.tendency === 'poacher' && inBox
+            ? 0.55
+            : 0;
+    const isLongRange = !inBox && distGoal > 16.5;
+    const shootUtility =
+      xg * 4.2 +
+      signatureShoot +
+      (inBox ? 1.35 : 0.4 - (distGoal - 16.5) * 0.08) -
+      pressure * (isLongRange ? 0.5 : 0.14) +
+      (isLongRange ? (sp.attrs.longShots - 11) * 0.06 : (sp.attrs.finishing - 11) * 0.04) -
+      Math.max(0, qDiff) * (isLongRange ? 0.08 : 0.02) +
+      sim.buff[sp.side].attack * 0.9;
+    // Shoot decisively inside the box; selective realistic D-area shots (16.5-26m)
+    const threshold = inBox ? rand(sim, -1.6, -0.7) : rand(sim, -0.35, 0.35);
+    if ((!isLongRange || pressure < 0.78) && shootUtility > threshold) {
+      const gk = teamOf(sim, sp.side === 'home' ? 'away' : 'home').find((p) => p.role === 'GK');
+      const gkOut = gk ? Math.abs(gk.x - goalXOf(sp.side)) : 3;
+      let type = 'placed';
+      if (isLongRange) {
+        type = 'long';
+      } else if (
+        gkOut >= 7.5 &&
+        distGoal <= 17.5 &&
+        Math.abs(sp.y - 34) <= 10 &&
+        rng(sim) < 0.35
+      ) {
+        // Chip/lob ONLY in a true 1v1 inside/edge of box against a rushing keeper!
+        type = 'chip';
+      } else if (sp.tendency === 'cut_inside' && Math.abs(sp.y - 34) > 5) {
+        type = 'far_corner';
+      } else if (Math.abs(sp.y - 34) > 12) {
+        type = rng(sim) < 0.62 ? 'far_corner' : 'near_post';
+      } else if (rng(sim) < 0.28) {
+        type = 'power';
+      } else if (rng(sim) < 0.52) {
+        type = 'far_corner';
+      }
+      return doShoot(ctx, sp, type);
+    }
   }
 
-  // pass options by utility: progress, space, lane risk, receiver arrival
+  // Pass options by utility: prioritise crisp ground build-up (short/medium),
+  // progressive forward play into the opponent half, and rare switches/long balls.
   const mates = teamOf(sim, sp.side).filter(
     (m) => m.id !== sp.id && m.role !== 'GK' && active(ctx, m)
   );
   let best: { mate: SimPlayer; score: number; type: string } | null = null;
   for (const mate of mates) {
     const d = dist(sp.x, sp.y, mate.x, mate.y);
-    if (d < 3.5 || d > 44) continue;
+    if (d < 3.5 || d > 36) continue;
     const mateProg = atkCoord(sp.side, mate.x);
-    const progress = (mateProg - prog) / 30;
+    const progress = (mateProg - prog) / 28;
     const space = clamp(nearestOppDist(sim, mate) / 9, 0, 1.4);
     const risk = laneRisk(sim, sp, mate, sp.side);
     const styleFit =
       tac.passing === 'short'
-        ? -Math.max(0, d - 18) * 0.05
+        ? -Math.max(0, d - 15) * 0.14
         : tac.passing === 'direct'
-          ? progress * 0.5
-          : 0;
-    const counterBoost =
-      sim.time - sim.regainT < 4 && progress > 0
-        ? 0.5
-        : 0;
+          ? progress * 0.38 - Math.max(0, d - 28) * 0.06
+          : -Math.max(0, d - 22) * 0.08;
+    const counterBoost = sim.time - sim.regainT < 4 && progress > 0.1 ? 0.55 : 0;
     const cutback =
       prog > 80 && Math.abs(sp.y - 34) > 11 && Math.abs(mate.y - 34) < 13 && mateProg > 74
         ? 2.2
         : 0;
-    const qd = qEdge(sim, sp.side);
-    // REQ-G4: playmakers hunt the through ball; target men lay it off.
+    // Reward crisp final-third entry passes into the penalty box!
+    const boxEntry =
+      prog >= 58 && prog < 84 && mateProg >= 83.5 && Math.abs(mate.y - 34) <= 20 && risk < 0.85
+        ? 0.95
+        : 0;
     const signaturePass =
-      sp.tendency === 'playmaker' && progress > 0.25 && mate.role === 'FWD'
-        ? 0.55
-        : sp.tendency === 'target_man' && progress < 0 && mate.role === 'MID'
-          ? 0.4
+      sp.tendency === 'playmaker' && progress > 0.2 && mate.role === 'FWD' && d <= 28
+        ? 0.5
+        : sp.tendency === 'target_man' && progress < 0 && mate.role === 'MID' && d <= 18
+          ? 0.35
           : 0;
+    // Own-half & midfield build-up: always prefer advancing into the opponent's half
+    // rather than aimless sideways/backward circulation! Recycle back only under pressure/block.
+    const forwardWeight = prog < 60 ? 1.85 : 1.35;
+    const backPenalty =
+      progress < -0.1 && pressure < 0.55 && risk < 0.55
+        ? -0.45 * (prog < 45 ? 1.4 : 0.8)
+        : 0;
+    // Realistic penalty for long passes (>24m) so long switches stay rare (~8-14%).
+    const longPenalty = d > 24 ? (d - 24) * (tac.passing === 'direct' ? 0.06 : 0.14) : 0;
     const score =
       signaturePass +
       cutback +
-      (progress * qd * 0.12 + (progress < 0 ? Math.max(0, qd) * 0.45 : progress * Math.max(0, -qd) * 0.45)) +
-      progress * (1.7 - qd * 0.65 + (possessionShare(ctx, sp.side) - 0.5) * 2.4) +
-      space * 0.55 -
-      risk * 0.9 -
-      d * 0.012 +
+      boxEntry +
+      progress * forwardWeight +
+      backPenalty +
+      space * 0.6 -
+      risk * 0.95 -
+      d * 0.042 -
+      longPenalty +
       styleFit +
       counterBoost +
       (sp.attrs.vision - 11) * 0.02 +
-      gauss(sim) * clamp(0.85 - sp.attrs.vision * 0.035, 0.28, 0.85);
-    let type = 'short';
+      gauss(sim) * clamp(0.72 - sp.attrs.vision * 0.03, 0.22, 0.72);
+
     const lateral = Math.abs(mate.y - sp.y);
-    if (d > 34 && lateral > 24) type = 'switch';
-    else if (d > 30) type = 'long';
-    else if (progress > 0.3 && mate.role === 'FWD' && space > 0.35) type = 'through';
-    else if (risk > 0.8 && d < 26 && rng(sim) < 0.5) type = 'chip';
-    else if (lateral > 16 && Math.abs(mateProg - prog) < 8) type = 'lateral';
+    let type = 'short';
+    if (d >= 26 && lateral >= 22 && risk < 0.75) {
+      type = 'switch';
+    } else if (d >= 26 && progress > 0.45 && risk < 0.7) {
+      type = 'long';
+    } else if (
+      prog > 38 &&
+      progress > 0.25 &&
+      (mate.role === 'FWD' || mate.role === 'MID') &&
+      space > 0.3 &&
+      d >= 10 &&
+      d <= 28
+    ) {
+      type = 'through';
+    } else if (risk > 1.25 && prog > 48 && d >= 10 && d <= 22 && rng(sim) < 0.12) {
+      type = 'chip';
+    } else if (lateral > 14 && Math.abs(mateProg - prog) < 8) {
+      type = 'lateral';
+    }
     if (!best || score > best.score) best = { mate, score, type };
   }
   const dribbleUtility =
-    -0.55 + (sp.attrs.dribbling - 11) * 0.045 - pressure * 0.5 +
-    (prog > 70 ? 0.45 : prog > 55 ? 0.25 : 0) +
-    // Speedsters and inverted wingers back themselves 1v1 (REQ-G4).
+    -0.5 + (sp.attrs.dribbling - 11) * 0.045 - pressure * 0.55 +
+    (prog > 72 ? 0.5 : prog > 52 ? 0.28 : 0) +
     (sp.tendency === 'speedster' || sp.tendency === 'cut_inside' ? 0.3 : 0);
-  if (best && (best.score > dribbleUtility || pressure > 0.55 || rng(sim) < 0.55 + qDiff * 0.1)) {
+  if (best && (best.score > dribbleUtility || pressure > 0.55 || rng(sim) < 0.6)) {
     return doPass(ctx, sp, best.mate, best.type);
   }
-  // dribble: keep ball, decision again soon (movement handled in steering)
-  sp.decideT = rand(sim, 0.18, 0.34) * tempoFactor;
+  // Raise slightly so inside-the-box strikers get crisp first-time shots before defenders close down
+  if (prog >= 83.5 && Math.abs(sp.y - 34) <= 20.1) {
+    sp.decideT = rand(sim, 0.08, 0.2) * tempoFactor;
+  } else {
+    sp.decideT = rand(sim, 0.18, 0.34) * tempoFactor;
+  }
 }
 
 function gkDistribution(ctx: Ctx, sp: SimPlayer) {
   const { sim } = ctx;
-  sp.decideT = rand(sim, 0.4, 0.8);
+  sp.decideT = rand(sim, 0.4, 0.75);
   const mates = teamOf(sim, sp.side).filter((m) => m.role !== 'GK' && active(ctx, m));
+  const defStyle = clubOf(ctx, sp.side).tactics.passing;
   const oppMentality = clubOf(ctx, sp.side === 'home' ? 'away' : 'home').tactics.mentality;
   const gkQd = qEdge(sim, sp.side);
   const pressured =
     nearestOppDist(sim, sp) <
-    (oppMentality === 'attacking' || oppMentality === 'gegenpress' ? 24 : 18) - gkQd * 4;
+    (oppMentality === 'attacking' || oppMentality === 'gegenpress' ? 14 : 11) - gkQd * 1.5;
   const roll = rng(sim);
   let target: SimPlayer | undefined;
   let kind = 'short';
-  if (!pressured && roll < 0.22 + sp.attrs.passing * 0.03 + gkQd * 0.07) {
-    // short to a defender
-    const defs = mates.filter((m) => m.role === 'DEF');
-    target = defs.sort((a, b) => nearestOppDist(sim, b) - nearestOppDist(sim, a))[0];
+
+  const shortChance =
+    defStyle === 'short' ? 0.68 : defStyle === 'direct' ? 0.34 : 0.52;
+  if (!pressured && roll < shortChance) {
+    // Ground pass to the most open defender in our defensive third
+    const defs = mates.filter((m) => m.role === 'DEF' && atkCoord(sp.side, m.x) < 42);
+    target = defs.sort((a, b) => nearestOppDist(sim, b) - nearestOppDist(sim, a))[0] ?? mates[0];
     kind = 'short';
-  } else if (roll < 0.82 + gkQd * 0.08) {
-    // throw to wide midfielder/fullback
-    const wide = mates.filter((m) => Math.abs(m.y - 34) > 16 && atkCoord(sp.side, m.x) < 55);
+  } else if (roll < Math.min(0.9, shortChance + 0.34)) {
+    // Controlled throw to a wide fullback / deep midfielder
+    const wide = mates.filter((m) => Math.abs(m.y - 34) > 12 && atkCoord(sp.side, m.x) < 52);
     target = wide[Math.floor(rng(sim) * wide.length)] ?? mates[0];
     kind = 'throw';
   } else {
-    const fwds = mates.filter((m) => m.role === 'FWD');
-    target = fwds[Math.floor(rng(sim) * fwds.length)] ?? mates[mates.length - 1];
+    // Controlled kick toward midfield (never lobbing straight toward opponent's goal!)
+    const mids = mates.filter(
+      (m) => (m.role === 'MID' || m.role === 'FWD') && atkCoord(sp.side, m.x) >= 35 && atkCoord(sp.side, m.x) <= 64
+    );
+    target = mids[Math.floor(rng(sim) * mids.length)] ?? mates.find((m) => m.role === 'MID') ?? mates[0];
     kind = 'long';
   }
   if (!target) return;
   sim.metrics.gkDistribution[kind] = (sim.metrics.gkDistribution[kind] ?? 0) + 1;
   if (kind === 'throw') {
     const d = dist(sim.ball.x, sim.ball.y, target.x, target.y);
-    const flightT = clamp(d / 19, 0.6, 1.6);
+    const flightT = clamp(d / 18, 0.55, 1.4);
     sim.metrics.passes += 1;
-  sim.metrics.passesBySide[sp.side] = (sim.metrics.passesBySide[sp.side] ?? 0) + 1;
+    sim.metrics.passesBySide[sp.side] = (sim.metrics.passesBySide[sp.side] ?? 0) + 1;
     sim.metrics.passTypes.gk_throw = (sim.metrics.passTypes.gk_throw ?? 0) + 1;
-    kickBall(ctx, sp, target.x, target.y, d / flightT, 4.9 * flightT * 0.8, 'throw', {
+    kickBall(ctx, sp, target.x, target.y, d / flightT, 4.9 * flightT * 0.72, 'throw', {
       receiverId: target.id,
       passType: 'gk_throw',
       assistId: sp.id
@@ -1198,10 +1273,12 @@ function executeRestart(ctx: Ctx) {
     else carrierDecision(ctx, taker);
   } else if (r.kind === 'freekick') {
     const prog = atkCoord(r.side, taker.x);
-    if (prog > 68 && Math.abs(taker.y - 34) < 24 && rng(sim) < 0.7) {
+    const distGoal = dist(taker.x, taker.y, goalXOf(r.side), 34);
+    const fkShotChance = clamp(0.3 + (taker.attrs.longShots - 10) * 0.04, 0.2, 0.65);
+    if (distGoal >= 17 && distGoal <= 28 && Math.abs(taker.y - 34) <= 15 && rng(sim) < fkShotChance) {
       sim.shotCd[r.side] = 0;
       doShoot(ctx, taker, 'long');
-    } else if (prog > 58) {
+    } else if (prog > 64) {
       doCross(ctx, taker);
     } else {
       carrierDecision(ctx, taker);
@@ -2000,7 +2077,7 @@ function stepTackles(ctx: Ctx) {
       if (cardRoll > 0.815 && mp && !mp.yellowCard) {
         mp.yellowCard = true;
         state.lastEventFlash = { type: 'card', timestamp: Date.now(), clubId: clubOf(ctx, def.side).id };
-        if (!owner.injured) setCue(ctx, 'dispute', def, 'yellow');
+        if (!owner.injured && rng(sim) < 0.45) setCue(ctx, 'dispute', def, 'yellow');
         addEvent(ctx, {
           type: 'yellow',
           clubId: clubOf(ctx, def.side).id,
@@ -2101,6 +2178,34 @@ function playerTarget(ctx: Ctx, sp: SimPlayer): { x: number; y: number; urgency:
 
   if (sim.celebrateT > 0) {
     return { ...shape, urgency: 0.35 };
+  }
+  // When players are disputing a call with the referee, actually gather the
+  // closest 2 players from each side around the foul/referee spot so the visual
+  // matches the "球员围住裁判讨说法" caption (driven strictly by sim.disputeT!).
+  const activeCue = ctx.state.matchCue;
+  const inDisputeWindow =
+    (sim.disputeT ?? 0) > 0 &&
+    activeCue?.kind === 'dispute' &&
+    sp.role !== 'GK';
+  if (inDisputeWindow && activeCue) {
+    const nearTeam = teamOf(sim, sp.side)
+      .filter((p) => p.role !== 'GK' && active(ctx, p))
+      .sort(
+        (a, c) =>
+          dist(a.x, a.y, activeCue.x, activeCue.y) -
+          dist(c.x, c.y, activeCue.x, activeCue.y)
+      );
+    const rank = nearTeam.findIndex((p) => p.id === sp.id);
+    if (rank >= 0 && rank < 2) {
+      const refX = clamp(activeCue.x + 2.2, 3, 97);
+      const refY = clamp(activeCue.y + 1.8, 3, 65);
+      const angle = (sp.side === 'home' ? 0 : Math.PI) + (rank === 0 ? -0.55 : 0.55);
+      return {
+        x: clamp(refX + Math.cos(angle) * 2.7, 2, 98),
+        y: clamp(refY + Math.sin(angle) * 2.7, 2, 66),
+        urgency: 0.95
+      };
+    }
   }
   if (sim.restart) {
     const r = sim.restart;
@@ -2353,8 +2458,13 @@ export function stepSim(ctx: Ctx, dt: number = SIM_DT) {
     }
   }
 
-  // restart progression
-  if (sim.restart) {
+  // restart progression (briefly hold during sim-time disputeT so players gather
+  // around the referee before the taker runs to the penalty/free-kick spot!)
+  if ((sim.disputeT ?? 0) > 0) {
+    sim.disputeT = Math.max(0, (sim.disputeT ?? 0) - dt);
+  }
+  const disputeHold = (sim.disputeT ?? 0) > 0;
+  if (sim.restart && !disputeHold) {
     const r = sim.restart;
     const taker = byId(sim, r.takerId);
     const fetcher = byId(sim, r.fetcherId ?? r.takerId) ?? taker;
