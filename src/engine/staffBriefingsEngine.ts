@@ -360,37 +360,58 @@ function buildChiefScoutDispatch(state: GameState, club: Club): NewsItem | null 
     .sort((a, b) => b.approxScore - a.approxScore)
     .map((x) => x.p);
 
-  const pick = candidates[randInt(0, Math.min(11, Math.max(0, candidates.length - 1)))];
+  const picks = candidates.slice(0, 3);
+  const pick = picks[0];
   if (!pick) return null;
   const seller = pick.clubId ? state.clubs[pick.clubId] : null;
   const pickEn = displayPlayerName(pick, 'en');
-  const sellerEn = seller ? displayClubName(seller, false, 'en') : 'Free Agent';
+  const isMulti = picks.length > 1;
+  const summaryLines = picks.map((p) => {
+    const s = p.clubId ? state.clubs[p.clubId] : null;
+    const pEn = displayPlayerName(p, 'en');
+    const sEn = s ? displayClubName(s, false, 'en') : 'Free Agent';
+    return t(
+      `• ${p.name}（${s?.shortName ?? '自由身'} · ${p.age}岁${positionLabel(p.position)} · 估值 ${formatMoney(p.marketValue)} · 本季 ${p.seasonStats.appearances}场 ${p.seasonStats.goals}球${p.seasonStats.assists}助 · ${scoutKnowledgeLabel(p.scoutProgress)}）`,
+      `• ${pEn} (${sEn} · ${p.age}yo ${posWordEn(p.position)} · ${formatMoney(p.marketValue)} · ${p.seasonStats.appearances} apps ${p.seasonStats.goals}G ${p.seasonStats.assists}A · ${scoutKnowledgeLabel(p.scoutProgress)})`
+    );
+  });
 
   return {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: t(
-      `球探报告：建议追踪 ${pick.name}`,
-      `Scout Report: Track ${pickEn}`
-    ),
-    subtitle: t(
-      `${seller?.shortName ?? '自由身'} · ${pick.age}岁${positionLabel(pick.position)} · 估值 ${formatMoney(pick.marketValue)}`,
-      `${sellerEn} · ${pick.age}-year-old ${posWordEn(pick.position)} · Valued ${formatMoney(pick.marketValue)}`
-    ),
+    title: isMulti
+      ? t(
+          `球探报告汇总：建议重点追踪 ${picks.length} 名目标`,
+          `Scout Digest: ${picks.length} Targets Worth Tracking`
+        )
+      : t(
+          `球探报告：建议追踪 ${pick.name}`,
+          `Scout Report: Track ${pickEn}`
+        ),
+    subtitle: isMulti
+      ? t(
+          `${scoutName} 汇总本周潜力/即战力推荐名单`,
+          `${scoutName} consolidated this week's scouting shortlist`
+        )
+      : t(
+          `${seller?.shortName ?? '自由身'} · ${pick.age}岁${positionLabel(pick.position)} · 估值 ${formatMoney(pick.marketValue)}`,
+          `${seller ? displayClubName(seller, false, 'en') : 'Free Agent'} · ${pick.age}-year-old ${posWordEn(pick.position)} · Valued ${formatMoney(pick.marketValue)}`
+        ),
     senderName: scoutName,
     senderRole: t('首席球探办公室', 'Chief Scout Office'),
-    body: t(
-      pick.injuryDays > 0 && pick.seasonStats.appearances === 0
-        ? `${seller?.name ?? '自由身'} 的 ${pick.age} 岁${positionLabel(pick.position)} ${pick.name} 本赛季因伤尚未出场，预计还需休养 ${pick.injuryDays} 天；伤前表现值得跟踪，估值 ${formatMoney(pick.marketValue)}。目前${scoutKnowledgeLabel(pick.scoutProgress)}，复出后再评估他的状态恢复程度。`
-        : `${seller?.name ?? '自由身'} 的 ${pick.age} 岁${positionLabel(pick.position)} ${pick.name} 本赛季出场 ${pick.seasonStats.appearances} 次，${pick.seasonStats.goals} 球 ${pick.seasonStats.assists} 助攻，估值 ${formatMoney(pick.marketValue)}。${pick.age <= 21 ? '这个年龄段能在一线队站住脚的球员不多，值得提前跟踪。' : pick.seasonStats.appearances <= 6 ? '本季出场不多，若他寻求更多机会，提前跟踪能占先机。' : '他的出场与产出都稳定，是可以认真评估的目标。'}目前${scoutKnowledgeLabel(pick.scoutProgress)}，需要继续跟踪才能给出完整评估。`,
-      pick.injuryDays > 0 && pick.seasonStats.appearances === 0
-        ? `${pick.age}-year-old ${posWordEn(pick.position)} ${pickEn} (${sellerEn}) has not played yet this season through injury (about ${pick.injuryDays} more day(s) out); his pre-injury form makes him worth tracking at an estimated ${formatMoney(pick.marketValue)}. So far ${scoutKnowledgeLabel(pick.scoutProgress)}; reassess once he is back.`
-        : `${pick.age}-year-old ${posWordEn(pick.position)} ${pickEn} (${sellerEn}) has ${pick.seasonStats.goals} goal(s) and ${pick.seasonStats.assists} assist(s) in ${pick.seasonStats.appearances} appearances this season and is valued at ${formatMoney(pick.marketValue)}. ${pick.age <= 21 ? 'Few players his age hold a first-team place; worth tracking early.' : pick.seasonStats.appearances <= 6 ? 'Minutes have been limited; tracking him now could give us a head start if he looks to move.' : 'Regular minutes and steady output make him a serious target to assess.'} So far ${scoutKnowledgeLabel(pick.scoutProgress)}; more coverage is needed for a full assessment.`
-    ),
-    paragraphs: recruitmentContextLines(state, pick, pick.marketValue),
+    body: isMulti
+      ? t(
+          `球探部汇总了本周值得关注的 ${picks.length} 名目标（${picks.map((p) => p.name).join('、')}），均符合俱乐部当前预算与年龄结构，已整合为一份简报便于统一安排考察。`,
+          `Our scouting team shortlisted ${picks.length} targets worth following this week (${picks.map((p) => displayPlayerName(p, 'en')).join(', ')}). Combined into one briefing so you can assign coverage in one place.`
+        )
+      : t(
+          `${seller?.name ?? '自由身'} 的 ${pick.age} 岁${positionLabel(pick.position)} ${pick.name} 估值 ${formatMoney(pick.marketValue)}，值得持续跟踪考察。`,
+          `${pick.age}-year-old ${posWordEn(pick.position)} ${pickEn} is valued at ${formatMoney(pick.marketValue)} and worth tracking.`
+        ),
+    paragraphs: [...summaryLines, ...recruitmentContextLines(state, pick, pick.marketValue).slice(0, 1)],
     relatedClubIds: seller ? [seller.id] : [club.id],
-    relatedPlayerIds: [pick.id],
+    relatedPlayerIds: picks.map((p) => p.id),
     category: 'scouting',
     dedupKey: `scout-track:${pick.id}`,
     read: false,

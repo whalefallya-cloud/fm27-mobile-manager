@@ -1,4 +1,4 @@
-import { playerOutputLine, pushTemplatedNews } from './worldMemory';
+import { pushTemplatedNews } from './worldMemory';
 import type { AgentPitchOffer, Club, GameState, Player } from '../types/game';
 import { displayClubName, displayPlayerName, t } from '../i18n';
 import { clamp, formatMoney, positionLabel, randInt, uid } from './utils';
@@ -415,35 +415,63 @@ export function refreshAgentPitches(state: GameState): void {
   };
   state.agentPitches.unshift(pitch);
 
+  // Consolidate agent outreach into ONE weekly digest (never spam 3-4 separate pitch cards in a week!)
+  const sevenDaysAgoMs = Date.parse(`${state.currentDate}T00:00:00Z`) - 7 * 86_400_000;
+  const hasRecentAgentDigest = state.news.some(
+    (n) =>
+      n.dedupKey === 'agent-pitch-digest' &&
+      Date.parse(`${n.date}T00:00:00Z`) >= sevenDaysAgoMs
+  );
+  if (hasRecentAgentDigest) return;
+
+  const activePitches = state.agentPitches.slice(0, 4);
+  const summaryLines = activePitches.map((ap) => {
+    const pl = state.players[ap.playerId];
+    if (!pl) return '';
+    const cl = pl.clubId ? state.clubs[pl.clubId] : null;
+    const lo = Math.round((ap.askingFee * 0.9) / 50_000) * 50_000;
+    const hi = Math.round((ap.askingFee * 1.1) / 50_000) * 50_000;
+    return t(
+      `• ${pl.name}（${cl?.shortName ?? '自由身'} · ${pl.age}岁${positionLabel(pl.position)} · 估价区间 ${formatMoney(lo)}–${formatMoney(hi)} · 中介 ${ap.agentName}，抽成 ${ap.commissionPct}% · ${ap.expiresOnDate} 截止）`,
+      `• ${displayPlayerName(pl)} (${cl ? displayClubName(cl, true) : 'Free'} · ${pl.age}yo ${positionLabel(pl.position)} · guide ${formatMoney(lo)}–${formatMoney(hi)} · ${ap.agentName}, ${ap.commissionPct}% fee · expires ${ap.expiresOnDate})`
+    );
+  }).filter(Boolean);
+
   pushTemplatedNews(state, {
     id: uid('news'),
     date: state.currentDate,
     season: state.season,
-    title: t(
-      `💼 超级经纪人推销：${pick.name}（经纪人开价区间约 ${formatMoney(Math.round(askingFee*0.9/50000)*50000)}–${formatMoney(Math.round(askingFee*1.1/50000)*50000)}）`,
-      `💼 Agent Pitch: ${pickEn} (guide range ~${formatMoney(Math.round(askingFee*0.9/50000)*50000)}–${formatMoney(Math.round(askingFee*1.1/50000)*50000)})`
-    ),
+    title:
+      activePitches.length > 1
+        ? t(
+            `💼 经纪人推荐汇总：近期 ${activePitches.length} 名球员待评估`,
+            `💼 Agent Pitches Digest: ${activePitches.length} Players Offered`
+          )
+        : t(
+            `💼 经纪人推销：${pick.name}（约 ${formatMoney(Math.round((askingFee * 0.9) / 50_000) * 50_000)}–${formatMoney(Math.round((askingFee * 1.1) / 50_000) * 50_000)}）`,
+            `💼 Agent Pitch: ${pickEn} (~${formatMoney(Math.round((askingFee * 0.9) / 50_000) * 50_000)}–${formatMoney(Math.round((askingFee * 1.1) / 50_000) * 50_000)})`
+          ),
     subtitle: t(
-      `${agent.name} · ${seller?.shortName ?? '海外联赛'} ${positionLabel(pick.position)}`,
-      `${agent.enName} · ${seller ? displayClubName(seller, true) : 'Overseas'} ${positionLabel(pick.position)}`
+      `体育总监办公室汇总本周主动接洽的经纪人推荐名单`,
+      `DoF office summary of active agent approaches this week`
     ),
-    senderName: agentName,
-    senderRole: t('超级经纪人直推', 'Super-Agent Direct Pitch'),
-    body: t(
-      `${agent.name} 正式致函 ${userClub.name} 体育总监：${reason}。若我方以 ${formatMoney(askingFee)} 报价并支付 ${commissionPct}% 中介抽成佣金，球员方面愿意立刻跳过繁琐试探进入实质签约。`,
-      `${agent.enName} has contacted ${userClubEn}'s Director of Football: ${reason}. If you bid ${formatMoney(askingFee)} with a ${commissionPct}% agent commission, the player is ready to bypass preliminary talks and negotiate personal terms immediately.`
-    ),
-    paragraphs: [
-      ...recruitmentContextLines(state, pick, askingFee),
-      t(
-        `${playerOutputLine(state, pick.id, 'zh') ?? ''}开价 ${formatMoney(askingFee)} 之外另有 ${commissionPct}% 佣金，总成本需一并计入预算；这份推销 ${expiresDate} 到期，过期经纪人就会转向其他买家。`,
-        `${playerOutputLine(state, pick.id, 'en') ?? ''} On top of the ${formatMoney(askingFee)} fee sits a ${commissionPct}% commission, so budget for the total cost. This pitch expires on ${expiresDate}, after which the agent will shop him elsewhere.`
-      )
-    ],
+    senderName: t('体育总监办公室（经纪对接）', 'DoF Office (Agent Desk)'),
+    senderRole: t('经纪人推荐周报', 'Weekly Agent Digest'),
+    body:
+      activePitches.length > 1
+        ? t(
+            `本周共有 ${activePitches.length} 名球员通过经纪人主动接洽 ${userClub.name}（含 ${activePitches.map((ap) => state.players[ap.playerId]?.name).filter(Boolean).slice(0, 3).join('、')}），已为您合并为一份简报，方便集中比对报价与佣金。`,
+            `${activePitches.length} players have been offered to ${userClubEn} through licensed agents this week. Consolidated here so you can compare fees and commissions in one place.`
+          )
+        : t(
+            `${agent.name} 正式致函 ${userClub.name} 体育总监：${reason}。若我方以 ${formatMoney(askingFee)} 报价并支付 ${commissionPct}% 中介抽成佣金，球员方面愿意立刻进入实质签约。`,
+            `${agent.enName} has contacted ${userClubEn}'s Director of Football: ${reason}. At ${formatMoney(askingFee)} plus ${commissionPct}% commission, the player is open to immediate talks.`
+          ),
+    paragraphs: summaryLines,
     relatedClubIds: seller ? [seller.id, userClub.id] : [userClub.id],
-    relatedPlayerIds: [pick.id],
+    relatedPlayerIds: activePitches.map((ap) => ap.playerId),
     category: 'transfer',
-    dedupKey: `agent-pitch:${pick.id}`,
+    dedupKey: 'agent-pitch-digest',
     importance: 'normal',
     read: false,
     actionTab: 'transfers',

@@ -2467,44 +2467,10 @@ export function generateDailyFMInboxNews(state: GameState): void {
         !areArchRivals(state.clubs, userClub.id, target.clubId) &&
         rng() < 0.3
       ) {
+        // Quietly refresh the consolidated agent-pitch pool instead of pushing a duplicate standalone card!
         if ((state.agentPitches ?? []).length < 3 || rng() < 0.25) {
           refreshAgentPitches(state);
         }
-        const askEst = Math.round((target.marketValue * 1.1) / 50_000) * 50_000;
-        pushTemplatedNews(state, {
-          id: uid('news'),
-          date: state.currentDate,
-          season: state.season,
-          title: t(
-            `💼 经纪人推荐：${target.name}（${curClub?.shortName ?? ''}）愿考虑加盟我队`,
-            `💼 Agent Pitch: ${targetEn}${curShortEn ? ` (${curShortEn})` : ''} Open to Joining`
-          ),
-          subtitle: t(
-            `转会中介主动接洽 · 参考要价 ${formatMoney(askEst)}`,
-            `Intermediary outreach · Est. fee ${formatMoney(askEst)}`
-          ),
-          senderName: t('知名体育经纪团队', 'Football Agency Group'),
-          senderRole: t('国际经纪人来信', 'Licensed Agent Inquiry'),
-          body: t(
-            `经纪人推荐 ${curClub?.name ?? ''} 的 ${target.age} 岁${positionLabel(target.position)} ${target.name}：参考要价约 ${formatMoney(askEst)}，周薪 ${formatWage(target.wage)}。`,
-            `An agent has offered ${target.age}-year-old ${posWordEn(target.position)} ${targetEn}${curClubEn ? ` (${curClubEn})` : ''} at around ${formatMoney(askEst)}, on ${formatWage(target.wage)} a week.`
-          ),
-          paragraphs: [
-            contextParagraph(state, { clubId: curClub?.id, playerId: target.id }),
-            t(
-              `要价约占我队转会预算（${formatMoney(userClub.transferBudget)}）的 ${userClub.transferBudget > 0 ? Math.round((askEst / userClub.transferBudget) * 100) : 0}%。`,
-              `The fee would take roughly ${userClub.transferBudget > 0 ? Math.round((askEst / userClub.transferBudget) * 100) : 0}% of our ${formatMoney(userClub.transferBudget)} transfer budget.`
-            )
-          ],
-          relatedClubIds: curClub ? [curClub.id, userClub.id] : [userClub.id],
-          relatedPlayerIds: [target.id],
-          category: 'transfer',
-          dedupKey: `agent-pitch:${target.id}`,
-          read: false,
-          actionTab: 'transfers',
-          actionSubTab: 'agent',
-          actionLabel: t('前往经纪人推销栏查看', 'View Agent Offers')
-        });
       } else if (suitor) {
         const suitorLeague = state.leagues[suitor.leagueId]?.name ?? suitor.country;
         const curLeague = curClub ? (state.leagues[curClub.leagueId]?.name ?? curClub.country) : '欧洲联赛';

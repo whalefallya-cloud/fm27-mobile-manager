@@ -1485,30 +1485,33 @@ export function applyMatchResult(
         }
         return false;
       })();
-      const reaction = buildPostMatchReaction(state, {
-        userClubName: userClub.name,
-        userClubShort: userClub.shortName,
-        oppShort: oppClub.shortName,
-        competitionName: fixture.competitionName,
-        userGoals,
-        oppGoals,
-        result,
-        isFriendly,
-        isDerby,
-        isCup: fixture.competitionType === 'cup',
-        mvpName: mvpPlayer ? displayPlayerName(mvpPlayer) : mvp?.name,
-        mvpRating: mvp?.rating,
-        cleanSheet: oppGoals === 0,
-        lateWinner
-      });
-      addNews(state, reaction.title, reaction.body, 'match', {
-        senderName: reaction.senderName,
-        senderRole: reaction.senderRole,
-        tier: 'notable',
-        dedupKey: `postmatch-reaction:${fixture.id}`,
-        relatedClubIds: [homeClub.id, awayClub.id],
-        relatedFixtureId: fixture.id
-      });
+      // Keep preseason friendlies to ONE crisp match report (no second media-verdict card).
+      if (!isFriendly) {
+        const reaction = buildPostMatchReaction(state, {
+          userClubName: userClub.name,
+          userClubShort: userClub.shortName,
+          oppShort: oppClub.shortName,
+          competitionName: fixture.competitionName,
+          userGoals,
+          oppGoals,
+          result,
+          isFriendly,
+          isDerby,
+          isCup: fixture.competitionType === 'cup',
+          mvpName: mvpPlayer ? displayPlayerName(mvpPlayer) : mvp?.name,
+          mvpRating: mvp?.rating,
+          cleanSheet: oppGoals === 0,
+          lateWinner
+        });
+        addNews(state, reaction.title, reaction.body, 'match', {
+          senderName: reaction.senderName,
+          senderRole: reaction.senderRole,
+          tier: 'notable',
+          dedupKey: `postmatch-reaction:${fixture.id}`,
+          relatedClubIds: [homeClub.id, awayClub.id],
+          relatedFixtureId: fixture.id
+        });
+      }
       // Keep report + reaction at the top of the inbox: advancing the day
       // generates routine dispatches that must not bury the match trace.
       const matchNews = state.news.filter((n) => n.relatedFixtureId === fixture.id);

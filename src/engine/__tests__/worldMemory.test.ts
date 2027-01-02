@@ -234,7 +234,9 @@ describe('v3.0 post-match reaction chain (REQ-B2)', () => {
     const fixture = state.fixtures
       .filter(
         (f) =>
-          !f.played && (f.homeClubId === 'brighton' || f.awayClubId === 'brighton')
+          !f.played &&
+          f.competitionType !== 'friendly' &&
+          (f.homeClubId === 'brighton' || f.awayClubId === 'brighton')
       )
       .sort((a, b) => a.date.localeCompare(b.date))[0];
     expect(fixture).toBeTruthy();
