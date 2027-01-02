@@ -4,6 +4,7 @@ import { createStaffMember } from './staffEngine';
 import { lookupRealCareerHistory } from '../data/realCareerHistory';
 import { normalizePlayerSquadStatus } from './squadStatusEngine';
 import { dedupeBoardMeetingNews } from './boardAndCupDrawEngine';
+import { repairFixtureSpacing } from './scheduler';
 import { seedRng, getRngSnapshot } from './rng';
 import {
   createEmptyPeriodStats,
@@ -242,6 +243,9 @@ function hydrateSavedState(raw: GameState | null): GameState | null {
   // Saves made before the board-news dedupe carry both the meeting
   // invitation and its minutes; drop the superseded invitation on load.
   if (Array.isArray(s.news)) s.news = dedupeBoardMeetingNews(s.news);
+  if (Array.isArray(s.fixtures)) {
+    repairFixtureSpacing(s.fixtures, s.season, s.currentDate);
+  }
   s.attrsCalibratedV21 = true;
   return s;
 }

@@ -630,3 +630,11 @@
   .fm-league-picker-mobile { display: none; }
   .fm-league-picker-wide { display: flex; }
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

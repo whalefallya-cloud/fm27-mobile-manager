@@ -92,7 +92,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   onNewsFilterChange
 }) => {
   const lang = useLang();
-  const [newsChannelState, setNewsChannelState] = useState<'all' | 'inbox' | 'portal'>('inbox');
+  const [newsChannelState, setNewsChannelState] = useState<'all' | 'inbox' | 'portal'>('all');
   const newsChannel = controlledNewsChannel ?? newsChannelState;
   const setNewsChannel = (v: 'all' | 'inbox' | 'portal') => { setNewsChannelState(v); onNewsChannelChange?.(v); };
   const [newsFilterState, setNewsFilterState] = useState<
@@ -157,11 +157,18 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   const isHome = displayFixture?.homeClubId === club.id;
   const daysUntilNext = displayFixture ? daysBetween(state.currentDate, displayFixture.date) : null;
 
-  const isItemActionRequired = (n: NewsItem) =>
-    Boolean(
-      (n.staffAction && n.staffAction.resolvedIndex === undefined) ||
-      (n.pressChoices && n.pressAnsweredIndex === undefined)
-    );
+  const isItemActionRequired = (n: NewsItem) => {
+    if (n.pressChoices && n.pressAnsweredIndex === undefined) return true;
+    if (n.staffAction && n.staffAction.resolvedIndex === undefined) {
+      // Only contract renewals and injury decisions are urgent red "待处理" tasks;
+      // scouting tips, DoF target ideas and tactical notes are optional suggestions.
+      const tt = n.staffAction.taskType;
+      return tt === 'dof_contract_renewal' || tt === 'physio_injury_risk';
+    }
+    return false;
+  };
+  const isItemOptionalSuggestion = (n: NewsItem) =>
+    Boolean(n.staffAction && n.staffAction.resolvedIndex === undefined && !isItemActionRequired(n));
   // The inbox IS the visible layer: every must/notable story (transfer
   // rumours and done deals included) lands here, and the badge count is
   // exactly this layer's unread count. Only repetitive low-value
@@ -832,13 +839,13 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           </button>
         </div>
 
-        {/* FM27 Dual-Channel Switcher: Inbox (Internal / Actionable) vs Portal (World / Rumours) vs All */}
-        <div className="fm-subnav px-3 pt-2.5 pb-1.5 bg-slate-950/55 border-b border-slate-800/70 grid grid-cols-3 gap-1.5">
+        {/* Compact Channel Switcher: All FIRST, no misleading "(0)" count */}
+        <div className="fm-subnav px-3 pt-2 pb-1.5 bg-slate-950/55 border-b border-slate-800/70 grid grid-cols-3 gap-1">
           {(
             [
+              ['all', `${tL(lang, '全部', 'All')}${unreadCount > 0 ? ` (${unreadCount})` : ''}`],
               ['inbox', `${tL(lang, '收件箱', 'Inbox')}${unreadInboxCount > 0 ? ` (${unreadInboxCount})` : ''}`],
-              ['portal', `${tL(lang, '背景日报', 'Digest')}${unreadPortalCount > 0 ? ` (${unreadPortalCount})` : ''}`],
-              ['all', `${tL(lang, '全部', 'All')} (${unreadCount})`]
+              ['portal', `${tL(lang, '日报', 'Digest')}${unreadPortalCount > 0 ? ` (${unreadPortalCount})` : ''}`]
             ] as const
           ).map(([ch, lbl]) => (
             <button
@@ -858,29 +865,30 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           ))}
         </div>
 
-        <div className="fm-subnav px-3 py-2 border-b border-slate-800/70 grid grid-cols-4 sm:grid-cols-6 gap-1.5 bg-slate-950/40">
+        {/* Single-row horizontal scrollable category strip (compact mobile height) */}
+        <div className="fm-subnav px-3 py-1.5 border-b border-slate-800/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-slate-950/40">
           {(
             [
               ['all', tL(lang, '全部', 'All')],
-              ['unread', `${tL(lang, '未读', 'Unread')}(${unreadCount})`],
+              ['unread', unreadCount > 0 ? `${tL(lang, '未读', 'Unread')} ${unreadCount}` : tL(lang, '未读', 'Unread')],
               ['match', tL(lang, '战报', 'Matches')],
-              ['transfer', tL(lang, '转会流言', 'Transfers')],
+              ['transfer', tL(lang, '转会', 'Transfers')],
               ['staff', tL(lang, '职员医疗', 'Staff/Med')],
               ['scouting', tL(lang, '球探训练', 'Scouting')],
-              ['analytics', tL(lang, '数据分析', 'Analytics')],
-              ['finance', tL(lang, '财务商务', 'Finance')],
-              ['award', tL(lang, '荣誉奖项', 'Awards')],
-              ['europe_draw', tL(lang, '欧战抽签', 'Euro Draws')],
+              ['analytics', tL(lang, '分析', 'Analytics')],
+              ['finance', tL(lang, '财务', 'Finance')],
+              ['award', tL(lang, '荣誉', 'Awards')],
+              ['europe_draw', tL(lang, '抽签', 'Draws')],
               ['press', tL(lang, '发布会', 'Press')],
-              ['manager', tL(lang, '合约管理', 'Admin')]
+              ['manager', tL(lang, '管理', 'Admin')]
             ] as const
           ).map(([k, label]) => (
             <button
               key={k}
               onClick={() => setNewsFilter(k)}
-              className={`px-1.5 py-1.5 rounded-lg text-[11px] font-bold text-center truncate ${
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition ${
                 newsFilter === k
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-emerald-600 text-white shadow-sm'
                   : 'bg-slate-800/70 text-slate-400 hover:text-white'
               }`}
             >
@@ -915,11 +923,15 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                     {!item.read && (
                       <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block shrink-0" />
                     )}
-                    {isItemActionRequired(item) && (
+                    {isItemActionRequired(item) ? (
                       <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-500 text-white shrink-0">
                         {tL(lang, '待处理', 'Action')}
                       </span>
-                    )}
+                    ) : isItemOptionalSuggestion(item) ? (
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30 shrink-0">
+                        {tL(lang, '建议', 'Tip')}
+                      </span>
+                    ) : null}
                     {newsTag(item.category)}
                     <span className="font-bold text-xs text-white truncate">{displayText(item.title)}</span>
                   </div>

@@ -1510,8 +1510,18 @@ export function runMonthlyAnalyticsAndValuationUpdate(state: GameState): void {
   const userFallers: { name: string; nameEn: string; id: string; delta: number; val: number; note: string; noteEn: string }[] = [];
 
   if (isValuationCycle) {
+    // Track how many official matches each club has played so early-season
+    // reports never accuse starters of "lacking appearances" after 2-3 games.
+    const teamOfficialPlayed = new Map<string, number>();
+    for (const f of state.fixtures) {
+      if (!f.played || f.competitionType === 'friendly') continue;
+      teamOfficialPlayed.set(f.homeClubId, (teamOfficialPlayed.get(f.homeClubId) ?? 0) + 1);
+      teamOfficialPlayed.set(f.awayClubId, (teamOfficialPlayed.get(f.awayClubId) ?? 0) + 1);
+    }
+
     for (const p of Object.values(state.players)) {
       const prevVal = p.marketValue;
+      const clubPlayed = p.clubId ? (teamOfficialPlayed.get(p.clubId) ?? 0) : 0;
       const formulaVal = calculateMarketValue(
         p.ca,
         p.pa,
@@ -1520,10 +1530,12 @@ export function runMonthlyAnalyticsAndValuationUpdate(state: GameState): void {
         p.position,
         Math.max(0, p.contractEndSeason - state.season)
       );
-      // Smoothly evolve anchored real Transfermarkt market values instead of crashing to formula baseline
+      // Smoothly evolve anchored real Transfermarkt market values instead of crashing
+      // to formula baseline; damp early-season movement when sample size is tiny (< 8 games).
+      const blendWeight = clubPlayed < 8 ? 0.08 : 0.25;
       const nextVal = Math.max(
         100_000,
-        Math.round((prevVal * 0.75 + formulaVal * 0.25) / 50_000) * 50_000
+        Math.round((prevVal * (1 - blendWeight) + formulaVal * blendWeight) / 50_000) * 50_000
       );
       const delta = nextVal - prevVal;
       p.valueDelta = delta;
@@ -1550,16 +1562,18 @@ export function runMonthlyAnalyticsAndValuationUpdate(state: GameState): void {
           p.seasonStats.ratingCount > 0 ? p.seasonStats.ratingSum / p.seasonStats.ratingCount : null;
         const output = p.seasonStats.goals + p.seasonStats.assists;
         const yearsLeft = p.contractEndSeason - state.season;
+        const lacksMinutes =
+          clubPlayed >= 8 && p.seasonStats.appearances < Math.max(3, Math.floor(clubPlayed * 0.45));
         const riseReason =
-          p.age <= 23 && p.seasonStats.appearances >= 8
+          p.age <= 23 && p.seasonStats.appearances >= Math.min(8, Math.max(3, Math.floor(clubPlayed * 0.7))) && clubPlayed >= 5
             ? { zh: `${p.age} 岁已站稳一线队（${p.seasonStats.appearances} 次出场），年龄曲线还在上升段`, en: `${p.age} and already a first-team regular (${p.seasonStats.appearances} apps) — the age curve is still climbing` }
             : output >= 8
               ? { zh: `本赛季 ${p.seasonStats.goals} 球 ${p.seasonStats.assists} 助攻，产出直接推高了估值`, en: `${p.seasonStats.goals} goals and ${p.seasonStats.assists} assists this season — output is driving the valuation` }
-              : avgNum !== null && avgNum >= 7.2
+              : avgNum !== null && avgNum >= 7.2 && p.seasonStats.ratingCount >= 3
                 ? { zh: `场均评分 ${avgNum.toFixed(2)}，稳定性被市场定价`, en: `Averaging ${avgNum.toFixed(2)} — consistency is being priced in` }
                 : yearsLeft >= 3
                   ? { zh: `合同还剩 ${yearsLeft} 年，卖方议价权完整`, en: `${yearsLeft} years left on his contract, so the seller's leverage is intact` }
-                  : { zh: `${p.age} 岁 · 本赛季出场 ${p.seasonStats.appearances} 次`, en: `Age ${p.age} · ${p.seasonStats.appearances} apps this season` };
+                  : { zh: `${p.age} 岁 · 本赛季已踢 ${p.seasonStats.appearances}/${clubPlayed} 场`, en: `Age ${p.age} · ${p.seasonStats.appearances}/${clubPlayed} official apps this season` };
         const fallReason =
           p.injuryDays > 0
             ? { zh: `正在养伤（${p.injuryType ?? '伤病'}），出勤风险压低了估值`, en: `Currently injured (${injuryEn(p.injuryType)}); availability risk is dragging the value down` }
@@ -1567,11 +1581,13 @@ export function runMonthlyAnalyticsAndValuationUpdate(state: GameState): void {
               ? { zh: `合同 ${p.contractEndSeason} 年到期，不续约就只能眼看估值继续缩水`, en: `Contract expires in ${p.contractEndSeason} — without a renewal the value will keep shrinking` }
               : p.age >= 31
                 ? { zh: `${p.age} 岁，年龄曲线进入下行段，转售价值自然回落`, en: `At ${p.age} the age curve is bending down and resale value follows` }
-                : p.seasonStats.appearances <= 3
-                  ? { zh: `本赛季仅出场 ${p.seasonStats.appearances} 次，缺少出场证明的球员很难保住估值`, en: `Only ${p.seasonStats.appearances} appearance(s) this season — value rarely survives without minutes` }
-                  : avgNum !== null && avgNum < 6.6
+                : lacksMinutes
+                  ? { zh: `球队已踢 ${clubPlayed} 场正式比赛，仅出场 ${p.seasonStats.appearances} 次，缺少出场证明`, en: `Played ${p.seasonStats.appearances} of ${clubPlayed} official matches — value rarely survives without minutes` }
+                  : avgNum !== null && avgNum < 6.6 && p.seasonStats.ratingCount >= 4
                     ? { zh: `场均评分 ${avgNum.toFixed(2)}，状态低迷被市场如实反映`, en: `Averaging ${avgNum.toFixed(2)}; the market is marking down poor form` }
-                    : { zh: `${p.age} 岁 · 本赛季出场 ${p.seasonStats.appearances} 次`, en: `Age ${p.age} · ${p.seasonStats.appearances} apps this season` };
+                    : clubPlayed < 8
+                      ? { zh: `赛季初期市场估值周期微调（已出场 ${p.seasonStats.appearances}/${clubPlayed} 场）`, en: `Routine early-season market recalibration (${p.seasonStats.appearances}/${clubPlayed} apps)` }
+                      : { zh: `${p.age} 岁 · 本赛季出场 ${p.seasonStats.appearances}/${clubPlayed} 场`, en: `Age ${p.age} · ${p.seasonStats.appearances}/${clubPlayed} official apps` };
         const entry = {
           name: p.name,
           nameEn: displayPlayerName(p, 'en'),

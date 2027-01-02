@@ -548,15 +548,56 @@ function buildMatchReportParagraphs(
       );
     }
     const last = sorted[sorted.length - 1];
+    // Track score state right BEFORE the final goal so a 92' goal in a 5-0 rout
+    // is never mislabelled a "winner / 绝杀"!
+    let lastUserBefore = 0;
+    let lastOppBefore = 0;
+    let lastUserAfter = 0;
+    let lastOppAfter = 0;
+    for (const goal of sorted) {
+      if (goal === last) {
+        lastUserBefore = lastUserAfter;
+        lastOppBefore = lastOppAfter;
+      }
+      if (goal.clubId === state.userClubId) lastUserAfter += 1;
+      else lastOppAfter += 1;
+    }
     const userWon =
       (isUserHome && match.homeScore > match.awayScore) ||
       (!isUserHome && match.awayScore > match.homeScore);
     const userDrew = match.homeScore === match.awayScore;
-    if (last.minute >= 85 && last.clubId === state.userClubId && (userWon || userDrew)) {
+    const finalMargin = Math.abs(match.homeScore - match.awayScore);
+    const isGenuineLateWinner =
+      last.minute >= 85 &&
+      last.clubId === state.userClubId &&
+      userWon &&
+      lastUserBefore <= lastOppBefore &&
+      lastUserAfter > lastOppAfter;
+    const isGenuineLateEqualiser =
+      last.minute >= 85 &&
+      last.clubId === state.userClubId &&
+      userDrew &&
+      lastUserBefore < lastOppBefore &&
+      lastUserAfter === lastOppAfter;
+    if (isGenuineLateWinner) {
       process.push(
         t(
-          `决定性时刻来得很晚：第 ${last.minute} 分钟 ${nameOf(last.playerId, last.playerName)} 的进球${userWon ? '绝杀了比赛' : '抢回了本已丢掉的一分'}，替补席和看台在那一刻一起沸腾。`,
-          `The decisive moment came late: ${nameOf(last.playerId, last.playerName)} struck in the ${last.minute}th minute to ${userWon ? 'win it at the death' : 'rescue a point that had looked lost'}.`
+          `决定性时刻来得很晚：第 ${last.minute} 分钟 ${nameOf(last.playerId, last.playerName)} 的进球绝杀了比赛，替补席和看台在那一刻一起沸腾。`,
+          `The decisive moment came late: ${nameOf(last.playerId, last.playerName)} struck in the ${last.minute}th minute to win it at the death.`
+        )
+      );
+    } else if (isGenuineLateEqualiser) {
+      process.push(
+        t(
+          `决定性时刻来得很晚：第 ${last.minute} 分钟 ${nameOf(last.playerId, last.playerName)} 的进球抢回了本已丢掉的一分，替补席和看台在那一刻一起沸腾。`,
+          `The decisive moment came late: ${nameOf(last.playerId, last.playerName)} struck in the ${last.minute}th minute to rescue a point that had looked lost.`
+        )
+      );
+    } else if (last.minute >= 85 && last.clubId === state.userClubId && userWon && finalMargin >= 2) {
+      process.push(
+        t(
+          `尾声阶段球队没有松懈，第 ${last.minute} 分钟 ${nameOf(last.playerId, last.playerName)} 再下一城，将比分锁定在 ${match.homeScore}-${match.awayScore}。`,
+          `They never took their foot off the gas: ${nameOf(last.playerId, last.playerName)} added another in the ${last.minute}th minute to seal a ${match.homeScore}-${match.awayScore} victory.`
         )
       );
     } else if (userTrailed && userWon) {
@@ -574,11 +615,12 @@ function buildMatchReportParagraphs(
         )
       );
     }
-    // Brace / hat-trick and substitute impact: personnel turning points.
+    // Brace / hat-trick and substitute impact: deduplicate repeated brace templates.
     const byScorer = new Map<string, typeof sorted>();
     for (const goal of sorted) {
       byScorer.set(goal.playerId, [...(byScorer.get(goal.playerId) ?? []), goal]);
     }
+    const braceEntries: { playerId: string; name: string; clubId: string }[] = [];
     for (const [playerId, goals] of byScorer) {
       if (goals.length >= 3) {
         process.push(
@@ -588,12 +630,11 @@ function buildMatchReportParagraphs(
           )
         );
       } else if (goals.length === 2) {
-        process.push(
-          t(
-            `${nameOf(playerId, goals[0].playerName)} 梅开二度，是${shortOf(goals[0].clubId)}进攻端最可靠的终结点。`,
-            `${nameOf(playerId, goals[0].playerName)} scored twice, the reliable end point of ${shortOf(goals[0].clubId)}'s attack.`
-          )
-        );
+        braceEntries.push({
+          playerId,
+          name: nameOf(playerId, goals[0].playerName),
+          clubId: goals[0].clubId
+        });
       }
       const benchIds =
         goals[0].clubId === fixture.homeClubId ? match.homeBenchIds : match.awayBenchIds;
@@ -605,6 +646,30 @@ function buildMatchReportParagraphs(
           )
         );
       }
+    }
+    if (braceEntries.length === 1) {
+      const b = braceEntries[0];
+      process.push(
+        t(
+          `${b.name} 梅开二度，是${shortOf(b.clubId)}进攻端最可靠的终结点。`,
+          `${b.name} scored twice, the reliable end point of ${shortOf(b.clubId)}'s attack.`
+        )
+      );
+    } else if (braceEntries.length >= 2) {
+      const sameClub = braceEntries.every((b) => b.clubId === braceEntries[0].clubId);
+      const namesZh = braceEntries.map((b) => b.name).join('、');
+      const namesEn = braceEntries.map((b) => b.name).join(' and ');
+      process.push(
+        sameClub
+          ? t(
+              `${namesZh} 双双梅开二度，联手接管了${shortOf(braceEntries[0].clubId)}的进攻火力。`,
+              `${namesEn} both struck twice to power ${shortOf(braceEntries[0].clubId)}'s attack.`
+            )
+          : t(
+              `${namesZh} 各自完成梅开二度，成为本场比赛最抢眼的锋线主角。`,
+              `${namesEn} each scored twice, lighting up both ends of the match.`
+            )
+      );
     }
   }
   const red = match.events.find((e) => e.type === 'red');
@@ -1398,9 +1463,28 @@ export function applyMatchResult(
       // REQ-B3: fans and board remember the run, not just the result.
       applyResultMemory(state, { result, isDerby, isFriendly });
       if (!isFriendly) evaluateBoardJobSecurity(state);
-      const lateWinner =
-        result === 'W' &&
-        scorers.some((s) => s.clubId === userClub.id && s.minute >= 85);
+      const lateWinner = (() => {
+        if (result !== 'W' || scorers.length === 0) return false;
+        const ordered = [...scorers].sort((a, b) => a.minute - b.minute);
+        let u = 0;
+        let o = 0;
+        for (const s of ordered) {
+          const uBefore = u;
+          const oBefore = o;
+          if (s.clubId === userClub.id) u += 1;
+          else o += 1;
+          if (
+            s === ordered[ordered.length - 1] &&
+            s.clubId === userClub.id &&
+            s.minute >= 85 &&
+            uBefore <= oBefore &&
+            u > o
+          ) {
+            return true;
+          }
+        }
+        return false;
+      })();
       const reaction = buildPostMatchReaction(state, {
         userClubName: userClub.name,
         userClubShort: userClub.shortName,

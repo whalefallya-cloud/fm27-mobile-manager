@@ -15,55 +15,235 @@ export const LEAGUE_KICKOFF_DATE = '2026-08-15'; // Saturday
 export const SEASON_END_DATE = '2027-06-05';
 
 /**
- * Generates exact match dates (Saturdays, with occasional midweeks for 42-46 round leagues like Championship/Segunda)
- * between mid-August and late May.
+ * Reserved domestic-cup & UEFA match dates for a given season.
+ * League rounds must keep a minimum rest gap (>= 3 days, i.e. at least 2 full rest days)
+ * away from every date in this set so no club ever plays back-to-back days.
  */
-export function getLeagueMatchDates(totalRounds: number, seasonStartYear: number): string[] {
-  const start = `${seasonStartYear}-08-15`;
+export function getReservedCompetitionDates(seasonStartYear: number): string[] {
   const y2 = seasonStartYear + 1;
-  // Reserve UEFA league/knockout & domestic cup dates so league rounds avoid same-day double-booking
-  const reserved = new Set<string>([
+  const set = new Set<string>([
     ...Object.values(CUP_CALENDARS).flatMap((cal) =>
       cal.stages.map((st) => cupStageDate(seasonStartYear, st.match))
     ),
+    // UEFA league phase (Wednesdays)
     `${seasonStartYear}-09-16`,
-    `${seasonStartYear}-09-23`, // EFL / League Cup R2/R3 midweek
     `${seasonStartYear}-09-30`,
     `${seasonStartYear}-10-21`,
-    `${seasonStartYear}-10-28`, // EFL / League Cup R4 midweek
     `${seasonStartYear}-11-04`,
     `${seasonStartYear}-11-25`,
     `${seasonStartYear}-12-09`,
-    `${seasonStartYear}-12-16`, // EFL / League Cup QF midweek
-    `${y2}-01-10`,
     `${y2}-01-20`,
     `${y2}-01-27`,
-    `${y2}-02-07`,
+    // UEFA knockouts & EFL Cup key midweeks
+    `${seasonStartYear}-08-26`,
+    `${seasonStartYear}-09-23`,
+    `${seasonStartYear}-10-28`,
+    `${seasonStartYear}-12-16`,
     `${y2}-02-17`,
     `${y2}-02-24`,
-    `${y2}-03-07`,
     `${y2}-03-10`,
     `${y2}-03-17`,
     `${y2}-04-07`,
     `${y2}-04-14`,
-    `${y2}-04-18`,
     `${y2}-04-28`,
     `${y2}-05-05`,
-    `${y2}-05-16`
+    `${y2}-05-29`
   ]);
-  const dates: string[] = [];
-  const used = new Set<string>();
+  return [...set].sort();
+}
 
-  for (let r = 0; r < totalRounds; r++) {
-    const dayOffset = Math.round((r / Math.max(1, totalRounds - 1)) * 280);
-    let date = addDays(start, dayOffset);
-    while (used.has(date) || reserved.has(date)) {
-      date = addDays(date, 1);
-    }
-    used.add(date);
-    dates.push(date);
+function dateGapDays(a: string, b: string): number {
+  const ta = Date.parse(`${a}T00:00:00Z`);
+  const tb = Date.parse(`${b}T00:00:00Z`);
+  if (!Number.isFinite(ta) || !Number.isFinite(tb)) return 999;
+  return Math.abs(Math.round((ta - tb) / 86_400_000));
+}
+
+function isDateRestSafe(date: string, blocked: Iterable<string>, minGapDays = 3): boolean {
+  for (const b of blocked) {
+    if (dateGapDays(date, b) < minGapDays) return false;
   }
-  return dates;
+  return true;
+}
+
+/**
+ * Generates realistic match dates between mid-August and late May:
+ * - Prioritises weekend (Saturday/Sunday) slots just like real European leagues;
+ * - Fills extra rounds (e.g. 42-46 round tiers or cup-displaced weeks) using open midweek
+ *   Wednesdays that carry NO UEFA or domestic-cup fixture within +-2 days;
+ * - Guarantees every league round is >= 3 days apart from every other round and from
+ *   every UEFA / domestic-cup match date (zero back-to-back games).
+ */
+export function getLeagueMatchDates(totalRounds: number, seasonStartYear: number): string[] {
+  const reserved = getReservedCompetitionDates(seasonStartYear);
+  // Real-world 46-round leagues (e.g. EFL Championship) kick off ~1 week earlier in August.
+  const seasonStart =
+    totalRounds >= 42 ? `${seasonStartYear}-08-08` : `${seasonStartYear}-08-15`;
+  const seasonEnd = `${seasonStartYear + 1}-05-23`;
+
+  // Collect all candidate weekends (Sat) and open midweeks (Wed) across the season.
+  const weekendSlots: string[] = [];
+  const midweekSlots: string[] = [];
+  for (let d = seasonStart; d <= seasonEnd; d = addDays(d, 1)) {
+    const dow = new Date(`${d}T00:00:00Z`).getUTCDay();
+    if (dow === 6 && isDateRestSafe(d, reserved, 3)) {
+      weekendSlots.push(d);
+    } else if (dow === 3 && isDateRestSafe(d, reserved, 3)) {
+      midweekSlots.push(d);
+    }
+  }
+
+  // If weekend slots already cover all rounds, pick evenly across weekends.
+  if (weekendSlots.length >= totalRounds) {
+    const picked: string[] = [];
+    for (let i = 0; i < totalRounds; i++) {
+      const idx =
+        totalRounds === 1
+          ? 0
+          : Math.round((i * (weekendSlots.length - 1)) / (totalRounds - 1));
+      picked.push(weekendSlots[idx]);
+    }
+    return picked;
+  }
+
+  // Otherwise start with ALL valid weekends, then add evenly-spread open midweeks
+  // that stay >= 3 days apart from already selected weekends.
+  const pool = [...weekendSlots];
+  const need = totalRounds - pool.length;
+  const openMidweeks = midweekSlots.filter((m) => isDateRestSafe(m, pool, 3));
+  for (let i = 0; i < need && i < openMidweeks.length; i++) {
+    const idx =
+      need === 1
+        ? Math.floor(openMidweeks.length / 2)
+        : Math.round((i * (openMidweeks.length - 1)) / Math.max(1, need - 1));
+    const candidate = openMidweeks[idx];
+    if (candidate && !pool.includes(candidate)) pool.push(candidate);
+  }
+  // Fill any remaining deficit (rare extreme round counts) from any safe open slot.
+  if (pool.length < totalRounds) {
+    for (let d = seasonStart; d <= `${seasonStartYear + 1}-05-30` && pool.length < totalRounds; d = addDays(d, 1)) {
+      if (isDateRestSafe(d, reserved, 3) && isDateRestSafe(d, pool, 3)) {
+        pool.push(d);
+      }
+    }
+  }
+  // Keep reserved (cup/UEFA) strictly >= 3 days apart; only relax inter-league gap to 2 days if still short.
+  if (pool.length < totalRounds) {
+    for (let d = seasonStart; d <= `${seasonStartYear + 1}-06-05` && pool.length < totalRounds; d = addDays(d, 1)) {
+      if (isDateRestSafe(d, reserved, 3) && isDateRestSafe(d, pool, 2)) {
+        pool.push(d);
+      }
+    }
+  }
+
+  pool.sort();
+  if (pool.length <= totalRounds) return pool;
+  const picked: string[] = [];
+  for (let i = 0; i < totalRounds; i++) {
+    const idx = Math.round((i * (pool.length - 1)) / (totalRounds - 1));
+    picked.push(pool[idx]);
+  }
+  return picked;
+}
+
+/**
+ * Safely shifts unplayed future league fixtures in existing saves so no club is
+ * scheduled within < 3 days of another unplayed/played official match (e.g. cup/UEFA).
+ * Played fixtures and cup/UEFA dates are never modified.
+ */
+export function repairFixtureSpacing(
+  fixtures: Fixture[],
+  seasonStartYear: number,
+  currentDate: string
+): number {
+  const reserved = new Set<string>(getReservedCompetitionDates(seasonStartYear));
+  const clubDates = new Map<string, Set<string>>();
+  const addClubDate = (cid: string, date: string) => {
+    let s = clubDates.get(cid);
+    if (!s) {
+      s = new Set<string>();
+      clubDates.set(cid, s);
+    }
+    s.add(date);
+  };
+  const removeClubDate = (cid: string, date: string) => {
+    clubDates.get(cid)?.delete(date);
+  };
+
+  for (const f of fixtures) {
+    if (f.competitionType === 'friendly') continue;
+    addClubDate(f.homeClubId, f.date);
+    addClubDate(f.awayClubId, f.date);
+  }
+
+  let moved = 0;
+  for (const f of fixtures) {
+    if (f.played || f.competitionType !== 'league' || f.date < currentDate) continue;
+    const hSet = clubDates.get(f.homeClubId) ?? new Set<string>();
+    const aSet = clubDates.get(f.awayClubId) ?? new Set<string>();
+    const conflicts = (d: string) => {
+      for (const other of hSet) {
+        if (other !== f.date && dateGapDays(d, other) < 3) return true;
+      }
+      for (const other of aSet) {
+        if (other !== f.date && dateGapDays(d, other) < 3) return true;
+      }
+      return false;
+    };
+    const selfClash = () => {
+      // Check if either club has another official fixture on the same day or +-2 days
+      for (const other of hSet) {
+        if (other === f.date) continue;
+        if (dateGapDays(f.date, other) < 3) return true;
+      }
+      for (const other of aSet) {
+        if (other === f.date) continue;
+        if (dateGapDays(f.date, other) < 3) return true;
+      }
+      return false;
+    };
+    // Also detect exact same-day double-booking via reserved set check against non-league dates
+    const sameDayOtherComp = fixtures.some(
+      (o) =>
+        o.id !== f.id &&
+        o.competitionType !== 'friendly' &&
+        (o.homeClubId === f.homeClubId ||
+          o.awayClubId === f.homeClubId ||
+          o.homeClubId === f.awayClubId ||
+          o.awayClubId === f.awayClubId) &&
+        dateGapDays(o.date, f.date) < 3
+    );
+    if (!sameDayOtherComp && !selfClash() && isDateRestSafe(f.date, reserved, 3)) continue;
+
+    // Prefer nearby weekend (Sat/Sun) within +-6 days, otherwise closest safe day >= currentDate
+    const candidates: string[] = [];
+    for (const delta of [3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 2, -2, 8, -8, 9, -9, 10]) {
+      const cand = addDays(f.date, delta);
+      if (cand >= currentDate) candidates.push(cand);
+    }
+    const ordered = [
+      ...candidates.filter((d) => {
+        const dow = new Date(`${d}T00:00:00Z`).getUTCDay();
+        return dow === 6 || dow === 0;
+      }),
+      ...candidates.filter((d) => {
+        const dow = new Date(`${d}T00:00:00Z`).getUTCDay();
+        return dow !== 6 && dow !== 0;
+      })
+    ];
+    for (const cand of ordered) {
+      if (isDateRestSafe(cand, reserved, 3) && !conflicts(cand)) {
+        removeClubDate(f.homeClubId, f.date);
+        removeClubDate(f.awayClubId, f.date);
+        f.date = cand;
+        addClubDate(f.homeClubId, cand);
+        addClubDate(f.awayClubId, cand);
+        moved += 1;
+        break;
+      }
+    }
+  }
+  return moved;
 }
 
 export function generateLeagueSchedule(

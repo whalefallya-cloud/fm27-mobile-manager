@@ -174,8 +174,11 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
         </button>
         <div className="absolute bottom-3 left-4 right-4 max-w-3xl mx-auto">
           <div className="text-[11px] font-bold text-emerald-400">
-            {lang === 'en' ? formatDateLocalized(item.date, lang) : formatChineseDate(item.date)} ·{' '}
-            {displayText(item.subtitle ?? item.senderRole)}
+            {(() => {
+              const dateLabel = lang === 'en' ? formatDateLocalized(item.date, lang) : formatChineseDate(item.date);
+              const sub = displayText(item.subtitle ?? item.senderRole);
+              return sub && !sub.includes(dateLabel) ? `${dateLabel} · ${sub}` : sub || dateLabel;
+            })()}
           </div>
           <h3 className="text-lg sm:text-xl font-black text-white leading-snug mt-0.5">
             {displayText(item.title)}
@@ -286,13 +289,13 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                     onClick={() => {
                       if (pl) onSelectPlayer(pl);
                     }}
-                    className="flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-amber-400/50 text-left text-xs transition"
+                    className="flex items-start gap-2.5 px-2.5 py-2 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-amber-400/50 text-left text-xs transition"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-5 h-5 rounded-md bg-amber-500/15 text-amber-300 font-black text-[10px] flex items-center justify-center shrink-0">
-                        {idx + 1}
-                      </span>
-                      {pl && (
+                    <span className="w-5 h-5 mt-1 rounded-md bg-amber-500/15 text-amber-300 font-black text-[10px] flex items-center justify-center shrink-0">
+                      {idx + 1}
+                    </span>
+                    {pl && (
+                      <div className="shrink-0 mt-0.5">
                         <PlayerAvatar
                           avatar={pl.avatar}
                           primaryColor={club?.primaryColor}
@@ -301,21 +304,23 @@ export const NewsReaderModal: React.FC<NewsReaderModalProps> = ({
                           playerKey={pl.englishName ?? pl.name}
                           playerId={pl.id}
                         />
-                      )}
-                      <div className="min-w-0">
-                        <div className="font-bold text-white truncate">
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0 space-y-0.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-white truncate">
                           {pl ? displayPlayerName(pl, lang) : displayPlayerName({ name: m.name }, lang)}
-                        </div>
-                        <div className="text-[10px] text-slate-400 truncate">
-                          {m.positionLabel} · {club ? displayClubName(club, false, lang) : displayClubString(m.clubName, lang)}
-                        </div>
+                        </span>
+                        <span className="font-black text-emerald-400 text-[11px] shrink-0">
+                          {tL(lang, `${m.score}分`, `${m.score} pts`)}
+                        </span>
                       </div>
-                    </div>
-                    <div className="text-right shrink-0 ml-2">
-                      <div className="font-black text-emerald-400 text-[11px]">
-                        {tL(lang, `${m.score}分`, `${m.score} pts`)}
+                      <div className="text-[10px] text-slate-400 truncate">
+                        {m.positionLabel} · {club ? displayClubName(club, false, lang) : displayClubString(m.clubName, lang)}
                       </div>
-                      <div className="text-[10px] text-slate-400">{m.statSummary}</div>
+                      <div className="text-[10px] text-slate-500 leading-snug">
+                        {m.statSummary}
+                      </div>
                     </div>
                   </button>
                 );

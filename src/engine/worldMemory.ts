@@ -101,6 +101,8 @@ export function clubResultStreak(
   const results: string[] = [];
   for (const ev of state.worldEvents ?? []) {
     if (ev.type !== 'match' || !ev.clubIds.includes(clubId)) continue;
+    // Exclude preseason friendlies from official win/loss/unbeaten streaks.
+    if (ev.data?.competitionType === 'friendly') continue;
     const r = ev.data?.resultFor?.toString();
     // resultFor is stored per recording club; only count events recorded for this club.
     if (ev.data?.forClubId !== clubId || !r) continue;
@@ -828,7 +830,7 @@ export function buildPostMatchReaction(
       body: t(
         `${ctx.competitionName}，${ctx.userClubName} ${ctx.userGoals}-${ctx.oppGoals} ${
           ctx.result === 'W' ? '取胜' : ctx.result === 'L' ? '落败' : '战平'
-        }。${mvpZh}${ctx.cleanSheet && ctx.result !== 'L' ? '球队完成零封。' : ''}${ctx.lateWinner ? '制胜球在比赛最后阶段打进。' : ''}${streakZh}${formZh}${stakes ? `${stakes.zh}。` : ''}${verdictZh}${nextZh ? `${nextZh}，那将是检验这场${ctx.result === 'W' ? '胜利成色' : ctx.result === 'L' ? '失利代价' : '这场平局价值'}的真正标尺。` : ''}`,
+        }。${mvpZh}${ctx.cleanSheet && ctx.result !== 'L' ? '球队完成零封。' : ''}${ctx.lateWinner ? '制胜球在比赛最后阶段打进。' : ''}${streakZh}${formZh}${stakes ? `${stakes.zh}。` : ''}${verdictZh}${nextZh ? `${nextZh}，那将是检验这场${ctx.result === 'W' ? '胜利成色' : ctx.result === 'L' ? '失利代价' : '平局价值'}的真正标尺。` : ''}`,
         `${ctx.userClubName} ${
           ctx.result === 'W' ? 'won' : ctx.result === 'L' ? 'lost' : 'drew'
         } ${ctx.userGoals}-${ctx.oppGoals} in the ${ctx.competitionName}. ${mvpEn}${ctx.cleanSheet && ctx.result !== 'L' ? ' A clean sheet, too.' : ''}${ctx.lateWinner ? ' The winner came late on.' : ''}${streakEn ? ` ${streakEn}` : ''} ${formEn}${stakes ? `${stakes.en[0].toUpperCase()}${stakes.en.slice(1)}. ` : ''}${verdictEn}${nextEn ? ` ${nextEn[0].toUpperCase()}${nextEn.slice(1)}, the real measure of what this ${ctx.result === 'W' ? 'win' : 'result'} was worth.` : ''}`
