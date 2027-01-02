@@ -114,7 +114,7 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
       frameRef.current.lastTickAt = performance.now();
     }
   }, [match]);
-  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>('2d');
   const [speed, setSpeed] = useState<0 | 0.5 | 1 | 2 | 4>(() => getUserPreferences().defaultMatchSpeed);
   const [activeTab, setActiveTab] = useState<'brief' | 'commentary' | 'stats' | 'subs' | 'tactics'>(() =>
     initialMatch.phase === 'pre_match' ? 'brief' : 'commentary'
@@ -641,20 +641,20 @@ export const LiveMatchModal: React.FC<LiveMatchModalProps> = ({
           </span>
           <div className="fm-lm-viewswitch flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-800 shrink-0 ml-2">
             <button
-              onClick={() => setViewMode('3d')}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 ${
-                viewMode === '3d' ? 'bg-emerald-600 text-white' : 'text-slate-400'
-              }`}
-            >
-              <Box className="w-3 h-3" /> {tL(lang, '3D', '3D')}
-            </button>
-            <button
               onClick={() => setViewMode('2d')}
               className={`px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 ${
-                viewMode === '2d' ? 'bg-sky-600 text-white' : 'text-slate-400'
+                viewMode === '2d' ? 'bg-emerald-600 text-white' : 'text-slate-400'
               }`}
             >
               <Layers className="w-3 h-3" /> {tL(lang, '2D', '2D')}
+            </button>
+            <button
+              onClick={() => setViewMode('3d')}
+              className={`px-2 py-0.5 rounded text-[10px] font-bold flex items-center gap-1 ${
+                viewMode === '3d' ? 'bg-sky-600 text-white' : 'text-slate-400'
+              }`}
+            >
+              <Box className="w-3 h-3" /> {tL(lang, '3D', '3D')}
             </button>
           </div>
         </div>

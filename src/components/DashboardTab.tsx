@@ -429,7 +429,7 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
                 onClick={() => onPlayMatch(todayUserFixture)}
                 className="col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20"
               >
-                <Play className="w-4 h-4 fill-white" /> {tL(lang, '进入 3D 比赛日', 'Play 3D Match')}
+                <Play className="w-4 h-4 fill-white" /> {tL(lang, '进入比赛日', 'Play Match')}
               </button>
               <button
                 onClick={() => onQuickSimulateMatch(todayUserFixture)}
