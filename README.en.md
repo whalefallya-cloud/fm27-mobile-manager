@@ -11,7 +11,7 @@
 **[简体中文](README.md) · English**
 
 [![Live Demo](https://img.shields.io/badge/🎮_Live_Demo-Play_Now-10b981?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
-[![Version](https://img.shields.io/badge/Version-v3.2.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.0)
+[![Version](https://img.shields.io/badge/Version-v3.2.1-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.1)
 [![Language](https://img.shields.io/badge/Language-English%20%7C%20中文-6366f1?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
 [![Solo Dev](https://img.shields.io/badge/Developer-Solo_Indie-8b5cf6?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
 [![Discussions](https://img.shields.io/badge/Community-GitHub_Discussions-ec4899?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
@@ -21,7 +21,7 @@
 
 <sub>No install required · Native source-level <b>English / 中文</b> toggle (zero DOM hacks) · Play on phone or desktop</sub>
 
-**[🎮 Play Online](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 Download APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.0) · [📝 Changelog](CHANGELOG.md) · [📸 Screenshots](#-screenshots-swipe-horizontally) · [💬 Discussions](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
+**[🎮 Play Online](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 Download APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.1) · [📝 Changelog](CHANGELOG.md) · [📸 Screenshots](#-screenshots-swipe-horizontally) · [💬 Discussions](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
 
 </div>
 
@@ -64,7 +64,7 @@
 
 ## Why I Built This
 
-I like football manager games and wanted a free one I could play on my phone without ads or energy timers. I built it in my spare time up to `v3.2.0` (full per-version notes in [CHANGELOG.md](CHANGELOG.md)). It runs in a browser and has Android APK and unsigned iOS IPA builds on GitHub.
+I like football manager games and wanted a free one I could play on my phone without ads or energy timers. I built it in my spare time up to `v3.2.1` (full per-version notes in [CHANGELOG.md](CHANGELOG.md)). It runs in a browser and has Android APK and unsigned iOS IPA builds on GitHub.
 
 Because I maintain it solo, there are still rough edges and bugs I haven't caught. It's open source under MIT, so feel free to play it, report issues, suggest balance tweaks, or help out with data, audio, or code.
 
@@ -124,7 +124,7 @@ Because I maintain it solo, there are still rough edges and bugs I haven't caugh
 
 ---
 
-## 📊 Honest Completeness Overview (v3.2.0)
+## 📊 Honest Completeness Overview (v3.2.1)
 
 Every core loop is verified by **25 Vitest files / 188 automated tests**:
 
@@ -155,10 +155,10 @@ Every core loop is verified by **25 Vitest files / 188 automated tests**:
 ### Option 1: Play Online (Instant)
 Open **[whalefallya-cloud.github.io/football-manager-mobile](https://whalefallya-cloud.github.io/football-manager-mobile/)** in any modern phone or desktop browser.
 
-### Option 2: Mobile Packages (v3.2.0 · In-App Updates + Full English & Chinese)
-Download from **[GitHub Releases · v3.2.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.0)**:
-- **Android**: `FM27_V3.2.0.apk` (`versionCode 15`, persistent signing for in-place updates + in-app Check for Updates)
-- **iOS**: `FM27_V3.2.0_unsigned.ipa` (install via Sideloadly / AltStore / SideStore / i4Tools + in-app Check for Updates)
+### Option 2: Mobile Packages (v3.2.1 · In-App Updates + Full English & Chinese)
+Download from **[GitHub Releases · v3.2.1](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.1)**:
+- **Android**: `FM27_V3.2.1.apk` (`versionCode 16`, persistent signing for in-place updates + in-app Check for Updates)
+- **iOS**: `FM27_V3.2.1_unsigned.ipa` (install via Sideloadly / AltStore / SideStore / i4Tools + in-app Check for Updates)
 
 ### Option 3: Run Locally
 ```bash

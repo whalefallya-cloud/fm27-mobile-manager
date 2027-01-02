@@ -11,7 +11,7 @@
 **简体中文 · [English README](README.en.md)**
 
 [![Live Demo](https://img.shields.io/badge/🎮_在线试玩-点击即玩-10b981?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
-[![Version](https://img.shields.io/badge/版本-v3.2.0-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.0)
+[![Version](https://img.shields.io/badge/版本-v3.2.1-0ea5e9?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.1)
 [![Language](https://img.shields.io/badge/语言-中文%20%7C%20English-6366f1?style=flat-square)](https://whalefallya-cloud.github.io/football-manager-mobile/)
 [![Solo Dev](https://img.shields.io/badge/开发模式-个人独立开发-8b5cf6?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
 [![Discussions](https://img.shields.io/badge/社区-GitHub%20Discussions-ec4899?style=flat-square)](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)
@@ -21,7 +21,7 @@
 
 <sub>免安装 · 源码级 <b>中文 / English</b> 原生双语界面切换（Zero-hack React i18n） · 手机/电脑打开即玩</sub>
 
-**[🎮 在线试玩](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 下载 APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.0) · [📝 更新日志](CHANGELOG.md) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [💬 参与讨论](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
+**[🎮 在线试玩](https://whalefallya-cloud.github.io/football-manager-mobile/) · [📦 下载 APK / IPA](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.1) · [📝 更新日志](CHANGELOG.md) · [📸 实机截图](#-实机截图预览左右滑动查看更多) · [💬 参与讨论](https://github.com/whalefallya-cloud/football-manager-mobile/discussions)**
 
 </div>
 
@@ -72,7 +72,7 @@
 
 ## 为什么做这个项目
 
-我平时很喜欢玩足球经理类游戏，但一直想在手机上有一款没有广告和体力条、随时打开就能玩的管理器。业余时间一点点做到了 `v3.2.0`（各版本详细改动见 [CHANGELOG.md](CHANGELOG.md)），现在有浏览器试玩版，也打包好了 Android APK 和 iOS 未签名 IPA。
+我平时很喜欢玩足球经理类游戏，但一直想在手机上有一款没有广告和体力条、随时打开就能玩的管理器。业余时间一点点做到了 `v3.2.1`（各版本详细改动见 [CHANGELOG.md](CHANGELOG.md)），现在有浏览器试玩版，也打包好了 Android APK 和 iOS 未签名 IPA。
 
 一个人精力有限，测试和打磨难免有疏漏，所以把源码用 MIT 协议开源出来。不管是想直接游玩、报 Bug、提数值建议，还是帮忙补数据、做音效、改代码，都非常欢迎。
 
@@ -147,7 +147,7 @@
 
 ## 📊 客观说说：当前到底做得怎么样？
 
-我不吹“完美复刻 PC 版 FM”，也不画空饼。下面是 **v3.2.0 的真实完整度清单**（188 项自动化测试全过，含多赛季仿真与 380 场数据校准）：
+我不吹“完美复刻 PC 版 FM”，也不画空饼。下面是 **v3.2.1 的真实完整度清单**（193 项自动化测试全过，含多赛季仿真与 380 场数据校准）：
 
 | 核心板块 | 当前状态 | 真实完成度说明 |
 | :--- | :---: | :--- |
@@ -184,10 +184,10 @@ npm run dev
 ```
 浏览器打开 `http://localhost:5173`，选一支你的主队（或者直接去二级联赛白手起家），第一场比赛两分钟后就能开哨。
 
-### 方式二：手机端安装包（v3.2.0 双端直装包已发布 · 含应用内检查更新与中英双语）
-前往 [GitHub Releases · v3.2.0](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.0) 下载对应平台包：
-- **Android**：下载 `FM27_V3.2.0.apk` 直接安装（`versionCode 15`，固定签名支持覆盖更新，后续可在设置内检查更新）
-- **iOS**：下载 `FM27_V3.2.0_unsigned.ipa`，使用 Sideloadly / AltStore / SideStore / 爱思助手自签安装（后续非原生改动可在设置内直接检查更新）
+### 方式二：手机端安装包（v3.2.1 双端直装包已发布 · 含应用内检查更新与中英双语）
+前往 [GitHub Releases · v3.2.1](https://github.com/whalefallya-cloud/football-manager-mobile/releases/tag/v3.2.1) 下载对应平台包：
+- **Android**：下载 `FM27_V3.2.1.apk` 直接安装（`versionCode 16`，固定签名支持覆盖更新，后续可在设置内检查更新）
+- **iOS**：下载 `FM27_V3.2.1_unsigned.ipa`，使用 Sideloadly / AltStore / SideStore / 爱思助手自签安装（后续非原生改动可在设置内直接检查更新）
 
 > 💡 玩完觉得哪里爽、哪里离谱、或者发现某位球星的真实数据写错了，欢迎到 [GitHub Discussions 讨论区](https://github.com/whalefallya-cloud/football-manager-mobile/discussions) 畅聊攻略与脑洞，或到 [Issues](https://github.com/whalefallya-cloud/football-manager-mobile/issues) 反馈 Bug——**你的每一条反馈，都可能出现在下个版本里！**
 
